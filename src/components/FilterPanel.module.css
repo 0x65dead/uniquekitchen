@@ -23,7 +23,7 @@
 
 .clear {
   font-size: var(--uk-text-sm);
-  color: var(--uk-forest);
+  color: var(--uk-forest-ink);
 }
 
 .group {
@@ -94,7 +94,7 @@
 .check input {
   width: 18px;
   height: 18px;
-  accent-color: var(--uk-forest);
+  accent-color: var(--uk-forest-ink);
   flex: none;
 }
 
@@ -165,7 +165,7 @@
 
 .sortCurrent,
 .sortCurrent:hover {
-  border-color: var(--uk-forest);
+  border-color: var(--uk-forest-ink);
   background: var(--uk-forest);
   color: var(--uk-on-dark);
 }

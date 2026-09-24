@@ -11,6 +11,9 @@
  *   --uk-ink-muted on --uk-chalk       ~5.6:1  — secondary text
  *   --uk-brass on --uk-chalk           ~3.1:1  — DECORATIVE ONLY (rules, marks).
  *                                                Use --uk-brass-ink for brass text.
+ *   --uk-forest on dark --uk-surface  ~2.8:1  — BACKGROUNDS ONLY in the dark theme.
+ *                                                Use --uk-forest-ink for forest text,
+ *   --uk-ink-subtle on --uk-surface   ~4.7:1 both   — tertiary text, meta
  *   --uk-on-dark on --uk-forest       ~12.3:1 light / ~6.0:1 dark
  *   --uk-on-dark-muted on --uk-forest  ~9.9:1 light / ~4.8:1 dark
  *   --uk-on-dark-accent on --uk-forest ~9.6:1 light / ~4.6:1 dark
@@ -36,6 +39,7 @@
 
   /* ---- Brand ---- */
   --uk-forest: #16362c;
+  --uk-forest-ink: #16362c; /* forest, kept safe as a foreground; dark theme lightens it */
   --uk-forest-600: #1d4538;
   --uk-forest-700: #112b23;
   --uk-forest-800: #0c1f19;
@@ -57,7 +61,7 @@
   --uk-ink: #171310;
   --uk-ink-strong: #0c0a08;
   --uk-ink-muted: #6b615a;
-  --uk-ink-subtle: #8d827a;
+  --uk-ink-subtle: #7c716a;   /* darkened until it passes AA on surface */
   /* Pairs with --uk-ink-strong grounds, which invert with the theme.
      NOT for --uk-forest or --uk-brass — those stay dark/light respectively,
      so they take a foreground from the pinned set below. */
@@ -179,8 +183,8 @@
   --uk-z-toast: 500;
 
   /* ---- Focus ring — visible on every surface, never removed ---- */
-  --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-forest);
-  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest), 0 0 0 4px var(--uk-brass);
+  --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-forest-ink);
+  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest-ink), 0 0 0 4px var(--uk-brass);
 }
 
 /*
@@ -193,6 +197,7 @@
     color-scheme: dark;
 
     --uk-forest: #2c6a56;
+    --uk-forest-ink: #3e9579;
     --uk-forest-600: #358067;
     --uk-forest-700: #235849;
     --uk-forest-800: #1a4237;
@@ -213,7 +218,7 @@
     --uk-ink: #f2ebe1;
     --uk-ink-strong: #fdf9f3;
     --uk-ink-muted: #a89c90;
-    --uk-ink-subtle: #82766b;
+    --uk-ink-subtle: #8f8377;
     --uk-ink-inverse: #15120f;
 
     --uk-line: #302921;
@@ -244,6 +249,7 @@
   color-scheme: dark;
 
   --uk-forest: #2c6a56;
+  --uk-forest-ink: #3e9579;
   --uk-forest-600: #358067;
   --uk-forest-700: #235849;
   --uk-forest-800: #1a4237;
@@ -264,7 +270,7 @@
   --uk-ink: #f2ebe1;
   --uk-ink-strong: #fdf9f3;
   --uk-ink-muted: #a89c90;
-  --uk-ink-subtle: #82766b;
+  --uk-ink-subtle: #8f8377;
   --uk-ink-inverse: #15120f;
 
   --uk-line: #302921;

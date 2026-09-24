@@ -37,7 +37,7 @@
 }
 
 .tab[data-current] {
-  color: var(--uk-forest);
+  color: var(--uk-forest-ink);
   font-weight: var(--uk-weight-semibold);
 }
 

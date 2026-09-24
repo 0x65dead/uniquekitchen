@@ -60,7 +60,7 @@
 
 .thumb:hover,
 .thumb:focus-visible {
-  border-color: var(--uk-forest);
+  border-color: var(--uk-forest-ink);
 }
 
 @media (min-width: 48rem) {

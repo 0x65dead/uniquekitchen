@@ -54,7 +54,7 @@
 }
 
 .category a:hover {
-  color: var(--uk-forest);
+  color: var(--uk-forest-ink);
   text-decoration: underline;
 }
 

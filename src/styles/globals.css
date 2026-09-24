@@ -348,7 +348,7 @@ h4 {
 .uk-input:focus-visible,
 .uk-select:focus-visible,
 .uk-textarea:focus-visible {
-  border-color: var(--uk-forest);
+  border-color: var(--uk-forest-ink);
   box-shadow: var(--uk-focus-ring);
 }
 

@@ -180,7 +180,7 @@
 }
 
 .chip:hover {
-  border-color: var(--uk-forest);
+  border-color: var(--uk-forest-ink);
 }
 
 .chipCount {
