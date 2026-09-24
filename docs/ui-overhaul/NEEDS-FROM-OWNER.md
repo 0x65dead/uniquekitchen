@@ -315,6 +315,50 @@ keys. It is fixed now.
 
 ---
 
+## 10. Were any of these prices really reduced?
+
+### What I need
+To know whether any product has genuinely been sold at a higher price before —
+and if so, what that price was.
+
+### Why it matters
+Six products on your site currently show a crossed-out "before" price next to a
+lower one. For example, the Quartz Worktop on your homepage shows **₦148,000**
+with **₦172,000** crossed out and a **−14%** badge.
+
+Those numbers came from the sample data the site was built with. They are not
+real reductions — which means the site is, right now, telling shoppers something
+that is not true. I want to flag that plainly rather than leave it running:
+
+- It is the kind of claim Nigerian consumer-protection rules treat seriously,
+  because a crossed-out price is a statement that you once charged that amount.
+- It is also the fastest way to lose a customer's trust permanently, because a
+  shopper who suspects one discount is invented stops believing your real ones.
+
+### What to do
+Tell me one of these:
+
+1. **"None of them were reduced"** — I will remove all six crossed-out prices.
+   This is the likeliest answer and it is completely fine. A clean price with no
+   discount theatre sells perfectly well.
+2. **"Some were"** — give me the product and the real previous price, and how
+   long ago it changed. I will show only those.
+
+### What your site does meanwhile
+I am removing the six invented "before" prices now, rather than leaving an
+untrue claim on a live site while we wait. **The discount feature itself stays
+built and working** — the moment you give me a real previous price, it displays
+properly, with the percentage calculated automatically.
+
+### Related
+Your homepage has a section headed "Bestsellers — what Nigerian homes are buying
+most". Since no payment has been able to complete yet, nothing has actually been
+bought. I am changing that wording to describe it as your team's selection,
+which is what it truly is. When real orders start arriving I can switch it back
+to genuine bestsellers, calculated from your actual sales.
+
+---
+
 ## Quick checklist
 
 | # | Item | Effect on sales | Effort for you |
@@ -327,6 +371,7 @@ keys. It is fixed now.
 | 8 | Kitchen offerings | High | 30 minutes |
 | 7 | Business details | Medium | 10 minutes |
 | 6 | Pinata image hosting | Needed for item 1 | 15 minutes |
+| 10 | Confirm the 'before' prices | Trust + legal | 5 minutes |
 | 9 | Delete leftover file | Security tidy-up | 1 minute |
 
 Items 1 and 5 are the two that currently stop you making money. Everything else

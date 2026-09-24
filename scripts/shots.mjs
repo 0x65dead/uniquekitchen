@@ -32,13 +32,19 @@ const ROUTES = [
   { slug: '404-kitchen-design', path: '/kitchen-design' },
 ];
 
-const browser = await chromium.launch();
 const results = [];
 
 for (const vp of VIEWPORTS) {
+  // One browser per viewport. Reusing a single instance across all five grew
+  // its heap until Chromium was OOM-killed mid-capture on a 8GB box.
+  const browser = await chromium.launch({
+    args: ['--disable-dev-shm-usage', '--no-sandbox'],
+  });
   const ctx = await browser.newContext({
+    // 2x on phones where it matters and the canvas is small; 1x on desktop
+    // where a full-page 2x shot is four times the pixels for little gain.
+    deviceScaleFactor: vp.mobile ? 2 : 1,
     viewport: { width: vp.width, height: vp.height },
-    deviceScaleFactor: 2,
     isMobile: vp.mobile,
     hasTouch: vp.mobile,
     userAgent: vp.mobile
@@ -67,9 +73,8 @@ for (const vp of VIEWPORTS) {
     }
   }
   await ctx.close();
+  await browser.close();
 }
-
-await browser.close();
 
 const failed = results.filter((r) => r.status !== 200);
 console.log(`\n${results.length} captured, ${failed.length} non-200`);

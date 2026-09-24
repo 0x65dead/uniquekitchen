@@ -49,6 +49,11 @@ buying — are both switched off.
 Items 2 and 3 are owner blockers ([NEEDS-FROM-OWNER.md](NEEDS-FROM-OWNER.md)
 items 5 and 1). Items 1, 4 and 5 are mine to build.
 
+**Plus two honesty defects that are live right now** (§9): the homepage claims
+"what Nigerian homes are buying most" over a hand-set flag, on a shop where no
+payment has ever completed; and six products display invented strike-through
+"before" prices from seed data. Both breach brief §2.9. Both are being fixed.
+
 ### The shape of the work
 
 This is not a redesign. The foundations are sound and re-pouring them would
@@ -348,3 +353,71 @@ These are sequenced deliberately: the build-dependent measurements run together
 once the dev server is stopped, so the dev and production `.next` outputs never
 collide. Recorded as outstanding rather than estimated — brief §2.7 forbids
 claiming a number I have not measured.
+
+---
+
+## 9. Content honesty
+
+Brief §2.9 is a hard constraint: no fake urgency, stock, reviews, ratings,
+testimonials or invented policies; strike-through prices must be real previous
+prices. I checked this directly rather than trusting a grep for obvious words.
+
+### The good news
+
+There are **no** fabricated reviews, no star ratings, no testimonials, no
+countdown timers, no "only 3 left", no "X people are viewing", and no invented
+trust badges anywhere in the codebase. The footer explicitly declines to invent
+policy (`SiteFooter.tsx:9-16`). That is a better starting position than most
+storefronts.
+
+The two mechanisms that *could* lie are both backed by real database columns
+rather than hardcoded markup:
+
+- `Price.tsx:21` renders a strike-through **only** when
+  `compareAtKobo > kobo`, and `catalogue.ts:166-168` computes the percentage
+  from those two real values. The mechanism is honest.
+- `is_bestseller` and `is_featured` are real columns
+  (`0001_init.sql:80`) read through `catalogue.ts`.
+
+### Two real defects
+
+**H-1 · P1 — "What Nigerian homes are buying most" is currently false.**
+
+`page.tsx:141-142` labels the Bestsellers rail with that line. But
+`is_bestseller` is a hand-set `boolean NOT NULL DEFAULT false`
+(`0001_init.sql:80`) — it is **not** computed from order data. And because
+dLocal is unconfigured (P0-2), **no payment has ever completed**, so nobody has
+bought anything at all. The copy asserts aggregate national purchasing evidence
+that cannot exist.
+
+The neighbouring rails get this right: "Chosen by our showroom team" is an
+honest description of a merchant-set flag. The Bestsellers line should make the
+same kind of claim until real sales data exists to back it.
+
+*Fix (mine, no owner input needed):* change the copy to describe merchant
+curation. Later, when orders exist, compute the flag from them and the original
+line becomes true and can return.
+
+**H-2 · P1 — live strike-through prices are invented seed values.**
+
+`scripts/seed-catalogue.ts` sets `compareAtNaira` on six products —
+lines 176, 198, 290, 494, 578, 743. These are demonstration numbers. The
+homepage is rendering one of them to real visitors right now: Quartz Worktop at
+**₦148,000, was ₦172,000, −14%**, which matches seed line 176 exactly.
+
+The mechanism is sound; the *data* is fictional. A shop that has never sold
+anything cannot have reduced a price from ₦172,000. Every one of these is a
+discount claim a Nigerian consumer-protection regulator would treat as a
+representation about a genuine former price.
+
+*Fix:* clear `compare_at_kobo` on seeded products until the owner supplies real
+previous prices, and keep the column for when they do — added to
+[NEEDS-FROM-OWNER.md](NEEDS-FROM-OWNER.md). The discount UI stays built and
+correct; it simply shows nothing until the data is true.
+
+### One to watch
+
+`is_new_arrival` is also a hand-set flag, labelled "The most recent additions
+across every department". That is mild — a merchant flagging genuinely new stock
+is reasonable and self-correcting — but it would be more honest, and less work,
+to sort by `published_at`, which the schema already has.
