@@ -77,6 +77,59 @@ These write to disk specifically so a context reset cannot lose them again.
 
 ---
 
+## Measured baseline — Phase 0 gate
+
+Run 2026-09-24. These are the numbers Phase 1 onwards must not regress.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `npx tsc --noEmit` | **exit 0**, clean |
+| Lint | `npx eslint .` | **exit 0**, clean |
+| Unit tests | `npx vitest run` | **244 / 244 pass**, 7.33 s |
+| Integration tests | `npm run test:integration` | **67 / 67 pass**, 12.37 s |
+| Production build | `npx next build` | **exit 0** |
+| Bundle secret scan | `scripts/scan-bundles-for-secrets.mjs` | **PASS**, 0 problems |
+| Screenshots | `scripts/shots.mjs` | 35 PNGs, 7 routes x 5 viewports |
+
+**Bundle weight** (the figure that decides whether a mid-range Android on 4G
+can use this site):
+
+| | |
+|---|---|
+| First Load JS shared by all | **102 kB** |
+| Heaviest route (`/checkout`) | 109 kB |
+| Lightest route (`/_not-found`) | 102 kB |
+| Middleware | 34.6 kB |
+
+102 kB shared is a good starting point and is **not** where the performance
+problem lives. Every route is within 7 kB of the shared baseline, so no single
+page is carrying a heavy client dependency. The real weight will arrive with
+product photography, which is exactly the thing that does not exist yet -- so
+the image pipeline is where Phase 5 effort belongs, not JS.
+
+**Two contrast failures** measured with `scripts/contrast-check.py`: A11Y-1
+(`--uk-ink-subtle`, fails AA in both themes, 12+ call sites) and A11Y-2
+(`--uk-forest` as a foreground, 2.75:1 in dark mode, including the active
+tab-bar item). See [audit/design-a11y-content.md](audit/design-a11y-content.md).
+
+### Deferred, not skipped
+
+Three measurements the brief asks for are **not yet taken**, for one reason:
+the box is out of memory. 54 MB free of 7.9 GB at worst, no swap, load 19 on 4
+CPUs, and a kernel OOM kill at 13:09:52 took out a 2.3 GB `next-server`. Both
+Phase 0 sub-agents were killed the same way after 50 minutes having written
+nothing. The memory belongs to other projects sharing this machine, so waiting
+is the only remedy.
+
+- **Lighthouse** -- needs a running server plus headless Chrome.
+- **axe** -- same.
+- **Playwright E2E** under Slow 4G / 4x CPU throttling (brief §2.8) -- the
+  screenshot pass alone was OOM-killed twice before it completed.
+
+The production build above was run into an isolated `NEXT_DIST_DIR` and its
+113 MB output deleted afterwards, because several sessions share this checkout
+and a stray `.next` rewrite silently breaks another session's running server.
+
 ## Confirmed defects so far
 
 **P0 — the three that stop the business working**
