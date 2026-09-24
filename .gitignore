@@ -28,3 +28,5 @@ tsconfig.tsbuildinfo
 Thumbs.db
 .idea/
 .vscode/
+.next-e2e/
+.next-dev*/

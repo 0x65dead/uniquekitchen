@@ -62,10 +62,14 @@ send them through WhatsApp, which compresses them badly. I will do all the
 resizing and optimising.
 
 ### What your site does meanwhile
-I am building a designed placeholder: each product shows a tasteful panel in
-your brand colours with the product's name and category, rather than a broken
-image or an empty grey box. It will look deliberate rather than unfinished. But
-it will not sell nearly as well as a photograph.
+Your site already handles this gracefully — better than most. Instead of a
+broken-image icon or an empty grey box, each product shows a softly tinted panel
+carrying the product's initial, with the full product name read out to screen
+readers. It looks deliberate rather than unfinished, and it will not break when
+the photographs arrive.
+
+I will keep improving that placeholder. But I want to be honest with you: no
+placeholder, however well made, sells a cooking pot. Only a photograph does.
 
 ---
 
