@@ -1,0 +1,486 @@
+/*
+ * Unique Kitchen — global base layer.
+ *
+ * Reset, document defaults, and the small set of primitives used everywhere
+ * (buttons, fields, containers, visually-hidden). Component-specific styling
+ * lives in CSS Modules next to each component, so nothing here grows into a
+ * utility framework.
+ */
+
+@import './tokens.css';
+
+/* ---------------------------------------------------------------- reset -- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Anchor links and focus scrolling clear the sticky header. */
+  scroll-padding-top: calc(var(--uk-header-height) + var(--uk-space-4));
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--uk-chalk);
+  color: var(--uk-ink);
+  font-family: var(--uk-font-sans);
+  font-size: var(--uk-text-base);
+  line-height: var(--uk-leading-normal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Phones with a home indicator or notch: keep content out of the inset. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------ headings -- */
+
+h1,
+h2,
+h3 {
+  font-family: var(--uk-font-display);
+  font-weight: var(--uk-weight-regular);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink-strong);
+}
+
+h4,
+h5,
+h6 {
+  font-weight: var(--uk-weight-semibold);
+  line-height: var(--uk-leading-snug);
+}
+
+h1 {
+  font-size: var(--uk-text-4xl);
+}
+h2 {
+  font-size: var(--uk-text-3xl);
+}
+h3 {
+  font-size: var(--uk-text-2xl);
+}
+h4 {
+  font-size: var(--uk-text-xl);
+}
+
+/* --------------------------------------------------------------- focus -- */
+
+/*
+ * Focus is never removed. :focus-visible keeps the ring off mouse clicks while
+ * guaranteeing it for keyboard and switch-control users.
+ */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--uk-focus-ring);
+  border-radius: var(--uk-radius-sm);
+}
+
+::selection {
+  background: var(--uk-brass-soft);
+  color: var(--uk-ink-strong);
+}
+
+/* ---------------------------------------------------------- reduced motion -- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------- layout -- */
+
+.uk-container {
+  width: 100%;
+  max-width: var(--uk-container);
+  margin-inline: auto;
+  padding-inline: var(--uk-gutter);
+}
+
+.uk-container--narrow {
+  max-width: var(--uk-container-narrow);
+}
+
+.uk-container--wide {
+  max-width: var(--uk-container-wide);
+}
+
+.uk-section {
+  padding-block: var(--uk-section-y);
+}
+
+.uk-stack > * + * {
+  margin-top: var(--uk-space-4);
+}
+
+/* --------------------------------------------------------- typography -- */
+
+.uk-eyebrow {
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-brass-ink);
+}
+
+.uk-muted {
+  color: var(--uk-ink-muted);
+}
+
+.uk-lede {
+  font-size: var(--uk-text-lg);
+  line-height: var(--uk-leading-relaxed);
+  color: var(--uk-ink-muted);
+}
+
+/* Order numbers, references and amounts: tabular so columns align. */
+.uk-numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.uk-reference {
+  font-family: var(--uk-font-mono);
+  font-size: 0.95em;
+  letter-spacing: var(--uk-tracking-wide);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ buttons -- */
+
+.uk-button {
+  --_bg: var(--uk-forest);
+  --_fg: var(--uk-on-dark);
+  --_border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--uk-space-2);
+  /* 44px minimum target: the WCAG 2.2 AA target-size floor, and the smallest
+     comfortable tap area on a phone held one-handed. */
+  min-height: 44px;
+  padding: var(--uk-space-3) var(--uk-space-5);
+  border: 1px solid var(--_border);
+  border-radius: var(--uk-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    background var(--uk-duration-fast) var(--uk-ease-out),
+    transform var(--uk-duration-fast) var(--uk-ease-out),
+    box-shadow var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.uk-button:hover:not(:disabled) {
+  background: var(--uk-forest-600);
+}
+
+.uk-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.uk-button:disabled,
+.uk-button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.uk-button--secondary {
+  --_bg: transparent;
+  --_fg: var(--uk-ink);
+  --_border: var(--uk-line-strong);
+}
+
+.uk-button--secondary:hover:not(:disabled) {
+  background: var(--uk-surface-sunken);
+}
+
+.uk-button--brass {
+  --_bg: var(--uk-brass);
+  --_fg: var(--uk-forest-800);
+}
+
+.uk-button--brass:hover:not(:disabled) {
+  background: var(--uk-brass-ink);
+  color: var(--uk-chalk);
+}
+
+.uk-button--ghost {
+  --_bg: transparent;
+  --_fg: var(--uk-ink-muted);
+  --_border: transparent;
+  min-height: 40px;
+  padding-inline: var(--uk-space-3);
+}
+
+.uk-button--ghost:hover:not(:disabled) {
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
+}
+
+.uk-button--danger {
+  --_bg: transparent;
+  --_fg: var(--uk-danger);
+  --_border: var(--uk-danger);
+}
+
+.uk-button--danger:hover:not(:disabled) {
+  background: var(--uk-danger-soft);
+}
+
+.uk-button--block {
+  width: 100%;
+}
+
+.uk-button--lg {
+  min-height: 52px;
+  font-size: var(--uk-text-base);
+  padding-inline: var(--uk-space-8);
+}
+
+/* ------------------------------------------------------------- fields -- */
+
+.uk-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uk-space-2);
+}
+
+.uk-label {
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-medium);
+  color: var(--uk-ink);
+}
+
+.uk-input,
+.uk-select,
+.uk-textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: var(--uk-space-3);
+  border: 1px solid var(--uk-line-strong);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  /* 16px on mobile stops iOS Safari zooming the viewport on focus. */
+  font-size: max(16px, var(--uk-text-base));
+  transition:
+    border-color var(--uk-duration-fast) var(--uk-ease-out),
+    box-shadow var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.uk-textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.uk-input::placeholder,
+.uk-textarea::placeholder {
+  color: var(--uk-ink-subtle);
+}
+
+.uk-input:focus-visible,
+.uk-select:focus-visible,
+.uk-textarea:focus-visible {
+  border-color: var(--uk-forest);
+  box-shadow: var(--uk-focus-ring);
+}
+
+.uk-input[aria-invalid='true'],
+.uk-select[aria-invalid='true'],
+.uk-textarea[aria-invalid='true'] {
+  border-color: var(--uk-danger);
+}
+
+.uk-hint {
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.uk-error {
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-medium);
+  color: var(--uk-danger);
+}
+
+/* ------------------------------------------------------------- cards -- */
+
+.uk-card {
+  background: var(--uk-surface);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  padding: var(--uk-space-5);
+}
+
+.uk-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------ badges -- */
+
+.uk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uk-space-1);
+  padding: 0.2em 0.6em;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.uk-badge--success {
+  background: var(--uk-success-soft);
+  color: var(--uk-success);
+}
+.uk-badge--warning {
+  background: var(--uk-warning-soft);
+  color: var(--uk-warning);
+}
+.uk-badge--danger {
+  background: var(--uk-danger-soft);
+  color: var(--uk-danger);
+}
+.uk-badge--info {
+  background: var(--uk-info-soft);
+  color: var(--uk-info);
+}
+.uk-badge--sale {
+  background: var(--uk-clay-solid);
+  color: var(--uk-on-dark);
+}
+
+/* ---------------------------------------------------------- skeletons -- */
+
+/*
+ * Skeletons rather than spinners: on a slow Nigerian mobile connection a
+ * spinner communicates nothing, while a skeleton holds the layout so the page
+ * does not jump when content lands.
+ */
+.uk-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--uk-surface-sunken) 0%,
+    var(--uk-line) 50%,
+    var(--uk-surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: uk-shimmer 1.4s var(--uk-ease-in-out) infinite;
+  border-radius: var(--uk-radius-sm);
+}
+
+@keyframes uk-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ------------------------------------------------------- accessibility -- */
+
+.uk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.uk-skip-link {
+  position: absolute;
+  left: var(--uk-space-4);
+  top: calc(-1 * var(--uk-space-16));
+  z-index: var(--uk-z-toast);
+  padding: var(--uk-space-3) var(--uk-space-5);
+  background: var(--uk-forest);
+  color: var(--uk-on-dark);
+  border-radius: var(--uk-radius-md);
+  font-weight: var(--uk-weight-semibold);
+  transition: top var(--uk-duration-base) var(--uk-ease-out);
+}
+
+.uk-skip-link:focus {
+  top: var(--uk-space-4);
+}
+
+/* Horizontal-scroll escape hatch, used only by tables and code blocks. */
+.uk-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

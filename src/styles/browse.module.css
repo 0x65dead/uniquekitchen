@@ -1,0 +1,190 @@
+.page {
+  padding-block: var(--uk-space-8) var(--uk-space-16);
+}
+
+.header {
+  margin-bottom: var(--uk-space-6);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--uk-text-3xl);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  text-wrap: balance;
+}
+
+.lede {
+  margin: var(--uk-space-3) 0 0;
+  max-width: 54ch;
+  color: var(--uk-ink-muted);
+  line-height: var(--uk-leading-relaxed);
+}
+
+.layout {
+  display: grid;
+  gap: var(--uk-space-6);
+}
+
+.results {
+  min-width: 0;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uk-space-5) var(--uk-space-4);
+}
+
+/* ------------------------------------------------------ mobile filters -- */
+
+.filterDisclosure {
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface);
+}
+
+.filterSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  min-height: 44px;
+  padding: 0 var(--uk-space-4);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.filterSummary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron that rotates on open, drawn in CSS so it costs no request. */
+.filterSummary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-inline-start: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.filterDisclosure[open] .filterSummary::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+.filterDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--uk-clay-solid);
+}
+
+.filterDisclosureBody {
+  padding: var(--uk-space-4);
+  border-top: 1px solid var(--uk-line);
+}
+
+.rail {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .page {
+    padding-block: var(--uk-space-10) var(--uk-space-20);
+  }
+
+  .title {
+    font-size: var(--uk-text-4xl);
+  }
+
+  .layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--uk-space-8);
+    align-items: start;
+  }
+
+  .filterDisclosure {
+    display: none;
+  }
+
+  .rail {
+    display: block;
+    position: sticky;
+    /* Clears the sticky header, so the filters do not slide under it. */
+    top: calc(var(--uk-header-height) + var(--uk-space-4));
+    max-height: calc(100vh - var(--uk-header-height) - var(--uk-space-8));
+    overflow-y: auto;
+    padding-inline-end: var(--uk-space-2);
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterSummary::after {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------- category extras -- */
+
+.breadcrumbRow {
+  margin-bottom: var(--uk-space-4);
+}
+
+.children {
+  margin-bottom: var(--uk-space-6);
+}
+
+.children ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  min-height: 38px;
+  padding: 0 var(--uk-space-4);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  font-size: var(--uk-text-sm);
+  text-decoration: none;
+  transition: border-color var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.chip:hover {
+  border-color: var(--uk-forest);
+}
+
+.chipCount {
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-subtle);
+  font-variant-numeric: tabular-nums;
+}

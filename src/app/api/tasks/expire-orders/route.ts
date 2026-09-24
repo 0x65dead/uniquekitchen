@@ -1,0 +1,58 @@
+import { NextResponse } from 'next/server';
+
+import { tasksConfig } from '@/lib/config';
+import { isDatabaseConfigured } from '@/server/health';
+import { expireStalePayments } from '@/server/payments';
+
+/**
+ * The expiry sweep, over HTTP, for platform schedulers that have no shell.
+ *
+ * This endpoint cancels orders and releases reserved stock, so an unprotected
+ * copy of it is a button a stranger can press to empty a shop's order book.
+ * It is closed unless `CRON_SECRET` is set, and the comparison is
+ * length-constant: a timing oracle on a bearer token is a slow but real way to
+ * guess one.
+ *
+ * Self-hosted deployments should prefer `npm run task:expire-orders` on a
+ * system cron and leave `CRON_SECRET` unset, which makes this route a 404 in
+ * everything but name.
+ */
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+function authorised(request: Request, secret: string): boolean {
+  const header = request.headers.get('authorization') ?? '';
+  const offered = header.startsWith('Bearer ') ? header.slice(7) : header;
+  if (offered.length !== secret.length) return false;
+  let diff = 0;
+  for (let i = 0; i < secret.length; i += 1) {
+    diff |= offered.charCodeAt(i) ^ secret.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function POST(request: Request): Promise<NextResponse> {
+  const { secret } = tasksConfig();
+  if (!secret) {
+    return NextResponse.json(
+      { ok: false, error: 'Scheduled tasks are not configured on this server.' },
+      { status: 503 },
+    );
+  }
+  if (!authorised(request, secret)) {
+    // No detail. A caller who guessed wrong learns only that they guessed wrong.
+    return NextResponse.json({ ok: false }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ ok: false, error: 'No database configured.' }, { status: 503 });
+  }
+
+  const result = await expireStalePayments();
+  if (result.expired > 0 || result.rescued > 0 || result.failed > 0) {
+    console.warn(
+      `[tasks] expiry sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
+        `rescued ${result.rescued}, skipped ${result.skipped}, failed ${result.failed}`,
+    );
+  }
+  return NextResponse.json({ ok: true, ...result }, { status: 200 });
+}

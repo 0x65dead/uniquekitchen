@@ -1,0 +1,79 @@
+import { ProductImage } from './ProductImage';
+import type { ProductImage as ProductImageRecord } from '@/server/catalogue';
+
+import styles from './ProductGallery.module.css';
+
+interface ProductGalleryProps {
+  images: ProductImageRecord[];
+  productName: string;
+  /** Used when the product has no gallery rows at all. */
+  fallbackCid: string | null;
+}
+
+/**
+ * The product gallery, built with no JavaScript at all.
+ *
+ * The images are a scroll-snapping strip and the thumbnails are ordinary
+ * in-page anchors. Following an anchor scrolls its nearest scrollable
+ * ancestor, which is the strip — so the thumbnails work on first paint, keep
+ * working with scripting disabled, and the strip can still be swiped directly.
+ * A carousel with a JavaScript index would do the same job, later and worse.
+ */
+export function ProductGallery({ images, productName, fallbackCid }: ProductGalleryProps) {
+  const slides = images.length
+    ? images
+    : [
+        {
+          mediaId: 'primary',
+          cid: fallbackCid,
+          altText: null,
+          position: 0,
+          width: null,
+          height: null,
+        },
+      ];
+
+  return (
+    <div className={styles.gallery}>
+      <div className={styles.strip} tabIndex={0} role="group" aria-label={`${productName} images`}>
+        {slides.map((image, index) => (
+          <figure
+            key={image.mediaId}
+            id={`product-image-${index + 1}`}
+            className={styles.slide}
+            aria-label={`Image ${index + 1} of ${slides.length}`}
+          >
+            <ProductImage
+              cid={image.cid}
+              alt={image.altText ?? `${productName} — view ${index + 1}`}
+              seed={productName}
+              ratio="square"
+              sizes="(min-width: 64rem) 34rem, (min-width: 48rem) 50vw, 100vw"
+              priority={index === 0}
+            />
+          </figure>
+        ))}
+      </div>
+
+      {slides.length > 1 ? (
+        <nav className={styles.thumbs} aria-label="Choose an image">
+          <ul>
+            {slides.map((image, index) => (
+              <li key={image.mediaId}>
+                <a className={styles.thumb} href={`#product-image-${index + 1}`}>
+                  <ProductImage
+                    cid={image.cid}
+                    alt={`View image ${index + 1}`}
+                    seed={productName}
+                    ratio="square"
+                    sizes="72px"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+    </div>
+  );
+}

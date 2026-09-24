@@ -1,0 +1,15 @@
+dLocal API — Search payment methods
+===================================
+
+Source : https://docs.dlocal.com/docs/payment-methods
+Via    : Wayback Machine snapshot 20260515021017
+Note   : docs.dlocal.com returns HTTP 403 to automated clients; this text was
+         recovered from the Internet Archive and is quoted verbatim.
+
+----------------------------------------------------------------------
+
+=== EXTRACTED FROM JSON body ===
+<style>/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+@layer utilities;
+</style><blockquote class="callout callout_okay" theme="â"><span class="callout-icon">â</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="country-codes"></div><div class="heading-text">Country codes</div><a aria-label="Skip link to Country codes" class="heading-anchor-icon fa fa-regular fa-anchor" href="#country-codes"></a></h3><p>You can find all the country codes available in the <a href="ref:country-reference">Country Reference section</a>.</p></blockquote>

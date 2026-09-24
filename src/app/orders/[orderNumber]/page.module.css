@@ -1,0 +1,326 @@
+/*
+ * Order page.
+ *
+ * Two columns on a wide screen: what is happening on the left, what it cost
+ * and where it is going on the right. On a phone the same order top to bottom,
+ * which puts the payment panel first — the one thing an unpaid order needs.
+ */
+
+.header {
+  margin-block-end: var(--uk-space-6);
+}
+
+.title {
+  margin: var(--uk-space-1) 0 0;
+  font-size: var(--uk-text-3xl);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-tight);
+}
+
+.placed {
+  margin: var(--uk-space-2) 0 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+}
+
+.keep {
+  margin: var(--uk-space-3) 0 0;
+  max-inline-size: 46ch;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+}
+
+.layout {
+  display: grid;
+  gap: var(--uk-space-5);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+}
+
+.main,
+.side {
+  display: grid;
+  gap: var(--uk-space-5);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.panel {
+  padding: var(--uk-space-5);
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uk-space-2);
+  margin-block-end: var(--uk-space-3);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.subTitle {
+  margin: var(--uk-space-4) 0 var(--uk-space-1);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-muted);
+}
+
+.detail {
+  margin: 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-relaxed);
+}
+
+/* ------------------------------------------------------------- payment -- */
+
+.deadline {
+  margin: var(--uk-space-3) 0 0;
+  padding: var(--uk-space-3);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-warning-soft);
+  color: var(--uk-warning);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-medium);
+}
+
+.actions {
+  display: grid;
+  gap: var(--uk-space-2);
+  margin-block-start: var(--uk-space-4);
+}
+
+.unconfigured {
+  margin: var(--uk-space-4) 0 0;
+  padding: var(--uk-space-4);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-relaxed);
+}
+
+/* ------------------------------------------------------------ progress -- */
+
+.ladder {
+  display: grid;
+  gap: 0;
+  margin: var(--uk-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--uk-space-3);
+  padding-block: var(--uk-space-2);
+  color: var(--uk-ink-subtle);
+  font-size: var(--uk-text-sm);
+}
+
+/* The connecting rail, drawn from each dot up to the one before it. */
+.step + .step::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 50%;
+  inset-inline-start: calc(0.75rem - 1px);
+  block-size: 100%;
+  inline-size: 2px;
+  background: var(--uk-line);
+}
+
+.step[data-done]::before,
+.step[data-current]::before {
+  background: var(--uk-success);
+}
+
+.stepDot {
+  position: relative;
+  z-index: 1;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  justify-self: center;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  box-shadow: inset 0 0 0 2px var(--uk-line);
+}
+
+.step[data-done] .stepDot {
+  background: var(--uk-success);
+  box-shadow: inset 0 0 0 2px var(--uk-success);
+}
+
+.step[data-current] .stepDot {
+  background: var(--uk-success);
+  box-shadow:
+    inset 0 0 0 2px var(--uk-success),
+    0 0 0 4px var(--uk-success-soft);
+}
+
+.step[data-done],
+.step[data-current] {
+  color: var(--uk-ink);
+}
+
+.step[data-current] .stepLabel {
+  font-weight: var(--uk-weight-semibold);
+}
+
+.tracking,
+.eta {
+  margin: var(--uk-space-3) 0 0;
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+}
+
+/* --------------------------------------------------------------- items -- */
+
+.items {
+  display: grid;
+  gap: var(--uk-space-3);
+  margin: var(--uk-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--uk-space-3);
+  padding-block-end: var(--uk-space-3);
+  border-block-end: 1px solid var(--uk-line);
+}
+
+.item:last-child {
+  padding-block-end: 0;
+  border-block-end: none;
+}
+
+.thumb {
+  inline-size: 4rem;
+  border-radius: var(--uk-radius-sm);
+  overflow: hidden;
+}
+
+.itemBody {
+  min-inline-size: 0;
+}
+
+.itemName {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-medium);
+  line-height: var(--uk-leading-snug);
+}
+
+.itemMeta {
+  margin: var(--uk-space-1) 0 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-xs);
+}
+
+.itemTotal {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- totals -- */
+
+.totals {
+  display: grid;
+  gap: var(--uk-space-2);
+  margin: var(--uk-space-4) 0 0;
+}
+
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+  font-size: var(--uk-text-sm);
+}
+
+.totalRow dt {
+  color: var(--uk-ink-muted);
+}
+
+.totalRow dd {
+  margin: 0;
+  font-weight: var(--uk-weight-medium);
+}
+
+.totalRow[data-tone='save'] dd {
+  color: var(--uk-success);
+}
+
+.totalRow[data-tone='total'] {
+  margin-block-start: var(--uk-space-2);
+  padding-block-start: var(--uk-space-3);
+  border-block-start: 1px solid var(--uk-line);
+  font-size: var(--uk-text-base);
+}
+
+.totalRow[data-tone='total'] dt {
+  color: var(--uk-ink);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.totalRow[data-tone='total'] dd {
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-semibold);
+}
+
+/* ------------------------------------------------------------ delivery -- */
+
+.address {
+  display: grid;
+  gap: 0.15rem;
+  margin: var(--uk-space-3) 0 var(--uk-space-2);
+  font-size: var(--uk-text-sm);
+  font-style: normal;
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-muted);
+}
+
+.addressName {
+  color: var(--uk-ink);
+  font-weight: var(--uk-weight-medium);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+  /* A customer's note arrives with whatever line breaks they typed. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- help -- */
+
+.contact {
+  display: grid;
+  gap: 0.15rem;
+  margin: var(--uk-space-3) 0 var(--uk-space-4);
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+  overflow-wrap: anywhere;
+}

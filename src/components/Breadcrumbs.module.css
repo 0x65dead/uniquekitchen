@@ -1,0 +1,46 @@
+.breadcrumbs {
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+  /* Long trails scroll rather than wrapping to three lines on a phone. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.breadcrumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+}
+
+.breadcrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--uk-ink);
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current='page'] {
+  color: var(--uk-ink);
+  font-weight: var(--uk-weight-medium);
+}
+
+.sep {
+  color: var(--uk-ink-subtle);
+}

@@ -1,0 +1,84 @@
+import type { Metadata, Viewport } from 'next';
+
+import { MobileTapBar } from '@/components/MobileTapBar';
+import { SetupNotice } from '@/components/SetupNotice';
+import { SiteFooter } from '@/components/SiteFooter';
+import { SiteHeader } from '@/components/SiteHeader';
+import { brandConfig, publicConfig } from '@/lib/config';
+
+import '@/styles/globals.css';
+import styles from './layout.module.css';
+
+/**
+ * Absolute base for canonical links and Open Graph images.
+ *
+ * Returns undefined rather than throwing when the origin is unset or malformed:
+ * a missing `NEXT_PUBLIC_APP_URL` should cost relative metadata, not the whole
+ * render. The setup notice is what tells the operator to fix it.
+ */
+function metadataBase(): URL | undefined {
+  if (!publicConfig.appUrl) return undefined;
+  try {
+    return new URL(publicConfig.appUrl);
+  } catch {
+    return undefined;
+  }
+}
+
+const brand = brandConfig();
+
+export const metadata: Metadata = {
+  metadataBase: metadataBase(),
+  title: {
+    default: `${brand.name} — ${brand.tagline}`,
+    template: `%s · ${brand.name}`,
+  },
+  description:
+    'Fitted kitchens and cabinetry, beds, room décor, fabrics and home electronics for Nigerian homes. Prices in naira, delivery quoted by state.',
+  applicationName: brand.name,
+  formatDetection: { telephone: false },
+  openGraph: {
+    type: 'website',
+    siteName: brand.name,
+    locale: 'en_NG',
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#faf7f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#171310' },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    /*
+     * en-NG, not en: it sets the right voice for screen readers, the right
+     * hyphenation, and tells the browser these prices are Nigerian.
+     *
+     * There is no theme-toggle script. Dark mode is driven entirely by
+     * `prefers-color-scheme` in tokens.css, which needs no JavaScript, cannot
+     * flash the wrong palette before hydration, and keeps every page free of
+     * the inline script that would otherwise have to be nonced on each request.
+     */
+    <html lang="en-NG">
+      <body>
+        <a className="uk-skip-link" href="#main">
+          Skip to content
+        </a>
+        <SetupNotice />
+        <SiteHeader />
+        <main id="main" className={styles.main}>
+          {children}
+        </main>
+        <SiteFooter />
+        <MobileTapBar />
+      </body>
+    </html>
+  );
+}

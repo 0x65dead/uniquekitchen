@@ -1,0 +1,51 @@
+dLocal — Receive notifications (IPN)
+====================================
+
+Source : https://docs.dlocal.com/docs/receive-notifications
+Via    : Wayback Machine snapshot 20260609210839
+Note   : docs.dlocal.com returns HTTP 403 to automated clients; this text was
+         recovered from the Internet Archive and is quoted verbatim.
+
+----------------------------------------------------------------------
+
+=== EXTRACTED FROM JSON body ===
+<style>/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+@layer utilities;
+</style><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="notifications"></div><div class="heading-text">Notifications</div><a aria-label="Skip link to Notifications" class="heading-anchor-icon fa fa-regular fa-anchor" href="#notifications"></a></h1>
+<p><strong>Notifications will be sent to the notification URL specified by the merchant for every change in payment status.</strong></p>
+<p>This URL is taken from the <code class="rdmd-code lang- theme-undefined" data-lang="">notification_url</code> field of the payment, if it differs from the one specified in the merchant panel. The body of the request will always be the payment object.</p>
+<p>If you need to specify a port in the notification URL, it must be the standard HTTPS port <code class="rdmd-code lang- theme-undefined" data-lang="">443</code> and the connection must use TLS 1.2.</p>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="notification-retry-attempts"></div><div class="heading-text">Notification retry attempts</div><a aria-label="Skip link to Notification retry attempts" class="heading-anchor-icon fa fa-regular fa-anchor" href="#notification-retry-attempts"></a></h2>
+<p>dLocal will retry notifications according to the following schedule until a <code class="rdmd-code lang- theme-undefined" data-lang="">2xx</code> status code is received:</p>
+<ul>
+<li>First, it will be <strong>hourly retries</strong>: Every 1 hour for 6 hours (up to 6 attempts).</li>
+<li>Then, <strong>bi-daily retries</strong>: Every 12 hours for 4 days.</li>
+</ul>
+<blockquote class="callout callout_warn" theme="ð§"><span class="callout-icon">ð§</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="maximum-attempts-12"></div><div class="heading-text">Maximum attempts: 12</div><a aria-label="Skip link to Maximum attempts: 12" class="heading-anchor-icon fa fa-regular fa-anchor" href="#maximum-attempts-12"></a></h3></blockquote>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="example-notification-post"></div><div class="heading-text">Example Notification POST</div><a aria-label="Skip link to Example Notification POST" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-notification-post"></a></h2>
+<p>POST: <em>{payment.notification_url}</em></p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">JSON</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{
+    &quot;id&quot;: &quot;D-4-be8eda8c-5fe7-49dd-8058-4ddaac00611b&quot;,
+    &quot;amount&quot;: 72.00,
+    &quot;status&quot;: &quot;PAID&quot;,
+    &quot;status_detail&quot;: &quot;The payment was paid.&quot;,
+    &quot;status_code&quot;: &quot;200&quot;,
+    &quot;currency&quot;: &quot;USD&quot;,
+    &quot;country&quot;: &quot;AR&quot;,
+    &quot;payment_method_id&quot;: &quot;RP&quot;,
+    &quot;payment_method_type&quot;: &quot;TICKET&quot;,
+    &quot;payment_method_flow&quot;: &quot;REDIRECT&quot;,
+    &quot;payer&quot;: {
+        &quot;name&quot;: &quot;Nino Deicas&quot;,
+        &quot;user_reference&quot;: &quot;US-jmh3gb4kj5h34&quot;,
+        &quot;email&quot;: &quot;buyer@gmail.com&quot;,
+    },
+    &quot;order_id&quot;: &quot;4m1OdghPUQtg&quot;,
+    &quot;notification_url&quot;: &quot;http://www.merchant.com/notifications&quot;,
+    &quot;created_date&quot;: &quot;2019-06-26T15:17:31.000+0000&quot;
+}</code></pre></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="signature-of-notifications"></div><div class="heading-text">Signature of notifications</div><a aria-label="Skip link to Signature of notifications" class="heading-anchor-icon fa fa-regular fa-anchor" href="#signature-of-notifications"></a></h1>
+<p>An HMAC signature is calculated using a request&#x27;s key-value pairs and a secret key, which is known only to you and dLocal. By verifying this signature, you&#x27;ll confirm that the notification was not modified during transmission.<br/>
+dLocal will be signing each POST notification using the same method described on the <a href="/reference-link/payins-security" target="" title="">Security section</a> (HMAC-SHA256 hash function).</p>
+<p>Simply take the <code class="rdmd-code lang- theme-undefined" data-lang="">Authorization</code> HTTP header from the notification, and compare it with the one generated by you using your <code class="rdmd-code lang- theme-undefined" data-lang="">X-Login</code> and <code class="rdmd-code lang- theme-undefined" data-lang="">secretKey</code>, and the <code class="rdmd-code lang- theme-undefined" data-lang="">X-Date</code> and Request body of the notification received. If the signature generated by you matched the one received on the Authorization HTTP header, then it is safe to assume that this is a valid message from dLocal.</p>

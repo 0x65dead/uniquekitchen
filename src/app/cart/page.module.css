@@ -1,0 +1,292 @@
+/* Focus rings come from the global `:focus-visible` rule in globals.css. */
+
+.page {
+  padding-block: var(--uk-space-8) var(--uk-space-16);
+  display: grid;
+  gap: var(--uk-space-6);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--uk-space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-3xl);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink-strong);
+}
+
+.count {
+  margin: 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+}
+
+/* ------------------------------------------------------------- removed -- */
+
+.removed {
+  padding: var(--uk-space-4);
+  border: 1px solid var(--uk-warning);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-warning-soft);
+  color: var(--uk-ink-strong);
+}
+
+.removedTitle {
+  margin: 0 0 var(--uk-space-2);
+  font-weight: var(--uk-weight-semibold);
+  font-size: var(--uk-text-sm);
+}
+
+.removedList {
+  margin: 0;
+  padding-inline-start: var(--uk-space-5);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-muted);
+}
+
+/* -------------------------------------------------------------- layout -- */
+
+.layout {
+  display: grid;
+  gap: var(--uk-space-6);
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
+    gap: var(--uk-space-8);
+  }
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+/* ---------------------------------------------------------------- line -- */
+
+.line {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--uk-space-4);
+  padding: var(--uk-space-4);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface);
+}
+
+@media (min-width: 40rem) {
+  .line {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+}
+
+/* An out-of-stock line stays visible and legible — it has to be read before it
+   can be removed — but it stops competing with the lines that can be bought. */
+.line[data-available='no'] {
+  border-color: var(--uk-line-strong);
+  background: var(--uk-surface-sunken);
+}
+
+.thumb {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--uk-radius-md);
+}
+
+.body {
+  display: grid;
+  gap: var(--uk-space-2);
+  align-content: start;
+  /* Without this a long product name stretches the grid track instead of
+     wrapping, and the line total falls off a 320px screen. */
+  min-inline-size: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--uk-text-base);
+  font-weight: var(--uk-weight-semibold);
+  line-height: var(--uk-leading-snug);
+  overflow-wrap: break-word;
+}
+
+.name a {
+  color: var(--uk-ink-strong);
+  text-decoration: none;
+}
+
+.name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uk-space-2);
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.variant {
+  padding: 2px var(--uk-space-2);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
+}
+
+.line[data-available='no'] .variant {
+  background: var(--uk-surface);
+}
+
+.notice {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+}
+
+.notice[data-tone='warn'] {
+  color: var(--uk-clay-solid);
+}
+
+.notice[data-tone='gone'] {
+  color: var(--uk-ink-muted);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+  margin-block-start: var(--uk-space-1);
+}
+
+.lineTotal {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+}
+
+/* ------------------------------------------------------------- summary -- */
+
+.summary {
+  display: block;
+}
+
+@media (min-width: 64rem) {
+  /* Sticky only where there is room beside the list. On a phone the summary is
+     simply the last thing on the page, which is where it belongs. */
+  .summaryCard {
+    position: sticky;
+    top: calc(var(--uk-header-height) + var(--uk-space-4));
+  }
+}
+
+.summaryCard {
+  display: grid;
+  gap: var(--uk-space-4);
+  padding: var(--uk-space-5);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface-raised);
+  box-shadow: var(--uk-shadow-xs);
+}
+
+.summaryTitle {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-ink-muted);
+}
+
+.totals {
+  margin: 0;
+  display: grid;
+  gap: var(--uk-space-3);
+}
+
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+}
+
+.totalRow dt {
+  color: var(--uk-ink);
+}
+
+.totalRow dd {
+  margin: 0;
+  font-size: var(--uk-text-xl);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+}
+
+.totalRow[data-tone='muted'] dt,
+.totalRow[data-tone='muted'] dd {
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-regular);
+  color: var(--uk-ink-muted);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-muted);
+}
+
+.blocked {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-clay-solid);
+}
+
+.continue {
+  justify-self: center;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.continue:hover {
+  color: var(--uk-ink-strong);
+}
+
+.removedLede {
+  margin: 0 0 var(--uk-space-2);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-muted);
+}
+
+.removedItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--uk-space-2) var(--uk-space-3);
+}

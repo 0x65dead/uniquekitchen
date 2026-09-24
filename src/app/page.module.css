@@ -1,0 +1,189 @@
+/* ------------------------------------------------------------------ hero -- */
+
+/*
+ * The hero is typographic rather than photographic. A shop on its first day has
+ * no photography, and a hero that depends on a hero image looks broken until
+ * someone uploads one — so the headline, the rule and the palette carry it, and
+ * product photography does its work further down the page where it is real.
+ */
+.hero {
+  background: var(--uk-forest);
+  color: var(--uk-on-dark);
+}
+
+.heroInner {
+  padding-block: var(--uk-space-12) var(--uk-space-10);
+  max-width: 62rem;
+}
+
+.heroEyebrow {
+  margin: 0 0 var(--uk-space-4);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-on-dark-accent);
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+}
+
+.heroEyebrow::after {
+  content: '';
+  height: 1px;
+  flex: 0 1 5rem;
+  background: var(--uk-brass);
+  opacity: 0.55;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: var(--uk-text-4xl);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-on-dark);
+  text-wrap: balance;
+}
+
+.heroTitle span {
+  display: block;
+  color: var(--uk-on-dark-accent);
+}
+
+.heroLede {
+  margin: var(--uk-space-5) 0 0;
+  max-width: 46ch;
+  font-size: var(--uk-text-lg);
+  line-height: var(--uk-leading-relaxed);
+  opacity: 0.84;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-3);
+  margin-top: var(--uk-space-8);
+}
+
+/* A ghost button on the dark panel needs its own border and focus ring. */
+.heroGhost {
+  background: transparent;
+  color: var(--uk-on-dark);
+  border: 1px solid rgb(250 247 242 / 0.4);
+}
+
+.heroGhost:hover {
+  background: rgb(250 247 242 / 0.1);
+  border-color: var(--uk-on-dark);
+}
+
+.heroGhost:focus-visible {
+  box-shadow: var(--uk-focus-ring-inverse);
+}
+
+.assurances {
+  display: grid;
+  gap: 1px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: rgb(250 247 242 / 0.14);
+  border-top: 1px solid rgb(250 247 242 / 0.14);
+}
+
+.assurances li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--uk-space-5) var(--uk-gutter);
+  background: var(--uk-forest);
+}
+
+.assurances strong {
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-on-dark-accent);
+}
+
+.assurances span {
+  font-size: var(--uk-text-xs);
+  line-height: var(--uk-leading-relaxed);
+  opacity: 0.76;
+}
+
+/* ----------------------------------------------------------- departments -- */
+
+.sectionHead {
+  margin-bottom: var(--uk-space-6);
+}
+
+.sectionHead h2 {
+  margin: 0;
+  font-size: var(--uk-text-2xl);
+  letter-spacing: var(--uk-tracking-tight);
+}
+
+.sectionHead p {
+  margin: var(--uk-space-1) 0 0;
+  font-size: var(--uk-text-sm);
+}
+
+.departmentGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--uk-space-3);
+}
+
+/* ------------------------------------------------------------------ band -- */
+
+.band {
+  background: var(--uk-surface-sunken);
+  border-block: 1px solid var(--uk-line);
+  margin-top: var(--uk-space-8);
+}
+
+.bandInner {
+  padding-block: var(--uk-space-16);
+  text-align: center;
+}
+
+.bandInner h2 {
+  margin: var(--uk-space-2) 0 var(--uk-space-4);
+  font-size: var(--uk-text-3xl);
+  letter-spacing: var(--uk-tracking-tight);
+  text-wrap: balance;
+}
+
+.bandInner p {
+  margin: 0 auto var(--uk-space-8);
+  max-width: 54ch;
+  color: var(--uk-ink-muted);
+  line-height: var(--uk-leading-relaxed);
+}
+
+/* ----------------------------------------------------------- breakpoints -- */
+
+@media (min-width: 40rem) {
+  .assurances {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .departmentGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--uk-space-4);
+  }
+}
+
+@media (min-width: 64rem) {
+  .heroInner {
+    padding-block: var(--uk-space-20) var(--uk-space-16);
+  }
+
+  .assurances {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .departmentGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

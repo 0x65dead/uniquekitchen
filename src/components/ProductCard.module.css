@@ -1,0 +1,131 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--uk-space-3);
+  background: var(--uk-surface);
+  border-radius: var(--uk-radius-md);
+  transition: transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+}
+
+.media {
+  position: relative;
+}
+
+.flags {
+  position: absolute;
+  inset-block-start: var(--uk-space-2);
+  inset-inline-start: var(--uk-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-1);
+}
+
+.flags span {
+  font-size: 0.66rem;
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-wide);
+  text-transform: uppercase;
+  padding: 3px var(--uk-space-2);
+  border-radius: var(--uk-radius-sm);
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  box-shadow: var(--uk-shadow-xs);
+}
+
+.flags span[data-tone='new'] {
+  background: var(--uk-forest);
+  color: var(--uk-on-dark);
+}
+
+.flags span[data-tone='best'] {
+  background: var(--uk-brass);
+  color: var(--uk-on-brass);
+}
+
+.flags span[data-tone='out'] {
+  background: var(--uk-ink-strong);
+  color: var(--uk-chalk);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uk-space-1);
+}
+
+.category {
+  margin: 0;
+  font-size: var(--uk-text-xs);
+  letter-spacing: var(--uk-tracking-wide);
+  text-transform: uppercase;
+  color: var(--uk-ink-subtle);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--uk-font-sans);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-medium);
+  line-height: var(--uk-leading-snug);
+}
+
+.link {
+  color: var(--uk-ink);
+  text-decoration: none;
+}
+
+/* Stretches the anchor's hit area over the whole card without nesting links. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--uk-radius-md);
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card:focus-within {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  box-shadow: var(--uk-focus-ring);
+}
+
+.quote {
+  margin: var(--uk-space-1) 0 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-medium);
+  color: var(--uk-brass-ink);
+}
+
+.rating {
+  margin: var(--uk-space-1) 0 0;
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating span[aria-hidden] {
+  color: var(--uk-brass);
+}
+
+.ratingCount {
+  color: var(--uk-ink-subtle);
+}

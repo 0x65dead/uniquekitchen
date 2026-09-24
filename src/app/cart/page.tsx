@@ -1,0 +1,227 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+import { EmptyState } from '@/components/EmptyState';
+import { Price } from '@/components/Price';
+import { ProductImage } from '@/components/ProductImage';
+import { formatNaira } from '@/lib/money';
+import { EMPTY_CART, getCart, type CartLine } from '@/server/cart';
+import { readCatalogue } from '@/server/health';
+import { cartOwner } from '@/server/session';
+
+import { CartLineControls, RemoveItemButton } from './CartLineControls';
+import styles from './page.module.css';
+
+export const metadata: Metadata = {
+  title: 'Your cart',
+  // A cart is one shopper's private working state. Indexing it would be both
+  // useless to searchers and a way for a stale snapshot to surface publicly.
+  robots: { index: false, follow: false },
+};
+
+/** Prices, stock and the cart itself change under the customer. Never cached. */
+export const dynamic = 'force-dynamic';
+
+export default async function CartPage() {
+  const owner = await cartOwner();
+  const cart = await readCatalogue(EMPTY_CART, () => getCart(owner));
+
+  if (cart.lines.length === 0) {
+    return (
+      <div className={`uk-container ${styles.page}`}>
+        <h1 className={styles.title}>Your cart</h1>
+        {cart.unavailable.length ? <UnavailableNotice entries={cart.unavailable} /> : null}
+        <EmptyState
+          title="Your cart is empty"
+          description="Browse kitchens, bedroom, décor, fashion and electronics — every price in naira, delivered across Nigeria."
+          actionHref="/shop"
+          actionLabel="Start shopping"
+        />
+      </div>
+    );
+  }
+
+  // Two different reasons checkout cannot proceed, and they need different
+  // wording: stock that ran out while the cart sat, and an item that has since
+  // become made-to-order. Both are resolved by the customer, so both say how.
+  //
+  // Note this is *not* `cart.unavailable`. These lines are still priceable and
+  // still shown; they simply cannot be fulfilled at the quantity asked for, so
+  // they block checkout. `cart.unavailable` is the harder case — no price at
+  // all — and those lines are not in `cart.lines`, block nothing, and are
+  // skipped by order creation exactly as the notice above promises.
+  const soldOut = cart.lines.filter((line) => !line.available);
+  const quoteOnly = cart.lines.filter((line) => line.requiresQuote);
+  const canCheckout = soldOut.length === 0 && quoteOnly.length === 0;
+
+  return (
+    <div className={`uk-container ${styles.page}`}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Your cart</h1>
+        <p className={styles.count}>
+          {cart.itemCount} {cart.itemCount === 1 ? 'item' : 'items'}
+        </p>
+      </header>
+
+      {cart.unavailable.length ? <UnavailableNotice entries={cart.unavailable} /> : null}
+
+      <div className={styles.layout}>
+        <section aria-label="Items in your cart">
+          <ul className={styles.lines}>
+            {cart.lines.map((line) => (
+              <li key={line.itemId}>
+                <CartLineRow line={line} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <aside className={styles.summary} aria-label="Order summary">
+          <div className={styles.summaryCard}>
+            <h2 className={styles.summaryTitle}>Summary</h2>
+
+            <dl className={styles.totals}>
+              <div className={styles.totalRow}>
+                <dt>Subtotal</dt>
+                <dd className="uk-numeric">{formatNaira(cart.subtotalKobo)}</dd>
+              </div>
+              <div className={styles.totalRow} data-tone="muted">
+                <dt>Delivery</dt>
+                <dd>Calculated at checkout</dd>
+              </div>
+            </dl>
+
+            {/* No "total" here. Delivery depends on the state the order is going
+                to, which is chosen at checkout, and a total that quietly omits
+                it is a number the customer would be right to feel misled by. */}
+            <p className={styles.note}>
+              Delivery is priced once you choose your area. Nothing is charged until you confirm.
+            </p>
+
+            {canCheckout ? (
+              <Link className="uk-button uk-button--block uk-button--lg" href="/checkout">
+                Checkout
+              </Link>
+            ) : (
+              <>
+                <button className="uk-button uk-button--block uk-button--lg" type="button" disabled>
+                  Checkout
+                </button>
+                <p className={styles.blocked} role="status">
+                  {soldOut.length
+                    ? `Remove the ${soldOut.length === 1 ? 'item that is' : 'items that are'} out of stock to continue.`
+                    : 'Made-to-order items are quoted separately. Remove them here and request a design, and we will come back with a price.'}
+                </p>
+              </>
+            )}
+
+            <Link className={styles.continue} href="/shop">
+              Continue shopping
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Lines the catalogue can no longer price — unpublished or deleted since they
+ * were added.
+ *
+ * The wording matters. These rows are still in the cart; they are excluded
+ * from the count, the subtotal and the order, but nothing has been deleted,
+ * because a product unpublished for ten minutes must not wipe every open cart.
+ * Saying "removed" would therefore be false, and it would be false again on
+ * every page load. So the notice says what is true — this cannot be bought
+ * right now — and offers the one action that resolves it.
+ */
+function UnavailableNotice({
+  entries,
+}: {
+  entries: { itemId: string; productName: string; reason: string }[];
+}) {
+  return (
+    <div className={styles.removed} role="status">
+      <p className={styles.removedTitle}>
+        {entries.length === 1
+          ? 'One item is unavailable'
+          : `${entries.length} items are unavailable`}
+      </p>
+      <p className={styles.removedLede}>
+        {entries.length === 1 ? 'It is' : 'They are'} not included in your subtotal and{' '}
+        {entries.length === 1 ? 'will' : 'they will'} not be ordered.
+      </p>
+      <ul className={styles.removedList}>
+        {entries.map((entry) => (
+          <li key={entry.itemId} className={styles.removedItem}>
+            <span>
+              {entry.productName} — {entry.reason.toLowerCase()}
+            </span>
+            <RemoveItemButton
+              itemId={entry.itemId}
+              label={`Remove ${entry.productName} from your cart`}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function CartLineRow({ line }: { line: CartLine }) {
+  return (
+    <article className={styles.line} data-available={line.available ? 'yes' : 'no'}>
+      <Link className={styles.thumb} href={`/p/${line.productSlug}`} tabIndex={-1} aria-hidden="true">
+        <ProductImage
+          cid={line.imageCid}
+          alt=""
+          seed={line.productName}
+          sizes="(min-width: 40rem) 7rem, 5.5rem"
+        />
+      </Link>
+
+      <div className={styles.body}>
+        <h3 className={styles.name}>
+          <Link href={`/p/${line.productSlug}`}>{line.productName}</Link>
+        </h3>
+
+        <p className={styles.meta}>
+          {line.variantName ? <span className={styles.variant}>{line.variantName}</span> : null}
+          <span className="uk-reference">{line.sku}</span>
+        </p>
+
+        <Price kobo={line.unitPriceKobo} compareAtKobo={line.compareAtKobo} size="sm" />
+
+        {line.notice ? (
+          <p className={styles.notice} data-tone={line.available ? 'warn' : 'gone'}>
+            {line.notice}
+          </p>
+        ) : null}
+
+        {line.requiresQuote ? (
+          <p className={styles.notice} data-tone="warn">
+            Made to order — priced after measuring
+          </p>
+        ) : null}
+
+        <div className={styles.footer}>
+          <CartLineControls
+            itemId={line.itemId}
+            productName={line.productName}
+            quantity={line.quantity}
+            maxQuantity={line.maxQuantity}
+            available={line.available}
+          />
+
+          {line.available ? (
+            <p className={`${styles.lineTotal} uk-numeric`}>
+              <span className="uk-visually-hidden">Line total </span>
+              {formatNaira(line.lineTotalKobo)}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}

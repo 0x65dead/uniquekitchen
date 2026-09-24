@@ -1,0 +1,97 @@
+/* Focus rings come from the global `:focus-visible` rule in globals.css. */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uk-space-3);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--uk-line-strong);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 44px is the smallest reliable touch target; the cart is where a mis-tap
+     costs the most, because the neighbouring control deletes the line. */
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: var(--uk-radius-pill);
+  background: transparent;
+  color: var(--uk-ink-strong);
+  font-size: var(--uk-text-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.step:hover:not(:disabled) {
+  background: var(--uk-surface-sunken);
+}
+
+.step:disabled {
+  color: var(--uk-ink-subtle);
+  cursor: not-allowed;
+}
+
+.count {
+  min-inline-size: 2.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+}
+
+.remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--uk-ink-muted);
+  font: inherit;
+  font-size: var(--uk-text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  /* Matches the stepper's height so the two sit on one baseline when they wrap
+     onto the same row. */
+  min-block-size: 44px;
+}
+
+.remove:hover:not(:disabled) {
+  color: var(--uk-clay-solid);
+}
+
+.remove:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-danger);
+}
+
+/* The remove control as it appears in the unavailable-items notice: no stepper
+   beside it, so it carries its own spacing. */
+.inlineRemove {
+  display: flex;
+  align-items: baseline;
+  gap: var(--uk-space-2);
+}
+
+.inlineRemove .remove {
+  min-block-size: 0;
+}

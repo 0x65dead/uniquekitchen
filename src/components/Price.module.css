@@ -1,0 +1,42 @@
+.price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--uk-space-2);
+  margin: 0;
+}
+
+.current {
+  font-family: var(--uk-font-display);
+  font-weight: var(--uk-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--uk-ink-strong);
+  letter-spacing: var(--uk-tracking-tight);
+}
+
+.price[data-size='sm'] .current {
+  font-size: var(--uk-text-base);
+}
+
+.price[data-size='md'] .current {
+  font-size: var(--uk-text-lg);
+}
+
+.price[data-size='lg'] .current {
+  font-size: var(--uk-text-3xl);
+}
+
+.was {
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.off {
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-clay-ink);
+  background: var(--uk-clay-soft);
+  border-radius: var(--uk-radius-sm);
+  padding: 2px var(--uk-space-2);
+}

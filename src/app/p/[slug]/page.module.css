@@ -1,0 +1,261 @@
+/*
+ * Product detail.
+ *
+ * One column on a phone, two from 60rem: gallery left, buy box right. The buy
+ * box sticks on desktop only — on a phone the price and the Add to cart button
+ * sit above the fold already, and a sticky panel on a short viewport would eat
+ * the space the gallery needs.
+ */
+
+.page {
+  padding-block: var(--uk-space-4) var(--uk-space-16);
+}
+
+.breadcrumbRow {
+  margin-bottom: var(--uk-space-4);
+}
+
+.layout {
+  display: grid;
+  gap: var(--uk-space-8);
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--uk-space-12);
+  }
+
+  .buyBox {
+    position: sticky;
+    top: calc(var(--uk-header-height) + var(--uk-space-4));
+  }
+}
+
+.buyBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uk-space-4);
+  min-width: 0;
+}
+
+.category {
+  margin: 0;
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+}
+
+.category a {
+  color: var(--uk-ink-muted);
+  text-decoration: none;
+}
+
+.category a:hover {
+  color: var(--uk-forest);
+  text-decoration: underline;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-3xl);
+  font-weight: var(--uk-weight-semibold);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink-strong);
+  /* Long product names on a 320px phone would otherwise push the page sideways. */
+  overflow-wrap: break-word;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uk-space-2) var(--uk-space-5);
+  margin: 0;
+  font-size: var(--uk-text-sm);
+}
+
+.rating,
+.sku {
+  margin: 0;
+  color: var(--uk-ink-muted);
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uk-space-1);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink);
+}
+
+.rating span[aria-hidden] {
+  color: var(--uk-brass);
+}
+
+.ratingCount {
+  font-weight: var(--uk-weight-regular);
+  color: var(--uk-ink-muted);
+}
+
+.sku span {
+  font-family: var(--uk-font-mono);
+  font-size: var(--uk-text-xs);
+}
+
+.stock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.stock::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--uk-radius-pill);
+  background: currentcolor;
+}
+
+.stock[data-tone='in'] {
+  color: var(--uk-success);
+}
+
+.stock[data-tone='low'] {
+  color: var(--uk-clay-solid);
+}
+
+.stock[data-tone='out'] {
+  color: var(--uk-ink-muted);
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uk-space-3);
+  color: var(--uk-ink);
+  line-height: var(--uk-leading-relaxed);
+}
+
+.description p {
+  margin: 0;
+}
+
+.accordions {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--uk-line);
+}
+
+.accordion {
+  border-bottom: 1px solid var(--uk-line);
+}
+
+.accordion > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+  /* A 44px target: the summary is the only way to open the panel on a phone. */
+  padding-block: var(--uk-space-4);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+  cursor: pointer;
+  list-style: none;
+}
+
+.accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion > summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--uk-ink-muted);
+  border-bottom: 2px solid var(--uk-ink-muted);
+  transform: rotate(45deg) translate(-0.125rem, -0.125rem);
+  transition: transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.accordion[open] > summary::after {
+  transform: rotate(-135deg) translate(-0.125rem, -0.125rem);
+}
+
+.accordionBody {
+  padding-bottom: var(--uk-space-4);
+  color: var(--uk-ink);
+  line-height: var(--uk-leading-relaxed);
+}
+
+.accordionBody p {
+  margin: 0;
+}
+
+.specs {
+  display: grid;
+  gap: var(--uk-space-2);
+  margin: 0;
+}
+
+.specs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: var(--uk-space-3);
+  padding-block: var(--uk-space-1);
+}
+
+@media (max-width: 30rem) {
+  .specs > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.specs dt {
+  margin: 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+}
+
+.specs dd {
+  margin: 0;
+  color: var(--uk-ink-strong);
+  overflow-wrap: break-word;
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uk-space-3);
+  padding: var(--uk-space-5);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface-sunken);
+}
+
+.quoteTitle {
+  margin: 0;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+}
+
+.quoteBody {
+  margin: 0;
+  color: var(--uk-ink-muted);
+  line-height: var(--uk-leading-relaxed);
+}
+
+.related {
+  margin-top: var(--uk-space-16);
+}

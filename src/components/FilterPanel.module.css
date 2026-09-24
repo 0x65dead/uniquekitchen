@@ -1,0 +1,187 @@
+.panel {
+  display: grid;
+  gap: var(--uk-space-5);
+  align-content: start;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-sans);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-ink-muted);
+}
+
+.clear {
+  font-size: var(--uk-text-sm);
+  color: var(--uk-forest);
+}
+
+.group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--uk-space-2);
+}
+
+.legend {
+  padding: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink);
+}
+
+.selectLabel {
+  display: block;
+}
+
+.select,
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--uk-space-3);
+  border: 1px solid var(--uk-line-strong);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  font: inherit;
+  font-size: var(--uk-text-sm);
+}
+
+.select:focus-visible,
+.input:focus-visible {
+  outline: none;
+  box-shadow: var(--uk-focus-ring);
+}
+
+.priceRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--uk-space-2);
+}
+
+.priceField {
+  display: grid;
+  gap: 4px;
+}
+
+.fieldLabel {
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  /* 44px of vertical target without a 44px-tall row of text: the label is the
+     target, so it gets the padding rather than the 13px checkbox. */
+  min-height: 34px;
+  font-size: var(--uk-text-sm);
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--uk-forest);
+  flex: none;
+}
+
+.tags {
+  display: grid;
+  gap: 2px;
+  /* Long tag lists get their own scroll rather than pushing the Apply button
+     below the fold, where it stops looking like part of the form. */
+  max-height: 17rem;
+  overflow-y: auto;
+}
+
+.count {
+  color: var(--uk-ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- sort bar -- */
+
+.sortBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--uk-space-3);
+  margin-bottom: var(--uk-space-5);
+}
+
+.sorts ul {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--uk-space-3);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.sort:hover {
+  border-color: var(--uk-line-strong);
+  color: var(--uk-ink);
+}
+
+.sortCurrent,
+.sortCurrent:hover {
+  border-color: var(--uk-forest);
+  background: var(--uk-forest);
+  color: var(--uk-on-dark);
+}
+
+@media (max-width: 47.9375rem) {
+  /* The sort row scrolls sideways instead of wrapping to three lines and
+     pushing the first product below the fold. */
+  .sorts {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--uk-gutter));
+    padding-inline: var(--uk-gutter);
+  }
+
+  .sorts::-webkit-scrollbar {
+    display: none;
+  }
+}

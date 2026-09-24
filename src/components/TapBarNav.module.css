@@ -1,0 +1,79 @@
+/*
+ * Fixed to the bottom of the viewport on phones only. `env(safe-area-inset-bottom)`
+ * keeps it clear of the iPhone home indicator; the matching space is reserved on
+ * <body> in the layout so the bar never covers the last line of a page.
+ */
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--uk-z-sticky);
+  background: var(--uk-surface);
+  border-top: 1px solid var(--uk-line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: var(--uk-shadow-md);
+}
+
+.bar ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--uk-tapbar-height);
+  padding: var(--uk-space-2) 2px;
+  color: var(--uk-ink-muted);
+  text-decoration: none;
+  font-size: 0.66rem;
+  letter-spacing: 0.01em;
+}
+
+.tab[data-current] {
+  color: var(--uk-forest);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.tab[data-current] .icon::after {
+  content: '';
+  position: absolute;
+  inset-inline: 25%;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--uk-brass);
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--uk-clay-solid);
+  color: var(--uk-on-dark);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .bar {
+    display: none;
+  }
+}

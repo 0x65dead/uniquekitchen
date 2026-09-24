@@ -1,0 +1,70 @@
+.tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: var(--uk-radius-md);
+  aspect-ratio: 4 / 3;
+  text-decoration: none;
+  color: var(--uk-ink-strong);
+  border: 1px solid var(--uk-line);
+}
+
+.tile[data-size='lg'] {
+  aspect-ratio: 4 / 5;
+}
+
+.tile:focus-visible {
+  box-shadow: var(--uk-focus-ring);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--uk-duration-slow) var(--uk-ease-out);
+}
+
+.tile:hover .image {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
+  .tile:hover .image {
+    transform: none;
+  }
+}
+
+/*
+ * The scrim only exists over a photograph. On a tinted placeholder the text is
+ * already dark-on-light and a gradient would just muddy it.
+ */
+.tile:has(.image) .body {
+  background: linear-gradient(to top, rgb(12 10 8 / 0.82), rgb(12 10 8 / 0.15) 70%, transparent);
+  color: var(--uk-on-dark);
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--uk-space-4);
+}
+
+.name {
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-lg);
+  line-height: var(--uk-leading-snug);
+}
+
+.blurb {
+  font-size: var(--uk-text-xs);
+  opacity: 0.86;
+}

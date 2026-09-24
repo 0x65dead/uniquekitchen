@@ -1,0 +1,227 @@
+dLocal — Generate the signature
+===============================
+
+Source : https://docs.dlocal.com/docs/generate-signature
+Via    : Wayback Machine snapshot 20260515010118
+Note   : docs.dlocal.com returns HTTP 403 to automated clients; this text was
+         recovered from the Internet Archive and is quoted verbatim.
+
+----------------------------------------------------------------------
+
+=== EXTRACTED FROM JSON body ===
+<style>/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+@layer utilities;
+</style><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="what-is-a-signature-and-why-is-it-required"></div><div class="heading-text">What is a signature, and why is it required?</div><a aria-label="Skip link to What is a signature, and why is it required?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#what-is-a-signature-and-why-is-it-required"></a></h1>
+<p>A signature acts as a security mechanism to verify your identity and protect your data when making requests to dLocalâs API. Think of it as a digital fingerprint, created by combining your API credentials, the current timestamp, and the data you&#x27;re sending. This ensures that every request originates from an authorized source and hasn&#x27;t been tampered with in transit.</p>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="how-to-generate-a-signature"></div><div class="heading-text">How to generate a signature</div><a aria-label="Skip link to How to generate a signature" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-to-generate-a-signature"></a></h1>
+<p>The steps below apply to the standard HMAC-based authentication (not certificate-based). For certificate-based authentication, please refer to <a href="/docs/initial-settings#mutual-tls-certificates" target="" title="" class="doc-link" data-sidebar="initial-settings#mutual-tls-certificates">Mutual TLS Certificates</a>.</p>
+<ol>
+<li>
+<p><strong>Get your credentials</strong><br/>
+You&#x27;ll need your <code class="rdmd-code lang- theme-undefined" data-lang="">x-login</code>, <code class="rdmd-code lang- theme-undefined" data-lang="">x-trans-key</code>, and <code class="rdmd-code lang- theme-undefined" data-lang="">secret key</code>. You can learn how to find find them in the <a href="/docs/get-api-credentials" target="" title="" class="doc-link" data-sidebar="get-api-credentials">Get API credentials</a> article.</p>
+</li>
+<li>
+<p><strong>Prepare the data to sign</strong><br/>
+Concatenate your <code class="rdmd-code lang- theme-undefined" data-lang="">x-login</code>, the current timestamp (<code class="rdmd-code lang- theme-undefined" data-lang="">x-date</code>), and the request body. Concatenate the values as: <code class="rdmd-code lang- theme-undefined" data-lang="">x-login + x-date + requestBody</code> (all as strings, no delimiters).</p>
+</li>
+<li>
+<p><strong>Generate the signature</strong><br/>
+Use HMAC SHA256 with your <code class="rdmd-code lang- theme-undefined" data-lang="">secret key</code> to hash the data you have prepared following the previous step.</p>
+</li>
+<li>
+<p><strong>Add the signature to your request</strong><br/>
+Include it in the Authorization header.</p>
+</li>
+</ol>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="required-headers"></div><div class="heading-text">Required headers</div><a aria-label="Skip link to Required headers" class="heading-anchor-icon fa fa-regular fa-anchor" href="#required-headers"></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th>Header</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code class="rdmd-code lang- theme-undefined" data-lang="">X-Date</code></td><td>String</td><td>ISO8601 Datetime with Timezone. Example: <code class="rdmd-code lang- theme-undefined" data-lang="">2018-07-12T13:46:28.629Z</code></td></tr><tr><td><code class="rdmd-code lang- theme-undefined" data-lang="">X-Login</code></td><td>String</td><td>Identifies the merchant making the request. Find your keys in the <a href="https://dashboard.dlocal.com/settings/integration" target="" title="">Merchant Dashboard</a></td></tr><tr><td><code class="rdmd-code lang- theme-undefined" data-lang="">X-Trans-Key</code></td><td>String</td><td>Used along with <code class="rdmd-code lang- theme-undefined" data-lang="">x-login</code> to authenticate the request. Find your keys in the <a href="https://dashboard.dlocal.com/settings/integration" target="" title="">Merchant Dashboard</a></td></tr><tr><td><code class="rdmd-code lang- theme-undefined" data-lang="">Content-Type</code></td><td>String</td><td>Always complete <code class="rdmd-code lang- theme-undefined" data-lang="">application/json</code></td></tr><tr><td><code class="rdmd-code lang- theme-undefined" data-lang="">X-Version</code></td><td>String</td><td>Current API Version number: <code class="rdmd-code lang- theme-undefined" data-lang="">2.1</code></td></tr><tr><td><code class="rdmd-code lang- theme-undefined" data-lang="">User-Agent</code></td><td>String</td><td>Identifies the application type, operating system, or software version of the requesting user agent</td></tr><tr><td><code class="rdmd-code lang- theme-undefined" data-lang="">Authorization</code></td><td>String</td><td>Use the format: <code class="rdmd-code lang- theme-undefined" data-lang="">V2-HMAC-SHA256, Signature: &lt;hmac(secretKey, &quot;X-Login+X-Date+RequestBody&quot;)&gt;</code></td></tr></tbody></table></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="signature-differences-for-payins-and-payouts"></div><div class="heading-text">Signature differences for Payins and Payouts</div><a aria-label="Skip link to Signature differences for Payins and Payouts" class="heading-anchor-icon fa fa-regular fa-anchor" href="#signature-differences-for-payins-and-payouts"></a></h2>
+<blockquote>
+<p><strong>Note</strong>.  You can start with the basic signature method above. The differences below are relevant when you&#x27;re ready to implement both payment types.</p>
+</blockquote>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="payins-signatures"></div><div class="heading-text">Payins signatures</div><a aria-label="Skip link to Payins signatures" class="heading-anchor-icon fa fa-regular fa-anchor" href="#payins-signatures"></a></h3>
+<p>For payment operations (accepting payments):</p>
+<ul>
+<li>Use the <strong>HMAC-SHA256 algorithm</strong> with the format: <code class="rdmd-code lang- theme-undefined" data-lang="">V2-HMAC-SHA256, Signature: &lt;signature&gt;</code></li>
+<li>Signature data includes: <code class="rdmd-code lang- theme-undefined" data-lang="">x-login</code> + <code class="rdmd-code lang- theme-undefined" data-lang="">x-date</code> + <code class="rdmd-code lang- theme-undefined" data-lang="">RequestBody</code></li>
+<li>Include as the <code class="rdmd-code lang- theme-undefined" data-lang="">Authorization</code> header in your request</li>
+</ul>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="payouts-signatures"></div><div class="heading-text">Payouts signatures</div><a aria-label="Skip link to Payouts signatures" class="heading-anchor-icon fa fa-regular fa-anchor" href="#payouts-signatures"></a></h3>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="payouts-v2"></div><div class="heading-text">Payouts v2</div><a aria-label="Skip link to Payouts v2" class="heading-anchor-icon fa fa-regular fa-anchor" href="#payouts-v2"></a></h4>
+<p>For disbursement operations (sending money):</p>
+<ul>
+<li>Use the <strong>HMAC-SHA256 algorithm</strong> with the signature in hexadecimal lowercase format</li>
+<li>Signature data uses the request payload as the data to be hashed</li>
+<li>The signature must be included in the <code class="rdmd-code lang- theme-undefined" data-lang="">Payload-Signature</code> header</li>
+</ul>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="payouts-v3"></div><div class="heading-text">Payouts v3</div><a aria-label="Skip link to Payouts v3" class="heading-anchor-icon fa fa-regular fa-anchor" href="#payouts-v3"></a></h4>
+<p>For Payouts API v3 (OAuth-based):</p>
+<ul>
+<li>Signature-based authentication is not required</li>
+<li>Instead, use OAuth2 Bearer Tokens obtained via the <code class="rdmd-code lang- theme-undefined" data-lang="">/oauth/token</code> endpoint</li>
+<li>Include the token in the <code class="rdmd-code lang- theme-undefined" data-lang="">Authorization</code> header in the format:<br/>
+<code class="rdmd-code lang- theme-undefined" data-lang="">Authorization: Bearer &lt;YOUR_ACCESS_TOKEN&gt;</code></li>
+</ul>
+<blockquote>
+<p><strong>Important</strong>. Always check the specific documentation for <a href="/reference-link/payins-security" target="" title="">Payins</a>, <a href="/reference-link/payouts-security" target="" title="">Payouts v2</a> or <a href="/reference-link/payouts-security-v3" target="" title="">Payouts v3</a> to ensure you&#x27;re using the correct authentication method for each flow.</p>
+</blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="using-the-signature-in-headers"></div><div class="heading-text">Using the signature in headers</div><a aria-label="Skip link to Using the signature in headers" class="heading-anchor-icon fa fa-regular fa-anchor" href="#using-the-signature-in-headers"></a></h1>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="for-payins"></div><div class="heading-text">For Payins</div><a aria-label="Skip link to For Payins" class="heading-anchor-icon fa fa-regular fa-anchor" href="#for-payins"></a></h3>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">JSON</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">curl -X POST \
+   -H &#x27;X-Date: {x-date}&#x27; \
+   -H &#x27;X-Login: {x-login}&#x27; \
+   -H &#x27;X-Trans-Key: {x-trans-key}&#x27; \
+   -H &#x27;Content-Type: application/json&#x27; \
+   -H &#x27;X-Version: 2.1&#x27; \
+   -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+   -H &#x27;Authorization: V2-HMAC-SHA256, Signature: {Signature}&#x27; \
+   -d &#x27;{body}&#x27;
+    https://api.dlocal.com/payments</code></pre></div></div>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="for-payouts"></div><div class="heading-text">For Payouts</div><a aria-label="Skip link to For Payouts" class="heading-anchor-icon fa fa-regular fa-anchor" href="#for-payouts"></a></h3>
+<p>The signature process differs slightly; specifically, the signature data uses the request payload as the data to be hashed.</p>
+<p>You can find detailed requirements in our <a href="/reference-link/payouts-security" target="" title="">Payouts Security</a>  documentation.</p>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="examples-of-hmac-signature-generation"></div><div class="heading-text">Examples of HMAC signature generation</div><a aria-label="Skip link to Examples of HMAC signature generation" class="heading-anchor-icon fa fa-regular fa-anchor" href="#examples-of-hmac-signature-generation"></a></h2>
+<p>Our GitHub repository hosts a variety of signature examples, which can be a valuable resource for understanding implementation details and for reference in your development process.</p>
+<p><a href="https://github.com/tam-dlocal/Starter-Code-Examples" target="" title="">Check out signature examples on GitHub &gt; </a></p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="javascript">Java</button><button type="button" value="javascript">PHP</button><button type="button" value="javascript">Python</button><button type="button" value="javascript">Ruby</button><button type="button" value="typescript">Typescript</button><button type="button" value="javascript">Javascript</button><button type="button" value="csharp">C#</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.Formatter;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+public final class SignatureCalculator {
+
+    private static final String HMAC_ALGORITHM = &quot;HmacSHA256&quot;;
+    private static final String CHARSET = &quot;UTF-8&quot;;
+
+    public static String calculateSignature(String x_Login, String x_Date, String secretKey, String body)
+        throws IOException, InvalidKeyException, NoSuchAlgorithmException {
+
+        // Create byte array with the required data for the signature.
+        ByteArrayOutputStream bout = new ByteArrayOutputStream();
+        bout.write(x_Login.getBytes(CHARSET));
+        bout.write(x_Date.getBytes(CHARSET));
+        bout.write(body.getBytes(CHARSET));
+
+        // Calculate the signature.
+        SecretKeySpec signingKey = new SecretKeySpec(secretKey.getBytes(), HMAC_ALGORITHM);
+        Mac mac = Mac.getInstance(HMAC_ALGORITHM);
+        mac.init(signingKey);
+        byte[] signature = mac.doFinal(bout.toByteArray());
+
+        // Create a String with the signature value.
+        Formatter formatter = new Formatter();
+        for (byte b : signature) {
+            formatter.format(&quot;%02x&quot;, b);
+        }
+        return formatter.toString();
+    }
+}</code></pre><pre><code class="rdmd-code lang- theme-undefined" data-lang="">$signature = hash_hmac(&quot;sha256&quot;, &quot;$X-Login$X-Date$RequestBody&quot;, $secretKey);</code></pre><pre><code class="rdmd-code lang- theme-undefined" data-lang="">signature = hmac.new(secretKey, X-Login+X-Date+RequestBody, hashlib.sha256).hexdigest()</code></pre><pre><code class="rdmd-code lang- theme-undefined" data-lang="">signature = OpenSSL::HMAC.hexdigest(&#x27;sha256&#x27;, secretKey, $X-Login + $X-Date + RequestBody)
+</code></pre><pre><code class="rdmd-code lang- theme-undefined" data-lang="">import * as crypto from &#x27;crypto&#x27;;
+
+class SignatureCalculator {
+    calculateSignature(timestamp: string, body?: string): string {
+        let message: string = process.env.DLOCAL_X_LOGIN + timestamp;
+
+        if (body) {
+            message += body;
+        }
+
+        const hmac = crypto.createHmac(&#x27;sha256&#x27;, process.env.DLOCAL_SECRET_KEY);
+        hmac.update(message, &#x27;utf-8&#x27;);
+        const signature: string = hmac.digest(&#x27;hex&#x27;);
+
+        return `V2-HMAC-SHA256, Signature: ${signature}`;
+    }
+}
+
+// Example usage
+const calculator = new SignatureCalculator();
+const timestamp = new Date().toISOString(); // Corrected the timestamp
+const body = &quot;yourRequestBody&quot;;
+const result = calculator.calculateSignature(timestamp, body);
+console.log(result);</code></pre><pre><code class="rdmd-code lang- theme-undefined" data-lang="">function calculateSignature(timestamp, body) {
+    let message = process.env.DLOCAL_X_LOGIN + timestamp;
+
+    if (body) {
+        message += body;
+    }
+
+    const hmac = crypto.createHmac(&#x27;sha256&#x27;, process.env.DLOCAL_SECRET_KEY);
+    hmac.update(message, &#x27;utf-8&#x27;);
+    const signature = hmac.digest(&#x27;hex&#x27;);
+
+    return `V2-HMAC-SHA256, Signature: ${signature}`;
+}
+
+// Example usage
+const timestamp = new Date().toISOString(); // Set timestamp to current time
+const body = &quot;yourRequestBody&quot;;
+const result = calculateSignature(timestamp, body);
+console.log(result);</code></pre><pre><code class="rdmd-code lang- theme-undefined" data-lang="">static string SignatureCalculator(string x_Login, string x_Date, string secretKey, string body)
+    {
+        string concatenatedData = x_Login + x_Date + body;
+        byte[] data = Encoding.UTF8.GetBytes(concatenatedData);
+        byte[] keyBytes = Encoding.UTF8.GetBytes(secretKey);
+
+        using (var hmacsha256 = new HMACSHA256(keyBytes))
+        {
+            byte[] hashBytes = hmacsha256.ComputeHash(data);
+            StringBuilder signatureBuilder = new StringBuilder();
+
+            foreach (byte b in hashBytes)
+            {
+                signatureBuilder.Append(b.ToString(&quot;x2&quot;));
+            }
+
+            return signatureBuilder.ToString();
+        }
+    }</code></pre></div></div>

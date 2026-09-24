@@ -1,0 +1,23 @@
+.notice {
+  background: var(--uk-warning-soft);
+  border-bottom: 1px solid var(--uk-warning);
+  color: var(--uk-ink-strong);
+  font-size: var(--uk-text-sm);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-2);
+  align-items: baseline;
+  padding-block: var(--uk-space-3);
+  line-height: var(--uk-leading-normal);
+}
+
+.inner code {
+  font-family: var(--uk-font-mono);
+  font-size: 0.85em;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: var(--uk-radius-sm);
+  padding: 1px 5px;
+}

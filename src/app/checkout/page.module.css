@@ -1,0 +1,124 @@
+/* Focus rings come from the global `:focus-visible` rule in globals.css. */
+
+.page {
+  padding-block: var(--uk-space-8) var(--uk-space-16);
+  display: grid;
+  gap: var(--uk-space-6);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-3xl);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink-strong);
+}
+
+.back {
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.back:hover {
+  color: var(--uk-ink-strong);
+}
+
+.unavailable {
+  margin: 0;
+  padding: var(--uk-space-4);
+  border: 1px solid var(--uk-warning);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-warning-soft);
+  color: var(--uk-ink-strong);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+}
+
+/* --------------------------------------------------------------- items -- */
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--uk-space-4);
+  max-block-size: 22rem;
+  overflow-y: auto;
+  /* A ten-item order must not push the total off the bottom of a phone. */
+  overscroll-behavior: contain;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--uk-space-3);
+}
+
+.thumb {
+  position: relative;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: var(--uk-radius-md);
+  overflow: hidden;
+  background: var(--uk-surface-sunken);
+}
+
+/* The quantity badge is decorative here — the line beneath already reads
+   "2 × ₦84,000" to a screen reader, and hearing the number twice is noise. */
+.qty {
+  position: absolute;
+  inset-block-start: -0.35rem;
+  inset-inline-end: -0.35rem;
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-ink-strong);
+  color: var(--uk-surface);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemBody {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.itemName {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-medium);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-strong);
+  overflow-wrap: break-word;
+}
+
+.itemMeta {
+  margin: 0;
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.itemTotal {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+  white-space: nowrap;
+}

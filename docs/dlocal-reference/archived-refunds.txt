@@ -1,0 +1,76 @@
+dLocal — Refunds
+================
+
+Source : https://docs.dlocal.com/docs/refunds
+Via    : Wayback Machine snapshot 20260515022149
+Note   : docs.dlocal.com returns HTTP 403 to automated clients; this text was
+         recovered from the Internet Archive and is quoted verbatim.
+
+----------------------------------------------------------------------
+
+=== EXTRACTED FROM JSON body ===
+<style>/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+@layer utilities;
+</style><p>This service allows you to create and read refunds of an existing payment.</p>
+<p>For card payments, a Refund is the reversal of a credit card <a href="/reference-link/create-payment" target="" title="">payment</a>, where the funds are taken from the Merchant and given back to the Card Holder.</p>
+<p>For alternative payment methods, a bank transfer will be made to the customer.<br/>
+A refund processing fee may apply.</p>
+<blockquote>
+<p>If any of the following parameters are missing or invalid, dLocal will send an email to the buyer (to the email provided during the <a href="/reference-link/create-payment" target="" title="">Create payment</a> asking them for the information.</p>
+<p>Parameters: <code class="rdmd-code lang- theme-undefined" data-lang="">beneficiary_name</code>, <code class="rdmd-code lang- theme-undefined" data-lang="">bank</code>, <code class="rdmd-code lang- theme-undefined" data-lang="">bank_account</code>, <code class="rdmd-code lang- theme-undefined" data-lang="">bank_account_type</code>, <code class="rdmd-code lang- theme-undefined" data-lang="">bank_branch</code>.</p>
+</blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="example-request"></div><div class="heading-text">Example request</div><a aria-label="Skip link to Example request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-request"></a></h1>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">$ curl -X POST \
+    -H &#x27;X-Date: 2025-01-15T10:00:00.000Z&#x27; \
+    -H &#x27;X-Login: sak223k2wdksdl2&#x27; \
+    -H &#x27;X-Trans-Key: fm12O7G9&#x27; \
+    -H &#x27;X-Version: 2.1&#x27; \
+    -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+    -H &#x27;Content-Type: application/json&#x27; \
+    -H &#x27;Authorization: V2-HMAC-SHA256, Signature: 1bd227f9d892a7f4581b998c21e353b1686a6bdad5940e7bb6aa596c96e0a6ec&#x27; \
+    https://api.dlocal.com/refunds
+
+{
+    &quot;payment_id&quot; : &quot;PAY4334346343&quot;,
+    &quot;amount&quot;: 100.00,
+    &quot;currency&quot;: &quot;USD&quot;,
+    &quot;notification_url&quot;: &quot;http://some.url&quot;
+}</code></pre></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="refund-asynchronous-notification"></div><div class="heading-text">Refund asynchronous notification</div><a aria-label="Skip link to Refund asynchronous notification" class="heading-anchor-icon fa fa-regular fa-anchor" href="#refund-asynchronous-notification"></a></h1>
+<p>If a refund is pending, the refund confirmation is sent asynchronously to the refund notification URL by POST, sending these parameters (some of them included in <a href="/reference-link/the-refund-object" target="" title="">The Refund Object</a> parameters).</p>
+<p>Please note that not all of them are necessarily sent in the notifications.</p>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="example-post"></div><div class="heading-text">Example POST</div><a aria-label="Skip link to Example POST" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-post"></a></h2>
+<p>POST: <em>{refund.notification_url}</em></p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request body</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{ 
+  &quot;id&quot;: &quot;REF42342&quot;, 
+  &quot;payment_id&quot;: &quot;PAY245235&quot;, 
+  &quot;order_refund_id&quot;: &quot;GG1234567890&quot;, 
+  &quot;notification_url&quot;: &quot;https://localhost.com&quot;, 
+  &quot;amount&quot;: 803.04, 
+  &quot;currency&quot;: &quot;BRL&quot;,
+  &quot;status&quot;: &quot;SUCCESS&quot;, 
+  &quot;status_code&quot;: 200, 
+  &quot;status_detail&quot;: &quot;The refund was paid.&quot;, 
+  &quot;created_date&quot;: &quot;2024-12-26T18:32:22.000+0000&quot;, 
+  &quot;amount_refunded&quot;: 803.04, 
+  &quot;use_orig_fx&quot;: false, 
+  &quot;payment_request_amount&quot;: 803.04, 
+  &quot;payment_request_currency&quot;: &quot;BRL&quot;, 
+  &quot;transaction_id&quot;: &quot;019444231-9999-11aa-aa1a-c4da1f123456&quot;, 
+  &quot;authorization_code&quot;: &quot;200000&quot;, 
+  &quot;document_number&quot;: &quot;11111111&quot;, 
+  &quot;order_id&quot;: &quot;019444231-9999-11aa-aa1a-c4da1f123456&quot; 
+}</code></pre></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="retrieve-a-refund"></div><div class="heading-text">Retrieve a refund</div><a aria-label="Skip link to Retrieve a refund" class="heading-anchor-icon fa fa-regular fa-anchor" href="#retrieve-a-refund"></a></h1>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="example-request-1"></div><div class="heading-text">Example request</div><a aria-label="Skip link to Example request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-request-1"></a></h2>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">$ curl \
+    -H &#x27;X-Date: 2025-01-15T10:00:00.000Z&#x27; \
+    -H &#x27;X-Login: sak223k2wdksdl2&#x27; \
+    -H &#x27;X-Trans-Key: fm12O7G9&#x27; \
+    -H &#x27;X-Version: 2.1&#x27; \
+    -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+    -H &#x27;Authorization: V2-HMAC-SHA256, Signature: 1bd227f9d892a7f4581b998c21e353b1686a6bdad5940e7bb6aa596c96e0a6ec&#x27; \
+    https://api.dlocal.com/refunds/REF42342</code></pre></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="refunds-generic-flow"></div><div class="heading-text">Refunds Generic Flow</div><a aria-label="Skip link to Refunds Generic Flow" class="heading-anchor-icon fa fa-regular fa-anchor" href="#refunds-generic-flow"></a></h1>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center " height="auto" loading="lazy" src="https://files.readme.io/ad1cb16979a86fc46584aa85414201bb8a8954b9825a56deb3ff8ef616515376-Payins-refundflow.png" title="Generic refund flow .png" width="auto"/></span></span>

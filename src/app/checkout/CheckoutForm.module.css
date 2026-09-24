@@ -1,0 +1,236 @@
+/* Focus rings come from the global `:focus-visible` rule in globals.css. */
+
+.layout {
+  display: grid;
+  gap: var(--uk-space-6);
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
+    gap: var(--uk-space-8);
+  }
+}
+
+.fields {
+  display: grid;
+  gap: var(--uk-space-5);
+  /* A long placeholder or a wide select must not push the grid track wider
+     than the phone it is being read on. */
+  min-inline-size: 0;
+}
+
+/* ------------------------------------------------------------- section -- */
+
+.section {
+  display: grid;
+  gap: var(--uk-space-4);
+  padding: var(--uk-space-5);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+  margin: 0;
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-semibold);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-strong);
+}
+
+/* Decorative: the heading already reads in order, and the number is hidden
+   from assistive technology rather than announced as "one Contact". */
+.step {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  flex: none;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-brass-soft);
+  color: var(--uk-brass-ink);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionNote {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-muted);
+}
+
+/* -------------------------------------------------------------- fields -- */
+
+.grid {
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+@media (min-width: 40rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Street address, notes: fields where a two-column width is actively worse. */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.optional {
+  font-weight: var(--uk-weight-regular);
+  color: var(--uk-ink-muted);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink);
+  cursor: pointer;
+}
+
+.checkbox input {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  flex: none;
+  accent-color: var(--uk-brass);
+}
+
+.update {
+  justify-self: start;
+}
+
+/* ------------------------------------------------------------- summary -- */
+
+.summary {
+  display: block;
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  /* Sticky only where there is room beside the form. On a phone the summary is
+     the last thing on the page, directly above the thumb. */
+  .summaryCard {
+    position: sticky;
+    top: calc(var(--uk-header-height) + var(--uk-space-4));
+  }
+}
+
+.summaryCard {
+  display: grid;
+  gap: var(--uk-space-4);
+  padding: var(--uk-space-5);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface-raised);
+  box-shadow: var(--uk-shadow-xs);
+}
+
+.summaryTitle {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-ink-muted);
+}
+
+.totals {
+  margin: 0;
+  display: grid;
+  gap: var(--uk-space-2);
+  padding-block-start: var(--uk-space-4);
+  border-block-start: 1px solid var(--uk-line);
+}
+
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+  font-size: var(--uk-text-sm);
+}
+
+.totalRow dt {
+  color: var(--uk-ink-muted);
+}
+
+.totalRow dd {
+  margin: 0;
+  color: var(--uk-ink);
+  font-weight: var(--uk-weight-medium);
+}
+
+.totalRow[data-tone='save'] dt,
+.totalRow[data-tone='save'] dd {
+  color: var(--uk-success);
+}
+
+.totalRow[data-tone='total'] {
+  margin-block-start: var(--uk-space-2);
+  padding-block-start: var(--uk-space-3);
+  border-block-start: 1px solid var(--uk-line);
+  font-size: var(--uk-text-base);
+}
+
+.totalRow[data-tone='total'] dt {
+  color: var(--uk-ink-strong);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.totalRow[data-tone='total'] dd {
+  font-size: var(--uk-text-xl);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+}
+
+.code {
+  font-family: var(--uk-font-mono);
+  font-size: var(--uk-text-xs);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+}
+
+.fineprint {
+  margin: 0;
+  font-size: var(--uk-text-xs);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-ink-muted);
+}
+
+.good {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+  color: var(--uk-success);
+}
+
+.warn {
+  margin: 0;
+  padding: var(--uk-space-3);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-warning-soft);
+  color: var(--uk-ink-strong);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+}
+
+.error {
+  margin: 0;
+  padding: var(--uk-space-3);
+  border: 1px solid var(--uk-danger);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-danger-soft);
+  color: var(--uk-ink-strong);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+}

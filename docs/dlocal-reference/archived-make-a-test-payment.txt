@@ -1,0 +1,472 @@
+dLocal — Make a test payment (sandbox)
+======================================
+
+Source : https://docs.dlocal.com/docs/make-a-test-payment
+Via    : Wayback Machine snapshot 20260609210804
+Note   : docs.dlocal.com returns HTTP 403 to automated clients; this text was
+         recovered from the Internet Archive and is quoted verbatim.
+
+----------------------------------------------------------------------
+
+=== EXTRACTED FROM JSON body ===
+<style>/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+@layer utilities;
+</style><p>The dLocal Sandbox is a test environment that mirrors the production system. It allows you to safely simulate payments, check API behavior, and trigger webhooks without processing real transactions.</p>
+<p>In <strong>Test mode</strong>, you can monitor test transactions through the <a href="https://dashboard.dlocal.com/login" target="" title="">Merchant Dashboard</a>. You can manage both sandbox and production from the same account.</p>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-1-requirements-to-start-testing"></div><div class="heading-text">Step 1: Requirements to start testing</div><a aria-label="Skip link to Step 1: Requirements to start testing" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-1-requirements-to-start-testing"></a></h1>
+<ul>
+<li><strong>A dLocal account</strong>. <a href="https://dashboard.dlocal.com/signup" target="" title="">Sign up</a> or <a href="https://dashboard.dlocal.com/login" target="" title="">log in</a> if you already have one.</li>
+<li><strong>Sandbox API credential</strong>. Get them from the <a href="https://dashboard.dlocal.com/settings" target="" title="">Settings section</a> in the Dashboard.</li>
+</ul>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-2-how-does-it-work"></div><div class="heading-text">Step 2: How does it work?</div><a aria-label="Skip link to Step 2: How does it work?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-2-how-does-it-work"></a></h1>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="sandbox-url"></div><div class="heading-text">Sandbox URL</div><a aria-label="Skip link to Sandbox URL" class="heading-anchor-icon fa fa-regular fa-anchor" href="#sandbox-url"></a></h2>
+<div class="rdmd-html"><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Selector with Static Display</title>
+  <style>
+    .url-container-a, .url-container-b {
+      display: flex;
+      align-items: center;
+      border-radius: 16px;
+      background-color: #fff;
+      padding: 10px;
+      box-shadow: 0 0 0px 1px #F5F5F5;
+      box-sizing: border-box;
+      border-color: transparent;
+      margin-top: 20px;
+      margin-bottom: 20px;
+      gap: 10px;
+      width: 100%;
+    }
+    
+    [data-color-mode="dark"] .url-container-a, [data-color-mode="dark"] .url-container-b {
+      background-color: #F7F7F7;
+    }
+
+    .url-label {
+      padding: 5px 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #333;
+      background-color: #f9f9f9;
+    }
+
+    .url-input {
+      flex-grow: 1;
+    }
+
+    .url-input input {
+      width: 100%;
+      border: none;
+      outline: none;
+      flex-grow: 1;
+      border-radius: 8px;
+      padding: 5px;
+      font-size: 12px;
+      color: #333;
+      user-select: all;
+    }
+
+    .url-input input:focus {
+      outline: 1px solid #F5F5F5;
+      border-radius: 16px;
+    }
+    
+    /* Mobile-specific styles */
+    @media screen and (max-width: 768px) {
+      .url-container-a, .url-container-b {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap; 
+        width: 100%; 
+        max-width: 100%; 
+        box-sizing: border-box; 
+      }
+      
+      .url-input input {
+        border: none;
+        outline: none;
+        border-radius: 8px;
+        padding: 5px;
+        font-size: 12px;
+        color: #333;
+        user-select: all;
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- First URL container -->
+  <div class="url-container-a">
+    <span class="url-label">Sandbox URL</span>
+    <div class="url-input">
+      <input type="text" readonly value="https://sandbox.dlocal.com/">
+    </div>
+  </div>
+
+  </div>
+</body>
+</html></div>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="sandbox-tools-url"></div><div class="heading-text">Sandbox tools URL</div><a aria-label="Skip link to Sandbox tools URL" class="heading-anchor-icon fa fa-regular fa-anchor" href="#sandbox-tools-url"></a></h3>
+<p>For certain payments, such as cash or refunds, it is necessary to force the status. That&#x27;s why you need to use this specific one:</p>
+<div class="rdmd-html">
+<body>
+
+  <!-- Second URL container -->
+  <div class="url-container-b">
+    <span class="url-label">Sandbox tools URL</span>
+    <div class="url-input">
+      <input type="text" readonly value="https://sandbox.dlocal.com/sandbox-tools">
+    </div>
+  </div>
+</body>
+</div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="steps-to-test-a-payment"></div><div class="heading-text">Steps to test a payment</div><a aria-label="Skip link to Steps to test a payment" class="heading-anchor-icon fa fa-regular fa-anchor" href="#steps-to-test-a-payment"></a></h2>
+<ol>
+<li>Set up <a href="https://docs.dlocal.com/reference/payins-security#headers" target="" title="">authentication headers</a>.</li>
+<li>Build the API request you want to simulate using test data.</li>
+<li>Send the request to the sandbox endpoint and simulate different responses.</li>
+<li>Check the response and your webhook listener.</li>
+</ol>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="simulate-payment-status"></div><div class="heading-text">Simulate payment status</div><a aria-label="Skip link to Simulate payment status" class="heading-anchor-icon fa fa-regular fa-anchor" href="#simulate-payment-status"></a></h2>
+<p>In Sandbox, you can control the payment result by passing a status code in the request body&#x27;s <code class="rdmd-code lang- theme-undefined" data-lang="">description</code> field.</p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">&quot;description&quot;: &quot;302&quot;</code></pre></div></div>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="sample-description-values-to-simulate-card-responses"></div><div class="heading-text">Sample description values to simulate card responses</div><a aria-label="Skip link to Sample description values to simulate card responses" class="heading-anchor-icon fa fa-regular fa-anchor" href="#sample-description-values-to-simulate-card-responses"></a></h4>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">description</code></th><th style="text-align:left">Simulated status</th><th style="text-align:left">Meaning</th></tr></thead><tbody><tr><td style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">&quot;200&quot;</code></td><td style="text-align:left">PAID</td><td style="text-align:left">Payment approved</td></tr><tr><td style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">&quot;300&quot;</code></td><td style="text-align:left">REJECTED</td><td style="text-align:left">Generic rejection</td></tr><tr><td style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">&quot;302&quot;</code></td><td style="text-align:left">REJECTED</td><td style="text-align:left">Insufficient funds</td></tr></tbody></table></div></div>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="sample-description-values-to-simulate-cash-payments"></div><div class="heading-text">Sample description values to simulate cash payments</div><a aria-label="Skip link to Sample description values to simulate cash payments" class="heading-anchor-icon fa fa-regular fa-anchor" href="#sample-description-values-to-simulate-cash-payments"></a></h4>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">status</code></th><th style="text-align:left">Meaning</th></tr></thead><tbody><tr><td style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">&quot;PAID&quot;</code></td><td style="text-align:left">Payment approved</td></tr><tr><td style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">&quot;REJECTED&quot;</code></td><td style="text-align:left">Generic rejection</td></tr><tr><td style="text-align:left"><code class="rdmd-code lang- theme-undefined" data-lang="">&quot;ERROR&quot;</code></td><td style="text-align:left">Generic error</td></tr></tbody></table></div></div>
+<p>All possible status codes are listed in the <a href="/reference-link/postman-api-collection" target="" title="">API Reference</a>. For specific operations like payments or refunds, youâll find detailed status codes in their respective sections:</p>
+<ul>
+<li><a href="https://docs.dlocal.com/reference/payment-status-codes" target="" title="">Payment status codes â</a></li>
+<li><a href="https://docs.dlocal.com/reference/refund-status-codes" target="" title="">Refund status codes â</a></li>
+</ul>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-3-test-payments"></div><div class="heading-text">Step 3: Test payments</div><a aria-label="Skip link to Step 3: Test payments" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-3-test-payments"></a></h1>
+<p>Below are common test cases using the sandbox. This is useful to test status-code-based UI messaging or error categorization.</p>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="general-payment-example"></div><div class="heading-text">General payment example</div><a aria-label="Skip link to General payment example" class="heading-anchor-icon fa fa-regular fa-anchor" href="#general-payment-example"></a></h2>
+<p>Refer to the example below and modify the relevant data to build and test payment requests in the sandbox environment. Modifies the <code class="rdmd-code lang- theme-undefined" data-lang="">description</code> field in the payment request to trigger specific outcomes.</p>
+<blockquote class="callout callout_info" theme="ð"><span class="callout-icon">ð</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="endpoint-routing-for-card-payments"></div><div class="heading-text">Endpoint routing for card payments</div><a aria-label="Skip link to Endpoint routing for card payments" class="heading-anchor-icon fa fa-regular fa-anchor" href="#endpoint-routing-for-card-payments"></a></h3><ul>
+<li>For payments with raw credit card information (e.g., card number, expiration date, CVV), use <code class="rdmd-code lang- theme-undefined" data-lang="">https://api.dlocal.com/secure_payments</code>.</li>
+<li>For card payments utilizing a <code class="rdmd-code lang- theme-undefined" data-lang="">card_id</code> or token, use <code class="rdmd-code lang- theme-undefined" data-lang="">https://api.dlocal.com/payments</code>.</li>
+</ul></blockquote>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">General payment example for testing</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">curl -X POST \
+   -H &#x27;X-Date: {x-date}&#x27; \
+   -H &#x27;X-Login: {x-login}&#x27; \
+   -H &#x27;X-Trans-Key: {x-trans-key}&#x27; \
+   -H &#x27;Content-Type: application/json&#x27; \
+   -H &#x27;X-Version: 2.1&#x27; \
+   -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+   -H &#x27;Authorization: V2-HMAC-SHA256, Signature: {Signature}&#x27; \
+   -d &#x27;{body}&#x27;
+    https://sandbox.dlocal.com/secure_payments
+
+{
+  &quot;amount&quot;: 100,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;country&quot;: &quot;BR&quot;,
+  &quot;payment_method_id&quot;: &quot;CARD&quot;,
+  &quot;payment_method_flow&quot;: &quot;DIRECT&quot;,
+  &quot;payer&quot;: {
+    &quot;name&quot;: &quot;Thiago Gabriel&quot;,
+    &quot;email&quot;: &quot;thiago@example.com&quot;,
+    &quot;document&quot;: &quot;53033315550&quot;,
+    &quot;user_reference&quot;: &quot;12345&quot;,
+    &quot;address&quot;: {
+      &quot;state&quot;: &quot;Rio de Janeiro&quot;,
+      &quot;city&quot;: &quot;Volta Redonda&quot;,
+      &quot;zip_code&quot;: &quot;27275-595&quot;,
+      &quot;street&quot;: &quot;Servidao B-1&quot;,
+      &quot;number&quot;: &quot;1106&quot;
+    }
+  },
+  &quot;card&quot;: {
+    &quot;holder_name&quot;: &quot;Thiago Gabriel&quot;,
+    &quot;number&quot;: &quot;4111111111111111&quot;,
+    &quot;cvv&quot;: &quot;123&quot;,
+    &quot;expiration_month&quot;: 10,
+    &quot;expiration_year&quot;: 2040
+  },
+  &quot;order_id&quot;: &quot;657434343&quot;,
+  &quot;description&quot;: &quot;200&quot;,
+  &quot;notification_url&quot;: &quot;http://merchantsite.com/notifications&quot;
+}</code></pre></div></div>
+<br/>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="test-scenarios"></div><div class="heading-text">Test scenarios</div><a aria-label="Skip link to Test scenarios" class="heading-anchor-icon fa fa-regular fa-anchor" href="#test-scenarios"></a></h2>
+<br/>
+<details>
+<summary class="summary_head">
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="payment-with-credit-card-approved"></div><div class="heading-text">Payment with credit card: approved</div><a aria-label="Skip link to Payment with credit card: approved" class="heading-anchor-icon fa fa-regular fa-anchor" href="#payment-with-credit-card-approved"></a></h3>
+</summary>
+<br/>
+<p>To test an approved payment with status <code class="rdmd-code lang- theme-undefined" data-lang="">PAID</code>, set the <code class="rdmd-code lang- theme-undefined" data-lang="">description</code> field to <code class="rdmd-code lang- theme-undefined" data-lang="">200</code>.</p>
+<p>Use the <a href="/reference-link/create-payment" target="" title="">Create a payment API</a> endpoint if you want to customize the example.</p>
+<br/>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="example-request"></div><div class="heading-text">Example request</div><a aria-label="Skip link to Example request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-request"></a></h4>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request data</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">curl -X POST \
+   -H &#x27;X-Date: {x-date}&#x27; \
+   -H &#x27;X-Login: {x-login}&#x27; \
+   -H &#x27;X-Trans-Key: {x-trans-key}&#x27; \
+   -H &#x27;Content-Type: application/json&#x27; \
+   -H &#x27;X-Version: 2.1&#x27; \
+   -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+   -H &#x27;Authorization: V2-HMAC-SHA256, Signature: {Signature}&#x27; \
+   -d &#x27;{body}&#x27;
+    https://sandbox.dlocal.com/payments
+
+{
+  &quot;amount&quot;: 100,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;country&quot;: &quot;BR&quot;,
+  &quot;payment_method_id&quot;: &quot;CARD&quot;, // Must be &quot;CARD&quot; for card payments.
+  &quot;payment_method_flow&quot;: &quot;DIRECT&quot;,
+  &quot;payer&quot;: {
+    &quot;name&quot;: &quot;Thiago Gabriel&quot;,
+    &quot;email&quot;: &quot;thiago@example.com&quot;,
+    &quot;document&quot;: &quot;53033315550&quot;,
+    &quot;user_reference&quot;: &quot;12345&quot;,
+    &quot;address&quot;: {
+      &quot;state&quot;: &quot;Rio de Janeiro&quot;,
+      &quot;city&quot;: &quot;Volta Redonda&quot;,
+      &quot;zip_code&quot;: &quot;27275-595&quot;,
+      &quot;street&quot;: &quot;Servidao B-1&quot;,
+      &quot;number&quot;: &quot;1106&quot;
+    }
+  },
+  &quot;card&quot;: {
+    &quot;holder_name&quot;: &quot;Thiago Gabriel&quot;,
+    &quot;number&quot;: &quot;4111111111111111&quot;,
+    &quot;cvv&quot;: &quot;123&quot;,
+    &quot;expiration_month&quot;: 10,
+    &quot;expiration_year&quot;: 2040
+  },
+  &quot;order_id&quot;: &quot;657434343&quot;,
+  &quot;description&quot;: &quot;200&quot;, // Use &quot;200&quot; to simulate approved (PAID) payment.
+  &quot;notification_url&quot;: &quot;http://merchantsite.com/notifications&quot;
+}</code></pre></div></div>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="expected-response"></div><div class="heading-text">Expected response</div><a aria-label="Skip link to Expected response" class="heading-anchor-icon fa fa-regular fa-anchor" href="#expected-response"></a></h4>
+<p>The response you should expect for the specified properties in this test:</p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Examaple response information</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{
+  &quot;status&quot; : &quot;PAID&quot;,
+  &quot;status_code&quot; : &quot;200&quot;,
+  &quot;status_detail&quot; : &quot;The payment was paid.&quot;,
+}</code></pre></div></div>
+<br/>
+</details>
+<hr/>
+<details>
+<summary class="summary_head">
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="payment-with-credit-card-rejected"></div><div class="heading-text">Payment with credit card: rejected</div><a aria-label="Skip link to Payment with credit card: rejected" class="heading-anchor-icon fa fa-regular fa-anchor" href="#payment-with-credit-card-rejected"></a></h3>
+</summary>
+<br/>
+<p>To test a rejected payment with status <code class="rdmd-code lang- theme-undefined" data-lang="">REJECTED</code>, set the <code class="rdmd-code lang- theme-undefined" data-lang="">description</code> field to <code class="rdmd-code lang- theme-undefined" data-lang="">300</code>.</p>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="example-request-1"></div><div class="heading-text">Example request</div><a aria-label="Skip link to Example request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-request-1"></a></h4>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request data</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">curl -X POST \
+   -H &#x27;X-Date: {x-date}&#x27; \
+   -H &#x27;X-Login: {x-login}&#x27; \
+   -H &#x27;X-Trans-Key: {x-trans-key}&#x27; \
+   -H &#x27;Content-Type: application/json&#x27; \
+   -H &#x27;X-Version: 2.1&#x27; \
+   -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+   -H &#x27;Authorization: V2-HMAC-SHA256, Signature: {Signature}&#x27; \
+   -d &#x27;{body}&#x27;
+    https://sandbox.dlocal.com/payments
+
+{
+  &quot;amount&quot;: 100,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;country&quot;: &quot;BR&quot;,
+  &quot;payment_method_id&quot;: &quot;CARD&quot;, // Must be &quot;CARD&quot; for card payments.
+  &quot;payment_method_flow&quot;: &quot;DIRECT&quot;,
+  &quot;payer&quot;: {
+    &quot;name&quot;: &quot;Thiago Gabriel&quot;,
+    &quot;email&quot;: &quot;thiago@example.com&quot;,
+    &quot;document&quot;: &quot;53033315550&quot;,
+    &quot;user_reference&quot;: &quot;12345&quot;,
+    &quot;address&quot;: {
+      &quot;state&quot;: &quot;Rio de Janeiro&quot;,
+      &quot;city&quot;: &quot;Volta Redonda&quot;,
+      &quot;zip_code&quot;: &quot;27275-595&quot;,
+      &quot;street&quot;: &quot;Servidao B-1&quot;,
+      &quot;number&quot;: &quot;1106&quot;
+    }
+  },
+  &quot;card&quot;: {
+    &quot;holder_name&quot;: &quot;Thiago Gabriel&quot;,
+    &quot;number&quot;: &quot;4111111111111111&quot;,
+    &quot;cvv&quot;: &quot;123&quot;,
+    &quot;expiration_month&quot;: 10,
+    &quot;expiration_year&quot;: 2040
+  },
+  &quot;order_id&quot;: &quot;657434343&quot;,
+  &quot;description&quot;: &quot;300&quot;, // Use &quot;300&quot; to simulate rejected (REJECTED) payment.
+  &quot;notification_url&quot;: &quot;http://merchantsite.com/notifications&quot;
+}</code></pre></div></div>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="expected-response-1"></div><div class="heading-text">Expected response</div><a aria-label="Skip link to Expected response" class="heading-anchor-icon fa fa-regular fa-anchor" href="#expected-response-1"></a></h4>
+<p>The response you should expect for the specified properties in this test:</p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Exmaple response information</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{
+  &quot;status&quot; : &quot;REJECTED&quot;,
+  &quot;status_code&quot; : &quot;300&quot;,
+  &quot;status_detail&quot; : &quot;The payment was rejected.&quot;,
+}</code></pre></div></div>
+</details>
+<hr/>
+<details>
+<summary class="summary_head">
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="direct-cash-payment-approve-or-expire"></div><div class="heading-text">Direct cash payment: approve or expire</div><a aria-label="Skip link to Direct cash payment: approve or expire" class="heading-anchor-icon fa fa-regular fa-anchor" href="#direct-cash-payment-approve-or-expire"></a></h3>
+</summary>
+<br/>
+<p>For direct cash payments, you can manually set the final status using the <code class="rdmd-code lang- theme-undefined" data-lang="">/sandbox-tools/payments</code> endpoint. It can be tested by either forcing an approval (<code class="rdmd-code lang- theme-undefined" data-lang="">PAID</code>) or an expiration (<code class="rdmd-code lang- theme-undefined" data-lang="">REJECTED</code>).</p>
+<p>Visit the <a href="/docs/payment-method" target="" title="" class="doc-link" data-sidebar="payment-method">Coverage</a> page to explore different payment methods.</p>
+<br/>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="payment-example-request"></div><div class="heading-text">Payment example request</div><a aria-label="Skip link to Payment example request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#payment-example-request"></a></h4>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request data</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">curl -X POST \
+   -H &#x27;X-Date: {x-date}&#x27; \
+   -H &#x27;X-Login: {x-login}&#x27; \
+   -H &#x27;X-Trans-Key: {x-trans-key}&#x27; \
+   -H &#x27;Content-Type: application/json&#x27; \
+   -H &#x27;X-Version: 2.1&#x27; \
+   -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+   -H &#x27;Authorization: V2-HMAC-SHA256, Signature: {Signature}&#x27; \
+   -d &#x27;{body}&#x27;
+    https://sandbox.dlocal.com/payments
+
+{
+  &quot;amount&quot;: 100,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;country&quot;: &quot;BR&quot;,
+  &quot;payment_method_id&quot;: &quot;BL&quot;, // Must be the ID of a direct cash payment method.
+  &quot;payment_method_flow&quot;: &quot;DIRECT&quot;,
+  &quot;payer&quot;:{
+    &quot;name&quot;: &quot;Thiago Gabriel&quot;,
+    &quot;email&quot;: &quot;thiago@example.com&quot;,
+    &quot;document&quot;: &quot;53033315550&quot;,
+    &quot;user_reference&quot;: &quot;12345&quot;,
+    &quot;address&quot;: {
+      &quot;state&quot;: &quot;Rio de Janeiro&quot;,
+      &quot;city&quot;: &quot;Volta Redonda&quot;,
+      &quot;zip_code&quot;: &quot;27275-595&quot;,
+      &quot;street&quot;: &quot;Servidao B-1&quot;,
+      &quot;number&quot;: &quot;1106&quot;
+    }
+  },
+  &quot;order_id&quot;: &quot;657434343&quot;,
+  &quot;notification_url&quot;: &quot;http://merchantsite.com/notifications&quot;
+}</code></pre></div></div>
+<br/>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="final-status-example-request"></div><div class="heading-text">Final status example request</div><a aria-label="Skip link to Final status example request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#final-status-example-request"></a></h4>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request update status</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">curl -X POST \
+   -H &#x27;X-Date: {x-date}&#x27; \
+   -H &#x27;X-Login: {x-login}&#x27; \
+   -H &#x27;X-Trans-Key: {x-trans-key}&#x27; \
+   -H &#x27;Content-Type: application/json&#x27; \
+   -H &#x27;X-Version: 2.1&#x27; \
+   -H &#x27;User-Agent: MerchantTest / 1.0 &#x27; \
+   -H &#x27;Authorization: V2-HMAC-SHA256, Signature: {Signature}&#x27; \
+   -d &#x27;{body}&#x27;
+    https://sandbox.dlocal.com/sandbox-tools/payments
+
+{
+   &quot;payment_id&quot; : &quot;PAY4334346343&quot;, // Get the payment ID from the payment creation response.
+   &quot;status&quot;: &quot;PAID&quot; // Use &quot;PAID&quot; to simulate an approved payment, or &quot;REJECTED&quot; to simulate a rejected payment.
+}</code></pre></div></div>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="expected-response-2"></div><div class="heading-text">Expected response</div><a aria-label="Skip link to Expected response" class="heading-anchor-icon fa fa-regular fa-anchor" href="#expected-response-2"></a></h4>
+<p>In both cases, if you receive a code <code class="rdmd-code lang- theme-undefined" data-lang="">200</code>, it means your <code class="rdmd-code lang- theme-undefined" data-lang="">PAID</code> or <code class="rdmd-code lang- theme-undefined" data-lang="">REJECTED</code> request is successful. Also, this will trigger a <strong>notification</strong> with the new status.</p>
+<p>If <code class="rdmd-code lang- theme-undefined" data-lang="">payment_id</code> doesnât exist, you will receive a <code class="rdmd-code lang- theme-undefined" data-lang="">404</code> response</p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Exmaple response information</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{
+   &quot;code&quot;: 0,
+   &quot;status&quot;: &quot;ERROR&quot;,
+   &quot;message&quot;: &quot;404 {\&quot;code\&quot;:4000,\&quot;message\&quot;:\&quot;Payment not found\&quot;}&quot;
+}</code></pre></div></div>
+<p>If <code class="rdmd-code lang- theme-undefined" data-lang="">payment_id</code> is not in <code class="rdmd-code lang- theme-undefined" data-lang="">PENDING</code> status, you will receive a <code class="rdmd-code lang- theme-undefined" data-lang="">400</code> response.</p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Exmaple response information</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{
+   &quot;code&quot;: 5002,
+   &quot;message&quot;: &quot;Payment D-4-fdb6fe34-de6c-4f66-8895-ef87a1918b29 has not status PENDING. Actual status: PAID&quot;
+}</code></pre></div></div>
+<br/>
+</details>
+<hr/>
+<details>
+<summary class="summary_head">
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="refund-for-cash-and-bank-transfer"></div><div class="heading-text">Refund for cash and bank transfer</div><a aria-label="Skip link to Refund for cash and bank transfer" class="heading-anchor-icon fa fa-regular fa-anchor" href="#refund-for-cash-and-bank-transfer"></a></h3>
+</summary>
+<br/>
+<p>To test refund flows, use the <code class="rdmd-code lang- theme-undefined" data-lang="">/sandbox-tools/refunds/update-status</code> endpoint to update the refund status.</p>
+<p>For cash and bank transfer refunds, you will get a <code class="rdmd-code lang- theme-undefined" data-lang="">PENDING</code> status when calling the <a href="/reference-link/make-a-refund" target="" title="">Make a refunds API</a>.</p>
+<p>To test other statuses, you can use the below PATCH method to force a refund to update to another status (<code class="rdmd-code lang- theme-undefined" data-lang="">SUCCESS</code>, <code class="rdmd-code lang- theme-undefined" data-lang="">REJECTED</code>, or <code class="rdmd-code lang- theme-undefined" data-lang="">CANCELLED</code>). Then, you will be able to receive a refund notification.</p>
+<br/>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="example-request-2"></div><div class="heading-text">Example request</div><a aria-label="Skip link to Example request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-request-2"></a></h4>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Example request data</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">curl --location --request PATCH &#x27;https://sandbox.dlocal.com/sandbox-tools/refunds/update-status&#x27; \
+--header &#x27;X-Login: {x-login}&#x27; \
+--header &#x27;X-Trans-Key: {x-trans-key}&#x27; \
+--header &#x27;Content-Type: application/json&#x27; \
+--data-raw &#x27;
+
+{
+  &quot;id_refund&quot;: &quot;R-462778-e60039e7-ed75-4cd5-ad47-fc7f05fa6347&quot;,
+  &quot;status&quot;: &quot;SUCCESS&quot; 
+}&#x27;</code></pre></div></div>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="expected-response-3"></div><div class="heading-text">Expected response</div><a aria-label="Skip link to Expected response" class="heading-anchor-icon fa fa-regular fa-anchor" href="#expected-response-3"></a></h4>
+<p>You will get an HTTP code <code class="rdmd-code lang- theme-undefined" data-lang="">200</code> with the below response, which means the refund status is updated and will trigger a notification with the new status.</p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Exmaple response information</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{
+ &quot;code&quot;: 0,
+ &quot;status&quot;: &quot;ERROR&quot;,
+ &quot;message&quot;: &quot;404 {\&quot;code\&quot;:4000,\&quot;message\&quot;:\&quot;Payment not found\&quot;}&quot;
+}</code></pre></div></div>
+<p>If the refund is not in pending status, you will get the below response with HTTP code <code class="rdmd-code lang- theme-undefined" data-lang="">400</code>.</p>
+<div class="CodeTabs CodeTabs_initial theme-undefined"><div class="CodeTabs-toolbar"><button type="button" value="json">Exmaple response information</button></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang- theme-undefined" data-lang="">{
+ &quot;code&quot;: 5002,
+ &quot;message&quot;: &quot;Payment D-4-fdb6fe34-de6c-4f66-8895-ef87a1918b29 has not status PENDING. Actual status: PAID&quot;
+}</code></pre></div></div>
+</details>

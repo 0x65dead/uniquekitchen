@@ -1,0 +1,51 @@
+dLocal — Payment status detail
+==============================
+
+Source : https://docs.dlocal.com/docs/payment-status-codes
+Via    : Wayback Machine snapshot 20260312164743
+Note   : docs.dlocal.com returns HTTP 403 to automated clients; this text was
+         recovered from the Internet Archive and is quoted verbatim.
+
+----------------------------------------------------------------------
+
+=== EXTRACTED FROM JSON body ===
+<style>/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+@layer utilities;
+</style><p>It&#x27;s important to understand what each KYC verification status means to execute the appropriate actions. This reference table will help you track and manage the status of an account.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th style="text-align:left">Status</th><th style="text-align:left">Description</th></tr></thead><tbody><tr><td style="text-align:left">CREATING</td><td style="text-align:left">The verification is being created at dLocal.</td></tr><tr><td style="text-align:left">PENDING</td><td style="text-align:left">The verification is in process, waiting for documentation or under compliance review.</td></tr><tr><td style="text-align:left">APPROVED</td><td style="text-align:left">The verification is approved.</td></tr><tr><td style="text-align:left">EXPIRED</td><td style="text-align:left">The verification has expired. It can be triggered by dLocal. It&#x27;s a final state.</td></tr><tr><td style="text-align:left">CANCELED</td><td style="text-align:left">The verification is canceled. Can be triggered by dLocal or the client. It&#x27;s a final state.</td></tr><tr><td style="text-align:left">REJECTED</td><td style="text-align:left">The verification is rejected. It&#x27;s the final state.</td></tr></tbody></table></div></div>
+<br/>
+<p>This table provides a quick overview to facilitate efficient tracking and management of account statuses. You can also check the whole <a href="https://docs.dlocal.com/reference/verification-status">list of statuses and status details</a>.</p>

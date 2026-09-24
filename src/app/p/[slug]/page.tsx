@@ -1,0 +1,279 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+
+import { AddToCartForm } from '@/components/AddToCartForm';
+import { Breadcrumbs, type Crumb } from '@/components/Breadcrumbs';
+import { Price } from '@/components/Price';
+import { ProductGallery } from '@/components/ProductGallery';
+import { ProductRail } from '@/components/ProductRail';
+import { findCategory } from '@/lib/taxonomy';
+import { getProductBySlug, relatedProducts, type ProductDetail, type ProductSummary } from '@/server/catalogue';
+import { readCatalogue } from '@/server/health';
+
+import styles from './page.module.css';
+
+export const dynamic = 'force-dynamic';
+
+const NO_RELATED: ProductSummary[] = [];
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+/**
+ * The product, read once per request.
+ *
+ * `generateMetadata` and the page body both need the whole record, and Next
+ * calls them separately — without `cache()` that is two identical queries for
+ * every view of the busiest page on the site.
+ */
+const load = cache(
+  async (slug: string): Promise<ProductDetail | null> =>
+    readCatalogue<ProductDetail | null>(null, () => getProductBySlug(slug)),
+);
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await load(slug);
+  if (!product) return { title: 'Product not found' };
+
+  return {
+    title: product.seoTitle ?? product.name,
+    description:
+      product.seoDescription ??
+      product.description?.slice(0, 160) ??
+      `${product.name} — available from Unique Kitchen, delivered across Nigeria.`,
+    openGraph: { title: product.name, type: 'website' },
+  };
+}
+
+export default async function ProductPage({ params }: PageProps) {
+  const { slug } = await params;
+  const product = await load(slug);
+  if (!product) notFound();
+
+  const related = await readCatalogue(NO_RELATED, () =>
+    relatedProducts(product.id, product.categoryId, product.tags, 8),
+  );
+
+  const trail: Crumb[] = [
+    { label: 'Shop', href: '/shop' },
+    ...product.categoryPathSlugs.map((pathSlug) => ({
+      label: findCategory(pathSlug)?.name ?? pathSlug,
+      href: `/c/${pathSlug}`,
+    })),
+    { label: product.name, href: `/p/${product.slug}` },
+  ];
+
+  const specs = Object.entries(product.specifications).filter(([, value]) => value != null);
+  const dimensions = Object.entries(product.dimensions ?? {}).filter(([, value]) => value != null);
+
+  return (
+    <div className={`uk-container ${styles.page}`}>
+      <div className={styles.breadcrumbRow}>
+        <Breadcrumbs trail={trail} />
+      </div>
+
+      <div className={styles.layout}>
+        <ProductGallery
+          images={product.images}
+          productName={product.name}
+          fallbackCid={product.primaryImageCid}
+        />
+
+        <div className={styles.buyBox}>
+          <p className={styles.category}>
+            <Link href={`/c/${product.categorySlug}`}>{product.categoryName}</Link>
+          </p>
+
+          <h1 className={styles.title}>{product.name}</h1>
+
+          <div className={styles.meta}>
+            {product.ratingCount > 0 ? (
+              <p className={styles.rating}>
+                <span aria-hidden="true">★</span> {product.ratingAvg.toFixed(1)}
+                <span className={styles.ratingCount}>
+                  {' '}
+                  ({product.ratingCount} {product.ratingCount === 1 ? 'review' : 'reviews'})
+                </span>
+              </p>
+            ) : null}
+            <p className={styles.sku}>
+              SKU <span>{product.sku}</span>
+            </p>
+          </div>
+
+          {product.requiresQuote ? (
+            <QuoteBox name={product.name} />
+          ) : (
+            <>
+              <Price
+                kobo={product.priceKobo}
+                compareAtKobo={product.compareAtKobo}
+                discountPercent={product.discountPercent}
+                size="lg"
+              />
+
+              <Availability
+                inStock={product.inStock}
+                lowStock={product.lowStock}
+                availableQuantity={product.availableQuantity}
+              />
+
+              <AddToCartForm
+                productId={product.id}
+                variants={product.variants}
+                inStock={product.inStock}
+                availableQuantity={product.availableQuantity}
+              />
+            </>
+          )}
+
+          {product.description ? (
+            <div className={styles.description}>
+              {product.description.split(/\n{2,}/).map((paragraph) => (
+                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+              ))}
+            </div>
+          ) : null}
+
+          <div className={styles.accordions}>
+            {specs.length ? (
+              <Accordion title="Specifications" open>
+                <dl className={styles.specs}>
+                  {specs.map(([key, value]) => (
+                    <div key={key}>
+                      <dt>{humanise(key)}</dt>
+                      <dd>{String(value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Accordion>
+            ) : null}
+
+            {dimensions.length || product.weightGrams ? (
+              <Accordion title="Dimensions">
+                <dl className={styles.specs}>
+                  {dimensions.map(([key, value]) => (
+                    <div key={key}>
+                      <dt>{humanise(key)}</dt>
+                      <dd>{String(value)}</dd>
+                    </div>
+                  ))}
+                  {product.weightGrams ? (
+                    <div>
+                      <dt>Weight</dt>
+                      <dd>{formatWeight(product.weightGrams)}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </Accordion>
+            ) : null}
+
+            {/* Shipping and returns are merchant policy. They render only when
+                the product record carries them — an invented delivery promise
+                on a commerce page is a promise the business has to keep. */}
+            {product.shippingInfo ? (
+              <Accordion title="Delivery">
+                <p>{product.shippingInfo}</p>
+              </Accordion>
+            ) : null}
+
+            {product.returnInfo ? (
+              <Accordion title="Returns">
+                <p>{product.returnInfo}</p>
+              </Accordion>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {related.length ? (
+        <div className={styles.related}>
+          <ProductRail title="You may also like" products={related} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Accordion({
+  title,
+  open = false,
+  children,
+}: {
+  title: string;
+  open?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className={styles.accordion} open={open}>
+      <summary>{title}</summary>
+      <div className={styles.accordionBody}>{children}</div>
+    </details>
+  );
+}
+
+function Availability({
+  inStock,
+  lowStock,
+  availableQuantity,
+}: {
+  inStock: boolean;
+  lowStock: boolean;
+  availableQuantity: number | null;
+}) {
+  if (!inStock) {
+    return (
+      <p className={styles.stock} data-tone="out">
+        Out of stock
+      </p>
+    );
+  }
+
+  if (lowStock && availableQuantity !== null) {
+    return (
+      <p className={styles.stock} data-tone="low">
+        Only {availableQuantity} left
+      </p>
+    );
+  }
+
+  return (
+    <p className={styles.stock} data-tone="in">
+      In stock
+    </p>
+  );
+}
+
+/**
+ * Made-to-measure items have no shelf price, so the page asks for a brief
+ * instead of showing a figure. A fitted kitchen priced before anyone has
+ * measured the room would be a number we could not honour.
+ */
+function QuoteBox({ name }: { name: string }) {
+  return (
+    <div className={styles.quote}>
+      <p className={styles.quoteTitle}>Priced after measuring</p>
+      <p className={styles.quoteBody}>
+        {name} is built to your room. Send us the space and we will come back with a design and a
+        firm quote.
+      </p>
+      <Link className="uk-button" href="/kitchen-design">
+        Request a design
+      </Link>
+    </div>
+  );
+}
+
+/** `doorFinish` / `door_finish` → `Door finish`. */
+function humanise(key: string): string {
+  const spaced = key.replace(/[_-]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
+}
+
+function formatWeight(grams: number): string {
+  return grams >= 1000 ? `${(grams / 1000).toFixed(grams % 1000 === 0 ? 0 : 1)} kg` : `${grams} g`;
+}

@@ -1,0 +1,76 @@
+.gallery {
+  display: grid;
+  gap: var(--uk-space-3);
+  min-width: 0;
+}
+
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: var(--uk-space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface-sunken);
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip:focus-visible {
+  outline: none;
+  box-shadow: var(--uk-focus-ring);
+}
+
+.slide {
+  margin: 0;
+  scroll-snap-align: start;
+  /* The anchor target must not land under the sticky header when followed. */
+  scroll-margin-top: calc(var(--uk-header-height) + var(--uk-space-4));
+  min-width: 0;
+}
+
+.thumbs ul {
+  display: flex;
+  gap: var(--uk-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.thumbs ul::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  display: block;
+  width: 64px;
+  flex: none;
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-sm);
+  overflow: hidden;
+  transition: border-color var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.thumb:hover,
+.thumb:focus-visible {
+  border-color: var(--uk-forest);
+}
+
+@media (min-width: 48rem) {
+  .thumb {
+    width: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    scroll-behavior: auto;
+  }
+}
