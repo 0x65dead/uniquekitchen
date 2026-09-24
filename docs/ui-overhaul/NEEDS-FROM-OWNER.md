@@ -1,0 +1,329 @@
+# Things only you can give me
+
+Hello — this is the short list of things I genuinely cannot do for you, written
+without technical jargon. Everything else I am handling myself.
+
+For each item I have explained **what I need**, **why it matters**, **exactly
+what to do**, and **what your website does in the meantime** — because nothing
+here blocks the work. The site stays live and usable while you gather these.
+
+The items are in order of how much they affect your sales. **Item 1 matters more
+than all the others combined.**
+
+---
+
+## 1. Photographs of your products — URGENT
+
+### What I need
+Real photographs of the things you sell. Ideally 3–6 pictures of each product.
+
+### Why it matters
+Your website currently has **no product photographs at all**. Not a few missing
+— none.
+
+I need to be straight with you about how serious this is. People buy kitchenware
+and cookware with their eyes. A shopper who cannot see the pot will not buy the
+pot, no matter how good the price or how fast the page loads. Every other
+improvement I make is multiplied or cancelled out by this one thing. If you do
+only one item on this list, do this one.
+
+*(A note in case you heard otherwise: there are 16 images on the server in a
+folder called `screenshots`. I checked them — they are phone screenshots of
+another shop's checkout pages, kept as design reference. They are not your
+products and cannot be used on your site.)*
+
+### What to do
+You do not need a professional studio. A modern phone in good light beats a bad
+studio photo. Here is the whole method:
+
+1. **Find a window.** Shoot in daylight, near a window, with the light coming
+   from the side. Turn off your flash and the ceiling lights — mixing them makes
+   colours go orange.
+2. **Use a plain background.** A white or cream bedsheet, a sheet of card, or a
+   plain wall. Keep it the same for every product so your shop looks consistent.
+3. **Take these shots of each product:**
+   - The whole product, straight on
+   - A three-quarter angle (turned slightly, so it looks solid rather than flat)
+   - A close-up of the material, handle or finish
+   - Something next to it for scale — a hand holding it, or a common object
+   - If it has a lid, or comes apart, one shot showing that
+4. **Hold the phone steady** and tap the screen on the product before shooting,
+   so it focuses on the right thing.
+5. **Do not add filters, borders, text or your logo** to the photos. I will
+   handle all of that automatically, and filters make it impossible to correct
+   colour later.
+6. **Name each file with the product name**, for example
+   `cast-iron-pot-24cm-1.jpg`, `cast-iron-pot-24cm-2.jpg`.
+
+### How to send them
+Put them in a folder on Google Drive or Dropbox, one sub-folder per product,
+and send me the link. Send the originals at full size — do not shrink them or
+send them through WhatsApp, which compresses them badly. I will do all the
+resizing and optimising.
+
+### What your site does meanwhile
+I am building a designed placeholder: each product shows a tasteful panel in
+your brand colours with the product's name and category, rather than a broken
+image or an empty grey box. It will look deliberate rather than unfinished. But
+it will not sell nearly as well as a photograph.
+
+---
+
+## 2. What you charge for delivery
+
+### What I need
+Your delivery fees, as a simple list of area → price. For example:
+
+| Area | Fee |
+|---|---|
+| Lagos Mainland | ₦2,500 |
+| Lagos Island / Lekki | ₦3,500 |
+| Abuja | ₦5,000 |
+| Rest of Nigeria | ₦7,000 |
+
+Also please tell me:
+- Is there an order value above which delivery is free? If so, what value?
+- How long does delivery usually take to each area? (e.g. "Lagos: 1–2 days")
+- Do you deliver everywhere in Nigeria, or only certain states?
+
+### Why it matters
+Unexpected delivery cost at the last step is the single most common reason
+people abandon a full cart. If I can show the real fee early — on the product
+page, not at the end — far more people finish their order. I cannot show a
+number you have not given me, and I will not invent one.
+
+### What to do
+Just write it in a message or a note. A rough table is fine; I will format it.
+
+### What your site does meanwhile
+The site says "Delivery calculated at checkout" and shows the fee before the
+customer commits to pay. Honest, but it costs you sales compared with showing
+the figure up front.
+
+---
+
+## 3. Your returns and warranty policy, in your own words
+
+### What I need
+Plain answers to these:
+
+1. Can a customer return something they simply did not like? If yes, within how
+   many days?
+2. What condition must it be in — unused, original packaging?
+3. Who pays the return delivery cost — you or the customer?
+4. Do you refund to their bank account, or offer store credit or an exchange?
+5. How long does a refund take?
+6. Do any products carry a warranty? Which, and for how long?
+7. Is anything non-returnable? (Many shops exclude made-to-measure items.)
+
+### Why it matters
+This is about trust, and it is also a legal matter. A shopper who cannot find
+your returns policy assumes the worst. But I must not write a policy for you —
+if I invent "30-day free returns" and you do not honour it, you are the one who
+carries that promise. So I need your actual terms, however strict they are. A
+strict policy stated clearly builds more trust than a generous one that is
+vague.
+
+### What to do
+Answer the seven questions above in plain language. Do not try to write legal
+wording — I will turn your answers into clear, correct text for the site and
+send it back for your approval before it goes live.
+
+### What your site does meanwhile
+No returns or warranty claims appear anywhere on the site. I would rather show
+nothing than show something you have not agreed to.
+
+---
+
+## 4. Your WhatsApp number for customer enquiries
+
+### What I need
+The phone number customers should message, with the country code, like
+`+234 801 234 5678`.
+
+### Why it matters
+In Nigeria, WhatsApp is how people check whether a shop is real before they
+send money. A tappable WhatsApp button on the product and checkout pages
+answers "are these people actually there?" — the question that stops most
+first-time buyers.
+
+### What to do
+Send me the number. Please also confirm:
+- Is it a WhatsApp Business account? (Not required, but it lets you set a
+  greeting and opening hours.)
+- What hours are you available? I will show them so customers are not
+  disappointed by silence at 11pm.
+
+### What your site does meanwhile
+There is no WhatsApp contact anywhere, and the "Contact" link in the menu leads
+to a page that does not exist. I am building the contact page now; it will use
+this number the moment you send it.
+
+---
+
+## 5. Your payment account details (dLocal)
+
+### What I need
+Your dLocal account credentials. In technical terms these are four settings
+named `DLOCAL_X_LOGIN`, `DLOCAL_SECRET_KEY`, `DLOCAL_TRANS_KEY` and
+`DLOCAL_ENVIRONMENT`.
+
+### Why it matters
+**Your shop currently cannot take a single payment.** The payment system is
+fully built and tested, but it has no account attached, so it is switched off.
+A customer can fill their cart and reach checkout, and then nothing can happen.
+
+### What to do
+1. Log in to your dLocal merchant dashboard.
+2. Find the section called **API keys** or **Integration settings**.
+3. You will see values labelled something like *x-login*, *Secret key* and
+   *Transaction key*.
+4. **Do not send these to me, and do not put them in a chat, email or
+   screenshot.** They are the keys to your money.
+5. Instead, ask your server administrator to add them to the file called `.env`
+   on the server, using exactly those four names. If you do not have an
+   administrator, tell me and I will write you a short step-by-step guide for
+   your specific setup.
+6. Tell me *that you have done it* — I can confirm the connection works without
+   ever seeing the values.
+
+**A safety note I want to be explicit about:** I have not read, and will not
+read, any of your passwords or keys. If anyone — including me — ever asks you to
+paste a secret key into a chat window, that is a warning sign.
+
+### What your site does meanwhile
+Checkout stops with a clear message rather than a crash. No customer will be
+charged incorrectly; they simply cannot pay yet.
+
+---
+
+## 6. Your image-hosting account (Pinata)
+
+### What I need
+Confirmation that a Pinata account exists and its settings are filled in. The
+settings are named `PINATA_JWT`, `PINATA_GATEWAY` and
+`NEXT_PUBLIC_MEDIA_GATEWAY`.
+
+### Why it matters
+This is where your product photographs will be stored once you send them. The
+third setting is the public web address your images are served from — without
+it, the site has nowhere to load pictures from, so even after you send photos
+they would not appear.
+
+### What to do
+Same as item 5: the values go in the `.env` file on the server, not into a chat.
+If you do not have a Pinata account yet, tell me and I will write you a guide
+for creating one — it is free at the volume you need.
+
+### What your site does meanwhile
+The designed placeholder from item 1 is shown. I am also making sure that a
+missing image setting can never crash a page — it should degrade gracefully.
+
+---
+
+## 7. Your real business details
+
+### What I need
+- Your full trading name as you want it shown
+- Your business address (this builds a lot of trust — a shop with a real address
+  is a real shop)
+- Your public phone number and email address
+- Your opening hours
+- Your RC number / CAC registration number, if you are registered
+- Links to any social media accounts you actually use
+
+### Why it matters
+These go in the footer of every page and on the contact page. Shoppers look for
+them specifically when deciding whether to trust a new shop with their card
+details. An empty footer reads as a warning sign.
+
+### What to do
+Write them out in a message. For the social links, please only send accounts you
+actually post on — a dead Instagram link does more harm than no link.
+
+### What your site does meanwhile
+The footer shows only what I can verify. I will not invent an address.
+
+---
+
+## 8. What you actually offer for made-to-measure kitchens
+
+### What I need
+For the kitchen design section:
+- The kitchen styles you offer (for example: modern handleless, shaker, classic)
+- The finishes and materials available, and roughly what each costs more or less
+- Rough price ranges — even "a small kitchen usually starts around ₦X"
+- How long a typical kitchen takes from order to installation
+- Do you offer a site visit or measurement service? Is it free?
+- Photographs of kitchens you have actually installed — these are worth enormous
+  amounts of trust, more than any product photo
+
+### Why it matters
+The brief describes a made-to-measure kitchen design tool as a core feature, and
+that section of the site currently does not exist — the button on your homepage
+leads nowhere. I can build the tool, but only you know what you actually sell. I
+will not invent styles or prices you do not offer.
+
+### What to do
+Describe it as you would to a customer in your shop. Bullet points are fine.
+Rough numbers are fine — I will present them as "from" prices and make clear
+that the final quote comes from you.
+
+### What your site does meanwhile
+I am building the request form so a customer can describe what they want and
+reach you, even before the full designer exists. That way you stop losing these
+enquiries immediately.
+
+---
+
+## 9. One small security housekeeping item
+
+### What I need
+Your permission to delete a leftover file, or for you to delete it yourself.
+
+### What I found
+There is a file on the server called `..env.swp`. It is a temporary file left
+behind by a text editor — it appears when someone edits a file and the editor
+closes unexpectedly. The concern is that it is the editor's working copy of your
+`.env` file, which means **it may contain a second copy of your passwords and
+keys** sitting in the folder.
+
+I have already made sure it can never be included in your code history. But it
+is better off gone.
+
+### What to do
+Either tell me to delete it, or run this yourself on the server:
+
+```
+rm /root/unique/uniquekitchen/..env.swp
+```
+
+I have deliberately not deleted it without asking, in case it contains edits to
+your settings that were never saved — deleting it would lose them. If you are
+not sure, tell me and I will check whether it differs from your live settings
+**without showing either of us the contents.**
+
+### Going forward
+I have also added protection so that your `.env` file and files like it can
+never accidentally be committed to your code history. That protection was
+missing before, which means a single wrong command could have published your
+keys. It is fixed now.
+
+---
+
+## Quick checklist
+
+| # | Item | Effect on sales | Effort for you |
+|---|---|---|---|
+| 1 | **Product photographs** | **Enormous** | A few hours |
+| 5 | dLocal payment keys | **Blocks all sales** | 15 minutes |
+| 2 | Delivery fees | High | 10 minutes |
+| 4 | WhatsApp number | High | 1 minute |
+| 3 | Returns and warranty | High | 20 minutes |
+| 8 | Kitchen offerings | High | 30 minutes |
+| 7 | Business details | Medium | 10 minutes |
+| 6 | Pinata image hosting | Needed for item 1 | 15 minutes |
+| 9 | Delete leftover file | Security tidy-up | 1 minute |
+
+Items 1 and 5 are the two that currently stop you making money. Everything else
+can follow at your pace.
