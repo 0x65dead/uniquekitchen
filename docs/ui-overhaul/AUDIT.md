@@ -388,10 +388,15 @@ trust badges anywhere in the codebase. The footer explicitly declines to invent
 policy (`SiteFooter.tsx:9-16`). That is a better starting position than most
 storefronts.
 
-The two mechanisms that *could* lie are both backed by real database columns
-rather than hardcoded markup:
+Worth stating precisely, because the schema makes it possible: the database has
+a full `reviews` table, a `review_media` table, and `rating_avg` / `rating_count`
+columns on `products`. The machinery for fake social proof is built and wired.
+**Verified empty:** 0 rows in `reviews`, 0 products with a non-zero `rating_avg`,
+0 with a non-zero `rating_count`. Nothing is being faked -- but this is a
+standing temptation for a future contributor seeding demo data, and it should be
+called out in the seed the way the delivery constants now are.
 
-- `Price.tsx:21` renders a strike-through **only** when
+The two mechanisms that *could* lie are both backed by real database columns- `Price.tsx:21` renders a strike-through **only** when
   `compareAtKobo > kobo`, and `catalogue.ts:166-168` computes the percentage
   from those two real values. The mechanism is honest.
 - `is_bestseller` and `is_featured` are real columns
@@ -408,11 +413,32 @@ dLocal is unconfigured (P0-2), **no payment has ever completed**, so nobody has
 bought anything at all. The copy asserts aggregate national purchasing evidence
 that cannot exist.
 
-The neighbouring rails get this right: "Chosen by our showroom team" is an
-honest description of a merchant-set flag. The Bestsellers line should make the
-same kind of claim until real sales data exists to back it.
+**Measured against the live database**, so the claim is quantified rather than
+asserted:
 
-*Fix (mine, no owner input needed):* change the copy to describe merchant
+```
+is_bestseller true                  8     <- the rail's source
+is_featured true                   12
+is_new_arrival true                 5
+orders total                       71
+orders paid_at not null             0     <- nothing has ever been paid for
+payments rows                       0
+```
+
+71 orders exist and not one has been paid. The rail therefore presents 8
+hand-set flags as national purchasing evidence, on a shop with zero completed
+sales.
+
+**The three flags are not equally dishonest, and the fix differs for each:**
+
+- `is_featured` -- an *editorial* claim. A merchant may feature whatever they
+  like, and "Chosen by our showroom team" says exactly that. **Honest, leave it.**
+- `is_bestseller` -- a *factual* claim about what other customers bought. With
+  0 sales it is false. **This is the defect.**
+- `is_new_arrival` -- a *factual* claim about recency, but defensible: at launch
+  all stock genuinely is new. Time-bounded and self-correcting.
+
+The neighbouring rails get this right:*Fix (mine, no owner input needed):* change the copy to describe merchant
 curation. Later, when orders exist, compute the flag from them and the original
 line becomes true and can return.
 
@@ -428,10 +454,9 @@ anything cannot have reduced a price from ₦172,000. Every one of these is a
 discount claim a Nigerian consumer-protection regulator would treat as a
 representation about a genuine former price.
 
-*Fix:* clear `compare_at_kobo` on seeded products until the owner supplies real
-previous prices, and keep the column for when they do — added to
-[NEEDS-FROM-OWNER.md](NEEDS-FROM-OWNER.md). The discount UI stays built and
-correct; it simply shows nothing until the data is true.
+*Fix:* **RESOLVED** together with H-3 -- see the verification block below.
+All 6 `compare_at_kobo` values are now null. The column, `discountPercent()` and
+the strike-through UI remain in place for when the owner runs a real promotion.
 
 **H-3 · P0 — the entire catalogue carries invented delivery, returns and
 warranty promises.**
@@ -443,14 +468,24 @@ the whole catalogue:
 
 | Constant | Text | Products |
 |---|---|---|
-| `FLAT_PACK_DELIVERY` | "Delivered flat-packed across Nigeria. Lagos and Abuja within 2–4 working days; other states 4–8." | 31 |
-| `ASSEMBLED_DELIVERY` | "Delivered assembled and placed in the room of your choice. Lagos 1–2 working days; other states 3–8." | 13 |
+| `FLAT_PACK_DELIVERY` | "Delivered flat-packed across Nigeria. Lagos and Abuja within 2-4 working days; other states 4-8." | 31 |
+| `ASSEMBLED_DELIVERY` | "Delivered assembled and placed in the room of your choice. Lagos 1-2 working days; other states 3-8." | 13 |
 | `STANDARD_RETURNS` | "Unused and in original packaging: 7 days. Made-to-measure and cut-to-length items are not returnable." | 31 |
-| `APPLIANCE_RETURNS` | "Faulty on arrival: replaced within 7 days. Manufacturer warranty applies thereafter." | — |
+| `APPLIANCE_RETURNS` | "Faulty on arrival: replaced within 7 days. Manufacturer warranty applies thereafter." | 10 |
 
-Plus six distinct warranty claims in the specification tables: `18 months`,
-`2 years`, `5 years`, `5 years on the cartridge`,
-`2 years, 10 years on the compressor`, `2 years, 10 years on the motor`.
+**Correction — the four shared constants were not the whole story.** My original
+count above tracked only the named constants. A full field-level count found
+inline per-product strings as well, so the real scope was worse:
+
+| Field | Products carrying a claim | of |
+|---|---|---|
+| `shippingInfo` | **54** | 54 |
+| `returnInfo` | **54** | 54 |
+| `warranty` spec | 8 | 54 |
+| `compareAtNaira` | 6 | 54 |
+
+**Every single product** carried a delivery promise and a returns window --
+not the 44 and 31 the constants suggested. 122 claim lines in total.
 
 Every one of these is demonstration data. They render on live product pages as
 binding commercial commitments — verified on screen: the 5-Burner Gas Cooker
@@ -468,12 +503,29 @@ returns and delivery *pages* on the principle that invented policy is worse than
 none — while every product page carries invented policy for every product. The
 principle is right; it simply was not applied to the seed data.
 
-*Fix:* the product page already renders these accordions conditionally
-(`p/[slug]/page.tsx` guards on `product.shippingInfo` and `product.returnInfo`),
-so clearing the fields makes them disappear cleanly with no layout damage. I
-will clear delivery, returns and warranty across the seed until the owner
-supplies real terms — [NEEDS-FROM-OWNER.md](NEEDS-FROM-OWNER.md) item 3, which
-is why that item is worth more than the ten minutes it looks like.
+*Fix:* **RESOLVED.** Fixed by session `unique-54` in the seed source and
+re-seeded to the database; the interface fields, the `compare_at_kobo` column,
+`discountPercent()` and the `Price` strike-through branch were all deliberately
+kept, on the correct distinction that the *machinery* is sound code and only the
+*data* was invented. A comment now stands in place of the four constants
+explaining why they are empty, so the next contributor does not helpfully
+reinstate a "2-4 working days" window.
+
+**Independently verified by me against the live database**, not taken on trust:
+
+```
+products total                     54
+with shipping_info                  0
+with return_info                    0
+with compare_at_kobo                0
+specifications say warranty         0
+```
+
+The product page guards on `product.shippingInfo` / `product.returnInfo`, so the
+accordions now simply do not render. Quartz Worktop shows ₦148,000 flat, with no
+"was ₦172,000, -14%".
+
+This also closes **H-2**, by the same change and the same verification.
 
 ### One to watch
 
