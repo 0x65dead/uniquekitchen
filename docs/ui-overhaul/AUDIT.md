@@ -43,16 +43,18 @@ buying — are both switched off.
 | 1 | `/kitchen-design` does not exist | The homepage hero button, the centre mobile tab and the *only* path to buy a made-to-measure kitchen all 404 |
 | 2 | dLocal has no credentials | `POST /api/webhooks/dlocal` → 503. **No payment can complete, ever** |
 | 3 | No product photography exists | Not "some missing" — none. The catalogue is invisible |
-| 4 | No sign-in, sign-up or account route | A complete, tested auth backend sits in `src/server/` that **no page ever calls** |
+| 4 | No sign-in, sign-up or account route | Nothing can ever issue a session, so nobody can ever be signed in |
 | 5 | No order-lookup path | Both advertised recovery links 404; guest access expires with a 30-day cookie |
 
 Items 2 and 3 are owner blockers ([NEEDS-FROM-OWNER.md](NEEDS-FROM-OWNER.md)
 items 5 and 1). Items 1, 4 and 5 are mine to build.
 
-**Plus two honesty defects that are live right now** (§9): the homepage claims
-"what Nigerian homes are buying most" over a hand-set flag, on a shop where no
-payment has ever completed; and six products display invented strike-through
-"before" prices from seed data. Both breach brief §2.9. Both are being fixed.
+**Plus three honesty defects that are live right now** (§9), all breaching brief
+§2.9: the homepage claims "what Nigerian homes are buying most" on a shop where
+no payment has ever completed; six products display invented strike-through
+"before" prices; and — most seriously — **every product in the catalogue carries
+an invented delivery window, returns period and warranty term**. All three are
+being fixed.
 
 ### The shape of the work
 
@@ -239,13 +241,29 @@ the correction is what turned this into a P0.)* Owner blocker.
 `/sign-in`, `/sign-up`, `/login`, `/account`, `/account/orders` all 404.
 `SiteHeader.tsx:38` renders `href={user ? '/account' : '/sign-in'}` — **both
 branches 404**, and since nobody can ever sign in, the signed-out branch fires
-100% of the time on every page. Meanwhile `src/server/auth.ts` exports
-`hashPassword`, `verifyPassword`, `checkPasswordStrength`, `issueSessionToken`,
-`issueAuthToken`, `sessionTtlMs`, `sessionCookieOptions`, and
-`src/server/session.ts` exports `startSession`, `endSession`, `requireUser`,
-`requireStaff`, `requireAdmin`, `revokeAllSessions`, `touchSession`. Verified:
-**zero call sites in `src/app/`.** `checkout/page.tsx:34` already reads saved
-addresses for signed-in users — work that can never execute.
+100% of the time on every page. The precise shape of the gap — **the app can read a session but can never create
+one:**
+
+| Primitive | Call sites in `src/app/` |
+|---|---|
+| `startSession`, `endSession`, `issueSessionToken`, `verifyPassword`, `hashPassword`, `checkPasswordStrength`, `needsRehash`, `requireUser`, `revokeAllSessions` | **0** |
+| `currentUser()`, `cartOwner()` | **4** — `checkout/page.tsx:33`, `_actions/checkout.ts:92`, `_actions/cart.ts:35`, `cart/page.tsx:26` |
+
+So `checkout/page.tsx:33` is **dormant, not dead**: `currentUser()` is genuinely
+called on every checkout render and returns `null` only because nothing ever
+issues a session. The moment a sign-in route calls `startSession`, that branch
+lights up and a returning customer gets their saved address priced on first
+paint.
+
+`requireStaff`/`requireAdmin` also have zero call sites, but that is expected
+rather than defective — the admin surface is owned by a parallel workstream
+(see P1-5).
+
+*Correction:* an earlier draft of this audit said the auth backend is never
+called at all. That was too strong, and a peer session working on payments
+caught it. The session **readers** are wired; only the session **issuers** are
+unreachable. The distinction matters, because it means sign-in is a smaller job
+than it looked — the consuming code already exists and is correct.
 
 **P0-5 · No order-lookup path.**
 `/track`, `/orders`, `/account/orders` all 404, both advertised in the footer on
@@ -379,7 +397,7 @@ rather than hardcoded markup:
 - `is_bestseller` and `is_featured` are real columns
   (`0001_init.sql:80`) read through `catalogue.ts`.
 
-### Two real defects
+### Three real defects
 
 **H-1 · P1 — "What Nigerian homes are buying most" is currently false.**
 
@@ -414,6 +432,48 @@ representation about a genuine former price.
 previous prices, and keep the column for when they do — added to
 [NEEDS-FROM-OWNER.md](NEEDS-FROM-OWNER.md). The discount UI stays built and
 correct; it simply shows nothing until the data is true.
+
+**H-3 · P0 — the entire catalogue carries invented delivery, returns and
+warranty promises.**
+
+This is the most serious honesty finding, and the one with legal weight.
+
+`scripts/seed-catalogue.ts:55-63` defines four policy constants, applied across
+the whole catalogue:
+
+| Constant | Text | Products |
+|---|---|---|
+| `FLAT_PACK_DELIVERY` | "Delivered flat-packed across Nigeria. Lagos and Abuja within 2–4 working days; other states 4–8." | 31 |
+| `ASSEMBLED_DELIVERY` | "Delivered assembled and placed in the room of your choice. Lagos 1–2 working days; other states 3–8." | 13 |
+| `STANDARD_RETURNS` | "Unused and in original packaging: 7 days. Made-to-measure and cut-to-length items are not returnable." | 31 |
+| `APPLIANCE_RETURNS` | "Faulty on arrival: replaced within 7 days. Manufacturer warranty applies thereafter." | — |
+
+Plus six distinct warranty claims in the specification tables: `18 months`,
+`2 years`, `5 years`, `5 years on the cartridge`,
+`2 years, 10 years on the compressor`, `2 years, 10 years on the motor`.
+
+Every one of these is demonstration data. They render on live product pages as
+binding commercial commitments — verified on screen: the 5-Burner Gas Cooker
+page shows **"Warranty — 2 years"** in its specifications, above **Delivery** and
+**Returns** accordions.
+
+A delivery-time commitment, a 7-day returns window and a 10-year compressor
+warranty are representations a customer can hold the business to, and that a
+Nigerian consumer-protection regulator would treat as such. Nobody at Unique
+Kitchen has agreed to any of them.
+
+**The irony is worth stating plainly**, because it shows this was an oversight
+rather than a choice: `SiteFooter.tsx:9-16` explicitly declines to publish
+returns and delivery *pages* on the principle that invented policy is worse than
+none — while every product page carries invented policy for every product. The
+principle is right; it simply was not applied to the seed data.
+
+*Fix:* the product page already renders these accordions conditionally
+(`p/[slug]/page.tsx` guards on `product.shippingInfo` and `product.returnInfo`),
+so clearing the fields makes them disappear cleanly with no layout damage. I
+will clear delivery, returns and warranty across the seed until the owner
+supplies real terms — [NEEDS-FROM-OWNER.md](NEEDS-FROM-OWNER.md) item 3, which
+is why that item is worth more than the ten minutes it looks like.
 
 ### One to watch
 

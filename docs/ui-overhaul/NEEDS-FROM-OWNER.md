@@ -120,6 +120,28 @@ Plain answers to these:
 6. Do any products carry a warranty? Which, and for how long?
 7. Is anything non-returnable? (Many shops exclude made-to-measure items.)
 
+### Why this just became urgent
+While auditing I found that **your site is already making these promises — and
+nobody chose them.** They came from the sample data the site was built with.
+
+Right now, every product page on your site tells customers:
+
+- "Delivered flat-packed across Nigeria. Lagos and Abuja within 2–4 working
+  days; other states 4–8."
+- "Unused and in original packaging: 7 days."
+- Specific warranties — "2 years", "5 years", and on one appliance
+  "2 years, 10 years on the compressor".
+
+You have not agreed to any of these. A customer could hold you to all of them.
+If someone ordered a fridge today and the compressor failed in year eight, your
+own website told them they were covered.
+
+**So I am clearing all of it now** rather than leaving promises on a live site
+that you never made. Your product pages are built to hide these sections
+automatically when there is nothing to show, so they will simply disappear — no
+broken layout, nothing to tidy up. The moment you send me your real terms, they
+come back.
+
 ### Why it matters
 This is about trust, and it is also a legal matter. A shopper who cannot find
 your returns policy assumes the worst. But I must not write a policy for you —
@@ -367,7 +389,7 @@ to genuine bestsellers, calculated from your actual sales.
 | 5 | dLocal payment keys | **Blocks all sales** | 15 minutes |
 | 2 | Delivery fees | High | 10 minutes |
 | 4 | WhatsApp number | High | 1 minute |
-| 3 | Returns and warranty | High | 20 minutes |
+| 3 | **Returns and warranty** | **High — promises are live now** | 20 minutes |
 | 8 | Kitchen offerings | High | 30 minutes |
 | 7 | Business details | Medium | 10 minutes |
 | 6 | Pinata image hosting | Needed for item 1 | 15 minutes |
