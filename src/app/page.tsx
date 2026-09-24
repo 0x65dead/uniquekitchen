@@ -137,11 +137,17 @@ export default async function HomePage() {
 
       <div className="uk-container">
         <div className="uk-section">
+          {/* Was "Bestsellers — What Nigerian homes are buying most", linking
+              to ?sort=rating. Both claims were unsupported: no order has ever
+              been paid, and no product has a review, so there is neither a
+              sales ranking nor a rating to stand behind. The rail keeps its
+              merchandising job — these are the products the showroom flags —
+              and says so. See DECISIONS D9. */}
           <ProductRail
-            title="Bestsellers"
-            description="What Nigerian homes are buying most."
+            title="Showroom picks"
+            description="The pieces our showroom team keeps coming back to."
             products={bestsellers}
-            href="/shop?sort=rating"
+            href="/shop?sort=relevance"
           />
         </div>
       </div>

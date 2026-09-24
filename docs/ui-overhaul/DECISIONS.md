@@ -210,3 +210,61 @@ of my own earlier errors in this project — the ₦ unicode-range mistake in D3
 misreading the reference screenshots as product photography — are the reason
 this is written down: anything that reaches `AUDIT.md` carries file:line
 evidence I have checked.
+
+---
+
+## D9 — Merchandising copy may not assert sales or ratings the data cannot support
+
+**Decision.** Where a UI claim depends on data the database does not have, the
+claim changes to what is actually true and the control that ranks by missing
+data is withdrawn until the data exists.
+
+**What the data says.** Measured read-only against the live database on
+2026-09-24:
+
+| Claim on the storefront | What the data holds |
+|---|---|
+| "Bestsellers — What Nigerian homes are buying most" | 71 orders, **0 paid**, **0 payment rows** — nothing has ever been bought |
+| "Bestseller" badge on 8 products | `is_bestseller` is a flag the showroom sets by hand; no sales history behind it |
+| "Top rated" sort option | 54 published products, **0 with any rating**; `reviews` is empty (0 rows, 0 approved, 0 verified) |
+
+**What changed.**
+
+- The homepage rail is now **"Showroom picks — The pieces our showroom team
+  keeps coming back to."** That is an editorial claim the owner can stand
+  behind, and it matches the neighbouring rail's existing "Chosen by our
+  showroom team." The rail's link moves from `?sort=rating` to
+  `?sort=relevance`, which really does surface flagged products
+  (`is_featured DESC, is_bestseller DESC, published_at DESC`).
+- The card badge reads **"Showroom pick"** rather than "Bestseller".
+- **"Top rated" is not offered** while `ratedProducts === 0`. It returns on its
+  own the moment one product has a review — nothing to remember later.
+
+**Why withdraw the sort rather than relabel it.** With every `rating_avg` at
+0.0, `ORDER BY rating_avg DESC, rating_count DESC, name ASC` is decided entirely
+by the tie-break, so "Top rated" returned the catalogue in alphabetical order —
+kettle, soundbar, battery, inverter. There is no honest label for a control that
+ranks nothing, and a dead control costs a tap to discover. This follows the
+precedent already in `sortOptionsFor`, which relabels `relevance` to "Featured"
+on a plain listing because *"calling that 'Best match' would be a lie about what
+the button does."*
+
+**Cost.** One extra aggregate on a query `catalogueFacets` already runs —
+`count(*) FILTER (WHERE p.rating_count > 0)` on the existing price scan, so no
+additional round trip. The DB-failure fallback sets `ratedProducts: 0`, so an
+outage withholds the control rather than resurrecting it.
+
+**Rejected.** (a) Deleting the rail — it does real merchandising work and the
+flag is legitimate owner curation; only the wording was false. (b) Deriving
+bestsellers from paid orders now — correct long-term, but it would render an
+empty rail today, and the machinery should arrive with the sales. (c) Leaving
+"Top rated" in place as harmless — it is not harmful, but it is a control that
+lies about what it does, which is the same defect D9 exists to stop.
+
+**Guarded by** `tests/unit/content-honesty.test.ts`: the sort is asserted absent
+at zero ratings and present at one, `sortOptionsFor` defaults to withholding it
+when a caller passes no count, and a copy tripwire fails on the removed phrases.
+Proven able to go red by restoring each of the three claims in turn.
+
+**Owner action.** Real bestsellers and real ratings are both owner-unblockable
+once trading starts; see `NEEDS-FROM-OWNER.md` items 10 and 11.

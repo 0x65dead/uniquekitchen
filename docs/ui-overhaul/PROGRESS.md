@@ -277,6 +277,74 @@ seventh dead link from being invisible.
 
 ---
 
+## Content honesty (H-1, and a second defect found beside it)
+
+H-1 was filed as "the bestseller rail claims sales that never happened". Probing
+the database read-only to confirm the numbers turned up a second, separate
+fabrication in the same rail's link.
+
+Measured on 2026-09-24 against the live database:
+
+| Surface | Claim | Data |
+|---|---|---|
+| homepage rail | "Bestsellers — What Nigerian homes are buying most" | 71 orders, **0 paid**, 0 payment rows |
+| product cards | "Bestseller" badge, 8 products | `is_bestseller` is a hand-set showroom flag |
+| shop sort bar | "Top rated" | 54 products, **0 rated**; `reviews` empty |
+
+The second one is the one I would have missed by reading the code alone.
+`ORDER BY rating_avg DESC, rating_count DESC, name ASC` looks like a rating
+sort; with every `rating_avg` at 0.0 the tie-break decides it, so **"Top rated"
+silently returned the catalogue in alphabetical order** — kettle, soundbar,
+battery, inverter. And the "Bestsellers" rail linked straight to it, so two
+unrelated fabrications were stitched to one button.
+
+Fixed:
+
+| Before | After |
+|---|---|
+| "Bestsellers — What Nigerian homes are buying most" | "Showroom picks — The pieces our showroom team keeps coming back to." |
+| card badge "Bestseller" | "Showroom pick" |
+| rail links to `?sort=rating` | `?sort=relevance` — which really does rank flagged products first |
+| "Top rated" always offered | withheld while `ratedProducts === 0`, returns by itself at the first review |
+
+The rail keeps all eight products and its merchandising job; only the claim
+about *why* they are there changed. The sort option is hidden, not deleted, and
+`sortOptionsFor` now defaults to withholding it so a future call site that
+forgets the argument fails safe. `catalogueFacets` supplies the count from an
+aggregate added to a scan it already ran — no extra round trip — and the
+DB-failure fallback passes 0, so an outage withholds the control too.
+
+This follows a precedent already in that function: `relevance` is relabelled
+"Featured" on a plain listing because *"calling that 'Best match' would be a lie
+about what the button does."* Same rule, one step further.
+
+**Evidence.** Rendered DOM at all five required viewports (360×800, 390×844,
+768×1024, 1280×800, 1440×900): sort controls read `Featured, Newest, Price: low
+to high, Price: high to low` with no "Top rated", and every badge reads
+"Showroom pick" with no "Bestseller" — asserted in-browser, not inferred from
+HTML. 10 screenshots in `screenshots/phase1-honesty/`. Checked the longer badge
+label does not overflow the card at 360px. Confirmed the 16 badge strings in the
+HTML are 8 in the DOM plus 8 in the RSC payload, not duplicated cards.
+
+**Guards.** `tests/unit/content-honesty.test.ts` — 7 tests. The sort is asserted
+absent at zero ratings and present at one, the no-argument default is asserted
+to withhold, the pre-existing "Featured" relabel is locked so this change cannot
+regress it, and a copy tripwire fails on the removed phrases in copy positions
+only (`listCurated('bestseller', 8)` passes a DB key, not a sentence, so
+scanning every string literal would flag the data layer for the copy's sins).
+Proven red by restoring each of the three claims in turn.
+
+Recorded as DECISIONS **D9**. Owner items: 10's "Related" note is now marked
+done, and new item **11** explains the withdrawn sort in plain language and
+states that no reviews will be invented to fill the space.
+
+**Also verified while here:** item 10's claim that the six invented "before"
+prices were removed is true — 0 published products carry a `compare_at_kobo`
+above their price, and nothing renders a strike-through. The discount feature
+stays built for real reductions.
+
+---
+
 ## Known risks
 
 | Risk | Mitigation |

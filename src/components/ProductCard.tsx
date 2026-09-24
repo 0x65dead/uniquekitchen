@@ -37,7 +37,11 @@ export function ProductCard({
         />
         <div className={styles.flags}>
           {product.isNewArrival ? <span data-tone="new">New</span> : null}
-          {product.isBestseller ? <span data-tone="best">Bestseller</span> : null}
+          {/* `is_bestseller` is a flag the showroom sets by hand, not a sales
+              figure — there is no paid-order history behind it. "Bestseller"
+              would assert sales the data cannot support, so the badge says
+              what the flag actually means. See DECISIONS D9. */}
+          {product.isBestseller ? <span data-tone="best">Showroom pick</span> : null}
           {soldOut ? <span data-tone="out">Sold out</span> : null}
         </div>
       </div>

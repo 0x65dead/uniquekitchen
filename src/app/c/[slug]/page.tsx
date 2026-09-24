@@ -24,7 +24,7 @@ import styles from '@/styles/browse.module.css';
 export const dynamic = 'force-dynamic';
 
 const NO_RESULTS: ProductPage = { items: [], total: 0, page: 1, perPage: 24, pageCount: 1 };
-const NO_FACETS: CatalogueFacets = { minPriceKobo: 0, maxPriceKobo: 0, categories: [], tags: [] };
+const NO_FACETS: CatalogueFacets = { minPriceKobo: 0, maxPriceKobo: 0, categories: [], tags: [], ratedProducts: 0 };
 const NO_CATEGORIES: CategorySummary[] = [];
 
 interface PageProps {
@@ -150,7 +150,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
         </aside>
 
         <section className={styles.results} aria-label={`${category.name} products`}>
-          <SortBar path={path} input={input} options={sortOptionsFor(input)} total={results.total} />
+          <SortBar path={path} input={input} options={sortOptionsFor(input, facets)} total={results.total} />
 
           {results.items.length ? (
             <>

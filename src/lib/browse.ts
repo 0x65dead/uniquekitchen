@@ -116,9 +116,21 @@ function normalise(input: SearchInput): SearchInput {
  */
 export function sortOptionsFor(
   input: SearchInput,
+  context: { ratedProducts: number } = { ratedProducts: 0 },
 ): readonly { value: SearchInput['sort']; label: string }[] {
-  if (input.q) return SORT_OPTIONS;
-  return SORT_OPTIONS.map((option) =>
+  // Same reasoning as the relabel below, one step further: with no reviews in
+  // the catalogue, `rating` orders by `rating_avg DESC` over a column that is
+  // 0.0 for every row, so the tie-break decides and "Top rated" silently
+  // returns the catalogue in alphabetical order. A control that claims to rank
+  // by quality and actually sorts by name is not offered at all. It returns on
+  // its own the moment one product has a review.
+  const available =
+    context.ratedProducts > 0
+      ? SORT_OPTIONS
+      : SORT_OPTIONS.filter((option) => option.value !== 'rating');
+
+  if (input.q) return available;
+  return available.map((option) =>
     option.value === 'relevance' ? { value: option.value, label: 'Featured' } : option,
   );
 }

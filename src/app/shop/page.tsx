@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 const NO_RESULTS: ProductPage = { items: [], total: 0, page: 1, perPage: 24, pageCount: 1 };
-const NO_FACETS: CatalogueFacets = { minPriceKobo: 0, maxPriceKobo: 0, categories: [], tags: [] };
+const NO_FACETS: CatalogueFacets = { minPriceKobo: 0, maxPriceKobo: 0, categories: [], tags: [], ratedProducts: 0 };
 
 const PATH = '/shop';
 
@@ -79,7 +79,7 @@ export default async function ShopPage({
           <SortBar
             path={PATH}
             input={input}
-            options={sortOptionsFor(input)}
+            options={sortOptionsFor(input, facets)}
             total={results.total}
           />
 

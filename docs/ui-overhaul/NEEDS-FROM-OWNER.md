@@ -372,12 +372,59 @@ untrue claim on a live site while we wait. **The discount feature itself stays
 built and working** — the moment you give me a real previous price, it displays
 properly, with the percentage calculated automatically.
 
-### Related
-Your homepage has a section headed "Bestsellers — what Nigerian homes are buying
+### Related — now done, no action needed from you
+Your homepage had a section headed "Bestsellers — what Nigerian homes are buying
 most". Since no payment has been able to complete yet, nothing has actually been
-bought. I am changing that wording to describe it as your team's selection,
-which is what it truly is. When real orders start arriving I can switch it back
-to genuine bestsellers, calculated from your actual sales.
+bought. **That wording is now changed** to "Showroom picks — the pieces our
+showroom team keeps coming back to", which is what it truly is, and the
+"Bestseller" label on the product cards now reads "Showroom pick". The eight
+products you flagged are exactly the eight still shown, so nothing disappeared
+from your homepage — only the claim about why they are there.
+
+When real orders start arriving I can switch it back to genuine bestsellers,
+calculated from your actual sales. See also item 11 below, which is the same
+problem with star ratings.
+
+---
+
+## 11. Customer reviews — nothing to do yet, but worth knowing
+
+### What I need
+Nothing from you right now. This is me telling you about a change I made and why.
+
+### What was happening
+Your shop had a sort button labelled **"Top rated"**. A shopper tapping it would
+reasonably expect the best-reviewed products first.
+
+No product on your site has a single review — the reviews table is completely
+empty. So that button was sorting by a score of zero for all 54 products, and
+what a shopper actually got back was **alphabetical order**: the kettle, then
+the soundbar, then the battery. It looked like a quality ranking and was really
+just the alphabet.
+
+### What I did
+I removed the "Top rated" button. The other four sort options — Featured,
+Newest, and the two price orders — all work correctly and are untouched.
+
+**It comes back by itself.** The button is not deleted from the code; it is
+hidden while there is nothing to rank. The moment one product has one review, it
+reappears automatically. You will not need to ask me.
+
+### Why not just leave it
+Because it is the same problem as the crossed-out prices in item 10: a shopper
+who taps "Top rated", sees a kettle first, and later realises nothing was ever
+rated has learned that your site's labels cannot be trusted. That is expensive
+to undo and it costs nothing to avoid.
+
+### One thing to know for later
+The review system is built and it is careful about honesty: a review can only be
+marked "verified purchase" by the server, after confirming the reviewer actually
+received that product in a delivered order. It cannot be faked from a form. When
+you are ready to start collecting reviews, tell me and I will turn the flow on.
+
+I will not invent reviews, ratings or testimonials to fill the space in the
+meantime, and I would advise strongly against buying any — it is the fastest way
+to lose the trust the rest of this work is building.
 
 ---
 
@@ -395,6 +442,7 @@ to genuine bestsellers, calculated from your actual sales.
 | 6 | Pinata image hosting | Needed for item 1 | 15 minutes |
 | 10 | Confirm the 'before' prices | Trust + legal | 5 minutes |
 | 9 | Delete leftover file | Security tidy-up | 1 minute |
+| 11 | Customer reviews | Nothing to do — for information | 0 minutes |
 
 Items 1 and 5 are the two that currently stop you making money. Everything else
 can follow at your pace.

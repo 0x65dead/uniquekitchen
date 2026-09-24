@@ -102,6 +102,11 @@ export interface CatalogueFacets {
   maxPriceKobo: number;
   categories: { id: string; name: string; slug: string; count: number }[];
   tags: { tag: string; count: number }[];
+  /**
+   * How many products carry at least one review. Zero means a "Top rated" sort
+   * has nothing to rank, so the control is not offered — see `sortOptionsFor`.
+   */
+  ratedProducts: number;
 }
 
 /* ------------------------------------------------------------------- rows -- */
@@ -396,8 +401,13 @@ export async function searchProducts(input: SearchInput): Promise<ProductPage> {
  */
 export async function catalogueFacets(input: SearchInput): Promise<CatalogueFacets> {
   const priceBase = await buildProductWhere({ ...input, minPrice: undefined, maxPrice: undefined });
-  const priceRows = await query<{ min_price: string | null; max_price: string | null }>(
-    `SELECT min(p.price_kobo) AS min_price, max(p.price_kobo) AS max_price
+  const priceRows = await query<{
+    min_price: string | null;
+    max_price: string | null;
+    rated: string;
+  }>(
+    `SELECT min(p.price_kobo) AS min_price, max(p.price_kobo) AS max_price,
+            count(*) FILTER (WHERE p.rating_count > 0) AS rated
        FROM products p WHERE ${priceBase.clauses.join(' AND ')}`,
     priceBase.params,
   );
@@ -434,6 +444,7 @@ export async function catalogueFacets(input: SearchInput): Promise<CatalogueFace
       count: Number(row.count),
     })),
     tags: tagRows.map((row) => ({ tag: row.tag, count: Number(row.count) })),
+    ratedProducts: Number(first?.rated ?? 0),
   };
 }
 
