@@ -32,9 +32,14 @@ const ROUTES = [
   { slug: '404-kitchen-design', path: '/kitchen-design' },
 ];
 
+// ONLY=1280x800,1440x900 re-runs just those viewports. Useful on a loaded box,
+// where a full five-viewport pass can be OOM-killed partway through.
+const only = process.env.ONLY?.split(',').map((v) => v.trim()).filter(Boolean);
+const targets = only?.length ? VIEWPORTS.filter((v) => only.includes(v.name)) : VIEWPORTS;
+
 const results = [];
 
-for (const vp of VIEWPORTS) {
+for (const vp of targets) {
   // One browser per viewport. Reusing a single instance across all five grew
   // its heap until Chromium was OOM-killed mid-capture on a 8GB box.
   const browser = await chromium.launch({
