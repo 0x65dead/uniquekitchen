@@ -30,4 +30,5 @@ Thumbs.db
 .vscode/
 .next-e2e/
 .next-dev*/
-.next-*/          # any per-session build dir (audit, e2e, dev)
+# any per-session build dir (audit, e2e, dev)
+.next-*/
