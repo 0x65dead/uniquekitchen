@@ -115,7 +115,7 @@ Six hrefs 404 sitewide. Each was probed; each call site is cited.
 
 | Dead route | Linked from | Severity |
 |---|---|---|
-| `/kitchen-design` | **8 call sites** — `TapBarNav.tsx:12`, `SiteHeader.tsx:133`, `SiteFooter.tsx:59`, `page.tsx:56` (hero), `page.tsx:132`, `p/[slug]/page.tsx:264`, `not-found.tsx:23`, `shop/page.tsx:152` | **P0** |
+| `/kitchen-design` | **9 call sites** — `TapBarNav.tsx:12`, `SiteHeader.tsx:133`, `SiteFooter.tsx:59`, `page.tsx:56` (hero), `page.tsx:132`, `p/[slug]/page.tsx:264`, `not-found.tsx:23`, `shop/page.tsx:152`, `c/[slug]/page.tsx:181` | **P0** |
 | `/sign-in` | `SiteHeader.tsx:38` (signed-out branch) | **P0** |
 | `/account` | `SiteHeader.tsx:38` (signed-in branch), `TapBarNav.tsx:14` | **P0** |
 | `/account/orders` | `SiteFooter.tsx:65` "Your orders" | **P0** |
@@ -217,9 +217,10 @@ Severity is by effect on a real shopper, not by effort.
 ### P0 — the business does not function
 
 **P0-1 · `/kitchen-design` does not exist.**
-Eight call sites link to it, including the homepage hero button and the centre
-of five mobile tabs. Fitted kitchens deliberately carry no shelf price:
-`p/[slug]/page.tsx:256-266` replaces the price with a `QuoteBox` whose single
+Nine call sites link to it, including the homepage hero button, the centre of
+five mobile tabs, and the recovery link on the 404 page itself — so a lost
+visitor's way out is another dead end. Fitted kitchens deliberately carry no
+shelf price: `p/[slug]/page.tsx:256-266` replaces the price with a `QuoteBox` whose single
 button is "Request a design" — and it 404s. **There is no way to buy or even
 enquire about the flagship product.** The homepage already describes the
 intended flow precisely ("Answer eight short questions about your space, your

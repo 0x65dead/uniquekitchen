@@ -231,6 +231,49 @@ reverting each token turns the suite red with the measured ratio in the message:
 - **`.gitignore` `.next-*/` matched nothing.** The rule I added in `1155280`
   carried an inline comment, which `.gitignore` has no syntax for. Fixed in
   `ae67ae4`.
+- **I nearly filed my own audit's P0-1 as a new discovery.** After the a11y
+  commits I smoke-tested routes, found `/kitchen-design` 404ing, crawled 58
+  links, found six dead, and wrote a document opening "This dimension was
+  missing from my Phase 0 audit." It was not missing. `AUDIT.md` §3 already
+  listed all six, and the register already carried them as P0-1 and P0-4 — with
+  **8 call sites** where my crawl found 4, because the crawl seeded only five
+  pages. The audit was more complete than the re-discovery. The document is now
+  framed as a runtime re-verification, which is what it actually is.
+
+---
+
+## Link integrity (NAV-1) — guard landed, pages still owed
+
+The one thing the crawl genuinely added was a **ninth** `/kitchen-design` call
+site that neither the audit nor the crawl had seen: `c/[slug]/page.tsx:181`
+passes it as `actionHref`, not `href`, so an empty-category shopper is handed
+the dead route as their escape. `AUDIT.md` is corrected to 9.
+
+That one call site is the argument for a test rather than another read-through,
+so `tests/unit/link-integrity.test.ts` now resolves every internal URL in the
+source against the real App Router tree:
+
+| Guard | What it catches |
+|---|---|
+| dead-link scan | any `*href` prop or `redirect`/`push`/`replace` target with no matching route |
+| ledger rot-check | a route in `KNOWN_MISSING` that has since shipped — so the page landing forces its line out |
+| ledger references | a ledger entry with no `P0-n`/`NAV-n` defect reference |
+| scanner self-check | the scan finding the 9 known sites, so it cannot pass vacuously |
+
+`KNOWN_MISSING` is a debt ledger, not a suppression list: the six known-dead
+routes are listed with their defect IDs, and the suite fails on a *new* dead
+link or on a stale entry. Four mutations were run to prove it can go red — a new
+dead `href`, dropping `/track` from the ledger, shipping `/contact` while
+leaving it listed, and breaking the route scanner. All four fail; all four were
+reverted.
+
+Scope caveat, stated rather than left implicit: this is a **static** scan of URL
+literals. It cannot see a template-literal target such as a computed category
+or product URL, so it proves no *literal* link is dead — not that every runtime
+URL resolves. Those are excluded deliberately.
+
+The six pages themselves are still owed. Nothing here fixes P0-1; it stops the
+seventh dead link from being invisible.
 
 ---
 
