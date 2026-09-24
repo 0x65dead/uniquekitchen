@@ -1,0 +1,135 @@
+{
+ "area": "routes-nav",
+ "summary": "The route surface is very small and very shallow: 9 page routes and 2 API route handlers, with no route groups, no nested layouts, no parallel/intercepting routes and no rewrites or redirects in next.config.ts. Everything that exists works well \u2014 all 19 category pages and all 30+ product pages returned 200, breadcrumbs and pagination are correctly constructed, search genuinely filters, and the /checkout guard correctly 307s an empty cart back to /cart. The problem is the gap between what the navigation advertises and what is built: the root layout's header, footer and mobile tab bar emit six hrefs that 404 on every single page of the site (/kitchen-design, /account, /sign-in, /account/orders, /track, /contact). Three of those are severe: the Design Studio (/kitchen-design) is the primary hero CTA, a mobile tab, and the only purchase path for made-to-measure kitchens, yet no such route exists; a complete authentication backend exists in src/server/auth.ts and session.ts but no page or route handler ever calls it, so nobody can sign in and /account is unreachable; and a customer who places an order has no way back to it except a 30-day cookie, while the two advertised recovery links both 404. There is no /search route (search is a GET form to /shop?q=, which works), no orders index, no legal pages, no /styleguide, no admin area, and no robots.txt, sitemap.xml or favicon. Note: the dev server on :3200 stopped listening after my probes completed \u2014 every status code reported below was captured while it was live, and I did not restart it.",
+ "whatWorks": [
+  "Every catalogue route resolves. Probed 19 distinct category slugs under /c/[slug] and 30+ product slugs under /p/[slug] harvested from rendered HTML \u2014 all returned 200. No broken product or category links anywhere.",
+  "Breadcrumbs are correctly constructed and every target resolves: src/app/c/[slug]/page.tsx:102-105 and src/app/p/[slug]/page.tsx:62-67 build trails from '/shop' + '/c/<slug>' + '/p/<slug>', all of which probe 200.",
+  "Search works, even without a dedicated route. The header GET form (src/components/SiteHeader.tsx:80-97) posts to /shop?q=. Verified filtering: /shop returned 24 products, /shop?q=kitchen returned 5, /shop?q=mattress returned 2, /shop?q=zzznotathing returned 0 with a tailored empty state.",
+  "The no-results handling is unusually thoughtful. src/app/shop/page.tsx:121-155 distinguishes three dead ends (query matched nothing, filters excluded everything, catalogue empty) and gives each a different recovery action instead of one generic 'no products found'.",
+  "Pagination and filter hrefs are safe against hostile input: /shop?page=2 returned 200 and /shop?page=999 returned 200 rather than 500ing or 404ing.",
+  "The /checkout guard is correct, not a bug. /checkout returned 307 with location: /cart because the cart was empty \u2014 src/server/checkout.ts:49-54 blocks on EMPTY, SOLD_OUT and QUOTE_ONLY, and src/app/checkout/page.tsx:46 redirects to /cart, which already explains all three cases rather than duplicating the copy.",
+  "Order pages are properly access-controlled and anti-enumeration. src/app/orders/[orderNumber]/page.tsx:67-71 returns the same 404 for an unknown order number and for someone else's order, deliberately so sequential order numbers cannot be used to index real customers; the page is also noindex (line 35). /orders/UK-12345678 correctly returned 404.",
+  "The 404 page itself is well-written and well-designed (src/app/not-found.tsx): honest copy about retired products, plus a full list of working category links.",
+  "The API route handlers behave correctly on method. GET /api/tasks/expire-orders returned 405 (POST-only handler, route.ts:34). GET /api/webhooks/dlocal returned 200 by design \u2014 an intentional health/verification response ({ok:true, endpoint:'dlocal-notifications'}, route.ts:57-58) \u2014 while the real work is POST-only.",
+  "The footer's omission of legal pages is a documented, defensible decision rather than an oversight: src/components/SiteFooter.tsx:9-16 explains that invented policy text is worse than none because a customer would be reading terms nobody agreed to."
+ ],
+ "findings": [
+  {
+   "id": "design-studio-route-missing",
+   "title": "The Design Studio (/kitchen-design) does not exist, but it is the most-promoted destination on the site \u2014 including the homepage hero button and the only CTA on made-to-measure products",
+   "severity": "P0",
+   "evidence": "curl http://127.0.0.1:3200/kitchen-design returned 404 (also /design 404, /design-studio 404 \u2014 no variant exists, and no directory under src/app matches). Eight call sites link to it: src/components/TapBarNav.tsx:12 (mobile 'Design' tab), src/components/SiteHeader.tsx:133 ('Design your kitchen' accent link in the departments strip), src/components/SiteFooter.tsx:59, src/app/page.tsx:56 (hero PRIMARY button 'Design your kitchen'), src/app/page.tsx:132 ('Start your enquiry'), src/app/p/[slug]/page.tsx:264 ('Request a design'), src/app/not-found.tsx:23, src/app/shop/page.tsx:152. Confirmed present in rendered HTML of /, /shop, /c/kitchens-cabinets and /p/lagos-fitted-kitchen-matte-charcoal \u2014 every probe of that href returned 404.",
+   "impact": "Fitted kitchens are the flagship product and they deliberately carry no shelf price \u2014 src/app/p/[slug]/page.tsx:256-266 replaces the price with a QuoteBox whose single button is 'Request a design'. That button 404s, so there is literally no way to buy or even enquire about a made-to-measure kitchen. On mobile, the middle tab of five does the same. The first thing a visitor sees on the homepage is a large brass button that leads to a dead page.",
+   "recommendation": "Build /kitchen-design as the eight-question enquiry flow the homepage copy already promises (src/app/page.tsx:129-131 describes it in detail), persisting a lead and emailing the merchant. If it cannot ship immediately, point all eight hrefs at an interim route that captures name, phone, room photos and budget \u2014 or at minimum at /contact once that exists. Do not leave the hero CTA pointing at a 404.",
+   "confidence": "high"
+  },
+  {
+   "id": "auth-account-routes-missing",
+   "title": "No sign-in, sign-up or account route exists, so the header's account link 404s for every visitor \u2014 while a complete auth backend sits unreachable",
+   "severity": "P0",
+   "evidence": "curl returned 404 for /sign-in, /sign-up, /login, /account and /account/orders. src/components/SiteHeader.tsx:38 renders href={user ? '/account' : '/sign-in'} \u2014 both branches 404. src/components/TapBarNav.tsx:14 is an 'Account' tab to /account. src/components/SiteFooter.tsx:65 links 'Your orders' to /account/orders. Meanwhile a full implementation exists and is never called from a route: src/server/auth.ts exports hashPassword, verifyPassword, checkPasswordStrength, issueSessionToken, issueAuthToken, sessionTtlMs and sessionCookieOptions; src/server/session.ts exports startSession, endSession, requireUser, requireStaff, requireAdmin, revokeAllSessions, touchSession. `grep -rn 'requireStaff|requireAdmin' src/app` returned no hits.",
+   "impact": "Since there is no sign-in page, no visitor can ever be signed in, so the header's account affordance \u2014 the most prominent control after the logo, on every page \u2014 resolves to '/sign-in' and 404s 100% of the time. There is also no way to create an account, so no customer can ever have an order history, a saved address, or a reorder path. The checkout code already reads saved addresses for signed-in users (src/app/checkout/page.tsx:34), so that work is wasted too.",
+   "recommendation": "Ship /sign-in, /sign-up and /account wired to the existing src/server/auth.ts and session.ts helpers \u2014 the hard parts (hashing, rehash detection, password strength, session TTL by role, cookie options) are already written and tested. Until then, hide the account affordance in SiteHeader.tsx and TapBarNav.tsx rather than linking to a 404.",
+   "confidence": "high"
+  },
+  {
+   "id": "no-order-lookup-path",
+   "title": "A customer who places an order has no way to find it again \u2014 both advertised recovery links 404 and access depends on a 30-day cookie",
+   "severity": "P0",
+   "evidence": "curl returned 404 for /track, /account/orders and /orders (no index route: src/app/orders contains only [orderNumber]). The footer advertises both dead paths on every page: src/components/SiteFooter.tsx:56 'Track an order' \u2192 /track, line 65 'Your orders' \u2192 /account/orders. Order access is cookie-only for guests: src/server/order-access.ts:41-48 grants view rights via a signed uk_orders cookie, and src/lib/order-grants.ts:29 sets ORDER_GRANT_TTL_SECONDS = 60*60*24*30 (30 days). Checkout redirects to /orders/<number> once (src/app/_actions/checkout.ts:202) and that URL is the only handle the customer ever receives.",
+   "impact": "Guest checkout is the only checkout (see auth finding), so every customer is a guest. If they clear cookies, switch from phone to laptop, or simply wait 30 days, their order page returns 404 with no way back \u2014 and fitted kitchens are measured, built and installed over timelines that routinely exceed 30 days. The customer's only recourse is the support email or phone in the footer. A shopper who has already paid clicking 'Track an order' and landing on a 404 is the single worst trust moment in the flow.",
+   "recommendation": "Build /track as a guest order lookup (order number + the email or phone on the order, rate-limited \u2014 deliberately not order number alone, which would reintroduce the enumeration hole order-access.ts:11-14 is careful to close). Add /account/orders once sign-in exists. Consider extending ORDER_GRANT_TTL_SECONDS beyond 30 days for made-to-measure orders, and include the order URL in the confirmation email.",
+   "confidence": "high"
+  },
+  {
+   "id": "tab-bar-two-of-five-dead",
+   "title": "Two of the five mobile bottom-tab targets 404, including the centre tab",
+   "severity": "P1",
+   "evidence": "src/components/TapBarNav.tsx:9-15 declares exactly five tabs. Probed each: '/' \u2192 200 (Home), '/shop' \u2192 200 (Shop), '/kitchen-design' \u2192 404 (Design), '/cart' \u2192 200 (Cart), '/account' \u2192 404 (Account). The bar renders on every route \u2014 it is mounted in the root layout at src/app/layout.tsx:80 \u2014 and its labels are visible in the rendered HTML of the 404 page itself ('Home Shop Design Cart Account').",
+   "impact": "Nigerian retail traffic is overwhelmingly mobile, and this bar is the primary navigation on a phone. Forty percent of it is broken, including the visually central 'Design' tab. A shopper tapping around the bar to orient themselves hits a 404 within two taps.",
+   "recommendation": "Same root causes as the design-studio and auth findings \u2014 fixing those fixes this. In the interim, reduce TABS to the three that resolve so the bar never advertises a dead destination; a three-tab bar is honest, a five-tab bar with two 404s is not.",
+   "confidence": "high"
+  },
+  {
+   "id": "contact-route-missing",
+   "title": "'Contact us' in the footer 404s on every page",
+   "severity": "P1",
+   "evidence": "curl http://127.0.0.1:3200/contact returned 404. Linked from src/components/SiteFooter.tsx:62, which is rendered by the root layout (src/app/layout.tsx:79) and therefore appears on every route \u2014 confirmed in the harvested href lists for /, /shop, /c/kitchens-cabinets and /p/lagos-fitted-kitchen-matte-charcoal.",
+   "impact": "For a high-consideration purchase like a fitted kitchen or a bed, 'can I talk to a human before I spend \u20a62m' is a precondition for buying. The support email and phone in the same footer column do work (mailto: and tel: at SiteFooter.tsx:75-80), so the information exists \u2014 but the link labelled 'Contact us' fails, which reads as a broken shop.",
+   "recommendation": "Ship a small /contact page with the phone, WhatsApp, email, showroom address, opening hours and a short message form. This is low effort and it also gives /kitchen-design somewhere sensible to fall back to until the enquiry flow is built.",
+   "confidence": "high"
+  },
+  {
+   "id": "legal-pages-missing",
+   "title": "No returns, delivery, privacy or terms pages exist anywhere on the site",
+   "severity": "P1",
+   "evidence": "curl returned 404 for /about, /returns, /delivery, /privacy, /terms, /faq and /help. No corresponding directories exist under src/app. src/components/SiteFooter.tsx:9-16 documents this as deliberate, on the grounds that invented policy is worse than none, and says the requirement is recorded in docs/LAUNCH-CHECKLIST.md.",
+   "impact": "The reasoning is sound and I would not call this negligence \u2014 but the result is still that a customer about to enter card details cannot find a refund policy, a delivery-time commitment or a privacy notice. That materially depresses conversion on first-time purchases, and payment processors commonly require published refund and privacy policies as a condition of live merchant onboarding, so this may block go-live regardless of the design argument.",
+   "recommendation": "Treat these as a required business input from the merchant, not a writing task for engineering: get the real returns window, delivery lead times by state, and a privacy notice covering what dLocal and Pinata receive. Then add the routes and the footer links together. Delivery expectations matter most here \u2014 the footer already promises 'Delivery is quoted by state at checkout' (SiteFooter.tsx:83) with no page explaining what that means.",
+   "confidence": "high"
+  },
+  {
+   "id": "robots-sitemap-favicon-missing",
+   "title": "No robots.txt, sitemap.xml or favicon \u2014 and the middleware matcher already excludes them as though they existed",
+   "severity": "P1",
+   "evidence": "curl returned 404 for /robots.txt, /sitemap.xml, /favicon.ico, /icon.svg and /manifest.webmanifest. There is no public/ directory (`ls public` \u2192 No such file or directory) and no robots.ts, sitemap.ts, icon.* or apple-icon.* anywhere under src/. Yet src/middleware.ts:90 explicitly skips exactly these paths \u2014 `/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml).*)` \u2014 as paths 'served straight from disk'. Nothing serves them. The root layout sets robots:{index:true,follow:true} (src/app/layout.tsx:45) but publishes no sitemap.",
+   "impact": "Every browser tab shows a blank default favicon, which reads as unfinished on a storefront. More costly commercially: with 30+ products and 19 category pages and no sitemap, search engines must discover the whole catalogue by crawling, and there is no robots.txt to steer them away from /cart, /checkout and /orders. For a new Nigerian storefront, organic discovery is the cheapest acquisition channel available.",
+   "recommendation": "Add src/app/sitemap.ts generating entries from the live catalogue (the taxonomy in src/lib/taxonomy.ts and the product query already exist), src/app/robots.ts disallowing /cart, /checkout, /orders and /api, and an icon.svg plus apple-icon.png. The middleware matcher then becomes correct rather than aspirational.",
+   "confidence": "high"
+  },
+  {
+   "id": "no-admin-routes",
+   "title": "No staff or admin area exists, despite STAFF and ADMIN roles and order-access rules written for them",
+   "severity": "P1",
+   "evidence": "`grep -rn 'requireStaff|requireAdmin' src/app` returned no hits \u2014 no page or route handler uses them, though both are exported from src/server/session.ts:122 and :131. src/server/auth.ts:58 defines STAFF_SESSION_TTL_HOURS and :218 sessionTtlMs('CUSTOMER'|'STAFF'|'ADMIN'). src/server/order-access.ts:45 grants staff view access to every order. Probed /admin-adjacent paths indirectly: no directory under src/app matches any staff surface. src/server/orders.ts is 19,977 bytes of order management logic with no UI reaching it.",
+   "impact": "Nobody at Unique Kitchen can see an incoming order, mark it dispatched, or manage the catalogue through the application. The fulfilment state machine exists (src/lib/order-state.ts drives FULFILMENT_STATE_LABELS and trackingProgress on the customer-facing order page) but nothing can advance it, so every customer order would sit at its initial state forever from the shopper's point of view. Compounded by the auth finding: even if an admin route existed, no staff member could sign in to reach it.",
+   "recommendation": "Confirm with the owner whether orders are meant to be worked in-app or exported to another system. If in-app, a staff sign-in plus a minimal /admin/orders list with state transitions is the smallest thing that makes the storefront operable; the server-side logic in src/server/orders.ts appears to already be there.",
+   "confidence": "high"
+  },
+  {
+   "id": "not-found-cta-is-404",
+   "title": "The 404 page's own recovery button leads to another 404",
+   "severity": "P2",
+   "evidence": "src/app/not-found.tsx:23 renders a 'Design a kitchen' button to /kitchen-design, which returns 404. Verified end to end: curl http://127.0.0.1:3200/account returned the 404 page, and its rendered text contains both 'Browse everything' and 'Design a kitchen'. The same pattern appears in the shop empty state, src/app/shop/page.tsx:152.",
+   "impact": "A visitor who has already hit a dead link is offered two ways out and one of them fails, which turns a recoverable moment into an impression that the site is broadly broken. Mitigated by the fact that the other button ('Browse everything' \u2192 /shop, 200) and all 11 category links on the same page do work, so nobody is truly trapped.",
+   "recommendation": "Resolves automatically when /kitchen-design ships. Until then, swap that second button for /contact or drop it, so that every action offered on the 404 page actually resolves.",
+   "confidence": "high"
+  },
+  {
+   "id": "no-search-route",
+   "title": "There is no /search route or search overlay \u2014 search exists only as a query parameter on /shop",
+   "severity": "P2",
+   "evidence": "curl http://127.0.0.1:3200/search returned 404. Search is implemented as a plain GET form in the header, src/components/SiteHeader.tsx:80-97, with action='/shop' method='get' name='q'. It works: /shop?q=kitchen returned 5 products vs 24 unfiltered, /shop?q=mattress returned 2, /shop?q=zzznotathing returned 0 with the tailored empty state from src/app/shop/page.tsx:121-135.",
+   "impact": "Low. The chosen design is defensible and arguably better than a separate route \u2014 results land directly in the full filter/sort/paginate UI, and it works with JavaScript disabled. The only real gaps are that a hand-typed or bookmarked /search 404s, and there is no type-ahead suggestion layer, which shoppers increasingly expect.",
+   "recommendation": "Optionally add a /search route that redirects to /shop?q= to absorb direct hits and external links. A suggestion overlay would be a genuine improvement but is a feature, not a defect \u2014 the current behaviour is sound.",
+   "confidence": "high"
+  },
+  {
+   "id": "no-styleguide-route",
+   "title": "No /styleguide route exists",
+   "severity": "P2",
+   "evidence": "curl http://127.0.0.1:3200/styleguide returned 404. No matching directory under src/app. Design tokens and CSS Modules live in src/styles/ with no rendered reference page.",
+   "impact": "None for customers. For the team, there is no single page showing buttons, badges, price formatting, empty states and form controls together, so visual drift between components is easy to introduce and hard to notice \u2014 the app already has several token-driven primitives (uk-button, uk-badge and its tone variants, uk-eyebrow, uk-lede) used across many files.",
+   "recommendation": "Nice-to-have. If added, keep it out of the sitemap and behind a noindex, and gate it to development so it is not shipped as a public route.",
+   "confidence": "high"
+  },
+  {
+   "id": "launch-checklist-doc-missing",
+   "title": "A code comment points at docs/LAUNCH-CHECKLIST.md, which does not exist",
+   "severity": "P2",
+   "evidence": "src/components/SiteFooter.tsx:15 states the missing legal pages 'are recorded in docs/LAUNCH-CHECKLIST.md as a required business input'. `ls docs/LAUNCH-CHECKLIST.md` \u2192 No such file or directory. docs/ contains only ASSESSMENT.md, DLOCAL-VERIFIED.md, UX-REFERENCE-STUDY.md and dlocal-reference/.",
+   "impact": "The deliberate decision to omit legal pages depends on that checklist existing to make sure someone actually chases the merchant for the policy text. Without it the rationale is recorded only in a code comment nobody reads, and the omission quietly becomes permanent.",
+   "recommendation": "Either create the checklist capturing the outstanding business inputs (legal copy, delivery lead times by state, showroom details, dLocal live credentials) or correct the comment so it does not cite a document that is not there.",
+   "confidence": "high"
+  }
+ ],
+ "openQuestions": [
+  "Is the Design Studio (/kitchen-design) scoped and planned, or was it written into the copy ahead of the build? The homepage describes it precisely \u2014 'Answer eight short questions about your space, your style and your budget' (src/app/page.tsx:129-131) \u2014 which suggests a specific flow was designed. Knowing whether that design exists determines whether this is a build task or a scoping task.",
+  "Are customer accounts actually wanted, or is guest checkout the intended model? The full auth backend in src/server/auth.ts and session.ts implies accounts were planned. If they are not wanted, the account affordances in SiteHeader.tsx:38 and TapBarNav.tsx:14 should be removed rather than built.",
+  "How does the merchant intend to work incoming orders \u2014 inside the app, or exported to WhatsApp/spreadsheet/another system? This decides whether a staff sign-in plus admin order screens are required before launch, and nothing in the repo answers it.",
+  "Legal and policy copy is needed from the business, not from engineering: the returns window, delivery lead times by state, and a privacy notice covering what dLocal and Pinata receive. Has dLocal's merchant onboarding been checked for whether published refund and privacy policies are a precondition of going live?",
+  "Is 30 days the right window for guest order access (src/lib/order-grants.ts:29)? Fitted-kitchen orders are measured, built and installed over timelines that often exceed it, and there is currently no fallback lookup when the cookie expires.",
+  "What should /track require as proof of ownership \u2014 order number plus email, or plus phone? The anti-enumeration reasoning in src/server/order-access.ts:11-14 rules out the order number alone, so this needs a deliberate choice before the route is built.",
+  "The dev server on 127.0.0.1:3200 stopped listening partway through this audit, after all route probes had completed (I issued only GET requests, plus two POSTs that were cleanly refused with 503 before the server continued serving normally; I did not restart anything). Worth checking the dev server log for why it exited \u2014 it may be unrelated to this audit, but nothing in the route layer explains it."
+ ]
+}
