@@ -14,6 +14,8 @@
  *   --uk-forest on dark --uk-surface  ~2.8:1  — BACKGROUNDS ONLY in the dark theme.
  *                                                Use --uk-forest-ink for forest text,
  *   --uk-ink-subtle on --uk-surface   ~4.7:1 both   — tertiary text, meta
+ *   --uk-line-control on --uk-surface ~3.2:1 both   — control boundaries (1.4.11).
+ *                                                --uk-line/-strong are dividers only.
  *   --uk-on-dark on --uk-forest       ~12.3:1 light / ~6.0:1 dark
  *   --uk-on-dark-muted on --uk-forest  ~9.9:1 light / ~4.8:1 dark
  *   --uk-on-dark-accent on --uk-forest ~9.6:1 light / ~4.6:1 dark
@@ -78,6 +80,7 @@
 
   --uk-line: #e5ddd1;
   --uk-line-strong: #d3c8b8;
+  --uk-line-control: #a38c6b; /* control boundaries; 1.4.11 wants 3:1, line-strong gives 1.65:1 */
 
   /* ---- Status ---- */
   --uk-success: #1f6b43;
@@ -223,6 +226,7 @@
 
     --uk-line: #302921;
     --uk-line-strong: #453a2e;
+    --uk-line-control: #7a6751;
 
     --uk-success: #4fbb85;
     --uk-success-soft: #18301f;
@@ -275,6 +279,7 @@
 
   --uk-line: #302921;
   --uk-line-strong: #453a2e;
+  --uk-line-control: #7a6751;
 
   --uk-success: #4fbb85;
   --uk-success-soft: #18301f;

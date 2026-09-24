@@ -179,6 +179,61 @@ happen together once the dev server is stopped.
 
 ---
 
+## Phase 1 — trust and foundations (in progress)
+
+### Accessibility: all three measured contrast failures fixed
+
+| ID | What | Before | After | Commit |
+|---|---|---|---|---|
+| A11Y-1 | `--uk-ink-subtle`, tertiary text | 3.75:1 light / 3.95:1 dark | **4.74 / 4.72** | `db3cc3e` |
+| A11Y-2 | `--uk-forest` as a foreground, incl. the active tab | 2.75:1 dark | **4.81** | `db3cc3e` |
+| A11Y-3 | every form control boundary, incl. the six checkout fields | 1.65:1 light / 1.58:1 dark | **3.22 / 3.23** | this pass |
+
+Two new tokens carry the fix, both following the `--uk-brass-ink` idiom the
+palette already used: `--uk-forest-ink` for forest as text or border (plain
+`--uk-forest` stays put in the nine places it correctly paints a background),
+and `--uk-line-control` for control boundaries (`--uk-line`/`--uk-line-strong`
+keep their soft values for dividers). 18 call sites repointed; three left on the
+old tokens on purpose, each justified in the audit.
+
+**Evidence.**
+
+- Token maths: `python3 scripts/contrast-check.py` — every pair PASS in both
+  themes. The script's pair list was corrected in this pass; it had been
+  reporting three settled questions as failures.
+- Browser-resolved, not just computed: the active tab reads
+  `rgb(62,149,121)` on `rgb(29,25,22)` = **4.81:1** in dark and 13.14:1 in
+  light, taken from `getComputedStyle` through the real cascade.
+- 30 screenshots at 360x800, 390x844, 768x1024, 1280x800, 1440x900 in both
+  themes, in `docs/ui-overhaul/screenshots/phase1-a11y/`.
+- Gate: `tsc` 0, `eslint` 0, `vitest` 316/316 across 13 files.
+
+**Regression guards** in `tests/unit/tokens.test.ts`, both mutation-tested —
+reverting each token turns the suite red with the measured ratio in the message:
+
+1. a contrast table resolved per theme through the cascade, at 4.5:1 for text
+   and 3:1 for non-text that carries meaning;
+2. agreement between the two dark blocks. The dark palette is declared twice,
+   under `prefers-color-scheme` and under `[data-theme]`; editing one alone
+   ships a theme that changes when the user toggles it. I nearly did exactly
+   that, which is why the check exists.
+
+### Corrections to my own earlier work
+
+- **A11Y-3 was a non-finding in my audit.** I had recorded `--uk-line-strong` as
+  fine because 1.4.11 does not cover decorative separators. True for separators;
+  I never checked that the same token drew the border of every form control,
+  where it does apply. Corrected in the audit with the reasoning kept, since the
+  divider half was right.
+- **The dark focus ring was never broken.** I measured forest-in-a-focus-ring at
+  2.94:1 and briefly treated it as a fourth failure. Both dark blocks already
+  override the ring to `--uk-brass` (8.51:1). The value I measured never applies.
+- **`.gitignore` `.next-*/` matched nothing.** The rule I added in `1155280`
+  carried an inline comment, which `.gitignore` has no syntax for. Fixed in
+  `ae67ae4`.
+
+---
+
 ## Known risks
 
 | Risk | Mitigation |

@@ -100,6 +100,9 @@ function contrast(a: string, b: string): number {
  *
  * `--uk-forest` is absent as a foreground on purpose. In the dark theme it is a
  * background only (2.75:1 on surface); `--uk-forest-ink` is the text-safe form.
+ * `--uk-line` and `--uk-line-strong` are absent for the same reason: they draw
+ * dividers and container edges, which 1.4.11 does not cover. The boundary of a
+ * control it does cover, so those use `--uk-line-control`.
  */
 const PAIRS: { fg: string; bg: string; min: number; note: string }[] = [
   { fg: '--uk-ink', bg: '--uk-surface', min: 4.5, note: 'body text' },
@@ -113,6 +116,7 @@ const PAIRS: { fg: string; bg: string; min: number; note: string }[] = [
   { fg: '--uk-on-dark-accent', bg: '--uk-forest', min: 4.5, note: 'accent text on forest' },
   { fg: '--uk-on-brass', bg: '--uk-brass', min: 4.5, note: 'text on brass' },
   { fg: '--uk-brass', bg: '--uk-surface', min: 3.0, note: 'decorative marks and rules' },
+  { fg: '--uk-line-control', bg: '--uk-surface', min: 3.0, note: 'control boundaries' },
 ];
 
 describe('design tokens', () => {

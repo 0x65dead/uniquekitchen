@@ -254,7 +254,7 @@ h4 {
 .uk-button--secondary {
   --_bg: transparent;
   --_fg: var(--uk-ink);
-  --_border: var(--uk-line-strong);
+  --_border: var(--uk-line-control);
 }
 
 .uk-button--secondary:hover:not(:disabled) {
@@ -324,7 +324,7 @@ h4 {
   width: 100%;
   min-height: 46px;
   padding: var(--uk-space-3);
-  border: 1px solid var(--uk-line-strong);
+  border: 1px solid var(--uk-line-control);
   border-radius: var(--uk-radius-md);
   background: var(--uk-surface);
   color: var(--uk-ink);

@@ -81,7 +81,7 @@
 }
 
 .method:hover {
-  border-color: var(--uk-line-strong);
+  border-color: var(--uk-line-control);
 }
 
 /* :has() keeps the selected styling on the element the radio lives in without

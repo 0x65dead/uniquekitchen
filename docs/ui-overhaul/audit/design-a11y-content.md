@@ -29,11 +29,11 @@ own would be a lateral move that breaks a working, tested system for no
 accessibility gain — and brief §2.3 says protect what works. I will fix the two
 genuine failures below and keep everything else.
 
-## 2. Measured contrast — two real failures
+## 2. Measured contrast — three real failures, all now fixed
 
 Full output for all 28 pairs is reproducible via `python3 scripts/contrast-check.py`.
 
-### A11Y-1 · P1 — `--uk-ink-subtle` fails AA in both themes
+### A11Y-1 · P1 — `--uk-ink-subtle` fails AA in both themes — **RESOLVED (db3cc3e)**
 
 | Theme | Pair | Measured | Required |
 |---|---|---|---|
@@ -57,7 +57,7 @@ On a mid-range Android screen in Nigerian daylight — the exact target user —
 *Fix:* darken to **≥4.5:1** in both themes. Light needs roughly `#736962`;
 dark needs roughly `#9a8d81`. One token, two values, no markup changes.
 
-### A11Y-2 · P1 — `--uk-forest` as a foreground fails badly in dark mode
+### A11Y-2 · P1 — `--uk-forest` as a foreground fails badly in dark mode — **RESOLVED (db3cc3e)**
 
 | Theme | Pair | Measured | Required |
 |---|---|---|---|
@@ -80,18 +80,71 @@ lighter forest for foregrounds — the existing `--uk-brass-ink` dark value
 (`#e2bb86`, 9.72:1) or a new `--uk-forest-fg` lightened to pass. `--uk-forest`
 stays as-is for *backgrounds*, where it is correct.
 
-### Not a failure — recorded so it is not "fixed" later
+### A11Y-3 · P1 — every form control boundary fails 1.4.11 — **RESOLVED (this pass)**
 
-`--uk-line` (1.35:1) and `--uk-line-strong` (1.65:1) measure far below 3:1, but
-**this is fine and must not be changed.** WCAG 1.4.11 applies to UI components
-whose boundary is needed to understand or operate them, not to decorative
-separators. A hairline divider at 1.35:1 is normal, and darkening these to 3:1
-would make the design look like a spreadsheet. Flagging this explicitly because
-an automated axe run will surface it and it would be a mistake to act on.
+**This finding is a correction to my own audit.** The section below originally
+recorded `--uk-line-strong` as a non-failure on the grounds that 1.4.11 does not
+cover decorative separators. That reasoning is right for separators. It is wrong
+here, because I never checked what else the token painted: `--uk-line-strong` was
+also the 1px border of **every form control in the app**.
+
+| Theme | Pair | Measured | Required |
+|---|---|---|---|
+| Light | `#d3c8b8` on `#ffffff` | **1.65:1** | 3:1 |
+| Dark | `#453a2e` on `#1d1916` | **1.58:1** | 3:1 |
+
+1.4.11 exempts a control whose boundary is not needed to identify it. That
+exemption does not apply, and the proof is in the fills: the checkout form card
+is itself `--uk-surface` (`CheckoutForm.module.css:32`) and so are the inputs
+inside it, so the fill contrast between a field and its own container is
+**1.00:1**. The border is the *only* visual telling a customer where the field
+is. On the checkout page that means name, phone, address and delivery state.
+
+Affected, all now on a compliant token:
+
+| Site | Control |
+|---|---|
+| `globals.css:327` | `.uk-input` / `.uk-select` / `.uk-textarea` — the six checkout fields |
+| `globals.css:257` | `.uk-button--secondary` — fill is `transparent`, so the border is all there is |
+| `AddToCartForm.module.css:24` | quantity and variant selects |
+| `FilterPanel.module.css:53` | filter select and text input |
+| `FilterPanel.module.css:162` | `.sort:hover` |
+| `CartLineControls.module.css:15` | cart quantity stepper |
+| `pay/page.module.css:84` | `.method:hover` — payment-method choice |
+
+*Fix applied:* a new `--uk-line-control` (`#a38c6b` light 3.22:1, `#7a6751` dark
+3.23:1) carries control boundaries. `--uk-line` and `--uk-line-strong` keep their
+soft values for dividers and container edges, so the design does not turn into a
+spreadsheet — which was the legitimate half of the original note.
+
+### Still not a failure — recorded so it is not "fixed" later
+
+`--uk-line` (1.35:1) and `--uk-line-strong` (1.65:1) remain far below 3:1 **where
+they draw dividers and container edges, and that is correct.** 1.4.11 covers the
+boundary of a control, not a hairline rule between blocks of content. Two uses
+were checked and deliberately left alone:
+
+- `cart/page.module.css:99` — `.line[data-available='no']`. A container, not a
+  control; the out-of-stock state is carried by `--uk-surface-sunken` and the
+  text, not by the border.
+- `EmptyState.module.css:7` — a dashed decorative border.
+
+An automated axe run will still surface these two. Acting on them would be a
+mistake.
 
 `--uk-ink-inverse on --uk-forest` also fails in dark (2.94:1), but
 `--uk-ink-inverse` appears **only in `tokens.css`** and is never used in any
-component. Theoretical, not a defect. Worth deleting or wiring correctly.
+component — re-verified this pass with a full-tree grep: zero `var()`
+references. Theoretical, not a defect. Worth deleting or wiring correctly.
+
+### How all three survived a green test suite
+
+`tests/unit/tokens.test.ts` checked token *integrity* — that no component
+references an undeclared property — and never once checked *legibility*. Both
+kinds of bug are invisible in review; only one of them was tested for. The suite
+now carries a contrast table and a check that the two dark blocks agree, and
+both assertions were mutation-tested: reverting each token to its old value
+turns the suite red with the measured ratio in the message.
 
 ## 3. Components, dark mode and tap targets
 

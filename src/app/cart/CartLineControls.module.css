@@ -12,7 +12,7 @@
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border: 1px solid var(--uk-line-strong);
+  border: 1px solid var(--uk-line-control);
   border-radius: var(--uk-radius-pill);
   background: var(--uk-surface);
 }

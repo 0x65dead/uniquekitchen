@@ -50,7 +50,7 @@
   width: 100%;
   min-height: 44px;
   padding: 0 var(--uk-space-3);
-  border: 1px solid var(--uk-line-strong);
+  border: 1px solid var(--uk-line-control);
   border-radius: var(--uk-radius-md);
   background: var(--uk-surface);
   color: var(--uk-ink);
@@ -159,7 +159,7 @@
 }
 
 .sort:hover {
-  border-color: var(--uk-line-strong);
+  border-color: var(--uk-line-control);
   color: var(--uk-ink);
 }
 

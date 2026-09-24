@@ -27,17 +27,27 @@ def ratio(a,b):
     return (hi+0.05)/(lo+0.05)
 
 PAIRS=[
+ # Body text and other content: WCAG 2.2 SC 1.4.3 wants 4.5:1.
  ('ink','surface','body'),('ink','bg','body'),('ink','surface-sunken','body'),
  ('ink-muted','surface','body'),('ink-muted','bg','body'),
  ('ink-subtle','surface','body'),('ink-subtle','bg','body'),
  ('brass-ink','surface','body'),('brass-ink','bg','body'),
- ('brass','surface','ui'),('brass','bg','ui'),
- ('forest','surface','body'),('forest','bg','body'),
  ('clay-ink','surface','body'),
- ('ink-inverse','forest','body'),('on-dark-muted','forest','body'),
+ ('forest-ink','surface','body'),('forest-ink','bg','body'),
+ ('on-dark','forest','body'),('on-dark-muted','forest','body'),
  ('on-dark-accent','forest','body'),('on-brass','brass','body'),
- ('line','surface','ui'),('line-strong','surface','ui'),
+ # Non-text that carries meaning: SC 1.4.11 wants 3:1.
+ ('brass','surface','ui'),('brass','bg','ui'),
+ ('line-control','surface','ui'),('line-control','bg','ui'),
 ]
+
+# Deliberately absent, so this script stops reporting settled questions:
+#   forest on surface      — background only in the dark theme (2.75:1);
+#                            forest-ink is the foreground form. See A11Y-2.
+#   ink-inverse on forest  — --uk-ink-inverse has zero uses in the codebase and
+#                            flips with the theme, so the pairing never occurs.
+#   line / line-strong     — dividers and container edges, which 1.4.11 does
+#                            not cover. Control boundaries use line-control.
 for name,toks in (('LIGHT',light),('DARK',dark)):
     print(f'\n=== {name} ===')
     print(f'{"pair":44} {"ratio":>7}  need  verdict')
