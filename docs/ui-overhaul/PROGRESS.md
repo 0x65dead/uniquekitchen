@@ -80,14 +80,34 @@ Written, in `docs/ui-overhaul/audit/`:
 | Navigation and link integrity | `audit/navigation-link-integrity.md` |
 | Payments and checkout | `audit/payments-checkout.md` |
 | Media and performance | `MEDIA.md` (§13 names this path, so it sits at the top level) |
+| Data model and commerce | `audit/data-model.md` |
 
-Still owed, and the reason Phase 0 is not closed:
+**All six audit dimensions are now written.** These write to disk specifically
+so a context reset cannot lose them again.
 
-| Dimension | Why it matters |
-|---|---|
-| Data model and commerce | Nothing has audited the schema end to end |
+### Data model and commerce — the schema is the strongest part of this codebase
 
-These write to disk specifically so a context reset cannot lose them again.
+Full detail in `audit/data-model.md`. The headline is that it needs very little:
+money is integer kobo throughout with zero floats, the accounting identity
+(`total = subtotal - discount + delivery + tax`) is a CHECK constraint rather
+than a convention, `compare_at_kobo >= price_kobo` enforces brief §2.9's
+strike-through honesty structurally, and `order_items` snapshots name/SKU/price
+so no catalogue edit can falsify a historical receipt. Verified in live data:
+all 88 orders have `subtotal` equal to the sum of their lines, none is
+line-item-less, and all 72 inventory rows show zero reserved stock against 88
+expired orders — the expiry sweep provably releases reservations.
+
+Two findings worth acting on, both P2 and both cheap:
+
+- **DATA-1** — `pruneExpiredCarts` has no caller anywhere, while its own comment
+  says "Called by the maintenance route". No cart is ever deleted. Nothing has
+  been missed yet: the earliest `expires_at` falls due 2026-10-18. Same defect
+  class as PAY-2 — a comment documenting a caller nobody wrote.
+- **DATA-2** — 1,582 of 1,594 carts (99.2%) are empty because `addToCart`
+  creates the cart row at `cart.ts:272`, *above* three `ok: false` guards
+  (out of stock, over available, over 99) and outside any transaction. Every
+  rejected add-to-cart leaves an orphan row. The fix is to move one block below
+  the guards.
 
 ### Media and performance — the two findings worth reading now
 
