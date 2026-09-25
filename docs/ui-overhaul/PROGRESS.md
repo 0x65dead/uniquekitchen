@@ -79,15 +79,46 @@ Written, in `docs/ui-overhaul/audit/`:
 | Design system, a11y, content honesty | `audit/design-a11y-content.md` |
 | Navigation and link integrity | `audit/navigation-link-integrity.md` |
 | Payments and checkout | `audit/payments-checkout.md` |
+| Media and performance | `MEDIA.md` (§13 names this path, so it sits at the top level) |
 
 Still owed, and the reason Phase 0 is not closed:
 
 | Dimension | Why it matters |
 |---|---|
 | Data model and commerce | Nothing has audited the schema end to end |
-| Media and performance | §13 requires `docs/ui-overhaul/MEDIA.md`, which does not exist yet |
 
 These write to disk specifically so a context reset cannot lose them again.
+
+### Media and performance — the two findings worth reading now
+
+Full detail in `MEDIA.md`. Two of its findings change what other work should do,
+so they are repeated here rather than left in a file someone might not open.
+
+**MEDIA-2 — fixing the fonts naively will break every price on the site.**
+Verified against the subset range files on disk: ₦ (U+20A6) is in the
+**latin-ext** subset and not in latin. D3 handles this correctly by ruling that
+prices render in Figtree, never Fraunces, which is what lets Fraunces ship
+latin-only and save 32 KB. But `Price.module.css:9-10` puts `.current` — the
+main price, the most important string in the shop — in `--uk-font-display`, the
+Fraunces slot. It is harmless today only because that token still resolves to
+system serifs. The moment MEDIA-1 is fixed, every price falls back mid-string
+for its ₦, which is the exact glitch D3 was written to prevent. **MEDIA-1 and
+MEDIA-2 must land in the same change.** The fix is one line.
+
+**MEDIA-9 — the bundle secret scan passes, but 7 of its 10 checks were vacuous.**
+`scripts/scan-bundles-for-secrets.mjs` against `.next-kitchen` reports
+`PASS — 0 problem(s)`. Three variables were actually set and came back clean:
+`DATABASE_URL`, `SESSION_SECRET`, `RECEIPT_TOKEN_SECRET`. The other seven —
+including `PINATA_JWT`, the one §13 cares about most — were `not set`, and a
+scan cannot find a value that does not exist. The honest reading is "no leak
+detected, and most checks proved nothing." §8 is satisfied when this is re-run
+with real credentials, not now.
+
+Measured first-visit weight, production build, gzip, modern Android (the
+`noModule` polyfill bundle is not downloaded): **138.5 KB** for the homepage —
+24.7 KB HTML plus 113.8 KB of JS and CSS. That is 0.7s of pure transfer at
+1.6 Mbit, excluding RTT and CPU. It is a byte count, not a Lighthouse score, and
+is not offered as one.
 
 ---
 
@@ -161,8 +192,17 @@ and a stray `.next` rewrite silently breaks another session's running server.
 6. Two of five bottom-tab targets 404; `/contact` 404s.
 7. No legal pages; no `robots.txt`, `sitemap.xml`, or favicon (all confirmed 404).
 8. No admin area despite STAFF/ADMIN roles in the schema.
-9. No font is self-hosted and `next/font` is used nowhere.
-10. `logo.png` is referenced by no application code at all.
+9. No font is self-hosted and `next/font` is used nowhere. **Now fully diagnosed
+   in `MEDIA.md` (MEDIA-1):** the D3 fonts were subset and committed to
+   `public/fonts/`, but no `@font-face` was ever written, so on a mid-range
+   Android the display face falls all the way through to Android's default
+   serif. Carries a trap — see MEDIA-2 below.
+10. `logo.png` is referenced by no application code at all. **Widened by
+   MEDIA-3:** 342 KB of brand and font assets ship and are referenced by
+   nothing — no icon link, no manifest, and no `og:image`, so a link shared to
+   WhatsApp gets no picture. The source `logo.png` is also no longer on disk at
+   `/root/logo.png`; the derived assets in `public/brand/` are committed and are
+   what survives.
 
 **P2**
 11. The 404 page's own recovery button leads to another 404.
