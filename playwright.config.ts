@@ -17,6 +17,18 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.E2E_PORT ?? 3210);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
+/**
+ * Set by `npm run e2e`, which builds into a directory of its own.
+ *
+ * A build and a running server share `.next`. Anything else that compiles in
+ * this checkout — a second `next build`, a `next dev` someone left running —
+ * deletes the chunks the server under test already has in memory, so every
+ * script 400s and the page arrives unstyled and unhydrated. Forms then ignore
+ * every interaction, which reads as an application bug and is not one. Serving
+ * an isolated build removes that whole class of false failure.
+ */
+const distDir = process.env.NEXT_DIST_DIR;
+
 export default defineConfig({
   testDir: './tests/e2e',
   // A checkout does several server round-trips; the default 30s is tight on a
@@ -56,9 +68,14 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npx next dev -p ${PORT}`,
+        // `npm run e2e` has already built into distDir, so serve that build:
+        // it is what customers get, and dev-mode compilation differences are
+        // not something an end-to-end test should be proving anything about.
+        command: distDir ? `npx next start -p ${PORT}` : `npx next dev -p ${PORT}`,
         url: baseURL,
-        reuseExistingServer: !process.env.CI,
+        // Never reuse when serving an isolated build: an already-running
+        // server is by definition serving a different one.
+        reuseExistingServer: !process.env.CI && !distDir,
         timeout: 180_000,
         stdout: 'ignore',
         stderr: 'pipe',

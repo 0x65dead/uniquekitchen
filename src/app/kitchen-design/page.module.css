@@ -1,0 +1,115 @@
+.page {
+  padding-bottom: var(--uk-space-16);
+}
+
+/* ----------------------------------------------------------------- hero -- */
+
+.hero {
+  padding: var(--uk-section-y) 0;
+  background: var(--uk-surface-sunken);
+  border-bottom: 1px solid var(--uk-line);
+  margin-bottom: var(--uk-space-8);
+}
+
+.title {
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-3xl);
+  font-weight: var(--uk-weight-semibold);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink-strong);
+  margin: var(--uk-space-2) 0 var(--uk-space-3);
+  /* Long enough to earn a second line on a 360px screen; balanced looks better
+     than a one-word orphan on the last line. */
+  text-wrap: balance;
+}
+
+@media (min-width: 720px) {
+  .title {
+    font-size: var(--uk-text-4xl);
+  }
+}
+
+/* -------------------------------------------------------------- section -- */
+
+.section {
+  margin-bottom: var(--uk-space-16);
+}
+
+.sectionTitle {
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-xl);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+  margin: 0 0 var(--uk-space-4);
+}
+
+.formIntro {
+  color: var(--uk-ink-muted);
+  line-height: var(--uk-leading-relaxed);
+  margin: 0 0 var(--uk-space-8);
+}
+
+/* ---------------------------------------------------------------- steps -- */
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--uk-space-3);
+  counter-reset: none;
+}
+
+@media (min-width: 720px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--uk-space-4);
+  }
+}
+
+.step {
+  display: flex;
+  gap: var(--uk-space-3);
+  align-items: flex-start;
+}
+
+/*
+ * The number is decorative: the list is already an <ol>, so a screen reader
+ * announces the position without it, and reading "one one you send this
+ * enquiry" is worse than reading nothing. Hence aria-hidden on the element.
+ */
+.stepNumber {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-forest-800);
+  color: var(--uk-on-dark);
+  font-family: var(--uk-font-mono);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.stepBody {
+  display: grid;
+  gap: 2px;
+}
+
+.stepTitle {
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+  line-height: var(--uk-leading-snug);
+}
+
+.stepText {
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+  line-height: var(--uk-leading-snug);
+}
+
+.stepsNote {
+  margin-top: var(--uk-space-4);
+}

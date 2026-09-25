@@ -1,0 +1,61 @@
+.page {
+  padding: var(--uk-section-y) 0 var(--uk-space-16);
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+.title {
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-3xl);
+  font-weight: var(--uk-weight-semibold);
+  line-height: var(--uk-leading-tight);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink-strong);
+  margin: var(--uk-space-2) 0 0;
+}
+
+.referenceCard {
+  display: grid;
+  gap: var(--uk-space-2);
+  padding: var(--uk-space-5);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface-sunken);
+}
+
+.referenceLabel {
+  margin: 0;
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-ink-muted);
+}
+
+.reference {
+  margin: 0;
+  font-size: var(--uk-text-2xl);
+  color: var(--uk-ink-strong);
+  /* The one string on this page a customer may read out or copy by hand. */
+  user-select: all;
+}
+
+.recap {
+  margin: 0;
+  color: var(--uk-ink-muted);
+}
+
+.next {
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-xl);
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+  margin: var(--uk-space-4) 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-3);
+  margin-top: var(--uk-space-4);
+}

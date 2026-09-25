@@ -12,16 +12,24 @@ Living log so the work survives a context reset. Updated at every milestone.
 
 | Phase | Status |
 |---|---|
-| 0 — Audit | **In progress** — safety net done, docs being written, 4 audits running |
-| 1 — Trust and foundations | Not started |
+| 0 — Audit | **Nearly done** — 3 of 5 dimensions written; data/commerce and media/perf still owed, and with them `MEDIA.md` (§13) |
+| 1 — Trust and foundations | **In progress** — contrast, link integrity, content honesty and the kitchen enquiry have landed |
 | 2 — Discovery | Not started |
 | 3 — Buying | Not started |
 | 4 — Design Studio v1 | Not started |
 | 5 — Speed and resilience | Not started |
 | 6 — Battle test | Not started |
 
-Nothing in `src/` has been modified yet. Phase 0 is read-only by design
-(brief §2.1) and that rule has been held to.
+Phase 0 was read-only throughout, as §2.1 requires; `src/` has been modified
+only since Phase 1 began. Phase 1 started before Phase 0 was completely
+finished, which was a deliberate call — the two outstanding audit dimensions
+are data-layer and media, and neither gates the trust work. They are still
+owed, not dropped, and are listed under *Still to do in Phase 0* below.
+
+This repository is shared with a second agent session working on auth,
+payments and admin. Everything below is mine unless it says otherwise, and
+commits stage explicit paths so the two streams never carry each other's
+work.
 
 ---
 
@@ -62,16 +70,22 @@ gone, they are reproducible from `logo.png` and the font sources.)
 
 ---
 
-## Running right now
+## Audit coverage
 
-Four read-only audit agents, each writing to `docs/ui-overhaul/audit/`:
+Written, in `docs/ui-overhaul/audit/`:
 
-| Agent | Output file |
+| Dimension | Output file |
 |---|---|
-| Data model and commerce | `audit/data-commerce.md` |
-| Payments, auth and security | `audit/payments-auth-security.md` |
-| Media and performance | `audit/media-performance.md` |
 | Design system, a11y, content honesty | `audit/design-a11y-content.md` |
+| Navigation and link integrity | `audit/navigation-link-integrity.md` |
+| Payments and checkout | `audit/payments-checkout.md` |
+
+Still owed, and the reason Phase 0 is not closed:
+
+| Dimension | Why it matters |
+|---|---|
+| Data model and commerce | Nothing has audited the schema end to end |
+| Media and performance | §13 requires `docs/ui-overhaul/MEDIA.md`, which does not exist yet |
 
 These write to disk specifically so a context reset cannot lose them again.
 
@@ -342,6 +356,133 @@ states that no reviews will be invented to fill the space.
 prices were removed is true — 0 published products carry a `compare_at_kobo`
 above their price, and nothing renders a strike-through. The discount feature
 stays built for real reductions.
+
+---
+
+## Made-to-measure kitchen enquiry (P0-1) — live, and three defects fixed on the way
+
+The brief's second buying path — *design a kitchen and request a quote* — now
+exists. `/kitchen-design` asks eight questions, `/kitchen-design/sent` answers
+with a `KQ-DDMMYYYY-N` reference, and the row lands in `kitchen_requests`. It
+is server-rendered and submits through a server action, so it works with
+JavaScript switched off or still downloading; JavaScript only adds the pending
+state on the button.
+
+Three things guard it against the ways a form like this goes wrong in public:
+
+- **Sequential references are not a password.** `KQ-25092026-4` is guessable
+  and a URL is shared and logged, so the confirmation page refuses anyone
+  without a signed grant cookie naming that reference. Asked for someone
+  else's, it 404s — verified in a fresh browser context, not just in a unit
+  test.
+- **One enquiry per intent.** A double tap, a refresh and a back button all
+  produce one row. `pg_advisory_xact_lock(hashtext(phone))` serialises
+  concurrent submissions, a fifteen-minute window per (phone, layout) returns
+  the *first* reference rather than minting a second, and the POST redirects so
+  a refresh cannot replay it.
+- **Nothing invented.** No prices, no lead times, no response-time promise. The
+  page says what happens next only as far as the owner has actually told me,
+  and NEEDS-FROM-OWNER item 8 asks for the rest — including whether the
+  pre-existing homepage claim *"no obligation, and nothing to pay to start"* at
+  `src/app/page.tsx:130` is true. I will not put a response time on the page
+  until the owner gives me one they can keep.
+
+### Three defects, found by testing rather than by reading
+
+**1. zod was being downloaded by customers — on this page only.** 13 kB
+gzipped of schema library, on the flagship mobile page, for a brief whose
+premise is a mid-range Android on unreliable 4G. It nearly went unnoticed: the
+route's own chunk was clean, and only `app-build-manifest.json` showed the page
+also pulled a shared chunk containing zod. A per-route sweep showed
+`/kitchen-design` was the only route in the app paying for it.
+
+The cause was an import pointing the wrong way: the client form imported four
+plain option arrays from `validation.ts`, and because that module calls
+`z.object(...)` at the top level, webpack cannot shake it out — one value
+import drags the whole library in. The fix was not a workaround but the correct
+dependency direction, already precedented by `validation.ts` importing
+`NIGERIAN_STATES` from `taxonomy.ts`: vocabulary first, then the schema that
+accepts it.
+
+| | Route JS | First Load JS | zod in the browser |
+|---|---|---|---|
+| Before | 18.7 kB | 121 kB | yes — 13 kB gzipped |
+| After | **4.37 kB** | **106 kB** | no |
+
+106 kB is exactly the shared baseline, so the page now costs nothing beyond the
+framework. zod appears in no client chunk anywhere in the app.
+
+**2. Every radio card announced itself twice.** The label wraps the whole card
+so all 56px of it is a tap target, which also put the hint inside the label and
+made the accessible name `"Straight run One wall of units."`. `aria-labelledby`
+outranks a wrapping label, so the name is now the choice and the hint became
+its description — which is what a hint is. The ARIA snapshot reads
+`radio "Straight run"`.
+
+**3. The worst one: tapping Send did nothing at all.** `required` on a radio
+input is normally right. These inputs are visually hidden 1px controls, and a
+browser told to block submission on one has nowhere to anchor its *"Please
+select one of these options"* bubble. Measured in Chrome: the submit is
+cancelled, the hidden input takes focus, and **the customer sees nothing
+happen**. It reproduced whenever question 1 was left unanswered. On a phone
+that is not a bug report, it is a lost customer.
+
+The requirement is enforced by the schema instead, which answers with a styled
+message the fieldset already points at through `aria-describedby`. `required`
+stays on the visible text inputs, where a bubble has somewhere to go and the
+browser can answer instantly without a round trip on a metered connection.
+
+### One fix beyond this page
+
+`globals.css` had `scroll-padding-top` for the sticky header but nothing for
+the fixed tap bar, so anything scrolled to by the browser rather than by a
+thumb — a radio card focused with the arrow keys, an error jumped to after a
+failed submit — could land underneath the bottom navigation. That affected
+every page, not just this one. `scroll-padding-bottom` now reserves the bar's
+height during a scroll the way the layout already reserves it at end of page.
+
+**Evidence.** 7 Playwright tests × desktop and mobile = 14, all green, against
+a real database with nothing below the browser stubbed. Real rows confirmed by
+direct query: `KQ-25092026-2` through `-5`, zero references violating the
+`KQ-[0-9]{8}-[1-9][0-9]*` constraint, ₦1,500,000 stored as `150000000` kobo,
+`3200` mm kept as millimetres, and the answers with no column of their own
+folded into `notes` behind their labelled preamble. Screenshots at all five
+required viewports in `screenshots/phase1-kitchen-design/`.
+
+**Guards.** `tests/unit/kitchen-enquiry.test.ts` gained three bundle-weight
+tests that fail if anything reachable from the client imports `zod` or
+`validation.ts` — the defect above cannot come back silently. The E2E suite
+asserts the invariant behind defect 3 rather than its symptom: *whatever*
+control blocks a submit must be big enough to explain itself. Restoring
+`required` on the radios was built and served on a throwaway port, and the
+guard measured the blocking control at **1px wide** and went red. All four new
+guards proven red before being trusted green.
+
+Recorded as DECISIONS **D10** (answers with no column fold into `notes`),
+**D11** (no photo upload in v1) and **D12** (option lists live in the domain
+module).
+
+**Not done here, and not claimed:** no Lighthouse or axe run on this page yet,
+and no Slow-4G / 4×-CPU throttled pass — §2.8 wants both and they are still
+owed. The two console 404s on the page are RSC prefetches of `/account` and
+`/sign-in` from the shared header and tap bar; both are already on the
+`KNOWN_MISSING` ledger in `tests/unit/link-integrity.test.ts`, and neither
+comes from this page.
+
+**Gate status at the time of this commit.** `tsc --noEmit` clean, `vitest run`
+368 passed across 17 files, `playwright test tests/e2e/kitchen-design.spec.ts`
+14 passed across both projects. `next build` compiles but then fails lint on
+`src/server/payments.ts:46` — an unused import in the other session's in-flight
+refund work, not mine and not something I should edit underneath them. My own
+source built green earlier in the same session (`4.37 kB / 106 kB`), and
+nothing that enters the build has changed on my side since. Reported, not
+patched.
+
+While here I re-verified the secrets rule the brief sets out in §2.4: the only
+settings file git tracks is `.env.example`, and `.gitignore` excludes `.env`,
+`.env.*`, `*.swp`, `*.swo` and `*~`. Filenames only — no value has been read,
+printed or logged. Owner item 9 is closed: the `..env.swp` leftover is gone
+from the server. I did not delete it and never opened it.
 
 ---
 

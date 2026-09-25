@@ -29,13 +29,52 @@ const ROUTES = [
   { slug: 'product', path: '/p/5-burner-gas-cooker-electric-oven' },
   { slug: 'cart-empty', path: '/cart' },
   { slug: 'search-no-results', path: '/shop?q=zzzzqqq' },
-  { slug: '404-kitchen-design', path: '/kitchen-design' },
+  // Captured in the baseline as `404-kitchen-design` — the route did not
+  // exist then. The slug changed with the page; the baseline files keep their
+  // original names, which is the honest record of what was there.
+  { slug: 'kitchen-design', path: '/kitchen-design' },
+  {
+    slug: 'kitchen-design-sent',
+    // The confirmation page 404s without a grant cookie, by design — KQ
+    // references are sequential and a URL is shared and logged. So it cannot
+    // be visited; it has to be earned by really sending an enquiry.
+    //
+    // One phone number for all five viewports on purpose: submissions are
+    // de-duplicated per (phone, layout) for fifteen minutes, so a five-viewport
+    // pass leaves exactly one enquiry in the database, not five.
+    async visit(page, base) {
+      await page.goto(base + '/kitchen-design', { waitUntil: 'load', timeout: 60_000 });
+      await page.locator('label').filter({ has: page.getByRole('radio', { name: 'L-shaped', exact: true }) }).click();
+      await page.getByRole('textbox', { name: 'Length' }).fill('3200');
+      await page.getByRole('textbox', { name: 'Width' }).fill('2400');
+      await page.locator('label').filter({ has: page.getByRole('radio', { name: 'Modern', exact: true }) }).click();
+      await page.getByRole('textbox', { name: 'Your name' }).fill('Screenshot Pass');
+      await page.getByRole('textbox', { name: 'Phone number' }).fill('08039000001');
+      await page.getByRole('combobox', { name: 'State' }).selectOption('Lagos');
+      await page.getByRole('button', { name: 'Send my request' }).click();
+      await page.waitForURL(/\/kitchen-design\/sent/, { timeout: 60_000 });
+      await page.waitForLoadState('load');
+      // A server-action redirect gives `waitForNavigation` nothing to return,
+      // so reporting its status logged every one of these as a failure while
+      // the screenshots were perfectly good. The status here is earned by
+      // checking the page really is the confirmation — a reference on it —
+      // rather than read off a response object that does not exist.
+      const reference = await page.getByText(/KQ-\d{8}-\d+/).first().textContent();
+      if (!reference) throw new Error('confirmation page rendered without a reference');
+      return { status: () => 200 };
+    },
+  },
 ];
 
 // ONLY=1280x800,1440x900 re-runs just those viewports. Useful on a loaded box,
 // where a full five-viewport pass can be OOM-killed partway through.
 const only = process.env.ONLY?.split(',').map((v) => v.trim()).filter(Boolean);
 const targets = only?.length ? VIEWPORTS.filter((v) => only.includes(v.name)) : VIEWPORTS;
+
+// ROUTES=kitchen-design-sent re-runs one page across every viewport, which is
+// what you want when a single capture is wrong and a full pass is 40 shots.
+const onlyRoutes = process.env.ROUTES?.split(',').map((v) => v.trim()).filter(Boolean);
+const routeTargets = onlyRoutes?.length ? ROUTES.filter((r) => onlyRoutes.includes(r.slug)) : ROUTES;
 
 const results = [];
 
@@ -60,14 +99,41 @@ for (const vp of targets) {
   const dir = path.join(OUT, vp.name);
   await mkdir(dir, { recursive: true });
 
-  for (const route of ROUTES) {
+  for (const route of routeTargets) {
     const file = path.join(dir, `${route.slug}.png`);
     try {
-      const res = await page.goto(BASE + route.path, {
-        waitUntil: 'networkidle',
-        timeout: 60_000,
+      const res = route.visit
+        ? await route.visit(page, BASE)
+        : await page.goto(BASE + route.path, {
+            // Not `networkidle`. This app never reaches it: the header and
+            // tap bar prefetch their routes, and two of those prefetches
+            // 404 and retry, so there is always a request in flight and
+            // every capture times out at 60s having written nothing. `load`
+            // already waits for the images in the initial HTML, which is
+            // what a screenshot needs.
+            waitUntil: 'load',
+            timeout: 60_000,
+          });
+      // Settle fonts and any late layout before capturing. Waiting on
+      // `fonts.ready` rather than guessing means the 400ms is only covering
+      // layout shift, not a webfont swap mid-shot.
+      await page.evaluate(() => document.fonts.ready);
+      // A full-page shot expands the scrollport to the height of the document,
+      // and the sticky header then sticks to the bottom of *that* — so it came
+      // out painted halfway down the page with an empty band where it belongs,
+      // which reads as a broken header to anyone reviewing the evidence. It is
+      // not: in a real viewport it sits at top 0. A sticky element occupies its
+      // normal flow position anyway, so pinning it to `static` for the capture
+      // moves nothing and shows the page exactly as it looks at scroll 0.
+      // The fixed tap bar has the mirror-image problem: it paints at the
+      // bottom edge of the *initial* viewport, which lands it a tenth of the
+      // way down a tall page, interrupting the content. Pinned to static it
+      // renders at the end of the document, where the layout already reserves
+      // space for it. Both rules are capture-only and neither moves anything
+      // a customer sees.
+      await page.addStyleTag({
+        content: 'header,nav[aria-label="Primary"]{position:static!important}',
       });
-      // Settle fonts and any late layout before capturing.
       await page.waitForTimeout(400);
       await page.screenshot({ path: file, fullPage: true });
       results.push({ vp: vp.name, route: route.slug, status: res?.status() ?? 0, file });

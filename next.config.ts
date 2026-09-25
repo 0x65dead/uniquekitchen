@@ -74,6 +74,22 @@ const nextConfig: NextConfig = {
   // framework vulnerabilities.
   poweredByHeader: false,
 
+  /**
+   * Where compiled output goes. Normally `.next`.
+   *
+   * The override exists because a build and a running server share this
+   * directory. A `next build` — or a `next dev` in the same checkout — replaces
+   * the chunks a running `next start` already holds in memory, and that server
+   * then serves HTML referencing hashes no longer on disk. Every script and
+   * stylesheet 400s, the page renders unstyled and unhydrated, and the symptom
+   * looks exactly like an application bug: forms stop reacting, because nothing
+   * hydrated to react with.
+   *
+   * Pointing a verification build at its own directory makes it immune to
+   * whatever else is happening in the checkout. `npm run e2e` does that.
+   */
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
+
   images: {
     remotePatterns: mediaGatewayPattern(),
     // Product photography is the main thing on the page; AVIF first is a real

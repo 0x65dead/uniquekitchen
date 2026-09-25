@@ -284,6 +284,19 @@ For the kitchen design section:
 - Photographs of kitchens you have actually installed — these are worth enormous
   amounts of trust, more than any product photo
 
+**Two answers I need before I can put them on the page:**
+
+1. **Your homepage already promises "no obligation, and nothing to pay to
+   start."** That sentence was on the site before I began. Is it true? If a
+   measurement visit or a drawing is ever chargeable, that wording has to
+   change, and it is the kind of promise a customer will hold you to.
+2. **How soon do you answer an enquiry?** Right now the page says only that
+   your design team will call — no timeframe. If you can commit to something
+   real ("we call back within two working days"), it is one of the most
+   reassuring things on the page. **I will not put a number there until you
+   give me one you can keep**, because a missed promise costs more than no
+   promise.
+
 ### Why it matters
 The brief describes a made-to-measure kitchen design tool as a core feature, and
 that section of the site currently does not exist — the button on your homepage
@@ -295,16 +308,47 @@ Describe it as you would to a customer in your shop. Bullet points are fine.
 Rough numbers are fine — I will present them as "from" prices and make clear
 that the final quote comes from you.
 
-### What your site does meanwhile
-I am building the request form so a customer can describe what they want and
-reach you, even before the full designer exists. That way you stop losing these
-enquiries immediately.
+### What your site does meanwhile — this part is now live
+The request form is built and working. A customer answers eight short questions
+about their kitchen — shape, size, look, material, budget, timing, appliances
+and how to reach them — and gets a reference number like `KQ-25092026-1` to
+quote when you speak to them. You stop losing these enquiries today.
+
+**What it does not do yet, and why:**
+
+- **It does not ask for photos of their room.** Customer photos are private and
+  have to be stored behind a proper lock. That needs the image-hosting account
+  in item 6. Until then, asking for a photo on a form that cannot keep it safe
+  would be the wrong trade.
+- **It quotes no prices and no lead times** — see the two questions above.
+
+**Where the enquiries go.** They are saved in your database as kitchen
+requests. The four answers there is not yet a dedicated field for — timing,
+appliances, and the customer's state and town — are written into the notes at
+the top of each request, so whoever reads it sees them first. Nothing a
+customer types is discarded.
 
 ---
 
-## 9. One small security housekeeping item
+## 9. One small security housekeeping item — RESOLVED, nothing needed from you
 
-### What I need
+### Where this stands
+The file described below is **no longer on the server**. I checked on
+25 September 2026 and it is gone. I did not delete it and I never opened it —
+it was removed by someone or something else between my finding it and that
+check. There is nothing left for you to do here.
+
+The protection described at the end of this item is in place and verified: your
+`.env` file, anything named `.env.something`, and editor leftovers like `.swp`
+files are all excluded from your code history, and the only settings file that
+*can* be committed is `.env.example`, which by design holds names without
+values.
+
+I am leaving the original note below so the record of what was found is intact.
+
+---
+
+### What I needed (no longer required)
 Your permission to delete a leftover file, or for you to delete it yourself.
 
 ### What I found

@@ -14,6 +14,12 @@
  */
 
 import { z } from 'zod';
+import {
+  KITCHEN_LAYOUTS,
+  KITCHEN_MATERIALS,
+  KITCHEN_STYLES,
+  KITCHEN_TIMELINES,
+} from './kitchen';
 import { NIGERIAN_STATES } from './taxonomy';
 
 /* ------------------------------------------------------------ primitives -- */
@@ -200,19 +206,6 @@ export const checkoutQuoteSchema = z.object({
 });
 
 /* ------------------------------------------------- custom kitchen enquiry -- */
-
-export const KITCHEN_LAYOUTS = ['STRAIGHT', 'L_SHAPE', 'U_SHAPE', 'ISLAND', 'GALLEY', 'CUSTOM'] as const;
-export const KITCHEN_STYLES = ['MODERN', 'CLASSIC', 'LUXURY', 'MINIMAL', 'RUSTIC', 'CUSTOM'] as const;
-export const KITCHEN_MATERIALS = [
-  'MDF_GLOSS',
-  'MDF_MATTE',
-  'SOLID_WOOD',
-  'PLYWOOD',
-  'ACRYLIC',
-  'LAMINATE',
-  'UNDECIDED',
-] as const;
-export const KITCHEN_TIMELINES = ['ASAP', 'ONE_TO_THREE_MONTHS', 'THREE_TO_SIX_MONTHS', 'PLANNING'] as const;
 
 /**
  * The 8-step enquiry wizard. Each step maps to a group of fields here; the

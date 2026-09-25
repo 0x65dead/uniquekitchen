@@ -25,6 +25,16 @@ html {
   -webkit-text-size-adjust: 100%;
   /* Anchor links and focus scrolling clear the sticky header. */
   scroll-padding-top: calc(var(--uk-header-height) + var(--uk-space-4));
+  /*
+   * ...and the fixed tap bar at the other end. Without this, anything scrolled
+   * to by the browser rather than by a thumb — a focused radio card reached
+   * with the arrow keys, an error jumped to after a failed submit — can land
+   * underneath the bottom navigation. The layout already reserves space for
+   * the bar at the end of the page; this reserves it during a scroll.
+   */
+  scroll-padding-bottom: calc(
+    var(--uk-tapbar-height) + env(safe-area-inset-bottom, 0px) + var(--uk-space-4)
+  );
 }
 
 body {

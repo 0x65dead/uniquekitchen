@@ -268,3 +268,129 @@ Proven able to go red by restoring each of the three claims in turn.
 
 **Owner action.** Real bestsellers and real ratings are both owner-unblockable
 once trading starts; see `NEEDS-FROM-OWNER.md` items 10 and 11.
+
+---
+
+## D10 — The kitchen enquiry answers four questions the table has no columns for, so they are written into the notes
+
+**Decision.** `timeline`, `appliances`, `state` and `city` are collected from
+the customer and stored in `kitchen_requests.notes` under a labelled preamble,
+above whatever the customer typed themselves. No migration was added.
+
+**The gap.** `kitchenEnquirySchema` in `src/lib/validation.ts` already accepted
+all four. `kitchen_requests` (`db/migrations/0001_init.sql:502`) has columns
+for none of them:
+
+| Answer the form collects | Column |
+|---|---|
+| layout, style, material, dimensions, budget, contact, notes | yes |
+| **timeline** ("How soon?") | none |
+| **appliances** (8 checkboxes) | none |
+| **state** / **city** | none |
+
+**Why notes rather than a migration.** Three reasons, in order of weight.
+Phase 4 replaces this data model wholesale when the Design Studio lands, so a
+`0009` written now is a migration written twice. A concurrent session has
+uncommitted `0007` and `0008` in the tree, and a third migration number chosen
+blind is a collision. And the brief's rule 3 asks for a migration to carry a
+rollback path and tests — real work to spend on columns due to be replaced.
+
+**Why not simply drop them.** A customer who is asked how soon they need the
+kitchen, and answers, has been told their answer matters. Discarding it is a
+silent lie, and it fails in the worst way: nobody discovers the dishwasher was
+never mentioned until the design is drawn. The preamble is what a showroom
+person reads first:
+
+```
+Timeline: In the next one to three months
+Appliances to allow for: Oven, Dishwasher, Microwave
+Where: Yaba, Lagos
+
+<the customer's own words, untouched, after a blank line>
+```
+
+**Cost.** The four answers are not queryable as columns until Phase 4. That is
+acceptable while the volume is a showroom's worth of enquiries and the reader
+is a person, not a report.
+
+**Rejected.** (a) Dropping the four fields from the form — the schema already
+asks for them and they are the questions that shape a quote. (b) Adding
+migration `0009` — see above. (c) A JSONB `extras` column — same migration
+cost, and a second place to look for the same information.
+
+**Guarded by** `tests/unit/kitchen-enquiry.test.ts`: `composeNotes` is asserted
+against exact expected output, including that it returns `null` rather than an
+empty string when there is nothing to say, and that the customer's own words
+pass through untouched.
+
+---
+
+## D11 — The enquiry ships without photo upload in v1
+
+**Decision.** Step 7 of the wizard asks what appliances to allow for. It does
+not ask for photos of the room, although `kitchenEnquirySchema` accepts
+`mediaIds` and `kitchen_request_media` exists.
+
+**Why.** Customer kitchen photos are private media. Brief §13 requires them
+behind signed, authenticated access with size limits, MIME validation, quotas
+and safe naming — all of which needs Pinata credentials this environment does
+not have. The options were a disabled control, an upload that fails at the end
+of an eight-question form, or no control. A dead control costs a tap to
+discover and teaches the customer the form is broken.
+
+**What the page says instead.** Nothing. There is no "photo upload coming
+soon" — an absent feature needs no apology. The confirmation page tells the
+customer the design team will call, which is when photos can be asked for over
+a channel that already exists.
+
+**Rejected.** (a) Public Pinata uploads to avoid the credential block —
+directly against §13; a stranger's kitchen is not public media. (b) Storing
+photos in Postgres as bytea — a second media store, against rule 5. (c) Email
+attachments — no SMTP credentials either, and it moves private media into an
+unsigned channel.
+
+**Unblocks with** `NEEDS-FROM-OWNER.md` item 6 (Pinata credentials).
+
+---
+
+## D12 — Option lists live in the domain module; `validation.ts` imports them, never the reverse
+
+**Decision.** `KITCHEN_LAYOUTS`, `KITCHEN_STYLES`, `KITCHEN_MATERIALS` and
+`KITCHEN_TIMELINES` are defined in `src/lib/kitchen.ts`, and `validation.ts`
+imports them — the same direction it already uses for `NIGERIAN_STATES` from
+`taxonomy.ts`.
+
+**What this cost before it was fixed.** The enquiry form is a client
+component. It imports its labels from `kitchen.ts`, which imported the four
+arrays from `validation.ts` — and `validation.ts` builds every schema in the
+application at module scope, so the import was not tree-shakeable. Measured on
+the production build:
+
+| | Route JS | First Load JS | zod in the browser |
+|---|---|---|---|
+| Before | 18.7 kB | 121 kB | yes — 13 kB gzipped |
+| After | **4.37 kB** | **106 kB** | no |
+
+`/kitchen-design` was the only route in the entire application that shipped
+zod, on the page the brief cares most about, to a customer on 4G. 106 kB is
+the shared baseline every route pays, so the flagship page now costs nothing
+beyond the framework.
+
+**Why the arrays belong here anyway.** They are domain vocabulary, not
+validation rules. The labels that must cover them exhaustively live in the same
+file, which is what makes `Record<(typeof KITCHEN_X)[number], …>` fail `tsc`
+when a value is added without copy for it.
+
+**Rejected.** (a) Re-exporting the arrays from `validation.ts` for
+compatibility — it leaves the tempting import path in place, and the next
+client module to use it pays the 13 kB again. (b) A third `kitchen-options.ts`
+module — more sprawl than the problem needs, and it puts the values one file
+away from the labels that must stay exhaustive over them. (c) Accepting the
+weight — 13 kB gzipped is roughly a second of the first-load budget on the
+connection the brief names.
+
+**Guarded by** `tests/unit/kitchen-enquiry.test.ts` → `client bundle weight`:
+the client-reachable modules are asserted free of any `zod` or `validation`
+import, and the arrays are asserted still to be exported from `kitchen.ts`.
+Proven able to go red by restoring the import — which also reproduces the
+`validation ↔ kitchen` cycle the new direction avoids.

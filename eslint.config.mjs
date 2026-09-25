@@ -23,7 +23,13 @@ const compat = new FlatCompat({
 const config = [
   {
     ignores: [
-      '.next/**',
+      // Every Next.js output directory, not just the default one. A build can
+      // be pointed elsewhere with NEXT_DIST_DIR (see next.config.ts) so that a
+      // verification build cannot clobber a running server's chunks, and the
+      // resulting `.next-e2e` / `.next-dev*` trees are generated bundles. Left
+      // unignored they contribute thousands of errors from code nobody wrote,
+      // which is enough noise to hide a real one in source.
+      '.next*/**',
       'node_modules/**',
       'coverage/**',
       'playwright-report/**',

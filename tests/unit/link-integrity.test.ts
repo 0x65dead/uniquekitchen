@@ -31,8 +31,13 @@ const APP = join(SRC, 'app');
  * P0-1 / P0-4. Delete a line the moment its page lands.
  */
 const KNOWN_MISSING: Record<string, string> = {
-  '/kitchen-design': 'P0-1 — flagship CTA, 9 call sites. Interim page in Phase 1.',
-  '/sign-in': 'P0-4 — no auth route; session layer exists, pages do not.',
+  // NOTE for whoever lands auth: a `/signin` page (no hyphen) now exists, but
+  // every link in the header, tap bar and footer points at `/sign-in`. Until
+  // those agree the link is still dead, and Next prefetches it on every page
+  // load, so the 404 is paid site-wide rather than only when someone taps it.
+  // Pick one spelling and make the other a redirect; deleting this line is the
+  // test that it worked.
+  '/sign-in': 'P0-4 — links point here; the page that exists is /signin.',
   '/account': 'P0-4 — header icon and bottom-nav tab.',
   '/account/orders': 'P0-4 — footer "Your orders".',
   '/track': 'NAV-1 — footer "Track an order".',
