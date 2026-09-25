@@ -82,6 +82,9 @@ Written, in `docs/ui-overhaul/audit/`:
 | Media and performance | `MEDIA.md` (§13 names this path, so it sits at the top level) |
 | Data model and commerce | `audit/data-model.md` |
 
+Every defect any of them found is consolidated and ordered in **`BACKLOG.md`**,
+which is the one file to read if you want to know what to do next.
+
 **All six audit dimensions are now written.** These write to disk specifically
 so a context reset cannot lose them again.
 
@@ -240,16 +243,20 @@ and a stray `.next` rewrite silently breaks another session's running server.
 
 ## Still to do in Phase 0
 
-- [ ] Collect the four audit fragments and review every claim against the code
-- [ ] Write `AUDIT.md` (routes, components, data model, API map, defects)
-- [ ] Baseline Lighthouse, axe and E2E numbers
-- [ ] Baseline screenshots at 360×800, 390×844, 768×1024, 1280×800, 1440×900
-- [ ] Prioritised backlog
+- [x] Collect the audit fragments and review every claim against the code —
+      six dimensions, all written to `audit/` or the top level
+- [x] Write `AUDIT.md` (routes, components, data model, API map, defects)
+- [ ] Baseline Lighthouse, axe and E2E numbers — **the one item still open**
+- [x] Baseline screenshots at 360×800, 390×844, 768×1024, 1280×800, 1440×900 —
+      in `baseline/screenshots/`, seven pages at each of the five widths
+- [x] Prioritised backlog — `BACKLOG.md`
 - [ ] Commit the Phase 0 gate
 
 **Deferred and why:** `next build` would clobber the running dev server's
 `.next` directory, so the production build, bundle scan and Lighthouse run
-happen together once the dev server is stopped.
+happen together once the dev server is stopped. This is now the *only* thing
+between here and a closed Phase 0, and it is a sequencing problem rather than
+an unknown.
 
 ---
 

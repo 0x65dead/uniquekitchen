@@ -1,0 +1,91 @@
+# Prioritised backlog
+
+Every defect from the six Phase 0 audits, in the order I intend to fix them.
+Ordered by what it costs a customer, then by what it costs to fix — a one-line
+fix that breaks sign-in for everybody outranks a week of work that improves a
+page nobody can reach yet.
+
+Priorities mean: **P0** the business cannot transact. **P1** a customer can
+transact but will distrust or abandon. **P2** real defect, contained blast
+radius. **P3** worth doing, nothing breaks if it waits.
+
+Sources: `AUDIT.md`, `MEDIA.md`, `audit/data-model.md`,
+`audit/payments-checkout.md`, `audit/design-a11y-content.md`,
+`audit/navigation-link-integrity.md`.
+
+---
+
+## P0 — the business cannot transact
+
+| # | Item | Cost | Blocked on |
+|---|---|---|---|
+| P0-1 | ~~`/kitchen-design` does not exist~~ | — | **Done** — live, 3 defects fixed on the way |
+| P0-2 | **dLocal unconfigured.** `POST /api/webhooks/dlocal` → 503. No payment can complete, which is why all 88 orders in the database are `EXPIRED` with zero `payments` rows. | — | **Owner** — credentials. See `NEEDS-FROM-OWNER.md`. |
+| P0-3 | **No product photography anywhere.** `media_assets`, `product_media`, `review_media` all zero rows; 0 of 61 categories have an `image_cid`. A shop with no pictures does not sell. (MEDIA-7) | — | **Owner** — photographs. |
+| P0-4 | **Auth is unreachable through the UI.** A complete auth backend and a `/signin` page both exist, but the header, tap bar and footer all link to `/sign-in`. Next prefetches it on every page load, so the 404 is paid site-wide, not just when somebody taps it. | **~10 min** | Nothing. Pick one spelling, redirect the other. |
+| P0-5 | **No order-lookup path.** `/track` and `/account/orders` both 404, so a guest who loses the confirmation email has no way back to their order. | ~half a day | Nothing. |
+
+P0-4 is the single highest value-per-minute fix in this document: auth is
+already written, tested and deployed, and one spelling disagreement is hiding
+all of it.
+
+## P1 — a customer can transact but will distrust or abandon
+
+| # | Item | Cost | Notes |
+|---|---|---|---|
+| P1-1 | **MEDIA-1 + MEDIA-2, together.** Wire up `@font-face` for the four subset files already committed to `public/fonts/`, *and in the same change* move `Price.module.css .current` off `--uk-font-display`. | ~1 hour | **Must land as one commit.** Fraunces ships latin only; ₦ (U+20A6) is in latin-ext. Fixing the fonts alone makes every price on the site fall back mid-string for its naira sign. |
+| P1-2 | `/account` — header icon and bottom-nav tab both land here. | ~1 day | |
+| P1-3 | `/contact` — footer link. | ~2 hours | Partly owner-blocked on real phone/address. Ship with what `brandConfig()` already knows. |
+| P1-4 | **MEDIA-3** — no favicon, no manifest, no `og:image`. `/favicon.ico`, `/manifest.webmanifest` and `/site.webmanifest` all 404, and a link shared to WhatsApp gets no picture. 342 KB of brand assets are already committed and referenced by nothing. | ~2 hours | Highest trust-per-hour item here. WhatsApp is the sharing channel in this market. |
+| P1-5 | No legal pages; no `robots.txt`, no `sitemap.xml`. | ~3 hours | |
+| P1-6 | **MEDIA-4** — `public/` is served `max-age=0` while `_next/static` gets `immutable`. Fonts and brand assets are re-fetched on every visit. | **~15 min** | One `headers()` entry in `next.config.ts`. Do it with P1-1, which is what makes fonts worth caching. |
+
+## P2 — real defect, contained blast radius
+
+| # | Item | Cost | Notes |
+|---|---|---|---|
+| P2-1 | **DATA-1** — `pruneExpiredCarts` has no caller while its comment claims "Called by the maintenance route". No cart is ever deleted. | ~1 hour | Nothing has been missed yet; the earliest `expires_at` falls due **2026-10-18**. Mirror one of the three existing task routes. |
+| P2-2 | **DATA-2** — every rejected add-to-cart leaves an orphan cart row (99.2% of carts are empty). | **~20 min** | Move `cart.ts:272` below the three `ok: false` guards. Add a unit test. |
+| P2-3 | **PAY-2** — the 404/retry comment in `handleNotification` contradicts `DLOCAL-VERIFIED.md:347`. | ~15 min | Comment only. Same class as DATA-1. |
+| P2-4 | **MEDIA-9** — re-run the bundle secret scan once real credentials exist. It currently reports `PASS` with 7 of 10 variables unset, so most checks proved nothing. | ~15 min | **Gated on P0-2.** Brief §8 is not satisfied until this runs for real. |
+| P2-5 | **MEDIA-6** — `private-media.ts` signs URLs for `/api/media/[id]`, which does not exist, and nothing imports it. | ~half a day | Build it with the upload path (MEDIA-5), not before. |
+| P2-6 | **MEDIA-5** — no upload path exists, so §13's size/MIME/quota controls are unbuilt rather than unenforced. | ~2 days | Not a vulnerability today: there is no endpoint to attack. Needed before the owner can add photography without a developer. |
+| P2-7 | No `/search` route; search works only via `/shop?q=`. | ~2 hours | |
+
+## P3 — worth doing, nothing breaks if it waits
+
+| # | Item | Cost |
+|---|---|---|
+| P3-1 | **DATA-4** — add `idx_notifications_user_id`. The other 24 unindexed FKs are all on tables under 100 rows; revisit at ~10,000. | ~15 min |
+| P3-2 | **DATA-3** — checkout empties the cart but keeps the row (`orders.ts:531`). | ~15 min |
+| P3-3 | **DATA-5** — `products_category_id_fkey` is the only FK relying on the implicit `NO ACTION`; make it an explicit `RESTRICT` to match the other 48. | ~15 min |
+| P3-4 | Restore the fridge handling note ("let it stand upright for 4 hours before switching on") as a `specifications` Handling row. | ~15 min |
+
+---
+
+## Not defects — resolved since the Phase 0 snapshot
+
+Recorded so they are not re-filed by the next reader:
+
+- **P0-1 `/kitchen-design`** — built, live, three defects found and fixed by
+  testing rather than by reading.
+- **All three measured contrast failures** — fixed and verified (`db3cc3e`).
+- **The 404 page's recovery button** — it linked to `/kitchen-design`, which
+  now exists. Both its links resolve.
+- **No admin area** — `/admin` now exists (another session's surface).
+- **NAV-1's guard** — `tests/unit/link-integrity.test.ts` now fails on any *new*
+  dead link, and equally when a ledgered one starts resolving, so the five
+  remaining entries cannot rot.
+
+## Verification still owed on the Phase 0 gate
+
+Deferred, not skipped, and called out in both `PROGRESS.md` and `MEDIA.md`:
+
+- **Lighthouse** and **axe** runs. Neither has been executed. The 138.5 KB
+  modern-Android homepage figure in `MEDIA.md` is a measured byte count and is
+  not offered as a performance score.
+- **Throttled Playwright** per brief §2.8 — Slow 4G, 4× CPU, offline, back
+  button, double taps, mid-flow refresh.
+
+These need the dev server stopped so a production build can run without
+clobbering its `.next` directory.
