@@ -1,0 +1,106 @@
+.page {
+  padding-block: var(--uk-space-6) var(--uk-space-12);
+  display: grid;
+  gap: var(--uk-space-5);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-2xl);
+  letter-spacing: -0.01em;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(9rem, 1fr)) auto;
+  gap: var(--uk-space-3);
+  align-items: end;
+  padding: var(--uk-space-4);
+  background: var(--uk-surface);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+}
+
+.filterActions {
+  display: flex;
+  gap: var(--uk-space-2);
+}
+
+/* One column on a phone: four controls side by side would each be too narrow
+   to read their own label, and the selects would clip their state names. */
+@media (max-width: 52rem) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--uk-surface);
+  font-size: var(--uk-text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--uk-space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--uk-line);
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: var(--uk-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--uk-ink-muted);
+  border-bottom-color: var(--uk-line-strong);
+}
+
+.table tbody tr:hover {
+  background: var(--uk-surface-sunken);
+}
+
+.numeric {
+  text-align: right;
+}
+
+.when {
+  color: var(--uk-ink-muted);
+}
+
+.customer {
+  display: block;
+}
+
+.email {
+  display: block;
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.empty {
+  padding: var(--uk-space-8);
+  text-align: center;
+  color: var(--uk-ink-muted);
+  background: var(--uk-surface);
+  border: 1px dashed var(--uk-line-strong);
+  border-radius: var(--uk-radius-lg);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+}

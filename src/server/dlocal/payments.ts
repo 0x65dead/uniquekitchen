@@ -31,6 +31,7 @@ import { z } from 'zod';
 import { koboToProviderAmount } from '@/lib/money';
 
 import { dlocalCall, DlocalApiError } from './client';
+import { optionalRecord, optionalText, providerDate, statusCode } from './fields';
 
 /* ------------------------------------------------------------- statuses -- */
 
@@ -100,47 +101,6 @@ export function classifyDlocalStatus(status: string): DlocalStatusClass {
 /* -------------------------------------------------------------- schemas -- */
 
 /**
- * `status_code` comes back as a string in payment responses (`"200"`) and as a
- * number in refund responses (`200`). Normalised to a string so one column can
- * hold both without the caller having to know which endpoint it came from.
- */
-const statusCode = z
-  .union([z.string(), z.number()])
-  .nullish()
-  .transform((value) => (value === undefined || value === null ? null : String(value)));
-
-/**
- * An optional string that tolerates an explicit `null`.
- *
- * dLocal omits most absent fields, but not all of them — a REDIRECT payment
- * that has already been paid comes back with `redirect_url: null` rather than
- * with the key missing. A schema that accepted only `undefined` would throw on
- * a perfectly ordinary notification, and a webhook that throws is a payment
- * that never gets recorded.
- */
-const optionalText = z
-  .string()
-  .nullish()
-  .transform((value) => value ?? undefined);
-
-/** The same tolerance for the object-shaped optional fields. */
-const optionalRecord = z
-  .record(z.unknown())
-  .nullish()
-  .transform((value) => value ?? undefined);
-
-/**
- * Timestamps are returned in at least three different shapes across dLocal's
- * own examples — `2018-02-15T15:14:52-00:00`, `2018-12-26T20:37:20.000+0000`,
- * and one that is simply malformed. They are kept as received and never parsed
- * into a `Date` here; our own `created_at` is the timestamp we order by.
- */
-const providerDate = z
-  .string()
-  .nullish()
-  .transform((value) => value ?? undefined);
-
-/**
  * A dLocal payment object.
  *
  * `passthrough()` because dLocal may add fields, and dropping an unknown one
@@ -208,22 +168,6 @@ export const dlocalOrderSchema = z
   .passthrough();
 
 export type DlocalOrder = z.infer<typeof dlocalOrderSchema>;
-
-export const dlocalRefundSchema = z
-  .object({
-    id: z.string().min(1),
-    payment_id: z.string().optional(),
-    amount: z.number(),
-    currency: z.string().optional(),
-    status: z.string().min(1),
-    status_code: statusCode,
-    status_detail: z.string().optional(),
-    amount_refunded: z.number().optional(),
-    created_date: providerDate,
-  })
-  .passthrough();
-
-export type DlocalRefund = z.infer<typeof dlocalRefundSchema>;
 
 /* ---------------------------------------------------------- sanitisation -- */
 
@@ -437,51 +381,17 @@ export async function cancelPayment(paymentId: string): Promise<DlocalPayment> {
   return dlocalPaymentSchema.parse(data);
 }
 
-export interface CreateRefundInput {
-  paymentId: string;
-  amountKobo: number;
-  currency: string;
-  notificationUrl: string;
-}
-
-/**
- * Requests a refund.
- *
- * Not necessarily immediate: where dLocal lacks the buyer's bank details it
- * emails them to collect them, so a `SUCCESS` here is the request being
- * accepted, not the money having landed. Admin UI must not present it as done.
- */
-export async function createRefund(input: CreateRefundInput): Promise<DlocalRefund> {
-  const { data } = await dlocalCall<unknown>({
-    method: 'POST',
-    path: '/refunds',
-    body: {
-      payment_id: input.paymentId,
-      amount: koboToProviderAmount(input.amountKobo),
-      currency: input.currency,
-      notification_url: input.notificationUrl,
-    },
-    retryable: false,
-  });
-  return dlocalRefundSchema.parse(data);
-}
-
-export async function getRefund(refundId: string): Promise<DlocalRefund> {
-  const { data } = await dlocalCall<unknown>({
-    method: 'GET',
-    path: `/refunds/${encodeURIComponent(refundId)}`,
-    retryable: true,
-  });
-  return dlocalRefundSchema.parse(data);
-}
-
 /**
  * Validates a notification body that has already had its signature verified.
  *
  * Signature first, then shape — in that order. Parsing an unverified body means
  * running our own validation over an attacker's input, and any decision taken
  * from it is a decision taken on their behalf.
+ *
+ * Takes the decoded body rather than the raw string because the caller has to
+ * decode it first regardless: one endpoint receives both payment and refund
+ * notifications, and telling them apart is a question about the object.
  */
-export function parseNotification(rawBody: string): DlocalPayment {
-  return dlocalPaymentSchema.parse(JSON.parse(rawBody));
+export function parseNotification(body: unknown): DlocalPayment {
+  return dlocalPaymentSchema.parse(body);
 }

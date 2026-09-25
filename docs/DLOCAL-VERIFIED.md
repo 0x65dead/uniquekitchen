@@ -119,6 +119,7 @@ This project never touches `/secure_payments`. See §7.
 | Cancel a pending payment | `POST /payments/{payment_id}/cancel` |
 | Create refund | `POST /refunds` |
 | Read refund | `GET /refunds/{refund_id}` |
+| Read refund by *our* refund id | `GET /orders/refunds/{order_refund_id}` |
 | List payment methods | `GET /payments-methods` |
 | Look up by *our* order id | `GET /orders/{order_id}` |
 
@@ -366,34 +367,160 @@ only so the discrepancy is on the record.
 
 ## 9. Refunds
 
-**Verified.** `archived-refunds.txt` and the OpenAPI document.
+**Verified** against `openapi-payins-2.1.json` (paths `/refunds`,
+`/refunds/{refund_id}`, `/orders/refunds/{order_refund_id}`) and
+`archived-refunds.txt`.
 
-`POST /refunds` with `{payment_id, amount, currency, notification_url}`;
-`GET /refunds/{refund_id}` to read one back.
+### Endpoints
 
-The refund notification body carries `id`, `payment_id`, `order_refund_id`,
-`amount`, `currency`, `status` (`SUCCESS`), `status_code` (`200`),
-`status_detail`, `created_date`, `amount_refunded`, `transaction_id`,
-`authorization_code`, `order_id`.
+Three are used, and a fourth is deliberately not:
 
-Operational note from the page: if `beneficiary_name`, `bank`, `bank_account`,
-`bank_account_type` or `bank_branch` are missing or invalid, dLocal emails the
-buyer to collect them. A refund is therefore not necessarily instant, and the
-admin UI must not present it as one.
+| Operation | Method and path | Used |
+| --- | --- | --- |
+| Make a refund | `POST /refunds` | yes |
+| Retrieve a refund | `GET /refunds/{refund_id}` | yes |
+| Retrieve by our own id | `GET /orders/refunds/{order_refund_id}` | yes |
+| Check refund status | `GET /refunds/{refund_id}/status` | **no** |
+
+The status endpoint is skipped because the full `GET /refunds/{refund_id}`
+returns everything it does plus the amount and the dates, for the same round
+trip. It is listed here only because its schema is where the `status_code`
+inconsistency below is visible.
+
+### `POST /refunds` request
+
+`payment_id` is the **only** required property in the spec. Five are sent:
+
+| Field | Why |
+| --- | --- |
+| `payment_id` | Required. dLocal's id for the payment being refunded. |
+| `amount` | Omitting it refunds the **whole payment** — the spec says *"If no amount is specified, the total payment"*. Always sent explicitly, so a partial refund can never become a full one through an omission. |
+| `currency` | *"Required if `amount` is present."* |
+| `notification_url` | *"If a refund is pending, the refund confirmation is sent asynchronously to this URL."* Without it a pending refund is only ever resolved by polling. |
+| `order_refund_id` | *"ID given by the merchant in their system."* Our idempotency key, written to the database **before** the call, which is what makes recovery from a lost response possible. |
+
+`amount` is a **number in major units with decimals** (`803.04`), never kobo —
+`koboToProviderAmount` is the only thing allowed to produce it.
+
+#### The seventeen fields that are not sent
+
+The spec also accepts `beneficiary_name`, `beneficiary_lastname`, `bank`,
+`bank_code`, `bank_account`, `bank_account_type`, `bank_branch`,
+`bank_branch_name`, `document_type`, `document_id`, `phone`, `email`,
+`address`, `city`, `description`, `custom_merchant_name` and `splits`.
+
+The bank and document group is *"Recommended if the `type` of the payment is
+`TICKET` or `BANK_TRANSFER`"* — a destination for the money. **This application
+does not hold the customer's bank details and must not guess them.** A guessed
+or blank destination field is worse than an absent one, because it is sent *as*
+the destination. `tests/unit/dlocal-refunds.test.ts` asserts no key matching
+`/beneficiary|bank|document|holder/i` appears in the body, so this stays true
+if the builder is edited later.
+
+The operational consequence, quoted from `archived-refunds.txt`: if those
+fields are missing or invalid, **dLocal emails the buyer to collect them**. A
+refund is therefore not necessarily instant, and `RefundForm` says so in as
+many words.
+
+### The id swap on `GET /orders/refunds/{order_refund_id}`
+
+This endpoint is the recovery path when `POST /refunds` never came back, and it
+reverses the meaning of two fields. From the spec's own response schemas:
+
+| Endpoint | `id` is | dLocal's refund id is |
+| --- | --- | --- |
+| `POST /refunds`, `GET /refunds/{refund_id}` | dLocal's refund id | `id` |
+| `GET /orders/refunds/{order_refund_id}` | **our** `order_refund_id` | **`refund_id`** |
+
+`snapshotFromRefund` and `snapshotFromOrderRefund` exist to normalise exactly
+this, and `tests/unit/dlocal-refunds.test.ts` pins both directions. Reading
+`id` from this endpoint as though it were dLocal's identifier would write our
+own key into `provider_refund_id` and make every later lookup fail.
+
+### Statuses
+
+Only one refund status is quoted anywhere in the sources. `archived-refunds.txt`
+shows a notification body carrying `"status": "SUCCESS"`, `"status_code": 200`,
+`"status_detail": "The refund was paid."`, and the narrative says *"If a refund
+is pending…"*, which establishes `PENDING` as a state without quoting its
+string.
+
+| Status | Source | Treated as |
+| --- | --- | --- |
+| `SUCCESS` | quoted verbatim | money returned |
+| `PENDING` | described, string not quoted | still open |
+| `REJECTED` | **not verified for refunds** | failed |
+| `CANCELLED` | **not verified for refunds** | failed |
+| anything else | — | `unknown` — still open, and surfaced |
+
+`REJECTED` and `CANCELLED` are carried over from the **payment** status table
+in `archived-payment-status-codes.txt` (`PENDING` 100, `PAID` 200, `REJECTED`
+300, `CANCELLED` 400, `AUTHORIZED` 600, `VERIFIED` 700). That is an inference,
+not a quotation, and a weak one: the refund vocabulary demonstrably differs
+from the payment vocabulary at the one point where both are known — a refund
+says `SUCCESS` where a payment says `PAID`, on the same status code 200. The
+authoritative page is `docs.dlocal.com/reference/refund-status-codes`, which
+returns 403 to automated clients and is not in the Internet Archive.
+
+**This is safe to leave unresolved** because of the direction the ambiguity
+fails in. `classifyRefundStatus` branches on the status string alone and
+returns `unknown` for anything it was not written for; `unknown` leaves the
+refund open and counts it as unresolved in the sweep, which puts it in front of
+an operator. If dLocal's real word for a failed refund turns out to be `FAILED`
+or `ERROR`, the effect is a refund that stays PENDING until a human looks — not
+a refund wrongly reported as paid. No status string other than `SUCCESS` can
+release money or move an order to `REFUNDED`.
+
+A numeric `status_code` table for refunds is quoted nowhere, which is why
+nothing branches on the number.
+
+### `status_code` is a string on one endpoint and a number on the others
+
+`POST /refunds`, `GET /refunds/{refund_id}` and
+`GET /orders/refunds/{order_refund_id}` all declare `status_code` as
+`integer`; `GET /refunds/{refund_id}/status` declares it as `string`. The
+payment endpoints return it as a string. `src/server/dlocal/fields.ts`
+normalises both to a string so one column holds either, and the unit test feeds
+the documented numeric `200` and asserts `'200'` comes out.
+
+### `amount_refunded` is not used for arithmetic
+
+The field is documented on all three responses with no statement of scope —
+nothing says whether it is this refund's amount or the cumulative total against
+the payment. It is recorded in the event payload as evidence and never summed.
+The running total is `orders.refunded_kobo`, maintained by `settleRefund`
+inside the transaction that settles each refund.
+
+### Sandbox
+
+`archived-make-a-test-payment.txt`: *"For certain payments, such as cash or
+refunds, it is necessary to force the status."* The tool is at
+`https://sandbox.dlocal.com/sandbox-tools/refunds/update-status`, distinct from
+the `https://sandbox.dlocal.com` API host.
+
+It is **not** called by any application code, and must not be — it is a manual
+QA instrument for a human with sandbox credentials, and a code path that can
+force a refund status is a code path that can fake one. The integration tests
+mock at `dlocalCall`, the provider boundary, and never reach a network at all.
 
 ---
 
 ## 10. Still unconfirmed
 
-Everything the payment client needs is verified. Two items remain open, and
-neither blocks implementation:
+Everything the payment client needs is verified. Three items remain open, and
+none blocks implementation:
 
 1. **Sandbox behaviour against real credentials.** All of the above is from
    documentation and official samples, not from a live round-trip. The
    integration is written to the documented contract; first contact with the
    sandbox is the real test, and requires merchant credentials this repository
    does not and must not contain.
-2. **IP allow-listing.** The supplied document notes that error `3001 invalid
+2. **The refund status vocabulary beyond `SUCCESS`.** Covered in §9: the
+   authoritative page is unreachable, `REJECTED` and `CANCELLED` are inferred
+   from the payment table, and every unrecognised status is handled as
+   `unknown` rather than guessed at. Confirming it needs one sandbox refund
+   forced through `sandbox-tools/refunds/update-status`.
+3. **IP allow-listing.** The supplied document notes that error `3001 invalid
    credential` can additionally require the calling IP to be allow-listed in
    the dashboard. That is a deployment step, recorded in the launch checklist.
 

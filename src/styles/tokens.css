@@ -13,7 +13,11 @@
  *                                                Use --uk-brass-ink for brass text.
  *   --uk-forest on dark --uk-surface  ~2.8:1  — BACKGROUNDS ONLY in the dark theme.
  *                                                Use --uk-forest-ink for forest text,
- *   --uk-ink-subtle on --uk-surface   ~4.7:1 both   — tertiary text, meta
+ *   --uk-ink-subtle on surface-sunken  4.6:1 light  — tertiary text, meta.
+ *                                     4.7:1 dark     Checked against the DARKEST
+ *                                                ground it lands on, not white:
+ *                                                tuning it to --uk-surface alone
+ *                                                left it at 4.07 on sunken.
  *   --uk-line-control on --uk-surface ~3.2:1 both   — control boundaries (1.4.11).
  *                                                --uk-line/-strong are dividers only.
  *   --uk-on-dark on --uk-forest       ~12.3:1 light / ~6.0:1 dark
@@ -63,7 +67,7 @@
   --uk-ink: #171310;
   --uk-ink-strong: #0c0a08;
   --uk-ink-muted: #6b615a;
-  --uk-ink-subtle: #7c716a;   /* darkened until it passes AA on surface */
+  --uk-ink-subtle: #746962;   /* darkened until it passes AA on the *darkest* ground: 4.57 on surface-sunken, 4.99 on page, 5.33 on surface */
   /* Pairs with --uk-ink-strong grounds, which invert with the theme.
      NOT for --uk-forest or --uk-brass — those stay dark/light respectively,
      so they take a foreground from the pinned set below. */

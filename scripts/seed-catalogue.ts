@@ -52,14 +52,29 @@ export interface SeedProduct {
   variants?: SeedVariant[];
 }
 
-const FLAT_PACK_DELIVERY =
-  'Delivered flat-packed across Nigeria. Lagos and Abuja within 2–4 working days; other states 4–8.';
-const ASSEMBLED_DELIVERY =
-  'Delivered assembled and placed in the room of your choice. Lagos 1–2 working days; other states 3–8.';
-const STANDARD_RETURNS =
-  'Unused and in original packaging: 7 days. Made-to-measure and cut-to-length items are not returnable.';
-const APPLIANCE_RETURNS =
-  'Faulty on arrival: replaced within 7 days. Manufacturer warranty applies thereafter.';
+/*
+ * On the absence of delivery windows, returns periods and warranties.
+ *
+ * `SeedProduct` carries optional `shippingInfo`, `returnInfo` and a `warranty`
+ * specification, and the product page renders each as an accordion when it is
+ * present. Every one of them is empty here on purpose.
+ *
+ * A delivery window, a returns period and a warranty length are promises a
+ * customer can hold the business to. Only the owner can make them, and the
+ * owner has not supplied them. Seeding a plausible-sounding guess would put
+ * terms on 54 product pages that nobody agreed to and that nothing in the
+ * business is set up to honour — which is worse than showing none, because a
+ * missing accordion reads as "not stated" while a populated one reads as a
+ * commitment. `SiteFooter` declines to publish delivery and returns *pages* for
+ * exactly this reason; the seed now agrees with it.
+ *
+ * `compareAtNaira` is empty for the same reason and one more: a strike-through
+ * "was" price the shop never actually charged is a false saving, not a styling
+ * choice. The column, `discountPercent` and the `Price` component all stay —
+ * they are how a real promotion will render once there is a real promotion.
+ *
+ * To populate any of this, take the wording from the owner and put it here.
+ */
 
 export const SEED_PRODUCTS: SeedProduct[] = [
   // ------------------------------------------------ kitchens & cabinets --
@@ -80,8 +95,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     featured: true,
     requiresQuote: true,
-    shippingInfo: 'Installed by our own fitters. Installation is included in the quote.',
-    returnInfo: 'Made to measure, so not returnable. Faults are corrected on site at our cost.',
   },
   {
     sku: 'UK-KIT-0002',
@@ -100,8 +113,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     featured: true,
     requiresQuote: true,
-    shippingInfo: 'Installed by our own fitters. Installation is included in the quote.',
-    returnInfo: 'Made to measure, so not returnable. Faults are corrected on site at our cost.',
   },
   {
     sku: 'UK-KIT-0003',
@@ -122,8 +133,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 38_000,
     bestseller: true,
     stock: 24,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-KIT-0004',
@@ -142,8 +151,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { width: '800mm', depth: '330mm', height: '600mm' },
     weightGrams: 26_000,
     stock: 18,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-KIT-0005',
@@ -162,8 +169,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     dimensions: { depth: '600mm', thickness: '30mm', soldBy: 'Linear metre' },
     stock: 40,
-    shippingInfo: 'Templated on site, then delivered and fitted by our stone team.',
-    returnInfo: 'Cut to size, so not returnable.',
   },
   {
     sku: 'UK-KIT-0006',
@@ -173,7 +178,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       'Engineered quartz with a soft grey vein on ivory. Non-porous, so it takes no sealing and shrugs off palm oil and tomato.',
     naira: 148_000,
-    compareAtNaira: 172_000,
     tags: ['quartz', 'worktop', 'cut-to-size'],
     specifications: {
       material: 'Engineered quartz',
@@ -184,8 +188,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { depth: '600mm', thickness: '20mm', soldBy: 'Linear metre' },
     newArrival: true,
     stock: 22,
-    shippingInfo: 'Templated on site, then delivered and fitted by our stone team.',
-    returnInfo: 'Cut to size, so not returnable.',
   },
   {
     sku: 'UK-KIT-0007',
@@ -195,7 +197,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       'A 1.5-bowl sink in brushed 304 stainless, sound-deadened underneath so it does not ring when a pot lands in it.',
     naira: 128_000,
-    compareAtNaira: 156_000,
     tags: ['sink', 'stainless', 'sale'],
     specifications: {
       material: '304 stainless steel',
@@ -207,8 +208,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 9_400,
     bestseller: true,
     stock: 31,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-KIT-0008',
@@ -223,13 +222,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       finish: 'Brushed brass, PVD',
       spout: 'Pull-out with spray/stream',
       connection: '1/2 inch flexible tails',
-      warranty: '5 years on the cartridge',
     },
     weightGrams: 2_600,
     stock: 4,
     lowStockThreshold: 5,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-KIT-0009',
@@ -250,8 +246,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 92_000,
     featured: true,
     stock: 6,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
 
   // ------------------------------------------------------ beds & bedroom --
@@ -271,8 +265,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       headboardHeight: '1200mm',
     },
     featured: true,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
     variants: [
       { sku: 'UK-BED-0001-D', name: 'Double — 1350 × 1900', options: { size: 'Double' }, naira: 395_000, stock: 7 },
       { sku: 'UK-BED-0001-Q', name: 'Queen — 1500 × 2000', options: { size: 'Queen' }, naira: 445_000, stock: 9 },
@@ -287,7 +279,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       'Pocket springs under a memory-foam comfort layer: the springs carry the weight, the foam takes the pressure points. Medium-firm, which suits most sleepers and most climates.\n\nBreathable knitted cover, removable and washable.',
     naira: 268_000,
-    compareAtNaira: 310_000,
     tags: ['mattress', 'hybrid', 'medium-firm', 'sale'],
     specifications: {
       springs: '1000 pocket springs (queen)',
@@ -297,8 +288,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       cover: 'Removable, washable at 40°C',
     },
     bestseller: true,
-    shippingInfo: 'Rolled and boxed. Allow 24 hours to fully expand before sleeping on it.',
-    returnInfo: 'Unopened: 7 days. Once unrolled, a mattress cannot be returned for hygiene reasons.',
     variants: [
       { sku: 'UK-BED-0002-D', name: 'Double — 1350 × 1900', options: { size: 'Double' }, naira: 268_000, stock: 12 },
       { sku: 'UK-BED-0002-Q', name: 'Queen — 1500 × 2000', options: { size: 'Queen' }, naira: 305_000, stock: 15 },
@@ -320,8 +309,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       interior: '1 hanging rail, 4 shelves',
       finish: 'Walnut melamine',
     },
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
     variants: [
       { sku: 'UK-BED-0003-180', name: '1800mm wide', options: { width: '1800mm' }, naira: 640_000, stock: 5 },
       { sku: 'UK-BED-0003-220', name: '2200mm wide', options: { width: '2200mm' }, naira: 745_000, stock: 4 },
@@ -341,8 +328,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { width: '450mm', depth: '400mm', height: '550mm' },
     weightGrams: 14_000,
     stock: 20,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-BED-0005',
@@ -360,8 +345,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       includes: 'Fitted sheet, flat sheet, 2 pillowcases',
       pocketDepth: '400mm',
     },
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: 'Unopened: 7 days. Opened bedding cannot be returned for hygiene reasons.',
     variants: [
       { sku: 'UK-BED-0005-D', name: 'Double', options: { size: 'Double' }, naira: 58_000, stock: 26 },
       { sku: 'UK-BED-0005-Q', name: 'Queen', options: { size: 'Queen' }, naira: 66_000, stock: 30 },
@@ -385,8 +368,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     featured: true,
     newArrival: true,
     stock: 14,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-DEC-0002',
@@ -401,8 +382,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { width: '600mm', height: '1200mm', depth: '30mm' },
     weightGrams: 11_500,
     stock: 9,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-DEC-0003',
@@ -414,8 +393,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     naira: 210_000,
     tags: ['rug', 'wool', 'hand-knotted', 'nigerian'],
     specifications: { material: '100% wool', construction: 'Hand-knotted', pileHeight: '12mm', backing: 'Cotton' },
-    shippingInfo: 'Rolled and wrapped. Allow a few days for creases to settle.',
-    returnInfo: STANDARD_RETURNS,
     variants: [
       { sku: 'UK-DEC-0003-S', name: '1600 × 2300', options: { size: '1600 × 2300' }, naira: 210_000, stock: 8 },
       { sku: 'UK-DEC-0003-M', name: '2000 × 2900', options: { size: '2000 × 2900' }, naira: 315_000, stock: 5 },
@@ -432,8 +409,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     naira: 64_000,
     tags: ['curtains', 'blackout', 'thermal'],
     specifications: { construction: 'Triple-weave blackout', heading: '8 metal eyelets per panel', care: 'Machine washable at 30°C' },
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
     variants: [
       { sku: 'UK-DEC-0004-1', name: '1670 × 1830 (pair)', options: { size: '1670 × 1830' }, naira: 64_000, stock: 22 },
       { sku: 'UK-DEC-0004-2', name: '1670 × 2290 (pair)', options: { size: '1670 × 2290' }, naira: 78_000, stock: 16 },
@@ -452,8 +427,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { tallest: '320mm', middle: '240mm', shortest: '160mm' },
     weightGrams: 5_800,
     stock: 17,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
 
   // ----------------------------------------------------- women's fashion --
@@ -475,8 +448,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 900,
     featured: true,
     bestseller: true,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: 'Uncut and unwashed: 7 days. Once cut, fabric is not returnable.',
     variants: [
       { sku: 'UK-FSH-0001-IND', name: 'Indigo bloom', options: { print: 'Indigo bloom' }, stock: 28 },
       { sku: 'UK-FSH-0001-OCH', name: 'Ochre geometric', options: { print: 'Ochre geometric' }, stock: 21 },
@@ -491,7 +462,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       'Heavy Swiss voile with a dense embroidered motif, the weight that holds its shape in an agbada rather than collapsing at the shoulder.',
     naira: 126_000,
-    compareAtNaira: 145_000,
     tags: ['lace', 'swiss-voile', 'embroidered', 'occasion'],
     specifications: {
       material: 'Cotton voile, embroidered',
@@ -503,8 +473,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 1_400,
     featured: true,
     stock: 11,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: 'Uncut and unwashed: 7 days. Once cut, fabric is not returnable.',
   },
   {
     sku: 'UK-FSH-0003',
@@ -523,8 +491,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 1_100,
     stock: 19,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: 'Uncut and unwashed: 7 days. Once cut, fabric is not returnable.',
   },
   {
     sku: 'UK-FSH-0004',
@@ -541,8 +507,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       care: 'Dry clean only',
     },
     newArrival: true,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: 'Unworn with tags attached: 7 days.',
     variants: [
       { sku: 'UK-FSH-0004-S', name: 'Small', options: { size: 'S' }, stock: 6 },
       { sku: 'UK-FSH-0004-M', name: 'Medium', options: { size: 'M' }, stock: 9 },
@@ -562,8 +526,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     specifications: { pieces: 'Gele and ipele', material: 'Aso-oke, stiffened', beading: 'Hand-applied glass beads' },
     weightGrams: 700,
     stock: 13,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: 'Unworn with tags attached: 7 days.',
   },
 
   // ---------------------------------------------------- home electronics --
@@ -575,7 +537,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       'A 55-inch 4K panel with HDR and built-in streaming apps. Three HDMI inputs, one with eARC for a soundbar.',
     naira: 685_000,
-    compareAtNaira: 780_000,
     tags: ['tv', '4k', 'smart', 'hdr', 'sale'],
     specifications: {
       screenSize: '55 inches',
@@ -583,13 +544,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       hdr: 'HDR10',
       refreshRate: '60Hz',
       ports: '3 × HDMI (1 eARC), 2 × USB',
-      warranty: '2 years',
     },
     weightGrams: 14_500,
     bestseller: true,
     stock: 8,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-ELC-0002',
@@ -608,8 +566,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 9_200,
     stock: 12,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-ELC-0003',
@@ -628,8 +584,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 1_300,
     stock: 34,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-ELC-0004',
@@ -646,13 +600,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       chargeController: 'MPPT, 100A',
       maxPvInput: '4000W',
       transferTime: '10ms',
-      warranty: '2 years',
     },
     weightGrams: 11_000,
     featured: true,
     stock: 5,
-    shippingInfo: 'Delivered to your door. Installation by a qualified electrician is not included.',
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-ELC-0005',
@@ -668,13 +619,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       voltage: '12V',
       type: 'Tubular, flooded lead-acid',
       cycleLife: '1500 cycles at 50% depth of discharge',
-      warranty: '18 months',
     },
     weightGrams: 62_000,
     stock: 3,
     lowStockThreshold: 4,
-    shippingInfo: 'Delivered to your door. Heavy item — someone must be present to receive it.',
-    returnInfo: APPLIANCE_RETURNS,
   },
 
   // --------------------------------------------------------- home living --
@@ -690,8 +638,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     specifications: { material: '100% Egyptian cotton', weight: '600gsm', pieces: '6', care: 'Wash at 40°C' },
     weightGrams: 3_400,
     stock: 25,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: 'Unopened: 7 days.',
   },
   {
     sku: 'UK-HOM-0002',
@@ -705,8 +651,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     specifications: { power: '1500W', tankCapacity: '400ml', heatUp: '30 seconds', pads: '2 microfibre included' },
     weightGrams: 2_800,
     stock: 16,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-HOM-0003',
@@ -727,8 +671,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 48_000,
     newArrival: true,
     stock: 4,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
 
   // ---------------------------------------------------- kitchen utensils --
@@ -740,7 +682,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       'An aluminium core between two layers of stainless, so the base heats evenly instead of scorching a ring where the burner sits.\n\nInduction-ready, oven-safe to 240°C, and the handles stay cool on a hob.',
     naira: 168_000,
-    compareAtNaira: 195_000,
     tags: ['cookware', 'stainless', 'tri-ply', 'induction', 'sale'],
     specifications: {
       construction: 'Tri-ply, aluminium core',
@@ -753,8 +694,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     featured: true,
     bestseller: true,
     stock: 21,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-UTN-0002',
@@ -773,8 +712,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 4_100,
     stock: 7,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-UTN-0003',
@@ -793,8 +730,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 3_600,
     stock: 18,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-UTN-0004',
@@ -814,8 +749,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 12_400,
     stock: 10,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-UTN-0005',
@@ -835,8 +768,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 4_900,
     stock: 29,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
 
   // ----------------------------------------------------------- appliances --
@@ -855,13 +786,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       ovenType: 'Electric fan with grill',
       safety: 'Flame-failure device on all burners',
       panSupports: 'Cast iron',
-      warranty: '2 years',
     },
     weightGrams: 58_000,
     featured: true,
     stock: 6,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-APP-0002',
@@ -877,13 +805,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       compressor: 'Inverter',
       defrost: 'Frost-free',
       voltageRange: '140–260V',
-      warranty: '2 years, 10 years on the compressor',
     },
     weightGrams: 72_000,
     bestseller: true,
     stock: 4,
-    shippingInfo: 'Delivered and positioned. Let it stand upright for 4 hours before switching on.',
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-APP-0003',
@@ -899,12 +824,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       spinSpeed: '1200rpm',
       motor: 'Inverter, direct drive',
       programmes: '14',
-      warranty: '2 years, 10 years on the motor',
     },
     weightGrams: 66_000,
     stock: 7,
-    shippingInfo: 'Delivered and positioned. Plumbing connection is not included.',
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-APP-0004',
@@ -924,8 +846,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 17_000,
     stock: 11,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: APPLIANCE_RETURNS,
   },
   {
     sku: 'UK-APP-0005',
@@ -946,8 +866,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 24_000,
     stock: 5,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: APPLIANCE_RETURNS,
   },
 
   // ------------------------------------------------------------ furniture --
@@ -969,8 +887,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { width: '2100mm', depth: '950mm', height: '840mm', seatHeight: '450mm' },
     weightGrams: 64_000,
     featured: true,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
     variants: [
       { sku: 'UK-FUR-0001-SND', name: 'Sand', options: { colour: 'Sand' }, stock: 4 },
       { sku: 'UK-FUR-0001-CLY', name: 'Clay', options: { colour: 'Clay' }, stock: 3 },
@@ -990,8 +906,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { length: '1800mm', width: '900mm', height: '750mm' },
     weightGrams: 54_000,
     stock: 5,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-FUR-0003',
@@ -1007,8 +921,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 32_000,
     newArrival: true,
     stock: 8,
-    shippingInfo: ASSEMBLED_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-FUR-0004',
@@ -1025,13 +937,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       seat: 'Sliding pan, 60mm travel',
       tilt: 'Synchro-tilt with 4 lock positions',
       maxLoad: '130kg',
-      warranty: '5 years',
     },
     weightGrams: 19_000,
     bestseller: true,
     stock: 15,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
 
   // ------------------------------------------------------------- lighting --
@@ -1055,8 +964,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     weightGrams: 7_600,
     featured: true,
     stock: 6,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-LGT-0002',
@@ -1070,8 +977,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     specifications: { pieces: '2', glass: 'Ribbed clear', fitting: 'G9, max 25W', ipRating: 'IP20, indoor' },
     weightGrams: 3_200,
     stock: 12,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-LGT-0003',
@@ -1086,8 +991,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { height: '520mm', shadeDiameter: '300mm' },
     weightGrams: 3_900,
     stock: 20,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-LGT-0004',
@@ -1108,8 +1011,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     },
     weightGrams: 900,
     stock: 26,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
 
   // --------------------------------------------------- storage & organisation --
@@ -1126,8 +1027,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { width: '900mm', depth: '350mm', height: '1800mm' },
     weightGrams: 34_000,
     stock: 9,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-STO-0002',
@@ -1142,8 +1041,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { width: '350mm', depth: '500mm', height: '1500mm' },
     weightGrams: 15_000,
     stock: 13,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-STO-0003',
@@ -1157,8 +1054,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     specifications: { pieces: '3', lining: 'Velvet', compartments: '12 divided, 2 open' },
     weightGrams: 2_100,
     stock: 16,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
   {
     sku: 'UK-STO-0004',
@@ -1173,8 +1068,6 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     dimensions: { largest: '450 × 350mm', middle: '380 × 300mm', smallest: '300 × 250mm' },
     weightGrams: 3_100,
     stock: 23,
-    shippingInfo: FLAT_PACK_DELIVERY,
-    returnInfo: STANDARD_RETURNS,
   },
 ];
 

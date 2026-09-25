@@ -83,9 +83,27 @@ async function addFirstProductToCart(page: Page): Promise<string> {
   const name = ((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').trim();
 
   // Variants are optional; pick one when the product has them.
+  //
+  // Picked by *enabled* option rather than by index. The selector disables a
+  // sold-out variant and appends "(sold out)" to its label, and the seed
+  // catalogue deliberately contains one — the first variant of the first
+  // product on the shop page is out of stock. Selecting by index reaches past
+  // that guard in a way a customer's mouse cannot, posts an unbuyable variant,
+  // and the server correctly answers "That item is not available"; the test
+  // then fails while both the UI and the server were right. The placeholder
+  // option is disabled too, so `:not([disabled])` skips it for free.
   const option = page.getByLabel('Option');
   if (await option.count()) {
-    await option.selectOption({ index: 1 });
+    const soldOut = option.locator('option[disabled]', { hasText: '(sold out)' });
+    if (await soldOut.count()) {
+      // The guard this helper depends on. Asserted rather than assumed: if the
+      // disabling ever regressed, the line below would start passing by luck
+      // and this suite would go back to failing for the wrong reason.
+      await expect(soldOut.first()).toHaveAttribute('disabled', '');
+    }
+    const buyable = await option.locator('option:not([disabled])').first().getAttribute('value');
+    expect(buyable, 'the first shop product has no purchasable variant').toBeTruthy();
+    await option.selectOption(buyable);
   }
 
   await page.getByRole('button', { name: 'Add to cart' }).click();

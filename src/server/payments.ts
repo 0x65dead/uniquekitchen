@@ -43,11 +43,16 @@ import {
   findPaymentByOrderId,
   getPayment,
   parseNotification,
-  sanitiseProviderPayload,
   type DlocalPayer,
   type DlocalPayment,
 } from './dlocal/payments';
+import { isRefundNotification } from './dlocal/refunds';
 import { verifyNotificationSignature } from './dlocal/signature';
+import { recordOrderEvent } from './order-events';
+import { recordPaymentEvent } from './payment-events';
+import { handleRefundNotification } from './refunds';
+import { EMAIL_TEMPLATE, queueOrderEmail, type EmailTemplate } from './notifications';
+import { findOrder } from './order-view';
 
 // ---------------------------------------------------------------------------
 // Shapes
@@ -113,7 +118,12 @@ export const PAYMENT_EVENT = {
   AMOUNT_MISMATCH: 'payment.amount_mismatch',
 } as const;
 
-/** Event types written to `order_events.event_type` by this module. */
+/**
+ * Event types written to `order_events.event_type` by this module.
+ *
+ * Refund events are not listed here — they are `REFUND_EVENT` in
+ * `server/refunds.ts`, next to the code that writes them.
+ */
 export const ORDER_PAYMENT_EVENT = {
   STARTED: 'payment.started',
   SUCCEEDED: 'payment.succeeded',
@@ -642,6 +652,12 @@ async function applyToOrder(
   if (current.payment_state === payment.state) return;
   if (!canTransitionPayment(current.payment_state, payment.state)) return;
 
+  // Which message this transition owes the customer, decided alongside the
+  // transition itself so the two cannot drift. `PROCESSING` owes nothing: an
+  // email saying "your payment is being processed" arrives while the customer
+  // is still looking at the page that says so.
+  let template: EmailTemplate | null = null;
+
   switch (payment.state) {
     case 'PAID': {
       await tx.query(
@@ -660,6 +676,7 @@ async function applyToOrder(
         provider_payment_id: provider.id,
         payment_method_id: provider.payment_method_id ?? null,
       });
+      template = EMAIL_TEMPLATE.PAYMENT_SUCCEEDED;
       break;
     }
     case 'FAILED': {
@@ -671,6 +688,7 @@ async function applyToOrder(
         provider_payment_id: provider.id,
         status_detail: provider.status_detail ?? null,
       });
+      template = EMAIL_TEMPLATE.PAYMENT_FAILED;
       break;
     }
     case 'AWAITING_TRANSFER': {
@@ -686,6 +704,7 @@ async function applyToOrder(
         'AWAITING_TRANSFER',
         { provider_payment_id: provider.id },
       );
+      template = EMAIL_TEMPLATE.AWAITING_TRANSFER;
       break;
     }
     case 'PROCESSING': {
@@ -706,6 +725,23 @@ async function applyToOrder(
     default:
       break;
   }
+
+  if (template === null) return;
+
+  // Queued inside this transaction, so the message shares the fate of the
+  // state change that owes it. The two guards at the top of this function are
+  // what keep it to one: dLocal retries notifications, and a repeat arrives
+  // with the order already in the target state and returns long before here.
+  //
+  // Read back through `tx` — the UPDATE above is not visible outside it yet,
+  // and an email built from the pre-transition row would state the old status.
+  const view = await findOrder(order.order_number, tx);
+  if (view === null) return;
+
+  await queueOrderEmail(template, view, {
+    exec: tx,
+    extras: { transferDeadline: payment.expires_at },
+  });
 }
 
 /** Reservations become real decrements, once, when the money lands. */
@@ -761,66 +797,6 @@ async function commitStock(tx: Tx, orderId: string): Promise<void> {
       });
     }
   }
-}
-
-interface PaymentEventInput {
-  paymentId: string;
-  eventId: string;
-  eventType: string;
-  status: string | null;
-  statusCode: string | null;
-  payload: unknown;
-  /**
-   * True for every payload we persist, and that is not a rubber stamp: an
-   * inbound notification is HMAC-verified before it reaches this function and
-   * rejected with a 401 if it fails, and an outbound response arrived on a TLS
-   * connection this server opened and signed. A payload from an unauthenticated
-   * source never gets this far, so there is no path that writes false.
-   */
-  signatureVerified: boolean;
-}
-
-/**
- * Append-only, idempotent. `ON CONFLICT DO NOTHING` on the unique
- * `provider_event_id` is what makes a dLocal redelivery a no-op instead of a
- * second stock commit.
- *
- * Returns false when the event was already recorded.
- */
-async function recordPaymentEvent(tx: Tx, input: PaymentEventInput): Promise<boolean> {
-  const rows = await tx.query<{ id: string }>(
-    `INSERT INTO payment_events (
-       payment_id, provider_event_id, event_type, status, status_code,
-       payload, signature_verified, processed_at
-     ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, now())
-     ON CONFLICT (provider_event_id) DO NOTHING
-     RETURNING id`,
-    [
-      input.paymentId,
-      input.eventId,
-      input.eventType,
-      input.status,
-      input.statusCode,
-      JSON.stringify(sanitiseProviderPayload(input.payload)),
-      input.signatureVerified,
-    ],
-  );
-  return rows.length > 0;
-}
-
-async function recordOrderEvent(
-  tx: Tx,
-  orderId: string,
-  eventType: string,
-  from: string | null,
-  to: string | null,
-  metadata: Record<string, unknown>,
-): Promise<void> {
-  await tx.query(
-    `INSERT INTO order_events (order_id, event_type, from_state, to_state, metadata)
-     VALUES ($1, $2, $3, $4, $5::jsonb)`,
-    [orderId, eventType, from, to, JSON.stringify(metadata)],
-  );
 }
 
 /** dLocal refused to open the payment. Close the reservation so a retry can open a new one. */
@@ -890,9 +866,33 @@ export async function handleNotification(input: NotificationInput): Promise<Noti
     return { ok: false, status: 401, note: 'Signature verification failed.' };
   }
 
+  // One endpoint receives both payment and refund notifications, because
+  // `notification_url` is per-request and we send the same URL for both. The
+  // body is the only discriminator, so it is parsed once — to `unknown` — and
+  // forked before either schema sees it.
+  //
+  // The fork must come *first*. A refund notification satisfies
+  // `dlocalPaymentSchema` cleanly: it has an `id`, an `amount`, a `currency`
+  // and a `status`. Parsing it as a payment would look up the payment whose id
+  // is the *refund's* id, and a `SUCCESS` refund would be read as a paid
+  // payment — committing stock for money that had just gone back out.
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(input.rawBody);
+  } catch {
+    return { ok: false, status: 400, note: 'Unrecognised notification body.' };
+  }
+
+  if (isRefundNotification(parsed)) {
+    const outcome = await handleRefundNotification(parsed);
+    return outcome.ok
+      ? { ok: true, status: 200, note: outcome.note }
+      : { ok: false, status: outcome.status === 400 ? 400 : 404, note: outcome.note };
+  }
+
   let payment: DlocalPayment;
   try {
-    payment = parseNotification(input.rawBody);
+    payment = parseNotification(parsed);
   } catch {
     return { ok: false, status: 400, note: 'Unrecognised notification body.' };
   }
@@ -1145,6 +1145,27 @@ export async function expireStalePayments(now: Date = new Date()): Promise<Expir
           unpaid_ttl_hours: unpaidOrderTtlHours,
           bank_transfer_ttl_hours: bankTransferTtlHours,
         });
+
+        // The customer is told. Their stock has just been released and their
+        // order number closed, and finding that out by returning to a dead
+        // payment link days later is the worst version of this.
+        //
+        // `reason` rather than a separate template: the order genuinely is
+        // cancelled, and the cancellation email's copy is accurate — but
+        // "because you were charged nothing and the window elapsed" is the
+        // part that stops it reading as an unexplained cancellation.
+        const view = await findOrder(candidate.order_number, tx);
+        if (view !== null) {
+          await queueOrderEmail(EMAIL_TEMPLATE.ORDER_CANCELLED, view, {
+            exec: tx,
+            extras: {
+              reason:
+                'Payment was not completed in time, so this order was closed and the ' +
+                'items returned to stock. You were not charged. You are welcome to ' +
+                'order again at any time.',
+            },
+          });
+        }
         return true;
       });
 

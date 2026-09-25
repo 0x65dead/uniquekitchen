@@ -29,7 +29,9 @@ import type { AddressInput } from '@/lib/validation';
 import { deriveVerificationToken } from '@/lib/verification';
 
 import { priceLines, type PricedLine } from './catalogue';
+import { EMAIL_TEMPLATE, queueOrderEmail } from './notifications';
 import { allocateOrderNumber } from './order-number';
+import { findOrder } from './order-view';
 import { quoteOrder, type OrderQuote } from './pricing';
 
 /* ------------------------------------------------------------------ types -- */
@@ -527,6 +529,18 @@ async function writeOrder(
   // for, and payment is retried from the order rather than from here, so a cart
   // left full would only offer them a way to buy it all twice.
   await tx.query(`DELETE FROM cart_items WHERE cart_id = $1`, [input.cartId]);
+
+  // 8. Record that the customer is owed a confirmation, in this same
+  // transaction. If the order commits so does the obligation; if it rolls back
+  // the obligation goes with it. Nothing is sent from here — an SMTP handshake
+  // inside a transaction that holds stock reservations is exactly the wrong
+  // place for a third party to be slow. `deliverPending()` drains it after.
+  //
+  // Read back through `tx` because the row is not visible outside it yet.
+  const placed = await findOrder(reference.value, tx);
+  if (placed !== null) {
+    await queueOrderEmail(EMAIL_TEMPLATE.ORDER_CREATED, placed, { exec: tx });
+  }
 
   return { ok: true, order: toCreatedOrder(row), reused: false };
 }

@@ -15,7 +15,6 @@ import {
   classifyDlocalStatus,
   dlocalOrderSchema,
   dlocalPaymentSchema,
-  dlocalRefundSchema,
   isFailedStatus,
   isPaidStatus,
   isPendingStatus,
@@ -210,8 +209,9 @@ describe('response validation', () => {
   });
 
   it('accepts a numeric status_code and normalises it to a string', () => {
-    // Payments return "200"; refunds return 200. One column holds both.
-    expect(dlocalRefundSchema.parse({ id: 'REF1', amount: 803.04, status: 'SUCCESS', status_code: 200 }).status_code).toBe('200');
+    // Payments return "200" as a string; refunds return 200 as a number. One
+    // column holds both. The refund half of this is asserted in
+    // tests/unit/dlocal-refunds.test.ts, where the schema now lives.
     expect(dlocalPaymentSchema.parse({ ...REDIRECT_RESPONSE, status_code: 200 }).status_code).toBe('200');
   });
 
@@ -252,7 +252,7 @@ describe('response validation', () => {
 
 describe('parseNotification', () => {
   it('parses a genuine notification body', () => {
-    const body = JSON.stringify({
+    const body = {
       id: 'D-4-abc',
       amount: 168000,
       currency: 'NGN',
@@ -260,13 +260,18 @@ describe('parseNotification', () => {
       status_code: '200',
       status_detail: 'The payment was paid.',
       order_id: 'UK-23092026-1',
-    });
+    };
     expect(parseNotification(body).order_id).toBe('UK-23092026-1');
   });
 
   it('throws on a body that is not a payment object', () => {
-    expect(() => parseNotification('{"hello":"world"}')).toThrow();
+    // Malformed JSON never reaches here: `handleNotification` decodes the raw
+    // bytes itself, because it must inspect the object to tell a payment
+    // notification from a refund one. That 400 is asserted in
+    // tests/integration/refunds.test.ts, alongside the fork it belongs to.
+    expect(() => parseNotification({ hello: 'world' })).toThrow();
     expect(() => parseNotification('not json')).toThrow();
+    expect(() => parseNotification(null)).toThrow();
   });
 });
 

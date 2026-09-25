@@ -7,6 +7,7 @@ import { emptySummary, type CheckoutState, type CheckoutSummary } from '@/lib/ch
 import { checkoutQuoteSchema, checkoutSchema, toFieldErrors } from '@/lib/validation';
 import { saveAddress } from '@/server/addresses';
 import { getCart } from '@/server/cart';
+import { drainEmailsAfterResponse } from '@/server/email-drain';
 import { summariseCart } from '@/server/checkout';
 import { grantOrderAccess } from '@/server/order-access';
 import { createOrder } from '@/server/orders';
@@ -196,6 +197,11 @@ export async function checkoutAction(
       console.error(`could not save address for order ${result.order.orderNumber}`, error);
     }
   }
+
+  // `createOrder` queued the confirmation inside its own transaction. Send it
+  // once this action's response is out — the customer is being redirected to
+  // their order page and must not wait on an SMTP handshake to get there.
+  drainEmailsAfterResponse();
 
   // The cart is empty now, and its count is in the header on every page.
   revalidatePath('/', 'layout');

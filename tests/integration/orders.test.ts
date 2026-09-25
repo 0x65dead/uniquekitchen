@@ -187,6 +187,13 @@ beforeAll(async () => {
 });
 
 async function cleanup(): Promise<void> {
+  // `refunds.payment_id` is ON DELETE RESTRICT — deliberately, because a
+  // refund row is a record that money left, and a cascade would let an order
+  // delete erase it. So refunds go first here.
+  await query(
+    `DELETE FROM refunds WHERE order_id IN (SELECT id FROM orders WHERE contact_name = $1)`,
+    [MARKER],
+  );
   await query(`DELETE FROM orders WHERE contact_name = $1`, [MARKER]);
   await query(
     `DELETE FROM carts WHERE id IN (

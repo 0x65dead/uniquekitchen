@@ -1,0 +1,262 @@
+[
+  {
+    "viewport": "360x800",
+    "route": "home",
+    "path": "/",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "shop",
+    "path": "/shop",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "shop",
+    "path": "/shop",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "category",
+    "path": "/c/cookware",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "category",
+    "path": "/c/cookware",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "product-first",
+    "path": "/p/premium-ankara-atamfa-6-yards",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "cart",
+    "path": "/cart",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "kitchen-design",
+    "path": "/kitchen-design",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "signin",
+    "path": "/signin",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "360x800",
+    "route": "not-found",
+    "path": "/this-route-does-not-exist",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "home",
+    "path": "/",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "shop",
+    "path": "/shop",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "shop",
+    "path": "/shop",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "category",
+    "path": "/c/cookware",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "category",
+    "path": "/c/cookware",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "product-first",
+    "path": "/p/premium-ankara-atamfa-6-yards",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "cart",
+    "path": "/cart",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "kitchen-design",
+    "path": "/kitchen-design",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "signin",
+    "path": "/signin",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "390x844",
+    "route": "not-found",
+    "path": "/this-route-does-not-exist",
+    "id": "link-name",
+    "impact": "serious",
+    "help": "Links must have discernible text",
+    "nodes": 2,
+    "sample": "a[data-testid=\"header-account\"]"
+  },
+  {
+    "viewport": "768x1024",
+    "route": "shop",
+    "path": "/shop",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "768x1024",
+    "route": "category",
+    "path": "/c/cookware",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "1280x800",
+    "route": "shop",
+    "path": "/shop",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "1280x800",
+    "route": "category",
+    "path": "/c/cookware",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "1440x900",
+    "route": "shop",
+    "path": "/shop",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "sample": "p[role=\"status\"]"
+  },
+  {
+    "viewport": "1440x900",
+    "route": "category",
+    "path": "/c/cookware",
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": "p[role=\"status\"]"
+  }
+]

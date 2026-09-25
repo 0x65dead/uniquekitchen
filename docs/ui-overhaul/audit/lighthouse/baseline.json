@@ -1,0 +1,85 @@
+{
+  "mobile": {
+    "lighthouseVersion": "13.5.0",
+    "fetchTime": "2026-09-25T12:32:15.142Z",
+    "url": "http://127.0.0.1:3311/",
+    "scores": {
+      "performance": 79,
+      "accessibility": 96,
+      "best-practices": 96,
+      "seo": 100,
+      "agentic-browsing": 50
+    },
+    "metrics": {
+      "first-contentful-paint": "1.1\u00a0s",
+      "largest-contentful-paint": "2.5\u00a0s",
+      "total-blocking-time": "720\u00a0ms",
+      "cumulative-layout-shift": "0",
+      "speed-index": "2.5\u00a0s",
+      "interactive": "2.6\u00a0s"
+    },
+    "mainThreadMs": {
+      "Other": 1005,
+      "Script Evaluation": 966,
+      "Style & Layout": 557,
+      "Script Parsing & Compilation": 108,
+      "Parse HTML & CSS": 71,
+      "Garbage Collection": 66,
+      "Rendering": 44
+    },
+    "failingAudits": [
+      "Accessibility tree is not well-formed",
+      "Browser errors were logged to the console",
+      "First Contentful Paint",
+      "Forced reflow",
+      "Largest Contentful Paint",
+      "Legacy JavaScript",
+      "Links do not have a discernible name",
+      "Max Potential First Input Delay",
+      "Minimize main-thread work",
+      "Page prevented back/forward cache restoration",
+      "Render-blocking requests",
+      "Speed Index",
+      "Time to Interactive",
+      "Total Blocking Time"
+    ]
+  },
+  "desktop": {
+    "lighthouseVersion": "13.5.0",
+    "fetchTime": "2026-09-25T12:32:35.048Z",
+    "url": "http://127.0.0.1:3311/",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "metrics": {
+      "first-contentful-paint": "0.3\u00a0s",
+      "largest-contentful-paint": "0.6\u00a0s",
+      "total-blocking-time": "30\u00a0ms",
+      "cumulative-layout-shift": "0",
+      "speed-index": "0.3\u00a0s",
+      "interactive": "0.6\u00a0s"
+    },
+    "mainThreadMs": {
+      "Script Evaluation": 208,
+      "Other": 169,
+      "Style & Layout": 144,
+      "Script Parsing & Compilation": 21,
+      "Parse HTML & CSS": 14,
+      "Rendering": 9,
+      "Garbage Collection": 6
+    },
+    "failingAudits": [
+      "Browser errors were logged to the console",
+      "Elements with visible text labels do not have matching accessible names.",
+      "Forced reflow",
+      "Legacy JavaScript",
+      "Max Potential First Input Delay",
+      "Page prevented back/forward cache restoration",
+      "Render-blocking requests"
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+/*
+ * The verification card.
+ *
+ * Deliberately narrow and centred: this page is reached by scanning a QR code,
+ * so the overwhelming majority of visits are one-handed, on a phone, in a
+ * hallway or a shop. There is nothing else on the page to compete with the
+ * verdict, and the verdict is legible before any scrolling.
+ *
+ * Both outcomes share every rule except the colour of `.mark`. Keeping the
+ * layout identical is not just tidiness — a visitor who has seen one outcome
+ * should not be able to recognise the other from its shape alone.
+ */
+
+.page {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--uk-space-10) var(--uk-space-16);
+}
+
+.card {
+  width: 100%;
+  max-width: 30rem;
+  background: var(--uk-surface-raised);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-xl);
+  box-shadow: var(--uk-shadow-sm);
+  padding: var(--uk-space-6);
+}
+
+@media (min-width: 40rem) {
+  .card {
+    padding: var(--uk-space-8);
+  }
+}
+
+.eyebrow {
+  margin: 0 0 var(--uk-space-5);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-ink-subtle);
+}
+
+/* --------------------------------------------------------------- verdict -- */
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+}
+
+/*
+ * The glyph is decorative and marked aria-hidden; the heading beside it already
+ * states the outcome, so a screen reader hears it once rather than as "tick,
+ * receipt verified".
+ */
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--uk-radius-pill);
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-bold);
+  line-height: 1;
+}
+
+.markOk {
+  background: var(--uk-success-soft);
+  color: var(--uk-success);
+}
+
+.markWarn {
+  background: var(--uk-warning-soft);
+  color: var(--uk-warning);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-xl);
+  font-weight: var(--uk-weight-semibold);
+  line-height: var(--uk-leading-snug);
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink-strong);
+}
+
+.lede {
+  margin: var(--uk-space-3) 0 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-relaxed);
+  color: var(--uk-ink-muted);
+}
+
+/* ----------------------------------------------------------------- facts -- */
+
+.facts {
+  margin: var(--uk-space-6) 0 0;
+  border-top: 1px solid var(--uk-line);
+}
+
+/*
+ * Label and value sit on one row and wrap independently, so a long status
+ * label ("Awaiting bank transfer") pushes its own text down rather than
+ * squeezing the value into a two-character column.
+ */
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--uk-space-2) var(--uk-space-4);
+  padding: var(--uk-space-3) 0;
+  border-bottom: 1px solid var(--uk-line);
+}
+
+.fact dt {
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-medium);
+  text-align: right;
+  color: var(--uk-ink-strong);
+}
+
+.factTotal {
+  border-bottom: 0;
+  padding-top: var(--uk-space-4);
+  align-items: baseline;
+}
+
+.factTotal dt {
+  font-weight: var(--uk-weight-semibold);
+  color: var(--uk-ink-strong);
+}
+
+.factTotal dd {
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-bold);
+}
+
+/* Tabular figures so a column of amounts aligns on the thousands separator. */
+.mono {
+  font-family: var(--uk-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--uk-tracking-normal);
+}
+
+/* ------------------------------------------------------------- supporting -- */
+
+.tips {
+  margin: var(--uk-space-5) 0 0;
+  padding-left: var(--uk-space-5);
+  display: grid;
+  gap: var(--uk-space-2);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-relaxed);
+  color: var(--uk-ink-muted);
+}
+
+.note {
+  margin: var(--uk-space-5) 0 var(--uk-space-6);
+  padding: var(--uk-space-4);
+  background: var(--uk-surface-sunken);
+  border-radius: var(--uk-radius-md);
+  font-size: var(--uk-text-xs);
+  line-height: var(--uk-leading-relaxed);
+  color: var(--uk-ink-muted);
+}

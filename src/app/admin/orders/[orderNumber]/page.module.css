@@ -1,0 +1,326 @@
+.page {
+  display: grid;
+  gap: var(--uk-space-5);
+}
+
+.breadcrumb {
+  display: flex;
+  gap: var(--uk-space-2);
+  align-items: center;
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+}
+
+.breadcrumb a {
+  color: var(--uk-ink-muted);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.number {
+  margin: 0 0 var(--uk-space-1);
+  font-size: var(--uk-text-2xl);
+  letter-spacing: var(--uk-tracking-tight);
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-2);
+}
+
+.explain {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-relaxed);
+}
+
+/* The desk reads left-to-right: what was bought, then what to do about it.
+   Below 64rem the aside stacks under the items rather than squeezing, because
+   a two-column money table at half width wraps every figure. */
+.grid {
+  display: grid;
+  gap: var(--uk-space-5);
+}
+
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}
+
+.main,
+.side {
+  display: grid;
+  gap: var(--uk-space-5);
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--uk-space-4);
+  font-size: var(--uk-text-base);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-normal);
+}
+
+.subTitle {
+  margin: var(--uk-space-4) 0 var(--uk-space-2);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+}
+
+/* ------------------------------------------------------------- items -- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--uk-text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--uk-space-3) var(--uk-space-2);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--uk-line);
+}
+
+.table th {
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--uk-tracking-caps);
+  color: var(--uk-ink-muted);
+}
+
+.numeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.itemName {
+  display: block;
+  font-weight: var(--uk-weight-medium);
+}
+
+.variant,
+.sku {
+  display: block;
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.sku {
+  font-family: var(--uk-font-mono);
+}
+
+/* ------------------------------------------------------------ totals -- */
+
+.totals {
+  display: grid;
+  gap: var(--uk-space-2);
+  margin: var(--uk-space-4) 0 0;
+  padding-top: var(--uk-space-4);
+  border-top: 1px solid var(--uk-line);
+  font-size: var(--uk-text-sm);
+}
+
+.totals > div {
+  display: flex;
+  gap: var(--uk-space-4);
+  justify-content: space-between;
+}
+
+.totals dt {
+  color: var(--uk-ink-muted);
+}
+
+.totals dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.code {
+  font-family: var(--uk-font-mono);
+  font-size: var(--uk-text-xs);
+}
+
+.grand {
+  padding-top: var(--uk-space-3);
+  border-top: 1px solid var(--uk-line);
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.grand dt {
+  color: var(--uk-ink);
+}
+
+/* ---------------------------------------------------------- timeline -- */
+
+.timeline {
+  display: grid;
+  gap: var(--uk-space-4);
+  margin: 0;
+  padding: 0 0 0 var(--uk-space-4);
+  list-style: none;
+  /* A single rule down the left ties the entries together without needing a
+     dot per row — the entries are already dated, so the line is orientation
+     rather than decoration. */
+  border-left: 2px solid var(--uk-line);
+}
+
+.event {
+  position: relative;
+  font-size: var(--uk-text-sm);
+}
+
+.eventHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.eventType {
+  font-family: var(--uk-font-mono);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.eventTime,
+.eventActor {
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.eventStates {
+  margin: var(--uk-space-1) 0 0;
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-subtle);
+}
+
+.eventMessage {
+  margin: var(--uk-space-2) 0 0;
+  padding: var(--uk-space-2) var(--uk-space-3);
+  border-radius: var(--uk-radius-sm);
+  background: var(--uk-surface-sunken);
+  line-height: var(--uk-leading-normal);
+}
+
+.eventActor {
+  margin: var(--uk-space-1) 0 0;
+}
+
+/* ----------------------------------------------------------- refunds -- */
+
+.refunds {
+  display: grid;
+  gap: var(--uk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.refund {
+  display: grid;
+  gap: var(--uk-space-1);
+  padding: var(--uk-space-3);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-sm);
+  font-size: var(--uk-text-sm);
+}
+
+.refundHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-2);
+  align-items: center;
+  justify-content: space-between;
+  font-weight: var(--uk-weight-semibold);
+}
+
+.refundTime {
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+.refundReason {
+  margin: var(--uk-space-1) 0 0;
+  line-height: var(--uk-leading-normal);
+}
+
+.refundDetail {
+  margin: var(--uk-space-1) 0 0;
+  padding: var(--uk-space-2) var(--uk-space-3);
+  border-radius: var(--uk-radius-sm);
+  background: var(--uk-surface-sunken);
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+  line-height: var(--uk-leading-normal);
+}
+
+.refundRef {
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-subtle);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------- facts -- */
+
+.facts {
+  display: grid;
+  gap: var(--uk-space-3);
+  margin: 0;
+  font-size: var(--uk-text-sm);
+}
+
+.facts > div {
+  display: grid;
+  gap: var(--uk-space-1);
+}
+
+.facts dt {
+  font-size: var(--uk-text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--uk-tracking-caps);
+  color: var(--uk-ink-muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.address {
+  display: grid;
+  gap: var(--uk-space-1);
+  margin: 0 0 var(--uk-space-4);
+  font-size: var(--uk-text-sm);
+  font-style: normal;
+  line-height: var(--uk-leading-normal);
+}
+
+.notes {
+  margin: 0;
+  padding: var(--uk-space-3);
+  border-radius: var(--uk-radius-sm);
+  background: var(--uk-surface-sunken);
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-normal);
+}
+
+/* The card's own padding sets the gap above; the list it follows has none. */
+.customerView {
+  margin-top: var(--uk-space-4);
+}

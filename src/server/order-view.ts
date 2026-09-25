@@ -14,7 +14,19 @@
 import { koboFromDb } from '@/lib/money';
 import type { FulfilmentState, PaymentState } from '@/lib/order-state';
 
-import { query, queryMaybe } from '@/lib/db';
+import { query, queryMaybe, type Tx } from '@/lib/db';
+
+/**
+ * Where to read from.
+ *
+ * `findOrder` defaults to the pool, but `createOrder` needs to read the order
+ * it has just inserted in order to queue its confirmation email inside the same
+ * transaction — and from outside that transaction the row does not yet exist.
+ * Passing the `Tx` makes the read see it.
+ */
+export type OrderReader = Pick<Tx, 'query' | 'queryMaybe'>;
+
+const POOL: OrderReader = { query, queryMaybe };
 
 export interface OrderAddress {
   fullName: string;
@@ -60,6 +72,18 @@ export interface OrderView {
   deliveryKobo: number;
   taxKobo: number;
   totalKobo: number;
+  /**
+   * Cumulative money returned, in kobo. Zero for every order that has not been
+   * refunded, which is most of them.
+   *
+   * Read as a plain column rather than summed from `refunds` on the way past:
+   * `server/refunds.ts` is the single writer of this figure and it maintains it
+   * inside the transaction that settles each refund, so the column is the
+   * answer and a sum here would be a second opinion that could disagree.
+   */
+  refundedKobo: number;
+  /** When the refund became total. Null while only partially refunded. */
+  refundedAt: Date | null;
   promotionCode: string | null;
   contactName: string;
   contactEmail: string | null;
@@ -90,6 +114,8 @@ interface OrderRow {
   delivery_kobo: string;
   tax_kobo: string;
   total_kobo: string;
+  refunded_kobo: string;
+  refunded_at: Date | null;
   promotion_code: string | null;
   contact_name: string;
   guest_email: string | null;
@@ -128,13 +154,17 @@ interface ItemRow {
  * way — with a 404. A "this order exists but is not yours" page would confirm
  * which numbers are real.
  */
-export async function findOrder(orderNumber: string): Promise<OrderView | null> {
-  const row = await queryMaybe<OrderRow>(
+export async function findOrder(
+  orderNumber: string,
+  exec: OrderReader = POOL,
+): Promise<OrderView | null> {
+  const row = await exec.queryMaybe<OrderRow>(
     `SELECT o.id, o.order_number, o.user_id,
             o.payment_state::text AS payment_state,
             o.fulfilment_state::text AS fulfilment_state,
             o.currency, o.subtotal_kobo::text, o.discount_kobo::text,
             o.delivery_kobo::text, o.tax_kobo::text, o.total_kobo::text,
+            o.refunded_kobo::text, o.refunded_at,
             o.promotion_code, o.contact_name, o.guest_email, o.contact_phone,
             o.delivery_address, z.name AS delivery_zone_name,
             o.estimated_delivery_from, o.estimated_delivery_to,
@@ -147,7 +177,7 @@ export async function findOrder(orderNumber: string): Promise<OrderView | null> 
   );
   if (row === null) return null;
 
-  const items = await query<ItemRow>(
+  const items = await exec.query<ItemRow>(
     `SELECT i.id, i.product_id, p.slug AS product_slug,
             i.product_name, i.variant_name, i.sku, i.image_cid,
             i.unit_price_kobo::text, i.quantity, i.line_total_kobo::text
@@ -170,6 +200,8 @@ export async function findOrder(orderNumber: string): Promise<OrderView | null> 
     deliveryKobo: koboFromDb(row.delivery_kobo, 'order delivery'),
     taxKobo: koboFromDb(row.tax_kobo, 'order tax'),
     totalKobo: koboFromDb(row.total_kobo, 'order total'),
+    refundedKobo: koboFromDb(row.refunded_kobo, 'order refunded'),
+    refundedAt: row.refunded_at,
     promotionCode: row.promotion_code,
     contactName: row.contact_name,
     contactEmail: row.guest_email,

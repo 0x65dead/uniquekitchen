@@ -1,0 +1,86 @@
+.shell {
+  min-height: 100vh;
+  background: var(--uk-surface-sunken);
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--uk-surface);
+  border-bottom: 1px solid var(--uk-line);
+}
+
+.barInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uk-space-3) var(--uk-space-5);
+  padding-block: var(--uk-space-3);
+}
+
+.identity {
+  display: flex;
+  align-items: baseline;
+  gap: var(--uk-space-2);
+  min-width: 0;
+}
+
+.brand {
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-lg);
+  color: var(--uk-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.desk {
+  font-size: var(--uk-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--uk-ink-muted);
+}
+
+.nav {
+  display: flex;
+  gap: var(--uk-space-4);
+  font-size: var(--uk-text-sm);
+}
+
+.nav a {
+  color: var(--uk-ink-muted);
+  text-decoration: none;
+}
+
+.nav a:hover,
+.nav a:focus-visible {
+  color: var(--uk-ink);
+}
+
+/* Pushes the session block to the far end on wide screens, and lets it wrap
+   onto its own line on a phone rather than crushing the nav. */
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+  margin-inline-start: auto;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: var(--uk-text-sm);
+}
+
+.role {
+  font-size: var(--uk-text-xs);
+  color: var(--uk-ink-muted);
+}
+
+@media (max-width: 40rem) {
+  .nav {
+    order: 3;
+    width: 100%;
+  }
+}

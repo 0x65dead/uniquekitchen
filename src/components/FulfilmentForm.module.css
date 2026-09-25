@@ -1,0 +1,14 @@
+.form {
+  display: grid;
+  gap: var(--uk-space-3);
+}
+
+.result:empty {
+  display: none;
+}
+
+.ok {
+  margin: 0;
+  color: var(--uk-success);
+  font-size: var(--uk-text-sm);
+}

@@ -314,8 +314,16 @@ export const adminKitchenStatusSchema = z.object({
   note: z.string().trim().max(2000).optional().or(z.literal('')),
 });
 
+/**
+ * Keyed on the order number, not the internal id.
+ *
+ * Every other staff entry point takes `UK-DDMMYYYY-N` through
+ * `normaliseOrderNumber`, because that is what is printed on the order, the
+ * receipt and the customer's email. No staff surface has a raw UUID to paste,
+ * so asking for one would have meant the order desk could not use this form.
+ */
 export const adminRefundSchema = z.object({
-  orderId: uuidSchema,
+  orderNumber: orderNumberSchema,
   amountNaira: z.number().positive().max(500_000_000),
   reason: z.string().trim().min(3).max(500),
 });

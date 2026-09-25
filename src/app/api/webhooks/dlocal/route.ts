@@ -19,6 +19,7 @@
 
 import { NextResponse } from 'next/server';
 
+import { drainEmailsAfterResponse } from '@/server/email-drain';
 import { handleNotification } from '@/server/payments';
 
 // Notifications must never be cached, prerendered, or served from a static
@@ -45,6 +46,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     console.warn(`[dlocal] notification not applied (${outcome.status}): ${outcome.note}`);
     return NextResponse.json({ received: false }, { status: outcome.status });
   }
+
+  // A real state change may have just queued the customer's "payment
+  // received" email. Sent after this 200 is flushed, never before it — dLocal
+  // is waiting on this response and retries anything slow or non-2xx.
+  drainEmailsAfterResponse();
 
   return NextResponse.json({ received: true }, { status: 200 });
 }
