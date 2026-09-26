@@ -180,19 +180,62 @@ the image pipeline is where Phase 5 effort belongs, not JS.
 (`--uk-forest` as a foreground, 2.75:1 in dark mode, including the active
 tab-bar item). See [audit/design-a11y-content.md](audit/design-a11y-content.md).
 
-### Deferred, not skipped
+### Measured, 2026-09-25 — Lighthouse and axe are now done
 
-Three measurements the brief asks for are **not yet taken**, for one reason:
+Two of the three deferred measurements have been taken, against a production
+build served on port 3311 (never the peer session's dev server on :3000). Full
+write-up in
+[audit/baseline-lighthouse-axe.md](audit/baseline-lighthouse-axe.md).
+
+| | Mobile before | Mobile after | Desktop |
+|---|---|---|---|
+| Performance | 79 | 80–89 (unchanged — noise) | 100 |
+| **Accessibility** | **96** | **100** | 100 |
+| Best Practices | 96 | 96 | 96 |
+| SEO | 100 | 100 | 100 |
+| **Agentic Browsing** | **50** | **100** | 100 |
+
+axe, 5 viewports × 8 routes: **45 violation instances → 0**, two distinct rules,
+both fixed in `a9722f2`.
+
+- **`link-name`, 32 instances** — `.actionLabel` used `display: none`, which
+  removes text from the accessibility tree as well as the layout, leaving the
+  header's account and cart links with no accessible name on phones. One CSS
+  line was holding down *two* Lighthouse categories: Accessibility 96 and
+  Agentic Browsing 50. Fixed with the visually-hidden pattern the codebase
+  already had.
+- **`color-contrast`, 13 instances** — `--uk-ink-subtle` was still failing AA,
+  and my earlier fix in `db3cc3e` was **incomplete**: it had been tuned until it
+  passed on white, and it did, but it failed on the page ground (4.44) and on
+  `--uk-surface-sunken` (4.07). Now `#746962`, solved for the **darkest** ground
+  it lands on: 4.57 / 4.99 / 5.33.
+
+**CLS is 0 at every viewport on every run** — the best number in the report, and
+the one to protect when real photography lands.
+
+**The performance figures did not improve, and no improvement is claimed.** They
+appeared to move 79 → 85 with TBT 720 → 470 ms, which a CSS visibility change
+cannot cause. Four runs of the identical build gave Performance 85/80/87/89 and
+TBT 470/650/430/390 ms. **TBT swings ±260 ms between identical runs on this
+box**, so a single run cannot detect a change smaller than about 250 ms, and any
+Performance delta under ~10 points is unproven. Take the median of three. The
+real deficit is main-thread hydration — TBT 390–720 ms, Max Potential FID
+400 ms — and it is Phase 5 work, not a Phase 0 finding.
+
+### Still deferred
+
+One measurement the brief asks for is **not yet taken**, for one reason:
 the box is out of memory. 54 MB free of 7.9 GB at worst, no swap, load 19 on 4
 CPUs, and a kernel OOM kill at 13:09:52 took out a 2.3 GB `next-server`. Both
 Phase 0 sub-agents were killed the same way after 50 minutes having written
 nothing. The memory belongs to other projects sharing this machine, so waiting
 is the only remedy.
 
-- **Lighthouse** -- needs a running server plus headless Chrome.
-- **axe** -- same.
 - **Playwright E2E** under Slow 4G / 4x CPU throttling (brief §2.8) -- the
-  screenshot pass alone was OOM-killed twice before it completed.
+  screenshot pass alone was OOM-killed twice before it completed. Lighthouse's
+  mobile preset applies its own throttling, so the numbers above are *a*
+  throttled measurement, but they are **not** this test: no offline, back
+  button, double tap or mid-flow refresh has been exercised yet.
 
 The production build above was run into an isolated `NEXT_DIST_DIR` and its
 113 MB output deleted afterwards, because several sessions share this checkout
@@ -246,17 +289,24 @@ and a stray `.next` rewrite silently breaks another session's running server.
 - [x] Collect the audit fragments and review every claim against the code —
       six dimensions, all written to `audit/` or the top level
 - [x] Write `AUDIT.md` (routes, components, data model, API map, defects)
-- [ ] Baseline Lighthouse, axe and E2E numbers — **the one item still open**
+- [x] Baseline **Lighthouse** and **axe** numbers — `audit/baseline-lighthouse-axe.md`,
+      `audit/lighthouse/baseline.json`, `audit/axe-results.json`
+- [ ] Baseline **E2E** numbers under Slow 4G / 4× CPU — **the one item still
+      open**, and it carries into Phase 6's battle test
 - [x] Baseline screenshots at 360×800, 390×844, 768×1024, 1280×800, 1440×900 —
       in `baseline/screenshots/`, seven pages at each of the five widths
 - [x] Prioritised backlog — `BACKLOG.md`
 - [ ] Commit the Phase 0 gate
 
-**Deferred and why:** `next build` would clobber the running dev server's
-`.next` directory, so the production build, bundle scan and Lighthouse run
-happen together once the dev server is stopped. This is now the *only* thing
-between here and a closed Phase 0, and it is a sequencing problem rather than
-an unknown.
+**Resolved:** the build/dev-server collision was solved by building into
+`NEXT_DIST_DIR=.next-kitchen` and serving on :3311, so the production build,
+bundle scan, axe and Lighthouse all ran without the peer session's :3000 server
+ever going down. No waiting for an idle box was needed after all.
+
+**What remains** is the throttled Playwright run. It is deliberately *not* being
+forced into Phase 0: it needs the same harness as Phase 6's battle test, and the
+box has OOM-killed the lighter screenshot pass twice. Phase 0's purpose — know
+what we have before changing it — is served.
 
 ---
 

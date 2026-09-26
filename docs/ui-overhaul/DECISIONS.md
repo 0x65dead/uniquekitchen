@@ -394,3 +394,43 @@ the client-reachable modules are asserted free of any `zod` or `validation`
 import, and the arrays are asserted still to be exported from `kitchen.ts`.
 Proven able to go red by restoring the import — which also reproduces the
 `validation ↔ kitchen` cycle the new direction avoids.
+
+---
+
+## D13 — Lighthouse and axe run through `npx`, not as devDependencies
+
+**Decision.** The measurement harness in `scripts/axe-scan.mjs` imports
+`axe-core`, which is already present as a transitive dependency. Lighthouse is
+invoked as `npx lighthouse@13.5.0`. Neither is added to `package.json`.
+
+**Why.** Two reasons, and the second is the stronger one.
+
+1. **They are not build inputs.** Nothing in `next build`, `tsc`, the test
+   suites or CI depends on either tool. A devDependency that only a human runs
+   by hand costs every future `pnpm install` — Lighthouse pulls in Chrome
+   plumbing and is tens of megabytes — and buys nothing the `npx` form doesn't.
+2. **This checkout is a shared working tree.** Several sessions have it open at
+   once, and `package.json` plus `pnpm-lock.yaml` are the two files where a
+   concurrent edit is most likely to produce a conflict or a surprise reinstall
+   for somebody else mid-task. Adding a heavyweight dev tool to satisfy a
+   one-off measurement is not worth spending that.
+
+**Pinned, not floating.** `lighthouse@13.5.0`, exactly, because the scores in
+`audit/baseline-lighthouse-axe.md` are only comparable against later runs if the
+scoring curves match — Lighthouse changes its weightings between majors, and an
+unpinned `npx lighthouse` would silently invalidate the baseline.
+
+**`axe-core` is resolved by glob, deliberately.** pnpm's strict layout does not
+hoist transitive dependencies, so `require.resolve('axe-core/axe.min.js')`
+fails; the script globs `node_modules/.pnpm/axe-core@*/…` instead, which keeps
+working when the version bumps. The reason is a comment in the script so it
+isn't "tidied" back into a plain resolve.
+
+**Rejected.** (a) `pnpm add -D lighthouse axe-core` — the cost above, for a tool
+run by hand a few times a phase. (b) Vendoring the Chrome binary — Playwright's
+is already on the box and `CHROME_PATH` points at it. (c) A CI performance
+budget gate, which the brief's §8 bundle scan partly covers: **worth doing, but
+not on these numbers.** TBT varies ±260 ms run-to-run on this machine, so a
+threshold tight enough to catch a regression would fail constantly. Revisit when
+there is a quieter runner; until then the byte-count assertions in the unit
+tests are the regression guard, because bytes are deterministic and TBT is not.
