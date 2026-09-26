@@ -1,10 +1,22 @@
 # Progress
 
 Living log so the work survives a context reset. Updated at every milestone.
-**Last updated:** 2026-09-24
+**Last updated:** 2026-09-26
 
 **Branch:** `ui-overhaul` — **Baseline commit:** `01eda39`
-**Dev server:** `npx next dev -p 3200` (started as a harness background task)
+
+**Running the gate.** A peer session owns the dev server on :3000, so nothing
+here touches the default `.next`:
+
+```
+NEXT_DIST_DIR=.next-kitchen pnpm build
+NEXT_DIST_DIR=.next-kitchen PORT=3311 pnpm start
+E2E_BASE_URL=http://localhost:3311 npx playwright test
+```
+
+`E2E_BASE_URL` makes Playwright reuse that server instead of starting its own.
+**Never rebuild while that server is serving** — see the caution under *Measured,
+2026-09-26*.
 
 ---
 
@@ -12,7 +24,7 @@ Living log so the work survives a context reset. Updated at every milestone.
 
 | Phase | Status |
 |---|---|
-| 0 — Audit | **Nearly done** — 3 of 5 dimensions written; data/commerce and media/perf still owed, and with them `MEDIA.md` (§13) |
+| 0 — Audit | **Done, gate closed** — six dimensions, `AUDIT.md`, `MEDIA.md`, Lighthouse, axe, screenshots at five widths, throttled E2E, `BACKLOG.md`. Two caveats stated, not hidden: Lighthouse covers `/` only, and its Performance score is unresolved rather than good |
 | 1 — Trust and foundations | **In progress** — contrast, link integrity, content honesty and the kitchen enquiry have landed |
 | 2 — Discovery | Not started |
 | 3 — Buying | Not started |
@@ -23,8 +35,13 @@ Living log so the work survives a context reset. Updated at every milestone.
 Phase 0 was read-only throughout, as §2.1 requires; `src/` has been modified
 only since Phase 1 began. Phase 1 started before Phase 0 was completely
 finished, which was a deliberate call — the two outstanding audit dimensions
-are data-layer and media, and neither gates the trust work. They are still
-owed, not dropped, and are listed under *Still to do in Phase 0* below.
+were data-layer and media, and neither gated the trust work. Both have since
+been written, and the gate is closed.
+
+Two fixes in `src/` came *out* of Phase 0's own measurements rather than from
+Phase 1's plan: the throttled E2E run found a defect on the product page and, by
+generalising my own mistake in fixing it, a second on checkout. Measuring
+changed the code, which is the point of measuring.
 
 This repository is shared with a second agent session working on auth,
 payments and admin. Everything below is mine unless it says otherwise, and
@@ -222,24 +239,72 @@ Performance delta under ~10 points is unproven. Take the median of three. The
 real deficit is main-thread hydration — TBT 390–720 ms, Max Potential FID
 400 ms — and it is Phase 5 work, not a Phase 0 finding.
 
-### Still deferred
+### Measured, 2026-09-26 — the throttled run, and the two defects it found
 
-One measurement the brief asks for is **not yet taken**, for one reason:
-the box is out of memory. 54 MB free of 7.9 GB at worst, no swap, load 19 on 4
-CPUs, and a kernel OOM kill at 13:09:52 took out a 2.3 GB `next-server`. Both
-Phase 0 sub-agents were killed the same way after 50 minutes having written
-nothing. The memory belongs to other projects sharing this machine, so waiting
-is the only remedy.
+The last open Phase 0 measurement is taken. `tests/e2e/bad-day.spec.ts` runs
+**8 tests under CDP Slow 4G (1.6 Mbit/s down, 750 Kbit/s up, 150 ms RTT) and
+4× CPU slowdown**, passing on desktop and mobile — 38 E2E in total across the
+suite. Throttling is applied through `Network.emulateNetworkConditions` and
+`Emulation.setCPUThrottlingRate` rather than route interception, so it lands on
+every byte including RSC payloads and server-action round-trips.
 
-- **Playwright E2E** under Slow 4G / 4x CPU throttling (brief §2.8) -- the
-  screenshot pass alone was OOM-killed twice before it completed. Lighthouse's
-  mobile preset applies its own throttling, so the numbers above are *a*
-  throttled measurement, but they are **not** this test: no offline, back
-  button, double tap or mid-flow refresh has been exercised yet.
+Covered, per brief §2.8: buying on Slow 4G; double taps with and without
+variants; choosing and tapping **before the JavaScript lands**; the back button;
+a mid-flow refresh; and losing the connection mid-purchase.
 
-The production build above was run into an isolated `NEXT_DIST_DIR` and its
-113 MB output deleted afterwards, because several sessions share this checkout
-and a stray `.next` rewrite silently breaks another session's running server.
+**It found two real defects, both now fixed.** Both are the same React 19 trap —
+a form action resolving calls `form.reset()`, which restores a `<select>` to its
+*attribute* default rather than to what React last rendered — and both produced
+a dead button with nothing rendered to explain it:
+
+1. **Add to cart, on the 9 of 54 published products that have variants.** After
+   a successful add the chosen variant was wiped, `required` refused the next
+   tap, and the form still displayed "Added to your cart" from the previous add.
+   A customer buying two tapped twice, was told twice, and got one — the header
+   count was measured stuck at 1.
+2. **Checkout, for a delivery state chosen before hydration.** Measured
+   clobbered within 500 ms of hydration under a 6× CPU throttle, leaving "Place
+   order" refused by native validation on the last screen before payment. Found
+   only because my own first fix for (1) made the same mistake, which suggested
+   where to look; a clean post-hydration control proved the mechanism is
+   specifically the pre-hydration window.
+
+Both fixes carry a guard **confirmed to go red against the pre-fix build** — the
+checkout one failing with `Expected: "Abia", Received: ""`. `DECISIONS.md` D15
+records why the four affected forms keep three deliberately different
+techniques, and what happens if someone unifies them.
+
+**A third finding is open, not fixed:** an add that fails because the connection
+dropped escalates to the root `src/app/error.tsx`, replacing the page body and
+taking the buy button with it. It does *not* claim a sale that did not happen —
+that invariant is asserted and holds — but it should be an inline retry. Filed
+as **RESIL-1** (`BACKLOG.md` P1-7); the test is written against the requirement
+so it keeps passing once it is fixed.
+
+**Two cautions for whoever runs this next.** Rebuilding `.next-kitchen` while a
+server is serving it deletes the chunks that server's HTML references, so the
+page never hydrates — and a test asserting "the choice survived hydration" then
+passes for entirely the wrong reason. I hit exactly that while verifying the
+guard could fail, and caught it only because `pnpm start` had quietly exited
+with `EADDRINUSE` while the old process kept answering. `lsof -ti :3311` did not
+see that listener; `ss -lptn` did. Kill by the pid `ss` reports, confirm the
+port is free, *then* rebuild.
+
+**Provenance, and why the gate was run twice.** For the second time, a peer
+session swept my working tree into one of its own commits — here `7c667d1`
+("first commit"), alongside a merge from `origin/main`. Both form fixes, all 8
+tests, the `BACKLOG.md` and `DECISIONS.md` entries and the lint tidy are intact
+in `HEAD`; verified file by file rather than assumed. I am recording that rather
+than rewriting history in a tree someone else is working in.
+
+It does mean the tree I measured no longer exists, so the gate was re-run
+against `HEAD` before Phase 0 was called closed: **tsc clean, `npx eslint .`
+exit 0 with no output, 391 unit, 139 integration, production build clean, 38 E2E
+passing on desktop and mobile.** Those are the numbers this section claims.
+
+The production build is run into an isolated `NEXT_DIST_DIR` because several
+sessions share this checkout and a stray `.next` rewrite silently breaks another
+session's running server.
 
 ## Confirmed defects so far
 
@@ -291,22 +356,29 @@ and a stray `.next` rewrite silently breaks another session's running server.
 - [x] Write `AUDIT.md` (routes, components, data model, API map, defects)
 - [x] Baseline **Lighthouse** and **axe** numbers — `audit/baseline-lighthouse-axe.md`,
       `audit/lighthouse/baseline.json`, `audit/axe-results.json`
-- [ ] Baseline **E2E** numbers under Slow 4G / 4× CPU — **the one item still
-      open**, and it carries into Phase 6's battle test
+- [x] Baseline **E2E** numbers under Slow 4G / 4× CPU — `tests/e2e/bad-day.spec.ts`,
+      8 tests passing on desktop and mobile; found two defects, fixed both,
+      filed RESIL-1. The harness carries into Phase 6's battle test
 - [x] Baseline screenshots at 360×800, 390×844, 768×1024, 1280×800, 1440×900 —
       in `baseline/screenshots/`, seven pages at each of the five widths
 - [x] Prioritised backlog — `BACKLOG.md`
-- [ ] Commit the Phase 0 gate
+- [x] Commit the Phase 0 gate
 
 **Resolved:** the build/dev-server collision was solved by building into
 `NEXT_DIST_DIR=.next-kitchen` and serving on :3311, so the production build,
 bundle scan, axe and Lighthouse all ran without the peer session's :3000 server
 ever going down. No waiting for an idle box was needed after all.
 
-**What remains** is the throttled Playwright run. It is deliberately *not* being
-forced into Phase 0: it needs the same harness as Phase 6's battle test, and the
-box has OOM-killed the lighter screenshot pass twice. Phase 0's purpose — know
-what we have before changing it — is served.
+**Phase 0 is closed.** Every item on the gate is ticked and evidenced: the
+audits, `AUDIT.md`, Lighthouse and axe, the five-width screenshot pass, the
+throttled E2E run, and `BACKLOG.md`.
+
+**What Phase 0 deliberately does not claim.** Lighthouse was run on `/` only,
+and its Performance score is unresolved rather than good — four runs of one
+identical build scored 79/80/87/89 with TBT between 390 ms and 720 ms, so
+nothing under ~10 points or ~250 ms of TBT can be called a change on this box.
+`/shop`, `/p/[slug]` and `/checkout` are unmeasured. Both are carried into
+Phase 5, and `BACKLOG.md` lists them under what is still owed.
 
 ---
 
