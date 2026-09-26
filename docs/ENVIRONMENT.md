@@ -105,7 +105,7 @@ Defaults apply when the variable is unset or empty.
 | `APP_URL` | — | **Required.** No QR codes, no payment callbacks. |
 | `APP_NAME` | `Unique Kitchen` | Falls back to the default name. |
 | `APP_TAGLINE` | `Home • Living • Fashion • More` | Falls back to the default. |
-| `SUPPORT_EMAIL` | `support@uniquekitchen.ng` | Falls back — **set this**, the default is not a real inbox. |
+| `SUPPORT_EMAIL` | — | No contact line in the footer, on receipts or in emails. |
 | `SUPPORT_PHONE` | — | Phone number omitted from footer and receipts. |
 
 ### Database
@@ -149,11 +149,15 @@ Transactional email over plain SMTP. Nothing is tied to a vendor.
 | `SMTP_SECURE` | `false` | STARTTLS. Set `true` for implicit TLS on port 465. |
 | `SMTP_USER` | — | Unauthenticated SMTP. |
 | `SMTP_PASSWORD` | — | Unauthenticated SMTP. |
-| `EMAIL_FROM` | `Unique Kitchen <no-reply@uniquekitchen.ng>` | Sends under a placeholder address most relays will reject. Set it. |
+| `EMAIL_FROM` | — | **Required with `SMTP_HOST`.** Email counts as unconfigured without it and the queue holds. |
 | `EMAIL_REPLY_TO` | — | Replies go to `EMAIL_FROM`. |
 
-`SMTP_HOST` is the switch: `emailConfig().configured` is false without it, and
-the admin sees the unsent queue.
+`SMTP_HOST` and `EMAIL_FROM` are both switches: `emailConfig().configured` is
+false unless both are set, and the admin sees the unsent queue. `EMAIL_FROM` is
+not cosmetic — it is the domain SPF and DKIM are checked against, so a default
+would mean sending under a domain the business does not own. Every message
+would be rejected or filed as spam while the queue drained and each row read
+SENT. Holding the queue makes that visible instead.
 
 Nothing is sent from a request path. `queueOrderEmail()` writes a `PENDING` row
 inside the transaction that owes the message, so the message shares the fate of

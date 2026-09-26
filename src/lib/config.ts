@@ -85,7 +85,7 @@ export function appConfig() {
     /** Absolute origin. Used for receipt QR codes, email links and callbacks. */
     url: required('APP_URL').replace(/\/+$/, ''),
     name: optional('APP_NAME') ?? 'Unique Kitchen',
-    supportEmail: optional('SUPPORT_EMAIL') ?? 'support@uniquekitchen.ng',
+    supportEmail: optional('SUPPORT_EMAIL'),
     supportPhone: optional('SUPPORT_PHONE'),
   };
 }
@@ -123,7 +123,13 @@ export function brandConfig() {
   return {
     name: optional('APP_NAME') ?? 'Unique Kitchen',
     tagline: optional('APP_TAGLINE') ?? 'Home • Living • Fashion • More',
-    supportEmail: optional('SUPPORT_EMAIL') ?? 'support@uniquekitchen.ng',
+    /**
+     * Null when unset, and every surface then omits the contact line rather
+     * than printing an address nobody reads. An invented inbox is worse than
+     * no inbox: it goes onto a PDF receipt a customer keeps, and their email
+     * about a real order bounces or vanishes.
+     */
+    supportEmail: optional('SUPPORT_EMAIL'),
     supportPhone: optional('SUPPORT_PHONE'),
     /** Absolute origin when it is known, else null. Never throws. */
     url: optional('APP_URL')?.replace(/\/+$/, '') ?? null,
@@ -218,8 +224,10 @@ export interface EmailConfig {
   secure: boolean;
   user: string | null;
   pass: string | null;
-  from: string;
+  from: string | null;
   replyTo: string | null;
+  /** A relay is set but `EMAIL_FROM` is missing, so nothing can be sent. */
+  fromMissing: boolean;
 }
 
 /**
@@ -232,14 +240,24 @@ export interface EmailConfig {
  */
 export function emailConfig(): EmailConfig {
   const host = optional('SMTP_HOST');
+  const from = optional('EMAIL_FROM');
   return {
-    configured: host !== null,
+    /**
+     * Both halves are required. A `From` address is not cosmetic: it is the
+     * domain SPF and DKIM are checked against, so mail sent under an address
+     * the business does not own is rejected by the receiving relay or filed as
+     * spam. Defaulting it would turn that into a silent failure — the queue
+     * would drain, every row would read SENT, and no customer would have
+     * received anything. Unset means not configured, and the queue holds.
+     */
+    configured: host !== null && from !== null,
+    fromMissing: host !== null && from === null,
     host,
     port: optionalNumber('SMTP_PORT', 587),
     secure: optionalBool('SMTP_SECURE', false),
     user: optional('SMTP_USER'),
     pass: optional('SMTP_PASSWORD'),
-    from: optional('EMAIL_FROM') ?? 'Unique Kitchen <no-reply@uniquekitchen.ng>',
+    from,
     replyTo: optional('EMAIL_REPLY_TO'),
   };
 }
@@ -367,10 +385,29 @@ export function inspectConfig(): ConfigIssue[] {
   check('SESSION_SECRET', sessionSecret, 'error');
   check('RECEIPT_TOKEN_SECRET', receiptTokenSecret, 'error');
 
-  if (!emailConfig().configured) {
+  const email = emailConfig();
+  if (email.fromMissing) {
+    issues.push({
+      variable: 'EMAIL_FROM',
+      message:
+        'An SMTP relay is set but EMAIL_FROM is not. Nothing will be sent: mail from an ' +
+        'unverified domain is rejected or filed as spam, so the queue holds instead.',
+      severity: 'error',
+    });
+  } else if (!email.configured) {
     issues.push({
       variable: 'SMTP_HOST',
       message: 'Email is not configured. Transactional email will queue unsent.',
+      severity: 'warning',
+    });
+  }
+
+  if (brandConfig().supportEmail === null) {
+    issues.push({
+      variable: 'SUPPORT_EMAIL',
+      message:
+        'No support address is set, so receipts, emails and the site footer omit the ' +
+        'contact line. Customers have no documented way to reach the business.',
       severity: 'warning',
     });
   }

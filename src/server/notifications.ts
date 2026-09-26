@@ -235,7 +235,9 @@ let transport: Transporter | null = null;
  */
 function transporter(): Transporter | null {
   const config = emailConfig();
-  if (!config.configured || config.host === null) return null;
+  // `configured` already implies both, but narrowing them here is what lets
+  // the send site treat `from` as a string rather than assert it.
+  if (!config.configured || config.host === null || config.from === null) return null;
   if (transport !== null) return transport;
 
   transport = nodemailer.createTransport({
@@ -389,6 +391,9 @@ export async function deliverPending(limit = 20): Promise<DeliveryResult> {
   );
 
   const config = emailConfig();
+  // Narrowed once, outside the loop: `transporter()` has already refused to
+  // exist without it, so reaching here means it is set.
+  const sender = config.from ?? '';
   const brand = emailBrand();
   let sent = 0;
   let failed = 0;
@@ -429,7 +434,7 @@ export async function deliverPending(limit = 20): Promise<DeliveryResult> {
 
     try {
       await mailer.sendMail({
-        from: config.from,
+        from: sender,
         to: row.recipient,
         subject: message.subject,
         text: message.text,

@@ -15,9 +15,11 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { SORT_OPTIONS, sortOptionsFor } from '@/lib/browse';
+import { appConfig, brandConfig, emailConfig, inspectConfig } from '@/lib/config';
+import { contactLine } from '@/lib/email';
 import type { SearchInput } from '@/lib/validation';
 
 const SRC = join(process.cwd(), 'src');
@@ -140,5 +142,131 @@ describe('no UI copy asserts sales or ratings the data cannot support', () => {
     expect(scanned).toContain('app/page.tsx');
     expect(scanned).toContain('components/ProductCard.tsx');
     expect(scanned.length).toBeGreaterThan(15);
+  });
+});
+
+/**
+ * The guard above scans `.tsx` copy positions, which is the right shape for
+ * merchandising claims but blind to the other way fake data ships: a literal in
+ * a `.ts` file that looks like configuration. `support@uniquekitchen.ng` was
+ * one — a fallback in `config.ts`, documented as a placeholder, rendered on the
+ * site footer, the verify page, every transactional email and the PDF receipt a
+ * customer keeps. Nothing in the suite objected, because it was never copy.
+ *
+ * So these scan every source file for invented business data, and assert that
+ * the unconfigured case omits the detail rather than inventing one.
+ */
+describe('no invented business data ships in src/', () => {
+  const sources = walk(SRC).filter((f) => f.endsWith('.ts') || f.endsWith('.tsx'));
+
+  it('contains no hard-coded email address', () => {
+    // A support inbox, a From address and a contact address are all things only
+    // the business can supply. Any literal here is either a placeholder that
+    // will reach a customer, or a real address that belongs in the environment.
+    const offences: string[] = [];
+    for (const file of sources) {
+      stripComments(readFileSync(file, 'utf8'))
+        .split('\n')
+        .forEach((line, index) => {
+          for (const match of line.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
+            offences.push(`${relative(process.cwd(), file)}:${index + 1} — ${match[0]}`);
+          }
+        });
+    }
+    expect(offences).toEqual([]);
+  });
+
+  it('contains no unfinished-work markers', () => {
+    // `placeholder` is deliberately not a marker: it is an HTML attribute on
+    // every search and number field, and `ProductImage` renders an honest
+    // placeholder for a product with no photograph, which is a real empty state.
+    const markers = /\b(?:TODO|FIXME|HACK|XXX)\b|\blorem ipsum\b|\bdummy\b|\bmock(?:ed)?\s+data\b/i;
+    const offences: string[] = [];
+    for (const file of sources) {
+      stripComments(readFileSync(file, 'utf8'))
+        .split('\n')
+        .forEach((line, index) => {
+          if (markers.test(line)) {
+            offences.push(`${relative(process.cwd(), file)}:${index + 1} — ${line.trim()}`);
+          }
+        });
+    }
+    expect(offences).toEqual([]);
+  });
+
+  it('scans .ts files too, not only .tsx', () => {
+    // Non-vacuity, and the specific gap this block exists to close: the file
+    // the invented address lived in has to be in scope.
+    const scanned = sources.map((f) => relative(SRC, f).split(sep).join('/'));
+    expect(scanned).toContain('lib/config.ts');
+    expect(scanned).toContain('server/receipt.ts');
+    expect(scanned.filter((f) => f.endsWith('.ts')).length).toBeGreaterThan(20);
+  });
+});
+
+describe('contact details that are not configured are omitted, not invented', () => {
+  const KEYS = ['SUPPORT_EMAIL', 'SUPPORT_PHONE', 'SMTP_HOST', 'EMAIL_FROM', 'APP_URL'] as const;
+  const original = new Map(KEYS.map((key) => [key, process.env[key]]));
+
+  beforeEach(() => {
+    for (const key of KEYS) delete process.env[key];
+  });
+
+  afterAll(() => {
+    for (const [key, value] of original) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  it('reports no support address rather than a fallback one', () => {
+    expect(brandConfig().supportEmail).toBeNull();
+    // Both readers carried the same fallback, so both are asserted. `appConfig`
+    // needs an origin before it will return anything at all.
+    process.env.APP_URL = 'https://shop.test';
+    expect(appConfig().supportEmail).toBeNull();
+  });
+
+  it('renders an email footer with no contact line at all', () => {
+    const brand = { supportEmail: null, supportPhone: null };
+    expect(contactLine(brand)).toBeNull();
+  });
+
+  it('joins only the channels that are actually set', () => {
+    expect(contactLine({ supportEmail: 'help@shop.test', supportPhone: null })).toBe(
+      'help@shop.test',
+    );
+    expect(contactLine({ supportEmail: null, supportPhone: '0801 000 0000' })).toBe('0801 000 0000');
+    expect(contactLine({ supportEmail: 'help@shop.test', supportPhone: '0801 000 0000' })).toBe(
+      'help@shop.test · 0801 000 0000',
+    );
+  });
+
+  it('treats a relay without a From address as not configured', () => {
+    // The dangerous shape: mail would be sent under a domain the business does
+    // not own, so the relay rejects it or files it as spam while every queue row
+    // reads SENT. Holding the queue is the honest outcome.
+    process.env.SMTP_HOST = 'smtp.relay.test';
+    const config = emailConfig();
+    expect(config.configured).toBe(false);
+    expect(config.fromMissing).toBe(true);
+    expect(config.from).toBeNull();
+    expect(inspectConfig()).toContainEqual(
+      expect.objectContaining({ variable: 'EMAIL_FROM', severity: 'error' }),
+    );
+  });
+
+  it('is configured once both halves are present', () => {
+    process.env.SMTP_HOST = 'smtp.relay.test';
+    process.env.EMAIL_FROM = 'Shop <no-reply@shop.test>';
+    const config = emailConfig();
+    expect(config.configured).toBe(true);
+    expect(config.fromMissing).toBe(false);
+  });
+
+  it('warns that customers have no documented way to reach the business', () => {
+    expect(inspectConfig()).toContainEqual(
+      expect.objectContaining({ variable: 'SUPPORT_EMAIL', severity: 'warning' }),
+    );
   });
 });

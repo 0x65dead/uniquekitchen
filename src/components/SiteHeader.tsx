@@ -57,12 +57,18 @@ export function SiteHeader() {
         <div className="uk-container">
           <p className={styles.utilityInner}>
             <span>{brand.tagline}</span>
-            <span className={styles.utilityContact}>
-              {brand.supportPhone ? (
-                <a href={`tel:${brand.supportPhone.replace(/\s+/g, '')}`}>{brand.supportPhone}</a>
-              ) : null}
-              <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
-            </span>
+            {brand.supportPhone === null && brand.supportEmail === null ? null : (
+              <span className={styles.utilityContact}>
+                {brand.supportPhone ? (
+                  <a href={`tel:${brand.supportPhone.replace(/\s+/g, '')}`}>
+                    {brand.supportPhone}
+                  </a>
+                ) : null}
+                {brand.supportEmail ? (
+                  <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+                ) : null}
+              </span>
+            )}
           </p>
         </div>
       </div>

@@ -75,10 +75,16 @@ in many jurisdictions an illegal one. Populate when there is a real prior price.
 
 ### 1.6 Support contact
 
-Set `SUPPORT_EMAIL` and `SUPPORT_PHONE`. The default
-`support@uniquekitchen.ng` is a placeholder and is **not** a real inbox — it
-appears in the footer, on receipts and in the "could not verify" page, so a
-customer who cannot verify a receipt will try to reach it.
+Set `SUPPORT_EMAIL` and `SUPPORT_PHONE`. Neither has a default: unset, the
+footer, the receipt PDF, the transactional emails and the "could not verify"
+page each omit the contact line rather than print an address nobody reads.
+`inspectConfig()` raises a warning so the omission is visible in the admin
+health panel rather than silent.
+
+This replaced a fallback of `support@uniquekitchen.ng`, which was documented
+here as a placeholder but shipped anyway — onto the one document a customer
+keeps and returns to months later. A receipt cannot be corrected after the
+fact, so there is no address on it unless the business supplied one.
 
 ### 1.7 Tax position
 
@@ -207,12 +213,15 @@ Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`.
 Configure SPF, DKIM and DMARC for the sending domain, or order confirmations
 will land in spam.
 
-`EMAIL_FROM` has a default — `Unique Kitchen <no-reply@uniquekitchen.ng>` — and
-it is a placeholder, not a working address. Set it to a sender your relay is
-authorised to use, or every message will be rejected at submission.
+`EMAIL_FROM` has no default, and a relay configured without it counts as **not
+configured** — `inspectConfig()` reports it as an error. That is deliberate: a
+default would send under a domain the business does not own, and the relay
+would reject or spam-file every message while the queue drained and each row
+read SENT.
 
-Until `SMTP_HOST` is set, messages queue in `notifications` with status
-`PENDING` and are visibly unsent. Nothing claims delivery it did not achieve.
+Until both `SMTP_HOST` and `EMAIL_FROM` are set, messages queue in
+`notifications` with status `PENDING` and are visibly unsent. Nothing claims
+delivery it did not achieve.
 
 Then schedule the drain, alongside the expiry sweep:
 

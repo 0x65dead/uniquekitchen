@@ -114,8 +114,27 @@ export interface RenderedEmail {
 export interface EmailBrand {
   name: string;
   tagline: string;
-  supportEmail: string;
+  /** Null when unset. The footer then carries no contact line at all. */
+  supportEmail: string | null;
   supportPhone: string | null;
+}
+
+/**
+ * The contact channels the business has actually published, joined, or null
+ * when it has published none.
+ *
+ * Returning null rather than an empty string is what lets each footer drop the
+ * whole "Questions about this order?" sentence: asking a customer to get in
+ * touch and then giving them nowhere to do it is worse than staying quiet.
+ */
+export function contactLine(
+  brand: Pick<EmailBrand, 'supportEmail' | 'supportPhone'>,
+  transform: (value: string) => string = (value) => value,
+): string | null {
+  const parts = [brand.supportEmail, brand.supportPhone]
+    .filter((value): value is string => value !== null)
+    .map(transform);
+  return parts.length === 0 ? null : parts.join(' · ');
 }
 
 /* ------------------------------------------------------------- palette -- */
@@ -426,12 +445,9 @@ function renderText(
 
   out.push('');
   out.push('—');
-  const contact =
-    brand.supportPhone === null
-      ? brand.supportEmail
-      : `${brand.supportEmail} · ${brand.supportPhone}`;
+  const contact = contactLine(brand);
   out.push(`${brand.name} — ${brand.tagline}`);
-  out.push(`Questions about this order? ${contact}`);
+  if (contact !== null) out.push(`Questions about this order? ${contact}`);
 
   return out.join('\n');
 }
@@ -547,10 +563,7 @@ function renderHtml(
       ? ''
       : `<p style="${base}margin:16px 0 0;padding:12px 14px;background:${C.sunken};border-radius:6px;font-size:14px;">${escapeHtml(payload.reason)}</p>`;
 
-  const contact =
-    brand.supportPhone === null
-      ? escapeHtml(brand.supportEmail)
-      : `${escapeHtml(brand.supportEmail)} · ${escapeHtml(brand.supportPhone)}`;
+  const contact = contactLine(brand, escapeHtml);
 
   return `<!doctype html>
 <html lang="en"><head>
@@ -591,7 +604,7 @@ function renderHtml(
 
   <tr><td style="padding:24px 28px 28px;">
     <div style="border-top:1px solid ${C.line};padding-top:16px;font-family:${FONT};font-size:12px;color:${C.muted};line-height:1.6;">
-      Questions about this order? ${contact}<br>
+      ${contact === null ? '' : `Questions about this order? ${contact}<br>`}
       This message was sent to you because an order was placed with ${escapeHtml(brand.name)}.
     </div>
   </td></tr>

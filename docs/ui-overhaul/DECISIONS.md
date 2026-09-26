@@ -155,9 +155,10 @@ brief §2.4 and §8 exist to prevent.
 Verified after writing it: `.env`, `.env.local` and a stray `..env.swp` are all
 reported IGNORED by `git check-ignore`; 171 files staged, none from
 `node_modules/` or `.next/`. `.env.example` is deliberately **un**-ignored and
-was checked line by line — its only long values are the placeholders
-`postgresql://uniquekitchen:password@localhost:5432/uniquekitchen` and
-`Unique Kitchen <no-reply@uniquekitchen.ng>`. No credential is in the tree.
+was checked line by line — its only long value is the placeholder
+`postgresql://uniquekitchen:password@localhost:5432/uniquekitchen`. No
+credential is in the tree. (The `EMAIL_FROM` placeholder noted here originally
+was later removed outright: see "Unconfigured contact details are omitted".)
 
 **Rejected.** Starting design work before version control — every later change
 would have been unreviewable and unrevertible.
@@ -434,3 +435,72 @@ not on these numbers.** TBT varies ±260 ms run-to-run on this machine, so a
 threshold tight enough to catch a regression would fail constantly. Revisit when
 there is a quieter runner; until then the byte-count assertions in the unit
 tests are the regression guard, because bytes are deterministic and TBT is not.
+
+---
+
+## D14 — Contact details that are not configured are omitted, never defaulted
+
+**Decision.** `SUPPORT_EMAIL` and `EMAIL_FROM` lose their fallback values. Unset,
+the support address is `null` and every surface drops its contact line; a relay
+configured without a `From` address counts as **not configured**, so the
+notification queue holds instead of draining.
+
+**What the code said.** `src/lib/config.ts` carried two invented addresses:
+
+| Fallback | Where it reached |
+|---|---|
+| `support@uniquekitchen.ng` | site header, site footer, `/verify/[orderNumber]`, every transactional email (HTML and text), and the **PDF receipt** |
+| `Unique Kitchen <no-reply@uniquekitchen.ng>` | the `From` header of every message the drain sent |
+
+Both were documented as placeholders in `ENVIRONMENT.md` and
+`LAUNCH-CHECKLIST.md`. Documentation does not stop a deploy: with `SMTP_HOST`
+set and `EMAIL_FROM` left alone, `emailConfig().configured` was `true`, the
+drain ran, and each row was marked `SENT` — for mail sent under a domain the
+business does not own, which SPF and DKIM cause the receiving relay to reject
+or file as spam. The queue reported delivery it had not achieved, which is the
+one thing the whole queue-then-drain design exists to avoid.
+
+The support address was the worse of the two. It went onto the receipt PDF — the
+document a customer keeps and comes back to months later, and the only one here
+that cannot be corrected after the fact. A customer who could not verify a
+receipt was told to write to an inbox that does not exist.
+
+**What changed.**
+
+- `brandConfig().supportEmail` and `appConfig().supportEmail` are `string | null`.
+- New `contactLine(brand, transform?)` in `src/lib/email.ts` joins the channels
+  that are actually set and returns `null` when there are none, so the
+  "Questions about this order?" sentence disappears rather than trailing off.
+  Both email footers and the PDF receipt use it; the three JSX surfaces guard
+  individually.
+- `emailConfig()` gains `fromMissing`. `configured` now requires host **and**
+  from, which makes `transporter()` return `null` — reusing the existing,
+  already-tested not-configured path rather than adding a second one.
+- `inspectConfig()` reports `EMAIL_FROM` as an **error** and a missing
+  `SUPPORT_EMAIL` as a **warning**, so both show in the admin health panel.
+- `.env.example` ships both keys blank, with a comment explaining why.
+
+**Why `null` and not a thrown error.** The site must render without a support
+address — this is presentation, not correctness, and the reasoning already
+recorded for splitting `brandConfig()` from `appConfig()` applies unchanged: a
+missing phone number has no business stopping a footer from rendering. Email is
+different, because there the alternative to refusing is a false delivery
+record.
+
+**Tests.** Six behavioural cases plus two file-wide scans in
+`tests/unit/content-honesty.test.ts`. The scans close the gap that let this
+ship: the existing guard reads **copy positions in `.tsx`**, and an invented
+address in a `.ts` config fallback is neither. They now walk every `.ts` and
+`.tsx` file for email literals and unfinished-work markers, with a non-vacuity
+case asserting `lib/config.ts` is in scope.
+
+`placeholder` is deliberately **not** a marker — it is an HTML attribute on
+every search and number field, and `ProductImage` renders an honest placeholder
+for a product with no photograph, which is a real empty state.
+
+**Rejected.** (a) Keeping the defaults and relying on the launch checklist —
+that is what was already in place, and it is what shipped an unreachable
+address onto a receipt. (b) Throwing when `SUPPORT_EMAIL` is unset — turns a
+cosmetic omission into an outage on every route. (c) Defaulting `EMAIL_FROM` to
+`no-reply@` at `APP_URL`'s host — still unverified for sending, so it fails the
+same way while looking deliberate.

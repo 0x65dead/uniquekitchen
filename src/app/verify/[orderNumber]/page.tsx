@@ -195,16 +195,24 @@ function Unverified() {
         <li>If it still does not verify, contact us before paying anyone.</li>
       </ul>
 
-      <p className={styles.note}>
-        Questions about a receipt? Email <span className={styles.mono}>{brand.supportEmail}</span>
-        {brand.supportPhone === null ? null : (
-          <>
-            {' '}
-            or call <span className={styles.mono}>{brand.supportPhone}</span>
-          </>
-        )}
-        .
-      </p>
+      {brand.supportEmail === null && brand.supportPhone === null ? null : (
+        <p className={styles.note}>
+          Questions about a receipt?
+          {brand.supportEmail === null ? null : (
+            <>
+              {' '}
+              Email <span className={styles.mono}>{brand.supportEmail}</span>
+            </>
+          )}
+          {brand.supportPhone === null ? null : (
+            <>
+              {brand.supportEmail === null ? ' Call ' : ' or call '}
+              <span className={styles.mono}>{brand.supportPhone}</span>
+            </>
+          )}
+          .
+        </p>
+      )}
 
       <Link className="uk-button uk-button--ghost" href="/">
         Go to {brand.name}

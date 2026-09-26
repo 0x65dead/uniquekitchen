@@ -44,6 +44,7 @@ import { toBuffer as qrToBuffer, toString as qrToString } from 'qrcode';
 
 import { brandConfig } from '@/lib/config';
 import { formatDate } from '@/lib/dates';
+import { contactLine } from '@/lib/email';
 import { formatAmount } from '@/lib/money';
 import { PAYMENT_STATE_LABELS, FULFILMENT_STATE_LABELS } from '@/lib/order-state';
 import { verificationUrl } from '@/lib/verification';
@@ -421,16 +422,20 @@ export async function renderReceiptPdf(order: OrderView): Promise<Buffer> {
   doc.moveDown(0.5);
   rule(doc, doc.y);
   doc.moveDown(0.5);
-  const contact = brand.supportPhone === null
-    ? brand.supportEmail
-    : `${brand.supportEmail} · ${brand.supportPhone}`;
-  doc
-    .font('Helvetica')
-    .fontSize(8)
-    .fillColor(MUTED)
-    .text(`Questions about this order? ${contact}`, PAGE_MARGIN, doc.y, {
-      width: CONTENT_WIDTH,
-    });
+  // Omitted entirely when the business has published no contact channel. A
+  // receipt is the document a customer keeps and comes back to months later;
+  // printing an address that was never a real inbox is the one thing on it
+  // that cannot be corrected after the fact.
+  const contact = contactLine(brand);
+  if (contact !== null) {
+    doc
+      .font('Helvetica')
+      .fontSize(8)
+      .fillColor(MUTED)
+      .text(`Questions about this order? ${contact}`, PAGE_MARGIN, doc.y, {
+        width: CONTENT_WIDTH,
+      });
+  }
 
   doc.end();
   return done;

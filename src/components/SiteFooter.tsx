@@ -68,17 +68,28 @@ export function SiteFooter() {
         </nav>
 
         <div className={styles.column}>
-          <h2 className={styles.heading}>Talk to us</h2>
-          <ul>
-            {brand.supportPhone ? (
-              <li>
-                <a href={`tel:${brand.supportPhone.replace(/\s+/g, '')}`}>{brand.supportPhone}</a>
-              </li>
-            ) : null}
-            <li>
-              <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
-            </li>
-          </ul>
+          {/* Heading and list stand or fall together: "Talk to us" above an
+              empty list is a promise with nothing under it, which reads as a
+              broken footer rather than an unconfigured one. */}
+          {brand.supportPhone === null && brand.supportEmail === null ? null : (
+            <>
+              <h2 className={styles.heading}>Talk to us</h2>
+              <ul>
+                {brand.supportPhone ? (
+                  <li>
+                    <a href={`tel:${brand.supportPhone.replace(/\s+/g, '')}`}>
+                      {brand.supportPhone}
+                    </a>
+                  </li>
+                ) : null}
+                {brand.supportEmail ? (
+                  <li>
+                    <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+                  </li>
+                ) : null}
+              </ul>
+            </>
+          )}
           <p className={styles.note}>
             Prices are in Nigerian naira (₦). Delivery is quoted by state at checkout.
           </p>
