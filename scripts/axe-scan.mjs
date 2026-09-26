@@ -66,8 +66,9 @@ for (const [vpName, width, height] of VIEWPORTS) {
       await page.goto(`${BASE}${path}`, { waitUntil: 'load', timeout: 30_000 });
       await page.waitForTimeout(400); // let client components hydrate
       await page.addScriptTag({ path: AXE });
+      // `window` and `document` here are the browser's, not Node's: this callback
+      // is serialised and evaluated inside the page.
       const run = await page.evaluate(async () =>
-        // eslint-disable-next-line no-undef
         await window.axe.run(document, {
           resultTypes: ['violations'],
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },

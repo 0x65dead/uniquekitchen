@@ -39,6 +39,7 @@ all of it.
 | P1-4 | **MEDIA-3** — no favicon, no manifest, no `og:image`. `/favicon.ico`, `/manifest.webmanifest` and `/site.webmanifest` all 404, and a link shared to WhatsApp gets no picture. 342 KB of brand assets are already committed and referenced by nothing. | ~2 hours | Highest trust-per-hour item here. WhatsApp is the sharing channel in this market. |
 | P1-5 | No legal pages; no `robots.txt`, no `sitemap.xml`. | ~3 hours | |
 | P1-6 | **MEDIA-4** — `public/` is served `max-age=0` while `_next/static` gets `immutable`. Fonts and brand assets are re-fetched on every visit. | **~15 min** | One `headers()` entry in `next.config.ts`. Do it with P1-1, which is what makes fonts worth caching. |
+| P1-7 | **RESIL-1** — an add-to-cart that fails because the connection dropped escalates to the root `src/app/error.tsx`. The page body is replaced by "Something went wrong" / "Try again", taking the product and its buy button with it. | ~half a day | Found by the §2.8 offline test. It does **not** claim a sale that did not happen — that invariant is asserted and holds — but a dropped request on 4G should be an inline retry beside the button, not the loss of the page. Guarded by `tests/e2e/bad-day.spec.ts`, written against the requirement so it keeps passing once this is fixed. |
 
 ## P2 — real defect, contained blast radius
 
@@ -73,19 +74,55 @@ Recorded so they are not re-filed by the next reader:
 - **The 404 page's recovery button** — it linked to `/kitchen-design`, which
   now exists. Both its links resolve.
 - **No admin area** — `/admin` now exists (another session's surface).
+- **The variant select was destroyed by every successful add** (`AddToCartForm`).
+  React 19 resets a form when its action resolves, and a reset restores a
+  `<select>` to its *attribute* default — which was never updated. On the 9 of
+  54 published products that have variants, a customer buying two tapped Add
+  twice, was told "Added to your cart" twice, and got one: the second tap was
+  refused by `required` validation on a control the reset had emptied, with
+  nothing rendered to say so. Fixed by pinning `defaultSelected`; guarded by
+  the double-tap test in `tests/e2e/bad-day.spec.ts`, which was confirmed to go
+  red against the pre-fix build.
+- **The same trap on checkout, one layer deeper** (`CheckoutForm`). Its
+  protection derived the attribute default from the server's echo only, so a
+  state chosen *before* hydration — ordinary on the connection this shop is
+  built for, and the whole point of the visible "Update totals" button — was
+  overwritten with the empty value, leaving "Place order" refused by native
+  validation on the last screen before payment. Found by testing my own
+  first-attempt mistake against a page I had not yet suspected. Fixed by
+  adopting the DOM's value when React has none; guarded, and confirmed red
+  against the pre-fix build (`Expected: "Abia", Received: ""`).
 - **NAV-1's guard** — `tests/unit/link-integrity.test.ts` now fails on any *new*
   dead link, and equally when a ledgered one starts resolving, so the five
   remaining entries cannot rot.
 
 ## Verification still owed on the Phase 0 gate
 
-Deferred, not skipped, and called out in both `PROGRESS.md` and `MEDIA.md`:
+All three deferred runs have now been executed. What they found is in
+`audit/baseline-lighthouse-axe.md`; what remains owed is narrower:
 
-- **Lighthouse** and **axe** runs. Neither has been executed. The 138.5 KB
-  modern-Android homepage figure in `MEDIA.md` is a measured byte count and is
-  not offered as a performance score.
-- **Throttled Playwright** per brief §2.8 — Slow 4G, 4× CPU, offline, back
-  button, double taps, mid-flow refresh.
+- **Lighthouse** — run on `/` only. `/shop`, `/p/[slug]` and `/checkout` are
+  still unmeasured, and those are where the weight actually is.
+- **Performance is unresolved, not unchanged-and-fine.** Four runs of one
+  identical build scored 79/80/87/89 with TBT between 390 ms and 720 ms. A
+  single run cannot detect a change smaller than ~250 ms of TBT on this box.
+  Take the median of three; treat any Performance delta under ~10 points as
+  unproven. `DECISIONS.md` D13 rejects a CI performance gate on these numbers.
+- **axe** — 45 violations to 0, and Accessibility 96 to 100, both causal. Also
+  `/` only.
+- **Throttled Playwright** per §2.8 — done: 8 tests in
+  `tests/e2e/bad-day.spec.ts` under CDP Slow 4G and 4× CPU, passing on desktop
+  and mobile. They found two real defects (both now fixed, recorded above) and
+  RESIL-1 (P1-7, open).
+- **Not covered by any of it:** bfcache is disabled site-wide by `no-store` on
+  every `ƒ (Dynamic)` route, and TBT 390–720 ms with Max Potential FID ~400 ms
+  is a hydration cost nobody has attributed yet. Both are Phase 5 work, not
+  Phase 0 gaps.
+- **One a11y finding noted but not filed:** the header cart badge is
+  `aria-hidden="true"` and the link's accessible name is just "Cart", so the
+  count is never announced. Cheap to fix; needs a decision on the wording.
 
-These need the dev server stopped so a production build can run without
-clobbering its `.next` directory.
+The blocker that held these up — a production build clobbering a peer session's
+running dev server — is solved: `NEXT_DIST_DIR=.next-kitchen` builds into an
+isolated directory and `E2E_BASE_URL` points Playwright at an already-running
+server instead of starting its own. Recorded in `DECISIONS.md`.

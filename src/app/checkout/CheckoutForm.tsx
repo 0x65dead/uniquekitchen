@@ -180,8 +180,23 @@ export function CheckoutForm({
   useEffect(() => {
     const select = stateRef.current;
     if (!select) return;
-    for (const option of select.options) option.defaultSelected = option.value === chosenState;
-    if (select.value !== chosenState) select.value = chosenState;
+
+    /*
+     * `chosenState` is the server's echo, so it is still empty on the first
+     * render after a state was chosen *before* hydration finished — which on a
+     * 4x-slower phone is an ordinary thing to do, and is why "Update totals"
+     * exists as a real button. Writing that empty value back over the select
+     * erased the customer's choice, and because the control is `required` the
+     * next press of "Place order" was then refused by native validation with no
+     * message: the same dead button this effect was written to prevent, moved
+     * into the pre-hydration window. Measured under a 6x CPU throttle, the
+     * choice was gone within 500 ms of hydration.
+     *
+     * So the DOM's own value wins while the server has not echoed one yet.
+     */
+    const effective = chosenState || select.value;
+    for (const option of select.options) option.defaultSelected = option.value === effective;
+    if (select.value !== effective) select.value = effective;
   }, [chosenState, state.at]);
 
   return (

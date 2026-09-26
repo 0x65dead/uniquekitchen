@@ -504,3 +504,67 @@ address onto a receipt. (b) Throwing when `SUPPORT_EMAIL` is unset — turns a
 cosmetic omission into an outage on every route. (c) Defaulting `EMAIL_FROM` to
 `no-reply@` at `APP_URL`'s host — still unverified for sending, so it fails the
 same way while looking deliberate.
+
+---
+
+## D15 — Three techniques across four forms guard the same React 19 select trap, on purpose
+
+**Decision.** `AddToCartForm`, `CheckoutForm`, `FulfilmentForm` and `PayForm`
+each defend against React 19's post-action form reset differently, and they are
+deliberately **not** harmonised into one shared hook or one shared pattern.
+
+**The trap.** `<form action={fn}>` calls `form.reset()` when the action
+resolves. A reset restores every control to its *attribute* default, not to
+whatever React last rendered. For an `<input>` that is invisible: React rewrites
+the `value` attribute from `defaultValue` on every render, so the reset puts the
+same text back. For a `<select>` it is not: the matching option is marked
+`defaultSelected` when the select first mounts and **never again**. So the
+control silently snaps back to its placeholder, and because these selects are
+`required`, the next submit is refused by native validation — which renders
+nothing into the page. The visible symptom is a dead button.
+
+**What does not work, and must not be "simplified" back in.** Making the select
+controlled with `value={x}` does not fix it. The reset mutates the DOM directly;
+React's state is unchanged, so nothing re-renders and the controlled value is
+never re-applied. I tried exactly this first and the throttled E2E disproved it
+(`toHaveValue` expected the variant id, received `""`). The *attribute* has to
+be corrected — there is no way around that.
+
+**Why four different answers, then.**
+
+| File | Technique | Why not the others |
+|---|---|---|
+| `AddToCartForm` | ref + effect re-asserting `option.defaultSelected`, adopting the DOM's value when React has none | Must work before hydration: a variant chosen on a slow phone is the progressive-enhancement path the component promises. |
+| `CheckoutForm` | same, plus `chosenState \|\| select.value` | The server echoes the chosen state back, so the effect has two possible sources of truth and has to prefer whichever is populated. |
+| `FulfilmentForm` | controlled, no placeholder, not `required` | It *does* have a server action and therefore a reset, but its options are the allowed transitions with no empty first option, so a reset lands on a valid value rather than an empty one — the dead-button failure cannot occur. See the caveat below. |
+| `PayForm` | radios, not a select | Chosen specifically to sidestep the trap. Three options, each with a line of explanation, so they were worth showing at once anyway and radios cost nothing. |
+
+**Caveat on `FulfilmentForm`, stated rather than glossed.** A controlled select
+still desynchronises from its DOM after a reset — React's state is untouched, so
+the control can display the first option while `target` says otherwise. It is
+recorded here as *safe*, not as *unaffected*: the outcome is a wrong label on an
+admin screen, not a refused purchase, and the page re-renders from the server
+after a successful transition. It has not been tested under throttling the way
+the two storefront forms have. If it is ever given a placeholder option or
+`required`, it inherits the full defect and must move to the ref pattern.
+
+**The subtlety that cost a regression.** The repair line
+`if (select.value !== x) select.value = x` looks like a harmless belt-and-braces
+addition. It is not: a value already in the DOM that React knows nothing about
+was put there *by the customer*, before hydration finished. On a 4×-slower phone
+that is ordinary. Writing the empty state over it destroyed the first add
+entirely, and the same line on `CheckoutForm` wiped a delivery state within
+500 ms of hydration under a 6× throttle. Both now adopt the DOM value instead of
+overwriting it.
+
+**Rejected.** A shared `useResetSafeSelect` hook. It would have to take the
+pre-hydration policy, the server-echo policy and the "is there even an action"
+question as options, at which point the hook is longer than the four call sites
+and hides the one thing a reader needs to see. The four sites carry comments
+recording the measured symptom instead, and
+`tests/e2e/bad-day.spec.ts` guards two of them — both guards confirmed to go red
+against their pre-fix builds.
+
+**Cost if someone unifies them anyway.** A silent, unreported failure to add to
+cart or to place an order, on the slowest connections only, which no unit test
+sees.

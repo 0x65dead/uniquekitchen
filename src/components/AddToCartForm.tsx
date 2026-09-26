@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { addToCartAction } from '@/app/_actions/cart';
@@ -48,6 +48,59 @@ export function AddToCartForm({
 }: AddToCartFormProps) {
   const [state, formAction] = useActionState(addToCartAction, IDLE_ACTION_STATE);
 
+  /**
+   * Keep the variant select's *attribute* default in step with the chosen value.
+   *
+   * React 19 resets a form once its action completes, and the reset restores
+   * every control to its attribute default rather than to whatever React last
+   * rendered. For an `<input>` that is harmless — React rewrites the value
+   * attribute from `defaultValue` on every render, so the reset puts back the
+   * same text. It does not do that for `<select>`: the matching option is marked
+   * `defaultSelected` at mount and never again.
+   *
+   * So adding to the cart succeeded, and the reset then snapped the select back
+   * to "Choose an option". Because the control is `required`, the *next* tap was
+   * refused by the browser's own validation, which renders no message into the
+   * page — while this form's `role="status"` still read "Added to your cart" from
+   * the previous add. A customer buying two of something tapped twice, was told
+   * twice that it had been added, and got one. Measured: the header count stayed
+   * at 1.
+   *
+   * A plain controlled `value={variantId}` does **not** fix this, which is worth
+   * knowing before simplifying it back. The reset is a `form.reset()` against the
+   * DOM; React's state is unchanged by it, so nothing re-renders and the
+   * controlled value is never re-applied. The attribute has to be corrected
+   * instead, which is what `CheckoutForm` does for the delivery-state select and
+   * what `PayForm` avoids entirely by using radios.
+   *
+   * Quantity is deliberately left alone: resetting "how many" to 1 after a
+   * successful add is conventional and wanted. It is "what" that must survive.
+   */
+  const [variantId, setVariantId] = useState('');
+  const variantRef = useRef<HTMLSelectElement>(null);
+
+  useEffect(() => {
+    const select = variantRef.current;
+    if (!select) return;
+
+    /*
+     * A value already in the DOM that React knows nothing about was chosen by the
+     * customer before hydration finished. On a 4x-slower phone that is ordinary,
+     * and it is the whole point of this form working without JavaScript — so it
+     * is adopted, not overwritten. Writing `''` over it here cost a real add in
+     * the throttled E2E run: the choice vanished, `required` then blocked the
+     * submit, and the button went dead.
+     */
+    if (!variantId && select.value) {
+      setVariantId(select.value);
+      return;
+    }
+
+    for (const option of select.options) option.defaultSelected = option.value === variantId;
+    // Repairs a reset that has already happened, which is the post-action case.
+    if (select.value !== variantId) select.value = variantId;
+  }, [variantId, state.at]);
+
   const sellable = variants.filter((variant) => variant.inStock);
   const hasVariants = variants.length > 0;
   // Every variant sold out is a different situation from "pick one": there is
@@ -62,7 +115,14 @@ export function AddToCartForm({
       {hasVariants ? (
         <label className={styles.field}>
           <span className={styles.label}>Option</span>
-          <select className={styles.select} name="variantId" required defaultValue="">
+          <select
+            className={styles.select}
+            name="variantId"
+            ref={variantRef}
+            required
+            defaultValue=""
+            onChange={(event) => setVariantId(event.target.value)}
+          >
             <option value="" disabled>
               Choose an option
             </option>
