@@ -114,7 +114,24 @@ const nextConfig: NextConfig = {
   },
 
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      /*
+       * Fonts are the one thing under `public/` worth caching hard. Everything
+       * there is served `max-age=0` by default, so the subset files were being
+       * revalidated on every visit — on a connection where a round trip costs
+       * 150 ms, for a file that has never changed.
+       *
+       * `immutable` is safe here only because the filename is a promise: these
+       * names are not content-hashed, so **a changed font must be given a new
+       * filename**, never edited in place. A client that cached the old name
+       * would otherwise hold it for a year.
+       */
+      {
+        source: '/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+    ];
   },
 };
 

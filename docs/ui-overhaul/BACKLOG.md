@@ -33,12 +33,11 @@ all of it.
 
 | # | Item | Cost | Notes |
 |---|---|---|---|
-| P1-1 | **MEDIA-1 + MEDIA-2, together.** Wire up `@font-face` for the four subset files already committed to `public/fonts/`, *and in the same change* move `Price.module.css .current` off `--uk-font-display`. | ~1 hour | **Must land as one commit.** Fraunces ships latin only; ₦ (U+20A6) is in latin-ext. Fixing the fonts alone makes every price on the site fall back mid-string for its naira sign. |
 | P1-2 | `/account` — header icon and bottom-nav tab both land here. | ~1 day | |
 | P1-3 | `/contact` — footer link. | ~2 hours | Partly owner-blocked on real phone/address. Ship with what `brandConfig()` already knows. |
 | P1-4 | **MEDIA-3** — no favicon, no manifest, no `og:image`. `/favicon.ico`, `/manifest.webmanifest` and `/site.webmanifest` all 404, and a link shared to WhatsApp gets no picture. 342 KB of brand assets are already committed and referenced by nothing. | ~2 hours | Highest trust-per-hour item here. WhatsApp is the sharing channel in this market. |
 | P1-5 | No legal pages; no `robots.txt`, no `sitemap.xml`. | ~3 hours | |
-| P1-6 | **MEDIA-4** — `public/` is served `max-age=0` while `_next/static` gets `immutable`. Fonts and brand assets are re-fetched on every visit. | **~15 min** | One `headers()` entry in `next.config.ts`. Do it with P1-1, which is what makes fonts worth caching. |
+| P1-6 | **MEDIA-4, remainder.** The font half landed with P1-1 — `/fonts/:path*` is now `immutable`. The rest of `public/` (342 KB of brand assets) is still `max-age=0`. | **~15 min** | Do it with MEDIA-3, which is what puts those assets on a page. Same caveat as the fonts: these filenames are not content-hashed, so an asset that changes needs a new name. |
 | P1-7 | **RESIL-1** — an add-to-cart that fails because the connection dropped escalates to the root `src/app/error.tsx`. The page body is replaced by "Something went wrong" / "Try again", taking the product and its buy button with it. | ~half a day | Found by the §2.8 offline test. It does **not** claim a sale that did not happen — that invariant is asserted and holds — but a dropped request on 4G should be an inline retry beside the button, not the loss of the page. Guarded by `tests/e2e/bad-day.spec.ts`, written against the requirement so it keeps passing once this is fixed. |
 
 ## P2 — real defect, contained blast radius
@@ -61,6 +60,7 @@ all of it.
 | P3-2 | **DATA-3** — checkout empties the cart but keeps the row (`orders.ts:531`). | ~15 min |
 | P3-3 | **DATA-5** — `products_category_id_fkey` is the only FK relying on the implicit `NO ACTION`; make it an explicit `RESTRICT` to match the other 48. | ~15 min |
 | P3-4 | Restore the fridge handling note ("let it stand upright for 4 hours before switching on") as a `specifications` Handling row. | ~15 min |
+| P3-5 | **MEDIA-10** — the shipped subsets cannot set Yoruba. Full orthography needs U+1EB9, U+1ECD, U+1E63 and the combining dot below U+0323; `latin` has none of them and `latin-ext` supplies only U+1E63. Re-subset with `--unicodes=U+1E63,U+1EB9,U+1ECD,U+0323` added if the owner ever wants Yoruba copy. | ~30 min |
 
 ---
 
@@ -95,6 +95,21 @@ Recorded so they are not re-filed by the next reader:
 - **NAV-1's guard** — `tests/unit/link-integrity.test.ts` now fails on any *new*
   dead link, and equally when a ledgered one starts resolving, so the five
   remaining entries cannot rot.
+
+- **The webfonts were committed but loaded by nothing** (P1-1, MEDIA-1 +
+  MEDIA-2). Four subset woff2 files had sat in `public/fonts/` since 24 Sep with
+  no `@font-face` rule anywhere in the tree, so every visitor read the system
+  stack. Now wired up, with prices moved to the sans in the same commit. **The
+  reason recorded here previously was wrong and is worth correcting**: it said
+  ₦ (U+20A6) is in `latin-ext`, implying Figtree's `-ext` subset would supply
+  it. Reading the cmaps shows ₦ is in exactly one of the four files —
+  `fraunces-latin-ext` — and in *neither* Figtree subset, so shipping more
+  Figtree buys nothing and ₦ falls back on any stack. A second reason nobody
+  had noticed matters more: Fraunces exposes no `tnum`, so `tabular-nums` on
+  `.current` would have silently stopped aligning prices the moment the display
+  face loaded. See D16 for the measurements, including the layout shift the
+  swap introduced (0.0553 on the not-found page) and the metrics-matched
+  fallback that took it to 0.0020.
 
 ## Verification still owed on the Phase 0 gate
 

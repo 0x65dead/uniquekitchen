@@ -1,0 +1,106 @@
+/*
+ * Unique Kitchen — the self-hosted webfont layer.
+ *
+ * `DECISIONS.md` D3 chose Fraunces for display and Figtree for interface, and
+ * subset both by unicode-range. The files were built and committed on 24 Sep and
+ * then referenced by nothing at all; this file is what finally loads them. D16
+ * records what measuring the actual subsets changed about D3's plan.
+ *
+ * Both faces are *variable* (Figtree wght 300-900, Fraunces wght 100-900), so
+ * the weight range is declared. Omitting it makes the browser treat the file as
+ * a single weight and synthesise the rest — faux-bold headings, and in
+ * Fraunces' case every heading at its 900 default, because that is the
+ * variable font's default instance.
+ *
+ * Only the `latin` subsets ship. The two `-ext` files stay on disk, referenced
+ * by nothing, deliberately:
+ *
+ *   - Nothing rendered needs them. Seeded content and migrations use eight
+ *     non-ASCII characters: ° ³ × é ê – — and the naira sign. The first seven
+ *     are all in `latin`.
+ *   - They do not fix the naira sign, which is the eighth. U+20A6 is in no
+ *     Figtree subset at all, so shipping `figtree-latin-ext` would not put it
+ *     in the interface face; only `fraunces-latin-ext` has it, and prices are
+ *     deliberately not set in the display face (see `Price.module.css`).
+ *   - They do not solve the case they look like they solve. Full Yoruba
+ *     orthography needs U+1EB9, U+1ECD, U+1E63 and the combining dot below
+ *     U+0323; `latin-ext` covers Eastern European and Vietnamese ranges
+ *     instead and supplies only U+1E63 of those four. No Yoruba text is in the
+ *     product today — this is recorded in `BACKLOG.md` as MEDIA-10 with the
+ *     range to re-subset if the owner ever wants it, not as a live defect.
+ *
+ * The `unicode-range` below is Google's `latin` range, and it was checked
+ * against the shipped cmaps rather than trusted: every character the app
+ * renders that this range excludes is absent from *both* Figtree subsets, so
+ * the range hides nothing the file could have drawn. Four such characters
+ * reach the screen — ₦ in prices, the tick on the verify page, the star on a
+ * rating badge, and the back arrow on the pay page — and each is drawn by the
+ * system sans behind Figtree. On the target Android device that is Roboto,
+ * a close enough neighbour that the join is not conspicuous.
+ *
+ * `font-display: swap` is chosen over `optional`: text must be readable on the
+ * first paint of a slow connection, and a swap is preferable to a first visit
+ * that silently never gets the brand face. The cost of that choice is layout
+ * shift, so CLS was measured before and after this change — see D16.
+ */
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/figtree-latin.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Metrics-matched fallbacks, so the swap does not reflow the page.
+ *
+ * Measured: Figtree's average lowercase advance is 0.4988 em. The system sans
+ * a browser actually picks varies enormously — Liberation Sans is 0.4895 em
+ * (1.9% narrow), DejaVu Sans is 0.5633 em (13% wide). On a 13%-wide fallback a
+ * long category name wraps to two lines, then unwraps the instant Figtree
+ * arrives, and the list below it jumps a full 32 px line.
+ *
+ * These two faces are not fonts. They are the *same* local fonts re-declared
+ * with `size-adjust` set to the measured ratio and the line box overridden to
+ * Figtree's own hhea metrics (95%/25%/0%), so a line occupies identical space
+ * before and after the swap. `local()` only ever matches a font already
+ * installed, so neither costs a byte of network.
+ *
+ * Two faces rather than one because `size-adjust` is a single number and the
+ * two families need opposite corrections. They are tried in order, so a device
+ * with Roboto — the target Android phone — takes the first and a Linux desktop
+ * falls to the second.
+ */
+
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Roboto'), local('Helvetica Neue'), local('Arial'), local('Liberation Sans');
+  size-adjust: 101.9%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Figtree Fallback Wide';
+  src: local('DejaVu Sans'), local('FreeSans'), local('Verdana');
+  size-adjust: 88.5%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}

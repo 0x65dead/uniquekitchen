@@ -67,6 +67,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
      * the inline script that would otherwise have to be nonced on each request.
      */
     <html lang="en-NG">
+      <head>
+        {/*
+         * One preload, for the interface face only.
+         *
+         * Figtree sets every word of body text, so the browser needs it in the
+         * first round trip rather than after it has parsed the stylesheet that
+         * mentions it. Fraunces is display-only and deliberately left to be
+         * discovered: preloading both would put 57 KB in front of the first
+         * paint on a connection where that is a quarter of a second.
+         *
+         * `crossOrigin` is required even same-origin — a font preload without
+         * it is fetched in a different mode than the CSS request that follows,
+         * and the file is downloaded twice.
+         */}
+        <link
+          rel="preload"
+          href="/fonts/figtree-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
         <a className="uk-skip-link" href="#main">
           Skip to content

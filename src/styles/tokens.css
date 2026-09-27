@@ -97,14 +97,23 @@
   --uk-info-soft: #e0edf7;
 
   /* ---- Typography ----
-   * A high-contrast serif for display, a grotesque for interface. Both are
-   * system stacks: the app renders correctly with no network font fetch, and
-   * an optional webfont layer can be added later without touching components.
+   * A high-contrast serif for display, a grotesque for interface. Both are now
+   * self-hosted and subset — see `fonts.css` — with the previous system stacks
+   * kept behind them, so the app still renders correctly if a font fetch fails
+   * or is blocked. Nothing here is required for the page to be readable.
+   *
+   * The naira sign is the one character neither webfont can draw: ₦ (U+20A6)
+   * is absent from both Figtree subsets, and present only in the Fraunces
+   * `latin-ext` file, which is not shipped. Prices therefore render their ₦
+   * from the system sans behind Figtree — on the target Android device that is
+   * Roboto, a close enough neighbour that the join is not conspicuous. D16
+   * records why buying the glyph back is not worth 33.6 KB.
    */
-  --uk-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia,
-    'Times New Roman', serif;
-  --uk-font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  --uk-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino,
+    Georgia, 'Times New Roman', serif;
+  --uk-font-sans: 'Figtree', 'Figtree Fallback', 'Figtree Fallback Wide',
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
   --uk-font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
   /* Fluid type scale — 1.200 minor third at mobile, 1.250 at desktop.

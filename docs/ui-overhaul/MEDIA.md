@@ -169,6 +169,44 @@ this is not a wider change than it looks:
 
 MEDIA-1 and MEDIA-2 must land in the same change.
 
+### Correction, 2026-09-26 — measured at implementation time
+
+Both statements above survived: prices had to move off the display face, and the
+two landed in one commit (D16). The *mechanism* stated here was wrong, and the
+error is instructive enough to leave visible rather than quietly edit out.
+
+The table above was read from the **range files** — the `--unicodes` arguments
+the subsetter was asked for — and not from the cmaps of the woff2 files that
+were actually built. Those disagree. Reading the four shipped binaries:
+
+| | figtree-latin | figtree-latin-ext | fraunces-latin | fraunces-latin-ext |
+| --- | --- | --- | --- | --- |
+| ₦ U+20A6 | no | **no** | no | **yes** |
+
+₦ is in exactly one of the four, and it is a Fraunces file. **Figtree cannot
+draw ₦ in any subset**, because upstream Figtree does not contain the glyph:
+the build requested `U+20A0-20AB`, the subsetter emitted U+20B9 from the
+adjacent requested range, and nothing at all from `20A0-20AB`.
+
+Two consequences for anyone acting on this document:
+
+1. "Prices render in Figtree" does not mean the ₦ renders in Figtree. It never
+   can. The naira sign falls through to the next family in the stack on every
+   platform, and `fonts.css` now makes that fall-through land on a
+   metrics-matched face instead of an arbitrary system sans.
+2. Shipping `figtree-latin-ext.woff2` — the obvious remedy if you believe the
+   table above — would add 10 KB and change nothing.
+
+A second reason to move prices off the display face, which this finding missed
+entirely: Fraunces' GSUB exposes `liga rvrn` and **no `tnum`**. `.current` has
+always declared `font-variant-numeric: tabular-nums`, and that would have
+silently stopped working the moment Fraunces loaded — prices no longer aligning
+in a column, with nothing in the diff to blame. Figtree carries `tnum`; measured
+after the change, every digit in `₦34,000` occupies exactly 8.72 px.
+
+**Method note.** A range file records what was *asked for*. A cmap records what
+was *delivered*. Where a claim about glyph coverage matters, read the binary.
+
 ---
 
 ## MEDIA-3 — 342 KB of brand assets ship and are referenced by nothing (P2)

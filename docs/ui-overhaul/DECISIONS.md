@@ -568,3 +568,155 @@ against their pre-fix builds.
 **Cost if someone unifies them anyway.** A silent, unreported failure to add to
 cart or to place an order, on the slowest connections only, which no unit test
 sees.
+
+## D16 — The webfonts ship `latin` only, prices are set in the sans, and the fallback is metrics-matched
+
+**Status:** accepted, 2026-09-26. Implements P1-1 (MEDIA-1 + MEDIA-2) and the
+font half of MEDIA-4.
+
+D3 chose Fraunces for display and Figtree for interface and had the four subset
+files built and committed on 24 Sep. Nothing ever referenced them: there was no
+`@font-face` rule anywhere in the tree, so every visitor since has been reading
+the system stack. This decision is what loads them, and what measuring the
+actual files changed about the plan.
+
+### The documented plan was right, for the wrong reason
+
+`MEDIA.md` and `BACKLOG.md` P1-1 both say: *Fraunces ships latin only; ₦ is in
+latin-ext; therefore move prices to the sans.* The conclusion is correct. The
+reason is not, and the difference matters to whoever maintains this next.
+
+Reading the cmaps of all four committed woff2 files:
+
+| Character | figtree-latin | figtree-latin-ext | fraunces-latin | fraunces-latin-ext |
+| --- | --- | --- | --- | --- |
+| ₦ U+20A6 | no | **no** | no | **yes** |
+
+₦ is in **exactly one** of the four files, and it is a *Fraunces* file. Neither
+Figtree subset contains it at all. So "ship Figtree's latin-ext as well" — the
+obvious next move if you believe the documented reason — buys nothing. And
+because `formatNaira` (`src/lib/money.ts:205`) always emits a literal ₦, moving
+prices to the sans *relocates* the mid-string fallback rather than removing it.
+
+Proof that this is upstream Figtree and not a subsetting mistake: the build's
+range request for that block is `U+20A0-20AB`, the subsetter emitted U+20B9
+(from the adjacent requested range) and emitted **nothing at all** from
+`20A0-20AB`. The glyphs are not in the source font.
+
+### The second reason, which was not documented at all
+
+Fraunces' GSUB feature list is `liga rvrn`. There is **no `tnum`**. `.current`
+has carried `font-variant-numeric: tabular-nums` since it was written, and that
+declaration was doing nothing visible only because the rule resolved to a system
+serif. The moment Fraunces actually loaded, prices would have stopped aligning
+in a column — silently, with no error and nothing in the diff to point at.
+Figtree carries `tnum` properly. Measured after the change: every digit in
+`₦34,000` renders at exactly 8.72 px advance, the comma at 3.70.
+
+So `.current` is set in `--uk-font-sans` for two independent reasons, and the
+comment in `Price.module.css` records both.
+
+### Where ₦ actually comes from now
+
+The `unicode-range` on the Figtree face excludes U+20A6, so the browser does not
+even attempt Figtree for it — it falls to the next family in the stack, which is
+now a metrics-matched fallback face (below). Four characters the app renders take
+this path: ₦ in prices, the tick on the verify page, the star on a rating badge,
+and the back arrow on the pay page. Each was checked against both Figtree
+subsets: **every character the declared range excludes is absent from both
+files**, so the range hides nothing Figtree could have drawn.
+
+Buying ₦ back would mean shipping `fraunces-latin-ext` (33.6 KB) to obtain one
+glyph, in the face we deliberately do not set prices in. Not worth it.
+
+**Known cosmetic caveat, stated rather than glossed.** Prices render at
+`--uk-weight-semibold`. The fallback families have no semibold, so the browser
+takes Bold or synthesises one, and the ₦ reads very slightly heavier than the
+digits beside it. Visible at 4× zoom
+(`screenshots/media-fonts/price-naira-join-390.png`), not at reading size.
+
+### Only the `latin` subsets are referenced
+
+The two `-ext` files stay on disk, referenced by nothing:
+
+- Nothing rendered needs them. Seeded content and migrations use eight non-ASCII
+  characters — `° ³ × é ê – —` and ₦ — and the first seven are all in `latin`.
+- They do not solve the case they appear to. Full Yoruba orthography needs
+  U+1EB9, U+1ECD, U+1E63 and the combining dot below U+0323. `latin-ext` covers
+  Eastern European and Vietnamese ranges and supplies only U+1E63 of the four.
+  No Yoruba text is in the product today; filed as MEDIA-10 with the range to
+  re-subset, as a future option and not a live defect.
+
+### The fallback is metrics-matched, because the swap moved the page
+
+`font-display: swap` is chosen over `optional`: on a slow connection text must be
+readable at first paint, and a swap is better than a first visit that silently
+never gets the brand face. The price of that choice is layout shift, so it was
+measured rather than assumed — Pixel 5 viewport, 150 ms latency, 1.6 Mbps, 4×
+CPU throttle, fonts blocked (reproducing the old system-font rendering) against
+fonts allowed, on one build:
+
+| Page | before | after, no fallback face | after, metrics-matched |
+| --- | --- | --- | --- |
+| `/` | 0.0000 | 0.0000 | 0.0000 |
+| `/shop` | 0.0000 | 0.0000 | 0.0000 |
+| `/p/[slug]` | 0.0000 | 0.0001 | 0.0000 |
+| `/cart` | 0.0000 | — | 0.0003 |
+| `/p/*` not-found | 0.0000 | **0.0553** (4 of 5 runs) | **0.0020** |
+
+The not-found page moved a category list by a full 32 px line. Cause: Figtree's
+average lowercase advance is 0.4988 em, and the container's system sans resolves
+to DejaVu Sans at 0.5633 em — **13% wider**. A long category name wraps to two
+lines in the fallback and unwraps the instant Figtree arrives.
+
+The fix is two `@font-face` rules that are not fonts: the same *local* families
+re-declared with `size-adjust` set to the measured ratio and the line box
+overridden to Figtree's own hhea metrics (95% / 25% / 0%), so a line occupies
+identical space before and after the swap. `local()` only matches something
+already installed, so neither costs a byte. Two faces rather than one because
+`size-adjust` is a single number and the two families need opposite corrections
+— Liberation/Roboto/Arial are ~2% *narrow* (101.9%), DejaVu is 13% *wide*
+(88.5%).
+
+**Honest reading of that table.** The 0.0553 is partly an artefact of this
+container. A real mid-range Android falls back to Roboto, which is within ~2% of
+Figtree, so an untreated device would have shifted far less than the measurement
+suggests. The fallback faces are kept anyway: they cost nothing, and they are
+what makes the number true on a device that *does* land on a wide font.
+
+### Loading
+
+One preload, `figtree-latin.woff2`, with `crossOrigin` — required even
+same-origin, or the preload and the CSS-triggered fetch use different modes and
+the file downloads twice. Fraunces is display-only and left to be discovered;
+preloading both would put 57 KB in front of first paint. Both faces confirmed
+loaded in the browser at their full variable ranges (`Figtree 300 900`,
+`Fraunces 100 900`).
+
+Declaring those ranges is not optional. A variable font declared without one is
+treated as a single weight and the rest are synthesised — faux-bold headings,
+and for Fraunces every heading at 900, because 900 is its default instance.
+
+### Caching
+
+`/fonts/:path*` gets `public, max-age=31536000, immutable`; `public/` was
+otherwise served `max-age=0` and the subsets were revalidated on every visit.
+This is safe **only because the filename is a promise**: these names are not
+content-hashed, so a changed font must be given a new filename, never edited in
+place. The comment in `next.config.ts` says so at the point of risk.
+
+### Rejected
+
+- **Shipping the `-ext` subsets.** 43.9 KB for characters nothing renders, and
+  it does not fix ₦ or Yoruba. See above.
+- **`next/font`.** It would fetch and self-host automatically with metric
+  fallbacks generated for free, which is genuinely attractive. Rejected because
+  the four subsets are already built, committed and correct, and adopting it
+  would move font loading into the build for a result we can already measure at
+  0.0020 CLS. Worth revisiting if the type stack changes.
+- **`font-display: optional`.** Removes the shift outright, at the cost of a
+  first visit on a slow connection that never sees the brand face at all. The
+  measured shift did not justify that trade.
+- **A third fallback face for Fraunces.** The residual 0.0020 is the display
+  face swapping on a heading. It is 2% of the 0.1 "good" threshold and one more
+  pair of faces to maintain. Revisit if a headline-heavy page measures worse.

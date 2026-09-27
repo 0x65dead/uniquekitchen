@@ -675,6 +675,73 @@ from the server. I did not delete it and never opened it.
 
 ---
 
+### Typography: the committed webfonts are loaded for the first time
+
+P1-1 (MEDIA-1 + MEDIA-2) and the font half of MEDIA-4, as one commit because
+loading the fonts without moving prices first would have broken every price.
+
+Four subset `woff2` files had been in `public/fonts/` since 24 Sep with **no
+`@font-face` rule anywhere in the tree** — `git grep font-face HEAD -- src/`
+returned nothing — so every visitor up to now read the system stack. They are
+loaded now: Figtree for interface, Fraunces for display, both at their full
+variable weight ranges, `latin` subsets only.
+
+**The documented plan was right for the wrong reason, and measuring changed the
+work.** `MEDIA.md` verified its central claim against the *range files* — the
+`--unicodes` arguments the subsetter was asked for — rather than the cmaps of
+the binaries that came out. Those disagree: ₦ (U+20A6) is in exactly one of the
+four files, `fraunces-latin-ext`, and in **neither** Figtree subset, because
+upstream Figtree has no naira glyph at all. So the naira falls back on every
+platform no matter which face prices use, and shipping `figtree-latin-ext`
+would have bought nothing. A second reason the audit missed outweighs the first:
+Fraunces exposes no `tnum`, so `tabular-nums` on `.current` would have silently
+stopped aligning prices the moment the display face loaded. Both findings are in
+D16; `MEDIA.md` carries a correction block rather than a quiet edit.
+
+**The swap moved the page, so it was measured and then fixed.** Pixel 5,
+150 ms / 1.6 Mbps / 4× CPU, fonts blocked against fonts allowed on one build:
+
+| Page | before | after, first attempt | after, shipped |
+|---|---|---|---|
+| `/` | 0.0000 | 0.0000 | 0.0000 |
+| `/shop` | 0.0000 | 0.0000 | 0.0000 |
+| `/p/[slug]` | 0.0000 | 0.0001 | 0.0000 |
+| `/cart` | 0.0000 | — | 0.0003 |
+| `/p/*` not-found | 0.0000 | **0.0553**, 4 of 5 runs | **0.0020** |
+
+The not-found page moved a category list by a full 32 px line: Figtree's average
+lowercase advance is 0.4988 em against the container fallback's 0.5633 em, so a
+name wrapped to two lines and unwrapped when the font arrived. Two
+`size-adjust`ed `local()` faces now match the fallback's metrics to Figtree's,
+which cost no bytes and took it to 0.0020.
+
+**Honest caveat.** That 0.0553 is partly a property of this container, which
+falls back to DejaVu Sans. A real mid-range Android falls back to Roboto, within
+~2% of Figtree, and would have shifted much less untreated. The faces are kept
+because they are free and they make the number true on a device that does land
+on a wide font.
+
+**Gate, run against the change:** tsc clean, eslint exit 0, 391 unit, 139
+integration, `next build` clean, 38 E2E on desktop and mobile. Screenshots at
+all five required widths plus a 4× crop of the naira join are in
+`screenshots/media-fonts/`.
+
+**Two traps worth carrying forward.**
+
+1. `npm run e2e` is **not** safe to run concurrently with another session. It
+   builds into `.next-e2e` regardless of `E2E_PORT`, so two runs clobber each
+   other's dist dir; mine died at "Collecting build traces" with `ENOENT` on
+   `edge-runtime-webpack.js` while a peer's run held the same directory. Passing
+   `NEXT_DIST_DIR` explicitly and calling `next build && playwright test`
+   directly is the way to isolate.
+2. `tsconfig.json` accumulates a `types` glob per dist directory, `.next`
+   included. Since `.next` belongs to whichever session is not using an isolated
+   one, that session's rebuild makes `tsc --noEmit` fail here with `TS6053` on a
+   file that existed when the glob expanded and was gone when tsc opened it. It
+   is not a fault in the code under test, and it passes on retry. Also: building
+   into a new dist dir makes Next *append* that glob to the shared
+   `tsconfig.json`, which should be reverted rather than committed.
+
 ## Known risks
 
 | Risk | Mitigation |

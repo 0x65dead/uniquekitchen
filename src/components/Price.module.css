@@ -6,8 +6,23 @@
   margin: 0;
 }
 
+/*
+ * The price is the one string on the page that must not be set in the display
+ * face, for two measured reasons:
+ *
+ *   1. Fraunces cannot draw ₦ (U+20A6). The glyph lives only in its
+ *      `latin-ext` subset, which is not shipped; the `latin` file that is
+ *      shipped has no naira sign at all.
+ *   2. The subset exposes no `tnum` feature, so the `tabular-nums` below would
+ *      silently do nothing and prices would stop aligning in a column. Figtree
+ *      carries `tnum` properly.
+ *
+ * Both only became true the moment the fonts were actually wired up; until
+ * then this rule resolved to a system serif and was harmless. `.was` already
+ * inherits the body sans, so the two halves of a reduced price now agree.
+ */
 .current {
-  font-family: var(--uk-font-display);
+  font-family: var(--uk-font-sans);
   font-weight: var(--uk-weight-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--uk-ink-strong);
