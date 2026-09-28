@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 
 import { actionFailed, type ActionState } from '@/lib/action-state';
+import { ninSchema } from '@/lib/validation';
 import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
 import { startPayment } from '@/server/payments';
@@ -25,6 +26,8 @@ export async function beginPayment(
 ): Promise<ActionState> {
   const orderNumber = String(formData.get('orderNumber') ?? '').trim();
   const methodId = String(formData.get('paymentMethodId') ?? '').trim();
+  const nin = ninSchema.safeParse(String(formData.get('nin') ?? ''));
+  if (!nin.success) return actionFailed('Enter your valid 11-digit NIN to continue with dLocal.');
 
   if (!orderNumber) return actionFailed('We could not tell which order to pay for.');
 
@@ -39,6 +42,7 @@ export async function beginPayment(
   const result = await startPayment({
     orderNumber,
     ...(methodId ? { paymentMethodId: methodId } : {}),
+    nin: nin.data,
   });
 
   if (!result.ok) return actionFailed(result.message);

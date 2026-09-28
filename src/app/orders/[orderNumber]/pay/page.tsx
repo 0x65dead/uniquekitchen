@@ -43,7 +43,7 @@ const METHODS = [
     detail: 'Verve, Mastercard and Visa. Entered on dLocal’s secure page.',
   },
   {
-    id: 'BT',
+    id: 'IO',
     name: 'Bank transfer',
     detail: 'dLocal issues the account details and confirms when the money lands.',
   },

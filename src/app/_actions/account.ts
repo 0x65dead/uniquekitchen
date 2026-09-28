@@ -1,0 +1,66 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { actionFailed, actionOk, type ActionState } from '@/lib/action-state';
+import { appConfig, brandConfig } from '@/lib/config';
+import { emailSchema, registerSchema, resetPasswordSchema } from '@/lib/validation';
+import { clientContext } from '@/server/session';
+import { registerCustomer, createPasswordReset, consumePasswordReset, verifyEmailToken } from '@/server/account';
+import { hitRateLimit } from '@/server/rate-limit';
+import { query } from '@/lib/db';
+
+function str(formData: FormData, key: string) { return typeof formData.get(key) === 'string' ? String(formData.get(key)) : ''; }
+
+async function queueAuthEmail(userId: string | null, recipient: string, kind: 'verification' | 'reset', token: string) {
+  const base = appConfig().url;
+  const url = `${base}/${kind === 'verification' ? 'verify-email' : 'reset-password'}?token=${encodeURIComponent(token)}`;
+  const brand = brandConfig();
+  const subject = kind === 'verification' ? `Verify your ${brand.name} email` : `Reset your ${brand.name} password`;
+  await query(
+    `INSERT INTO notifications (user_id, channel, template, recipient, subject, payload, status)
+     VALUES ($1, 'EMAIL', $2, $3, $4, $5::jsonb, 'PENDING')`,
+    [userId, `auth.${kind}`, recipient, subject, JSON.stringify({ url, name: brand.name })],
+  );
+}
+
+export async function registerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const input = {
+    fullName: str(formData, 'fullName'), email: str(formData, 'email'), phone: str(formData, 'phone') || undefined,
+    password: str(formData, 'password'),
+  };
+  const parsed = registerSchema.safeParse(input);
+  if (!parsed.success) return actionFailed(parsed.error.issues[0]?.message ?? 'Check your details.');
+  const context = await clientContext();
+  const rate = await hitRateLimit('register-ip', context.ipAddress ?? 'unknown', { limit: 10, windowSeconds: 3600 });
+  if (!rate.allowed) return actionFailed('Too many sign-up attempts. Please try again later.');
+  const result = await registerCustomer(parsed.data);
+  if (!result.ok) return actionFailed(result.message);
+  try { await queueAuthEmail(result.user.id, result.user.email, 'verification', result.verificationToken); } catch (error) { console.error('[auth] verification email queue failed', error instanceof Error ? error.message : 'unknown'); }
+  redirect('/account?registered=1');
+}
+
+export async function requestResetAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const email = str(formData, 'email');
+  const parsed = emailSchema.safeParse(email);
+  if (!parsed.success) return actionFailed('Enter a valid email address.');
+  const context = await clientContext();
+  const rate = await hitRateLimit('password-reset', `${context.ipAddress ?? 'unknown'}:${parsed.data}`, { limit: 5, windowSeconds: 3600 });
+  if (!rate.allowed) return actionOk('If an account exists, a reset email will be sent shortly.');
+  const result = await createPasswordReset(parsed.data);
+  if (result.token) {
+    const user = await query<{ id: string; email: string }>('SELECT id, email::text AS email FROM users WHERE email = $1', [parsed.data]);
+    if (user[0]) { try { await queueAuthEmail(user[0].id, user[0].email, 'reset', result.token); } catch (error) { console.error('[auth] reset email queue failed', error instanceof Error ? error.message : 'unknown'); } }
+  }
+  return actionOk('If an account exists, a password reset email will be sent shortly.');
+}
+
+export async function resetPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = resetPasswordSchema.safeParse({ token: str(formData, 'token'), password: str(formData, 'password') });
+  if (!parsed.success) return actionFailed(parsed.error.issues[0]?.message ?? 'Check your password.');
+  const ok = await consumePasswordReset(parsed.data.token, parsed.data.password);
+  return ok ? actionOk('Password updated. You can now sign in.') : actionFailed('That reset link is invalid or expired.');
+}
+
+export async function verifyEmailAction(token: string): Promise<boolean> {
+  return verifyEmailToken(token);
+}

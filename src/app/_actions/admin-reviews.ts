@@ -1,0 +1,2 @@
+'use server'; import { revalidatePath } from 'next/cache'; import { query } from '@/lib/db'; import { requireStaff } from '@/server/session';
+export async function moderateReviewAction(fd:FormData){await requireStaff();const id=String(fd.get('id')??'');const status=String(fd.get('status')??'');if(!['PENDING','APPROVED','REJECTED'].includes(status))return;await query(`UPDATE reviews SET status=$1 WHERE id=$2`,[status,id]);revalidatePath('/admin/reviews');}

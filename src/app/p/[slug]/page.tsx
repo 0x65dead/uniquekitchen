@@ -4,15 +4,20 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { AddToCartForm } from '@/components/AddToCartForm';
+import { addWishlistAndReturn } from '@/app/_actions/wishlist';
 import { Breadcrumbs, type Crumb } from '@/components/Breadcrumbs';
 import { Price } from '@/components/Price';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductRail } from '@/components/ProductRail';
+import { ReviewForm } from '@/components/ReviewForm';
 import { findCategory } from '@/lib/taxonomy';
 import { getProductBySlug, relatedProducts, type ProductDetail, type ProductSummary } from '@/server/catalogue';
+import { productReviews } from '@/server/reviews';
+import { currentUser } from '@/server/session';
 import { readCatalogue } from '@/server/health';
 
 import styles from './page.module.css';
+import type { ProductReviewRow } from '@/server/reviews';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,9 +59,11 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await load(slug);
   if (!product) notFound();
 
-  const related = await readCatalogue(NO_RELATED, () =>
-    relatedProducts(product.id, product.categoryId, product.tags, 8),
-  );
+  const [related, reviews, user] = await Promise.all([
+    readCatalogue(NO_RELATED, () => relatedProducts(product.id, product.categoryId, product.tags, 8)),
+    readCatalogue<ProductReviewRow[]>([], () => productReviews(product.id)),
+    currentUser(),
+  ]);
 
   const trail: Crumb[] = [
     { label: 'Shop', href: '/shop' },
@@ -122,12 +129,19 @@ export default async function ProductPage({ params }: PageProps) {
                 availableQuantity={product.availableQuantity}
               />
 
-              <AddToCartForm
+              <div className={styles.actionsRow}>
+                <AddToCartForm
                 productId={product.id}
                 variants={product.variants}
                 inStock={product.inStock}
                 availableQuantity={product.availableQuantity}
-              />
+                />
+                <form action={addWishlistAndReturn}>
+                  <input type="hidden" name="productId" value={product.id} />
+                  <input type="hidden" name="next" value={`/p/${product.slug}`} />
+                  <button className="uk-button uk-button--secondary" type="submit">♡ Save</button>
+                </form>
+              </div>
             </>
           )}
 
@@ -189,6 +203,12 @@ export default async function ProductPage({ params }: PageProps) {
           </div>
         </div>
       </div>
+
+      <section className={styles.reviews} aria-labelledby="reviews-title">
+        <h2 id="reviews-title">Customer reviews</h2>
+        {reviews.length ? <div className={styles.reviewList}>{reviews.map((review)=><article key={review.id} className="uk-card" style={{padding:'1rem'}}><strong>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</strong><h3>{review.title||'Review'}</h3><p>{review.body}</p><small>{review.full_name.split(/\s+/)[0]}{review.verified_purchase?' · Verified purchase':''}</small></article>)}</div> : <p>No approved reviews yet.</p>}
+        {user ? <div style={{marginTop:'1.5rem'}}><h3>Have you received this item?</h3><p>Verified buyers can submit a review after delivery.</p><ReviewForm productId={product.id}/></div> : <p><Link href={`/signin?next=${encodeURIComponent(`/p/${product.slug}`)}`}>Sign in</Link> to leave a review after delivery.</p>}
+      </section>
 
       {related.length ? (
         <div className={styles.related}>

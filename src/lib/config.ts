@@ -345,6 +345,14 @@ export function dlocalConfig(): DlocalConfig {
   };
 }
 
+
+/* -------------------------------------------------------------- Google auth -- */
+export function googleOAuthConfig() {
+  const clientId = optional('GOOGLE_CLIENT_ID');
+  const clientSecret = optional('GOOGLE_CLIENT_SECRET');
+  return { configured: clientId !== null && clientSecret !== null, clientId, clientSecret };
+}
+
 /* ------------------------------------------------------------- client -- */
 
 /**

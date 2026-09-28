@@ -71,6 +71,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
           <nav className={styles.nav} aria-label="Order desk">
             <Link href="/admin/orders">Orders</Link>
+            <Link href="/admin/catalogue">Catalogue</Link>
+            <Link href="/admin/kitchen">Kitchen</Link>
+            <Link href="/admin/reviews">Reviews</Link>
+            <Link href="/admin/customers">Customers</Link>
+            <Link href="/admin/commerce">Commerce</Link>
+            <Link href="/admin/system">System</Link>
             <Link href="/">Storefront</Link>
           </nav>
 

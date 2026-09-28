@@ -126,10 +126,28 @@ const nextConfig: NextConfig = {
        * names are not content-hashed, so **a changed font must be given a new
        * filename**, never edited in place. A client that cached the old name
        * would otherwise hold it for a year.
+       *
+       * The same promise now has to be kept for `/brand/` below, which the
+       * production build added on the same terms. Those files are the ones an
+       * owner is most likely to replace in place — a new logo, a new OG image
+       * — so treat a brand asset change as a rename, not an edit.
        */
       {
         source: '/fonts/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/brand/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      /*
+       * The manifest is deliberately not immutable: it is small, it is read
+       * once at install time, and an hour of staleness is the price of being
+       * able to correct an icon or a theme colour without renaming the file.
+       */
+      {
+        source: '/manifest.webmanifest',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
       },
     ];
   },

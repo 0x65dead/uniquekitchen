@@ -1,0 +1,6 @@
+import { NextResponse } from 'next/server';
+import { createHmac, randomBytes } from 'node:crypto';
+import { appConfig, googleOAuthConfig, isProduction, sessionSecret } from '@/lib/config';
+import { cookies } from 'next/headers';
+function sign(value:string){return createHmac('sha256',sessionSecret()).update(value).digest('base64url')}
+export async function GET(request:Request){const cfg=googleOAuthConfig();if(!cfg.configured)return NextResponse.redirect(new URL('/signin?google=unavailable',request.url));const next=new URL(request.url).searchParams.get('next')||'/account';const safe=next.startsWith('/')&&!next.startsWith('//')&&!next.startsWith('/\\')?next:'/account';const nonce=randomBytes(24).toString('base64url');const state=`${nonce}.${sign(nonce)}`;const store=await cookies();store.set('uk_google_state',state,{httpOnly:true,secure:isProduction(),sameSite:'lax',path:'/api/auth/google',maxAge:600});const redirectUri=`${appConfig().url}/api/auth/google/callback`;const url=new URL('https://accounts.google.com/o/oauth2/v2/auth');url.searchParams.set('client_id',cfg.clientId!);url.searchParams.set('redirect_uri',redirectUri);url.searchParams.set('response_type','code');url.searchParams.set('scope','openid email profile');url.searchParams.set('state',`${state}|${Buffer.from(safe).toString('base64url')}`);return NextResponse.redirect(url)}

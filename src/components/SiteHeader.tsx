@@ -35,7 +35,7 @@ async function AccountLink() {
   return (
     <Link
       className={styles.action}
-      href={user ? '/account' : '/sign-in'}
+      href={user ? '/account' : '/signin'}
       data-testid="header-account"
     >
       <UserIcon />

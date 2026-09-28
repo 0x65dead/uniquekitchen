@@ -36,6 +36,7 @@ import type { Transporter } from 'nodemailer';
 import type { QueryResultRow } from 'pg';
 
 import { brandConfig, emailConfig } from '@/lib/config';
+import { isAuthEmailTemplate, renderAuthEmail } from '@/lib/auth-email';
 import { formatDate } from '@/lib/dates';
 import { query, type Tx } from '@/lib/db';
 import {
@@ -264,7 +265,7 @@ interface ClaimedRow extends QueryResultRow {
 }
 
 function isEmailTemplate(value: string): value is EmailTemplate {
-  return (EMAIL_TEMPLATES as readonly string[]).includes(value);
+  return (EMAIL_TEMPLATES as readonly string[]).includes(value) || isAuthEmailTemplate(value);
 }
 
 /**
@@ -400,6 +401,20 @@ export async function deliverPending(limit = 20): Promise<DeliveryResult> {
   let abandoned = 0;
 
   for (const row of claimed) {
+    if (isAuthEmailTemplate(row.template)) {
+      try {
+        const message = renderAuthEmail(row.template, row.payload, brand);
+        await mailer.sendMail({ from: sender, to: row.recipient, subject: message.subject, text: message.text, html: message.html, ...(config.replyTo === null ? {} : { replyTo: config.replyTo }) });
+        await query(`UPDATE notifications SET status = $1, sent_at = now(), error = NULL WHERE id = $2`, [STATUS.SENT, row.id]);
+        sent += 1;
+      } catch (error) {
+        failed += 1;
+        if (row.attempts >= MAX_ATTEMPTS) abandoned += 1;
+        await markFailed(row.id, error instanceof Error ? error.message : 'Send failed.', row.attempts);
+      }
+      continue;
+    }
+
     const payload = readPayload(row.payload);
     if (payload === null || !isEmailTemplate(row.template)) {
       // Nothing about this row will improve on a retry, so it is spent

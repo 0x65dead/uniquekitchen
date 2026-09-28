@@ -37,6 +37,12 @@ export function PayForm({ orderNumber, amountLabel, methods, environment }: PayF
     <form action={action} className={`uk-card ${styles.panel}`}>
       <input type="hidden" name="orderNumber" value={orderNumber} />
 
+      <div className={styles.ninField}>
+        <label htmlFor="nin">NIN</label>
+        <input id="nin" name="nin" inputMode="numeric" autoComplete="off" maxLength={11} pattern="[0-9]{11}" required aria-describedby="nin-help" />
+        <small id="nin-help">Your 11-digit National Identification Number is sent securely to dLocal for this payment and is not stored by Unique Kitchen.</small>
+      </div>
+
       <fieldset className={styles.fieldset}>
         <legend className={styles.panelTitle}>How would you like to pay?</legend>
 

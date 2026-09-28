@@ -259,3 +259,7 @@
 .related {
   margin-top: var(--uk-space-16);
 }
+
+.actionsRow{display:flex;gap:.75rem;align-items:stretch;flex-wrap:wrap}.actionsRow form:first-child{flex:1;min-width:220px}.actionsRow form:first-child button{width:100%}
+
+.reviews{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--uk-line)}.reviewList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}@media(max-width:760px){.reviewList{grid-template-columns:1fr}}

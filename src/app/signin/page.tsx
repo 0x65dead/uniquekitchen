@@ -60,7 +60,13 @@ export default async function SignInPage({ searchParams }: PageProps) {
         </p>
 
         {isDatabaseConfigured() ? (
-          <SignInForm next={next} />
+          <>
+            <a className="uk-button uk-button--secondary uk-button--block" href={`/api/auth/google/start?next=${encodeURIComponent(next)}`}>Continue with Google</a>
+            <p className="uk-hint" style={{textAlign:'center',margin:'1rem 0'}}>or use email and password</p>
+            <SignInForm next={next} />
+            <p className="uk-hint"><a href="/forgot-password">Forgot your password?</a> · <a href="/signup">Create an account</a></p>
+          </>
+
         ) : (
           <p className="uk-error">
             Sign-in is unavailable because this deployment has no database configured.

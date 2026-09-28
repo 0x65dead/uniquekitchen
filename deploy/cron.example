@@ -1,0 +1,4 @@
+# Example cron. Replace APP_URL and provide CRON_SECRET in the cron environment.
+*/5 * * * * curl -fsS -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL}/api/tasks/expire-orders" >/dev/null
+*/10 * * * * curl -fsS -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL}/api/tasks/reconcile-refunds" >/dev/null
+*/5 * * * * curl -fsS -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL}/api/tasks/send-emails" >/dev/null

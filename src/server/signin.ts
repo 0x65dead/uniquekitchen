@@ -34,6 +34,8 @@
 import { randomUUID } from 'node:crypto';
 
 import { query, queryMaybe } from '@/lib/db';
+import { cookies } from 'next/headers';
+import { mergeGuestCart } from './cart';
 import { hashPassword, needsRehash, verifyPassword } from './auth';
 import { hitRateLimit } from './rate-limit';
 import { clientContext, startSession, type Role, type SessionUser } from './session';
@@ -87,6 +89,7 @@ export interface SignInInput {
 export async function signIn(input: SignInInput): Promise<SignInResult> {
   const email = input.email.trim().toLowerCase();
   const context = await clientContext();
+  const guestCartToken = (await cookies()).get('uk_cart')?.value ?? null;
 
   if (email === '' || input.password === '') return REJECTED;
 
@@ -135,6 +138,7 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
   }
 
   const expiresAt = await startSession(row.id, row.role, context, input.secure);
+  await mergeGuestCart(row.id, guestCartToken);
 
   return {
     ok: true,

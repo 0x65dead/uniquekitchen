@@ -160,3 +160,7 @@
     font-size: var(--uk-text-2xl);
   }
 }
+.ninField { display:grid; gap:.45rem; margin-bottom:1.25rem; }
+.ninField label { font-weight:700; }
+.ninField input { width:100%; max-width:22rem; border:1px solid var(--uk-line); border-radius:.7rem; padding:.8rem .9rem; background:var(--uk-surface); color:inherit; font:inherit; letter-spacing:.08em; }
+.ninField small { color:var(--uk-ink-muted); max-width:48rem; line-height:1.5; }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
+import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { SetupNotice } from '@/components/SetupNotice';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -41,8 +42,14 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: brand.name,
     locale: 'en_NG',
+    images: [{ url: '/brand/og-default.jpg', width: 1200, height: 630, alt: `${brand.name} — ${brand.tagline}` }],
   },
   robots: { index: true, follow: true },
+  icons: {
+    icon: [{ url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/brand/favicon-48.png', sizes: '48x48', type: 'image/png' }],
+    apple: '/brand/apple-touch-icon.png',
+  },
+  manifest: '/manifest.webmanifest',
 };
 
 export const viewport: Viewport = {
@@ -90,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <ServiceWorkerRegister />
         <a className="uk-skip-link" href="#main">
           Skip to content
         </a>

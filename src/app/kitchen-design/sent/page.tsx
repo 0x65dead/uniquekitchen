@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { kitchenReferenceSchema } from '@/lib/validation';
 import { kitchenRequestSummary } from '@/server/kitchen';
 import { canViewKitchenRequest, kitchenViewer } from '@/server/kitchen-access';
+import { KitchenMediaUpload } from '@/components/KitchenMediaUpload';
 
 import styles from './page.module.css';
 
@@ -70,6 +71,8 @@ export default async function KitchenEnquirySentPage({ searchParams }: PageProps
           You asked about a <strong>{chosen.join(', ')}</strong> kitchen.
         </p>
       ) : null}
+
+      <KitchenMediaUpload requestId={summary.id} />
 
       <h2 className={styles.next}>What happens next</h2>
       <p>

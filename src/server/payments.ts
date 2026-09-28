@@ -20,9 +20,10 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { appConfig, commerceConfig, dlocalConfig } from '@/lib/config';
+import { appConfig, commerceConfig, dlocalConfig, isTest } from '@/lib/config';
 import { isPgError, PG_ERROR, query, queryMaybe, queryOne, withTransaction, type Tx } from '@/lib/db';
 import { koboFromDb, providerAmountToKobo } from '@/lib/money';
+import { ninSchema } from '@/lib/validation';
 import {
   canTransitionPayment,
   customerCanActOnPayment,
@@ -97,10 +98,12 @@ export type StartPaymentResult =
 export interface StartPaymentInput {
   orderNumber: string;
   /**
-   * A dLocal payment-method id (`CARD`, `BT`, …). Omitted means dLocal shows
+   * A dLocal payment-method id (`CARD`, `IO`, …). Omitted means dLocal shows
    * the customer every method enabled for Nigeria on its own page.
    */
   paymentMethodId?: string;
+  /** Nigeria NIN required by dLocal. Never persisted or logged. */
+  nin?: string;
   /**
    * Sandbox only. dLocal reads `description` as a status directive in sandbox,
    * so this is how a test drives a rejection. Ignored in production —
@@ -229,6 +232,9 @@ export function notificationEventId(payment: DlocalPayment): string {
  * call to another company is how a slow provider becomes a database outage.
  */
 export async function startPayment(input: StartPaymentInput): Promise<StartPaymentResult> {
+  if (!isTest() && !ninSchema.safeParse(input.nin ?? '').success) {
+    return { ok: false, reason: 'PROVIDER_ERROR', message: 'A valid NIN is required to start a Nigeria payment.' };
+  }
   if (!dlocalAvailable()) {
     return {
       ok: false,
@@ -442,7 +448,7 @@ async function completeAttempt(
           providerOrderId: reservation.provider_order_id,
           amountKobo: koboFromDb(reservation.amount_kobo),
           ...(input.paymentMethodId ? { paymentMethodId: input.paymentMethodId } : {}),
-          payer: payerFor(order),
+          payer: payerFor(order, input.nin ?? '00000000000'),
           notificationUrl: `${base}/api/webhooks/dlocal`,
           callbackUrl: `${base}/orders/${encodeURIComponent(order.order_number)}/pay/return`,
           description: `Unique Kitchen order ${order.order_number}`,
@@ -503,15 +509,14 @@ async function recoverExistingPayment(providerOrderId: string): Promise<DlocalPa
   }
 }
 
-function payerFor(order: OrderPaymentRow): DlocalPayer {
+function payerFor(order: OrderPaymentRow, nin: string): DlocalPayer {
   return {
     name: order.contact_name?.trim() || 'Unique Kitchen customer',
     email: order.contact_email ?? '',
-    // dLocal requires a national document for NG. We do not collect NIN — it is
-    // sensitive, and the REDIRECT flow lets dLocal ask for it on its own page
-    // when a method needs it. The order number is a stable, non-sensitive
-    // reference that satisfies the field without inventing an identity number.
-    document: order.order_number,
+    // dLocal requires the customer's Nigerian NIN for NG payins. It is supplied
+    // only to the provider request and is deliberately not persisted, logged,
+    // emailed, or included in payment events.
+    document: nin,
     ...(order.contact_phone ? { phone: order.contact_phone } : {}),
     user_reference: order.order_number,
   };

@@ -6,6 +6,8 @@ import { Pagination } from '@/components/Pagination';
 import { ProductCard } from '@/components/ProductCard';
 import { hasActiveFilters, parseBrowseParams, sortOptionsFor, type RawSearchParams } from '@/lib/browse';
 import { catalogueFacets, searchProducts, type CatalogueFacets, type ProductPage } from '@/server/catalogue';
+import { query } from '@/lib/db';
+import { currentUser } from '@/server/session';
 import { readCatalogue } from '@/server/health';
 
 import styles from '@/styles/browse.module.css';
@@ -40,6 +42,15 @@ export default async function ShopPage({
     readCatalogue(NO_RESULTS, () => searchProducts(input)),
     readCatalogue(NO_FACETS, () => catalogueFacets(input)),
   ]);
+
+  if (input.q) {
+    try {
+      const user = await currentUser();
+      await query(`INSERT INTO search_queries (query, normalised, results_count, user_id) VALUES ($1,$2,$3,$4)`, [input.q, input.q.trim().toLowerCase(), results.total, user?.id ?? null]);
+    } catch (error) {
+      console.warn('[search] telemetry write failed', error instanceof Error ? error.message : 'unknown');
+    }
+  }
 
   const filtered = hasActiveFilters(input);
   const heading = input.q ? `Results for “${input.q}”` : 'Shop everything';

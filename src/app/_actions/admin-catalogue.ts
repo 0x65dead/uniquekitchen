@@ -1,0 +1,9 @@
+'use server';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { requireStaff } from '@/server/session';
+import { query, withTransaction } from '@/lib/db';
+import { nairaToKobo } from '@/lib/money';
+import { z } from 'zod';
+export async function createProductAction(formData:FormData){await requireStaff();const name=String(formData.get('name')??'').trim();const sku=String(formData.get('sku')??'').trim();const slug=String(formData.get('slug')??'').trim().toLowerCase();const categoryId=String(formData.get('categoryId')??'');const priceRaw=String(formData.get('price')??'');const status=String(formData.get('status')??'DRAFT');const description=String(formData.get('description')??'').trim();if(!name||!sku||!slug||!categoryId||!priceRaw||!['DRAFT','PUBLISHED'].includes(status))return;const price=nairaToKobo(Number(priceRaw));await withTransaction(async tx=>{const p=await tx.queryOne<{id:string}>(`INSERT INTO products(sku,name,slug,category_id,description,price_kobo,status) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[sku,name,slug,categoryId,description||null,price,status]);await tx.query(`INSERT INTO inventory(product_id,quantity,reserved,track_inventory) VALUES($1,0,0,true) ON CONFLICT DO NOTHING`,[p.id]);});revalidatePath('/shop');revalidatePath('/admin/catalogue');redirect('/admin/catalogue');}
+export async function updateInventoryAction(formData:FormData){await requireStaff();const productId=String(formData.get('productId')??'');const quantity=Math.max(0,Math.min(100000,Number(formData.get('quantity')??0)));if(!z.string().uuid().safeParse(productId).success||!Number.isInteger(quantity))return;await query(`UPDATE inventory SET quantity=$1, updated_at=now() WHERE product_id=$2 AND variant_id IS NULL`,[quantity,productId]);revalidatePath('/admin/catalogue');revalidatePath('/shop');}
