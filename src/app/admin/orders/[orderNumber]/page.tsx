@@ -224,7 +224,11 @@ export default async function AdminOrderPage({ params }: PageProps) {
               <div>
                 <dt>Delivery{order.deliveryZoneName === null ? '' : ` — ${order.deliveryZoneName}`}</dt>
                 <dd className="uk-numeric">
-                  {order.deliveryKobo === 0 ? 'Free' : formatNaira(order.deliveryKobo)}
+                  {order.deliveryKobo > 0
+                    ? formatNaira(order.deliveryKobo)
+                    : order.estimatedFrom !== null || order.estimatedTo !== null
+                      ? 'Free'
+                      : 'To be confirmed'}
                 </dd>
               </div>
               {/* Zero under inclusive-tax pricing, where the VAT component was
@@ -362,6 +366,14 @@ export default async function AdminOrderPage({ params }: PageProps) {
             <h2 id="customer-heading" className={styles.sectionTitle}>
               Customer
             </h2>
+            {order.deliveryKobo === 0 &&
+            order.estimatedFrom === null &&
+            order.estimatedTo === null ? (
+              <p className="uk-hint">
+                Delivery service fee is confirmed separately with the customer by the delivery
+                partner before dispatch.
+              </p>
+            ) : null}
             <dl className={styles.facts}>
               <div>
                 <dt>Name</dt>

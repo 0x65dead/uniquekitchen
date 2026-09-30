@@ -362,7 +362,12 @@ function totalLines(payload: OrderEmailPayload): { label: string; value: string;
 
   lines.push({
     label: 'Delivery',
-    value: payload.deliveryKobo === 0 ? 'Free' : formatNaira(payload.deliveryKobo),
+    value:
+      payload.deliveryKobo > 0
+        ? formatNaira(payload.deliveryKobo)
+        : payload.estimatedFrom !== null || payload.estimatedTo !== null
+          ? 'Free'
+          : 'To be confirmed separately',
     strong: false,
   });
 
