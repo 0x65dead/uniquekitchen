@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
@@ -5,7 +6,6 @@ import { brandConfig } from '@/lib/config';
 import { featuredCategories, CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import { shellCartCount, shellUser } from '@/server/storefront';
 
-import { BrandMark } from './BrandMark';
 import { CartIcon, SearchIcon, UserIcon } from './icons';
 import styles from './SiteHeader.module.css';
 
@@ -76,11 +76,14 @@ export function SiteHeader() {
       <div className={styles.bar}>
         <div className={`uk-container ${styles.barInner}`}>
           <Link className={styles.brand} href="/" aria-label={`${brand.name} — home`}>
-            <BrandMark />
-            <span className={styles.wordmark}>
-              <span className={styles.wordmarkTop}>Unique</span>
-              <span className={styles.wordmarkBottom}>Kitchen</span>
-            </span>
+            <Image
+              className={styles.logoImage}
+              src="/brand/optimized/unique-kitchen-logo.webp"
+              alt="Unique Kitchen"
+              width={96}
+              height={64}
+              priority
+            />
           </Link>
 
           <form className={styles.search} action="/shop" method="get" role="search">

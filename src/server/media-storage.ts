@@ -13,8 +13,91 @@ export function validateUpload(file: File, visibility: 'PUBLIC'|'PRIVATE') {
   if (file.size <= 0 || file.size > config.maxUploadBytes) throw new Error('MEDIA_TOO_LARGE');
 }
 
+/**
+ * What the first bytes of a file say it is.
+ *
+ * `file.type` is whatever the browser guessed from the extension, and the
+ * browser got the extension from the person uploading. Renaming `payload.svg`
+ * to `photo.png` is enough to get `image/png` past a type check, and the file
+ * then sits on a public gateway being served under a content type it is not —
+ * which for anything the gateway will execute or render inline is a stored-XSS
+ * delivery mechanism, not a cosmetic mislabel.
+ *
+ * So the bytes get a vote. These are the container signatures for exactly the
+ * formats `ALLOWED` lists; anything whose head is unrecognised is refused
+ * rather than guessed at.
+ */
+const SIGNATURES: { mime: string; test: (head: Uint8Array) => boolean }[] = [
+  { mime: 'image/jpeg', test: (h) => h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff },
+  {
+    mime: 'image/png',
+    test: (h) =>
+      h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47 &&
+      h[4] === 0x0d && h[5] === 0x0a && h[6] === 0x1a && h[7] === 0x0a,
+  },
+  { mime: 'image/gif', test: (h) => ascii(h, 0, 6) === 'GIF87a' || ascii(h, 0, 6) === 'GIF89a' },
+  {
+    mime: 'image/webp',
+    test: (h) => ascii(h, 0, 4) === 'RIFF' && ascii(h, 8, 12) === 'WEBP',
+  },
+  {
+    mime: 'image/avif',
+    test: (h) => ascii(h, 4, 8) === 'ftyp' && ['avif', 'avis'].includes(ascii(h, 8, 12)),
+  },
+  {
+    mime: 'video/mp4',
+    test: (h) =>
+      ascii(h, 4, 8) === 'ftyp' &&
+      ['isom', 'iso2', 'mp41', 'mp42', 'avc1', 'M4V ', 'dash'].includes(ascii(h, 8, 12)),
+  },
+  { mime: 'video/webm', test: (h) => h[0] === 0x1a && h[1] === 0x45 && h[2] === 0xdf && h[3] === 0xa3 },
+  { mime: 'application/pdf', test: (h) => ascii(h, 0, 4) === '%PDF' },
+];
+
+function ascii(head: Uint8Array, from: number, to: number): string {
+  let out = '';
+  for (let index = from; index < to; index += 1) out += String.fromCharCode(head[index] ?? 0);
+  return out;
+}
+
+/** The format the bytes actually are, or null for anything unrecognised. */
+export function sniffMediaType(head: Uint8Array): string | null {
+  for (const signature of SIGNATURES) {
+    if (signature.test(head)) return signature.mime;
+  }
+  return null;
+}
+
+/**
+ * Refuses a file whose bytes disagree with its declared type.
+ *
+ * Deliberately stricter than "is it an image": the declared type is what the
+ * gateway will later serve this as, so the two have to match, not merely both
+ * be plausible.
+ *
+ * `image/jpg` is normalised to `image/jpeg`, the two being the same format under
+ * two spellings. Note that `ALLOWED` lists only the canonical one, so an
+ * `image/jpg` upload is refused by `validateUpload` before it reaches here;
+ * browsers send `image/jpeg`, so this normalisation is for any other caller.
+ *
+ * The Matroska signature is shared by audio and video WebM, and it resolves to
+ * `video/webm` — the only one of the two on the allow-list. An `audio/webm`
+ * declaration is therefore refused, by `validateUpload` first and by the
+ * comparison below in any case.
+ */
+export async function assertDeclaredTypeMatchesBytes(file: File): Promise<void> {
+  const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+  const sniffed = sniffMediaType(head);
+  if (sniffed === null) throw new Error('UNSUPPORTED_MEDIA_CONTENT');
+  const declared = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+  if (sniffed !== declared) throw new Error('UNSUPPORTED_MEDIA_MISMATCH');
+}
+
 export async function uploadToPinata(file: File, visibility: 'PUBLIC'|'PRIVATE', metadata: Record<string,string>) {
   validateUpload(file, visibility);
+  // Bytes before billing: this runs before the pin, so a disguised file costs
+  // a 400 rather than a permanent object on a paid account.
+  await assertDeclaredTypeMatchesBytes(file);
   const config = pinataConfig();
   const body = new FormData();
   body.append('network', visibility.toLowerCase());

@@ -41,18 +41,22 @@ export default async function CartPage() {
     );
   }
 
-  // Two different reasons checkout cannot proceed, and they need different
-  // wording: stock that ran out while the cart sat, and an item that has since
-  // become made-to-order. Both are resolved by the customer, so both say how.
+  // Three reasons checkout cannot proceed, each needing its own wording: stock
+  // that ran out while the cart sat, an item that has since become
+  // made-to-order, and a product the showroom has stopped selling outright. All
+  // three are resolved by the customer, so all three say how.
   //
-  // Note this is *not* `cart.unavailable`. These lines are still priceable and
-  // still shown; they simply cannot be fulfilled at the quantity asked for, so
-  // they block checkout. `cart.unavailable` is the harder case — no price at
-  // all — and those lines are not in `cart.lines`, block nothing, and are
-  // skipped by order creation exactly as the notice above promises.
+  // `soldOut` and `quoteOnly` come from `cart.lines`: still priceable, still
+  // shown, but not fulfillable at the quantity asked for. `cart.unavailable` is
+  // the harder case — no price at all, so not in `cart.lines` — and it blocks
+  // too. It did not use to: order creation skipped those lines and charged for
+  // the rest, which is the defect `createOrder`'s `PRODUCT_UNAVAILABLE` refusal
+  // and this condition close together. The button and the server now agree, so
+  // the customer is never sent to a checkout that will refuse them.
   const soldOut = cart.lines.filter((line) => !line.available);
   const quoteOnly = cart.lines.filter((line) => line.requiresQuote);
-  const canCheckout = soldOut.length === 0 && quoteOnly.length === 0;
+  const canCheckout =
+    soldOut.length === 0 && quoteOnly.length === 0 && cart.unavailable.length === 0;
 
   return (
     <div className={`uk-container ${styles.page}`}>
@@ -108,9 +112,11 @@ export default async function CartPage() {
                   Checkout
                 </button>
                 <p className={styles.blocked} role="status">
-                  {soldOut.length
-                    ? `Remove the ${soldOut.length === 1 ? 'item that is' : 'items that are'} out of stock to continue.`
-                    : 'Made-to-order items are quoted separately. Remove them here and request a design, and we will come back with a price.'}
+                  {cart.unavailable.length
+                    ? `Remove the ${cart.unavailable.length === 1 ? 'item that is' : 'items that are'} no longer available to continue.`
+                    : soldOut.length
+                      ? `Remove the ${soldOut.length === 1 ? 'item that is' : 'items that are'} out of stock to continue.`
+                      : 'Made-to-order items are quoted separately. Remove them here and request a design, and we will come back with a price.'}
                 </p>
               </>
             )}

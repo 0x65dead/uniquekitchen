@@ -34,17 +34,6 @@
   color: var(--uk-ink-strong);
 }
 
-.unavailable {
-  margin: 0;
-  padding: var(--uk-space-4);
-  border: 1px solid var(--uk-warning);
-  border-radius: var(--uk-radius-md);
-  background: var(--uk-warning-soft);
-  color: var(--uk-ink-strong);
-  font-size: var(--uk-text-sm);
-  line-height: var(--uk-leading-snug);
-}
-
 /* --------------------------------------------------------------- items -- */
 
 .items {

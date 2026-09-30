@@ -1,1 +1,568 @@
-.header{padding:2rem 0}.form{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}.form input,.form select,.form textarea{font:inherit;padding:.7rem;border:1px solid var(--uk-line);border-radius:.6rem;background:var(--uk-surface);color:inherit}.form textarea{grid-column:1/-1;min-height:6rem}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:.7rem;border-bottom:1px solid var(--uk-line);vertical-align:top}.stockForm{display:flex;gap:.4rem}.stockForm input{width:6rem;padding:.5rem}.stockForm button{padding:.5rem .7rem}@media(max-width:800px){.form{grid-template-columns:1fr}.form textarea{grid-column:auto}}
+/* Catalogue admin. Shared by the table, the create form and the edit page. */
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 2rem 0 1rem;
+}
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.6rem;
+  background: var(--uk-surface);
+}
+.noticeBad {
+  border-color: var(--uk-danger);
+}
+
+/* -------------------------------------------------------------- the table -- */
+
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 60rem;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.65rem 0.6rem;
+  border-bottom: 1px solid var(--uk-line);
+  vertical-align: top;
+  white-space: nowrap;
+}
+.table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+/* The one column that may wrap, because product names are long. */
+.table td.name {
+  white-space: normal;
+  min-width: 14rem;
+}
+.sku {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+.muted {
+  opacity: 0.65;
+  font-size: 0.85rem;
+}
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Reserved stock is promised to an open order, so it reads as a warning. */
+.reserved {
+  color: var(--uk-warning);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--uk-line);
+}
+.badgePUBLISHED {
+  background: var(--uk-success-soft);
+  border-color: var(--uk-success);
+  color: var(--uk-success);
+}
+.badgeDRAFT {
+  background: var(--uk-surface-sunken);
+}
+.badgeARCHIVED {
+  background: var(--uk-danger-soft);
+  border-color: var(--uk-danger);
+  color: var(--uk-danger);
+}
+
+.rowActions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.rowActions button,
+.rowActions a {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.5rem;
+  background: var(--uk-surface);
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.rowActions button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.danger {
+  border-color: var(--uk-danger) !important;
+  color: var(--uk-danger);
+}
+
+.stockForm {
+  display: flex;
+  gap: 0.35rem;
+}
+.stockForm input {
+  width: 5rem;
+  font: inherit;
+  padding: 0.35rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.5rem;
+  background: var(--uk-surface);
+  color: inherit;
+  text-align: right;
+}
+.stockForm button {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.5rem;
+  background: var(--uk-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* On a narrow screen the table becomes cards, so nothing is lost off-screen. */
+@media (max-width: 860px) {
+  .table {
+    min-width: 0;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.1rem 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--uk-line);
+  }
+  .table td {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    border: 0;
+    padding: 0.15rem 0;
+    white-space: normal;
+  }
+  .table td::before {
+    content: attr(data-label);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.6;
+  }
+  .numeric {
+    text-align: left;
+  }
+}
+
+/* --------------------------------------------------------------- the form -- */
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 62rem;
+}
+.section {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.8rem;
+  background: var(--uk-surface);
+}
+.section > h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+.sectionLede {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  opacity: 0.72;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.grid label,
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.form input,
+.form select,
+.form textarea {
+  font: inherit;
+  padding: 0.6rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.6rem;
+  background: var(--uk-surface);
+  color: inherit;
+}
+.form textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.hint {
+  font-size: 0.8rem;
+  opacity: 0.68;
+}
+/* A generated identifier. Read-only because nobody types these. */
+.readonly {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: color-mix(in srgb, var(--uk-forest) 6%, transparent) !important;
+  cursor: default;
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+}
+.check input {
+  padding: 0;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.error {
+  color: var(--uk-danger);
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------------------------------------- delivery -- */
+
+.deliveryRows {
+  display: grid;
+  gap: 0.5rem;
+}
+.deliveryRow {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.4fr) minmax(6rem, 1fr) 5rem 5rem 7rem max-content;
+  gap: 0.45rem;
+  align-items: center;
+}
+.deliveryHead {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+.deliveryRow input,
+.deliveryRow select {
+  padding: 0.45rem;
+}
+.deliveryEmpty {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  opacity: 0.72;
+}
+.addRow {
+  margin-top: 0.6rem;
+}
+.addRow button {
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+  border: 1px dashed var(--uk-line);
+  border-radius: 0.6rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.addRow button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.addRow p {
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .deliveryRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .deliveryHead {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- dialog -- */
+
+.dialog {
+  border: 1px solid var(--uk-line);
+  border-radius: 0.8rem;
+  background: var(--uk-surface);
+  color: inherit;
+  padding: 1.2rem;
+  max-width: 32rem;
+  width: calc(100vw - 2rem);
+}
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--uk-forest) 60%, transparent);
+}
+.dialog h3 {
+  margin: 0 0 0.5rem;
+}
+.dialogList {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+.dialogActions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+
+.success {
+  color: var(--uk-success);
+}
+
+/* --------------------------------------------- delivery rows, continued -- */
+
+/*
+ * A saved rule is one <form> laid out as the grid row itself, so Save and
+ * Remove line up with the columns above them. Notes and validation messages
+ * span every column rather than squeezing into the last one.
+ */
+.rowButtons {
+  display: flex;
+  gap: 0.35rem;
+}
+.rowNote,
+.deliveryRow > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.deliveryState {
+  font-weight: 600;
+}
+.deliveryAdd {
+  margin-top: 0.6rem;
+  padding: 0.6rem;
+  border: 1px dashed var(--uk-line);
+  border-radius: 0.6rem;
+}
+.bulk {
+  margin-top: 0.9rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+}
+.bulk summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.bulk select[multiple] {
+  min-height: 11rem;
+}
+
+/* ----------------------------------------------------------------- stock -- */
+
+.stockFigures {
+  display: flex;
+  gap: 1.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.figureLabel {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.62;
+}
+.figure {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------- media -- */
+
+.uploader {
+  margin-top: 0.8rem;
+}
+.uploadButton {
+  display: inline-block;
+}
+.uploadButton input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.uploadButton span {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  border: 1px dashed var(--uk-line);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.uploadButton:focus-within span {
+  outline: 2px solid var(--uk-brass);
+  outline-offset: 2px;
+}
+.uploadList {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.uploadItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.5rem;
+}
+.uploadItem[data-status='error'] {
+  border-color: var(--uk-danger);
+}
+.uploadName {
+  flex: 1 1 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uploadOk {
+  color: var(--uk-success);
+}
+
+.mediaGrid {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.8rem;
+}
+.mediaCard {
+  border: 1px solid var(--uk-line);
+  border-radius: 0.7rem;
+  padding: 0.6rem;
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+.mediaCard[data-primary='true'] {
+  border-color: var(--uk-brass);
+}
+.mediaThumb {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--uk-line) 30%, transparent);
+}
+.mediaThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.primaryBadge {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.4rem;
+  background: var(--uk-brass);
+  color: var(--uk-on-brass);
+}
+.mediaName {
+  margin: 0;
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+.mediaButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.mediaButtons button {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.45rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.mediaButtons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.altForm {
+  display: flex;
+  gap: 0.3rem;
+}
+.altForm input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.78rem;
+}
+.altForm button {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--uk-line);
+  border-radius: 0.45rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dangerSection {
+  border-color: color-mix(in srgb, var(--uk-danger) 40%, var(--uk-line));
+}

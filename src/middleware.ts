@@ -23,7 +23,11 @@ function newNonce(): string {
   return btoa(binary);
 }
 
-function buildPolicy(nonce: string, development: boolean): string {
+function buildPolicy(
+  nonce: string,
+  development: boolean,
+  secureRequest: boolean,
+): string {
   // Images come from our own origin and from the IPFS gateway. Listing the
   // gateway explicitly rather than allowing `https:` means a compromised
   // component cannot beacon out through an <img> to an arbitrary host.
@@ -57,7 +61,10 @@ function buildPolicy(nonce: string, development: boolean): string {
     // Neither is present in a production build.
     directives['script-src']!.push("'unsafe-eval'");
     directives['connect-src']!.push('ws:', 'wss:');
-  } else {
+  } else if (secureRequest) {
+    // Only upgrade insecure subresources when the original request is HTTPS.
+    // This preserves the production CSP behind Caddy while allowing direct
+    // HTTP access to the Next server during diagnostics.
     directives['upgrade-insecure-requests'] = [];
   }
 
@@ -68,7 +75,10 @@ function buildPolicy(nonce: string, development: boolean): string {
 
 export function middleware(request: NextRequest): NextResponse {
   const nonce = newNonce();
-  const policy = buildPolicy(nonce, !isProduction());
+  const secureRequest =
+    request.nextUrl.protocol === 'https:' ||
+    request.headers.get('x-forwarded-proto') === 'https';
+  const policy = buildPolicy(nonce, !isProduction(), secureRequest);
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);

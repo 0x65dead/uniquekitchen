@@ -6,6 +6,35 @@ import { queryMaybe } from '@/lib/db';
 
 export const runtime='nodejs';
 
+/**
+ * What to tell the person holding the file.
+ *
+ * "Could not upload that file" is true of every one of these and useful for
+ * none of them: an admin whose photo is 14 MB needs to hear the size, and one
+ * whose `.png` is really an SVG needs to hear that too, because the second is a
+ * sign somebody handed them a file that is not what it claims. None of these
+ * strings names a table, a provider or a credential.
+ */
+function describeUploadFailure(code: string): { status: number; text: string } {
+  switch (code) {
+    case 'MEDIA_NOT_CONFIGURED':
+      return { status: 503, text: 'Media storage is not configured. Ask an administrator to set it up.' };
+    case 'MEDIA_TOO_LARGE':
+      return { status: 400, text: 'That file is too large. Resize it and try again.' };
+    case 'UNSUPPORTED_MEDIA_TYPE':
+    case 'UNSUPPORTED_PUBLIC_MEDIA_TYPE':
+      return { status: 400, text: 'That file type cannot be used here. Use a JPEG, PNG, WebP or AVIF image.' };
+    case 'UNSUPPORTED_MEDIA_CONTENT':
+      return { status: 400, text: 'That file is not a readable image or video. It may be damaged.' };
+    case 'UNSUPPORTED_MEDIA_MISMATCH':
+      return { status: 400, text: 'That file\u2019s contents do not match its name \u2014 a renamed file, most likely. Re-export it and try again.' };
+    case 'PINATA_UPLOAD_FAILED':
+      return { status: 502, text: 'The media service rejected the upload. Try again in a moment.' };
+    default:
+      return { status: 502, text: 'Could not upload that file. Try again in a moment.' };
+  }
+}
+
 export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({error:'Sign in required'},{status:401});
@@ -48,7 +77,7 @@ export async function POST(request: Request) {
     return NextResponse.json({id:media.id,cid:media.cid,visibility:requestedVisibility,mimeType:file.type,sizeBytes:file.size},{status:201});
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Upload failed';
-    const status = message === 'MEDIA_TOO_LARGE' || message.startsWith('UNSUPPORTED') ? 400 : message === 'MEDIA_NOT_CONFIGURED' ? 503 : 502;
-    return NextResponse.json({error:status===503?'Media storage is not configured.':'Could not upload that file.'},{status});
+    const { status, text } = describeUploadFailure(message);
+    return NextResponse.json({ error: text }, { status });
   }
 }

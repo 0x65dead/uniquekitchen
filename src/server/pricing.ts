@@ -3,10 +3,10 @@
  *
  * The arithmetic is not here. Every total is computed by `quote()` in
  * `lib/pricing.ts`, which is pure and directly tested. This module's whole job is
- * to turn three database tables — `delivery_zones`, `promotions`,
- * `promotion_redemptions` — plus the tax configuration into the `DeliveryRule`,
- * `PromotionRule` and `TaxRule` that calculator takes, hand them over, and
- * decorate the result with the few things only a database can answer.
+ * to turn four database tables — `delivery_zones`, `product_delivery_options`,
+ * `promotions`, `promotion_redemptions` — plus the tax configuration into the
+ * `DeliveryRule`, `PromotionRule` and `TaxRule` that calculator takes, hand them
+ * over, and decorate the result with the few things only a database can answer.
  *
  * That split is deliberate, and it is the fix for a real defect. This file used
  * to carry its own copy of the arithmetic, and the two copies had drifted:
@@ -21,12 +21,14 @@
  * one named "measures the free-delivery threshold after discount, not before".
  *
  * Nothing here accepts an amount from the caller. Prices come from the
- * catalogue, the delivery fee from `delivery_zones`, the discount from
+ * catalogue, the delivery fee from `delivery_zones` (or, for a product that
+ * configures its own, `product_delivery_options`), the discount from
  * `promotions`. A client that posts `discount_kobo: 500000` changes nothing,
  * because there is no parameter to receive it.
  */
 
 import { commerceConfig } from '@/lib/config';
+import { overrideZone, resolveProductDelivery } from './product-delivery';
 import { query, queryMaybe } from '@/lib/db';
 import { koboFromDb, subtractKobo } from '@/lib/money';
 import {
@@ -107,18 +109,42 @@ function toZone(row: ZoneRow): DeliveryZone {
  * the containment test, not the fee, decides that — and among equals the cheapest
  * wins, so a misconfiguration overcharges nobody.
  */
-async function findZone(state: string, zoneId: string | null): Promise<DeliveryZone | null> {
-  const row = await queryMaybe<ZoneRow>(
+async function findZone(
+  state: string,
+  zoneId: string | null,
+): Promise<DeliveryZone | null> {
+  if (zoneId) {
+    const row = await queryMaybe<ZoneRow>(
+      `SELECT ${ZONE_COLUMNS}
+         FROM delivery_zones
+        WHERE is_active
+          AND id = $2::uuid
+          AND (states @> ARRAY[$1]::text[] OR cardinality(states) = 0)
+        LIMIT 1`,
+      [state, zoneId],
+    );
+
+    return row === null ? null : toZone(row);
+  }
+
+  const rows = await query<ZoneRow>(
     `SELECT ${ZONE_COLUMNS}
        FROM delivery_zones
       WHERE is_active
-        AND ($2::uuid IS NULL OR id = $2::uuid)
         AND (states @> ARRAY[$1]::text[] OR cardinality(states) = 0)
-      ORDER BY (states @> ARRAY[$1]::text[]) DESC, fee_kobo ASC
-      LIMIT 1`,
-    [state, zoneId],
+      ORDER BY fee_kobo ASC, name ASC`,
+    [state],
   );
-  return row === null ? null : toZone(row);
+
+  if (rows.length === 0) return null;
+
+  if (rows.length > 1) {
+    throw new Error(
+      `Ambiguous delivery configuration: ${state} is covered by ${rows.length} active delivery zones.`,
+    );
+  }
+
+  return toZone(rows[0]);
 }
 
 /**
@@ -311,6 +337,7 @@ export interface OrderQuote<L extends PriceableLine = PriceableLine>
    * carries no delivery — and the UI must say the cost will be confirmed.
    */
   deliveryConfigured: boolean;
+  deliveryWindow: string | null;
 }
 
 /**
@@ -332,6 +359,21 @@ export async function quoteOrder<L extends PriceableLine>(
     code ? resolvePromotion(code, request.userId) : Promise.resolve(null),
   ]);
 
+  const productDelivery = await resolveProductDelivery(
+    request.lines.map((line) => line.productId),
+    request.state,
+    zone,
+  );
+
+  // A product configured for this state prices its own delivery; everything else
+  // is priced by its zone exactly as before. The override is shaped as a
+  // `DeliveryZone` on purpose — the calculator below, the free-delivery
+  // threshold, the receipt and the webhook comparison then need no knowledge
+  // that per-product delivery exists at all, which is the only way to keep one
+  // delivery calculation rather than two.
+  const delivery =
+    productDelivery === null ? zone : overrideZone(zone, productDelivery, request.state);
+
   // A promotion rejected here is simply not handed to the calculator: `quote()`
   // decides only from rules it was given, and passing a rule it must then ignore
   // would put the eligibility logic in two places again.
@@ -344,7 +386,7 @@ export async function quoteOrder<L extends PriceableLine>(
     lines: request.lines,
     promotion: rule,
     promotionCodeSubmitted: code === '' ? null : code,
-    delivery: zone,
+    delivery,
     tax,
     now,
   });
@@ -358,7 +400,7 @@ export async function quoteOrder<L extends PriceableLine>(
   // threshold here would be a second implementation of the exact rule this
   // rewrite exists to unify — and the one that was previously wrong.
   const deliveryFreeReason =
-    zone !== null && zone.feeKobo > 0 && base.deliveryKobo === 0
+    delivery !== null && delivery.feeKobo > 0 && base.deliveryKobo === 0
       ? 'Free delivery on this order'
       : null;
 
@@ -375,8 +417,15 @@ export async function quoteOrder<L extends PriceableLine>(
       promotionRejection === null ? null : ORDER_PROMOTION_REJECTION_MESSAGES[promotionRejection],
     taxIncludedKobo:
       tax !== null && tax.inclusive ? inclusiveTaxPortion(discountedSubtotal, tax.percent) : 0,
-    deliveryZone: zone,
+    deliveryZone: delivery,
     deliveryFreeReason,
-    deliveryConfigured: zone !== null,
+    deliveryConfigured: delivery !== null,
+    deliveryWindow:
+      productDelivery === null
+        ? null
+        : formatDeliveryWindow(
+            productDelivery.minMinutes,
+            productDelivery.maxMinutes,
+          ),
   };
 }

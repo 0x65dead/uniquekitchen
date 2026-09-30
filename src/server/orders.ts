@@ -96,6 +96,8 @@ export type CreateOrderFailure =
   | 'EMPTY_CART'
   /** A made-to-order item; those are quoted by hand, not checked out. */
   | 'QUOTE_ONLY_ITEMS'
+  /** A line the catalogue has stopped selling since it was added to the cart. */
+  | 'PRODUCT_UNAVAILABLE'
   /** Stock ran out between the cart page and this transaction. */
   | 'OUT_OF_STOCK'
   /** The promotion hit its usage limit mid-checkout; the total is now stale. */
@@ -253,15 +255,20 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   );
 
   const lines: OrderLine[] = [];
+  /** Cart rows whose product the catalogue will no longer price. See below. */
+  const unsellable: string[] = [];
   for (const item of items) {
     const match = priced.find(
       (line) => line.productId === item.product_id && line.variantId === item.variant_id,
     );
 
-    // Unpublished or deleted since it was added. Skipped rather than refused,
-    // because that is exactly what the cart page told the customer would
-    // happen: "not included in your subtotal and will not be ordered".
-    if (!match) continue;
+    // Unpublished, archived, or otherwise no longer sellable since it was added.
+    // Collected rather than skipped — the refusal is after the loop, so the
+    // message can name every affected line instead of only the first.
+    if (!match) {
+      unsellable.push(item.product_id);
+      continue;
+    }
 
     if (match.requiresQuote) {
       return {
@@ -281,6 +288,38 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
     }
 
     lines.push({ ...match, quantity: stock.quantity });
+  }
+
+  // An item the catalogue has stopped selling is not quietly dropped from an
+  // order the customer is about to pay for.
+  //
+  // This branch used to `continue` past it, on the grounds that the cart page
+  // had already said the line "will not be ordered". That notice is a
+  // `role="status"` paragraph the customer need never have read: a product
+  // disabled by the showroom while they were typing their address is announced
+  // on a page they have already left. Nothing required an acknowledgement and
+  // nothing recorded the omission, so the card was charged for the remaining
+  // lines and the receipt looked entirely normal, one item short.
+  //
+  // Refusing is the honest answer. The customer goes back to the cart, where the
+  // line is named and carries its own Remove button, and nothing is charged
+  // until they have agreed to the smaller order.
+  if (unsellable.length > 0) {
+    const named = await query<{ name: string }>(
+      `SELECT name FROM products WHERE id = ANY($1::uuid[]) ORDER BY name`,
+      [unsellable],
+    );
+    const listed = named.map((row) => row.name).join(', ');
+    return {
+      ok: false,
+      reason: 'PRODUCT_UNAVAILABLE',
+      message:
+        named.length === 0
+          ? 'This item is no longer available. Remove it from your cart to continue.'
+          : named.length === 1
+            ? `${listed} is no longer available. Remove it from your cart to continue.`
+            : `These items are no longer available: ${listed}. Remove them from your cart to continue.`,
+    };
   }
 
   if (lines.length === 0) {

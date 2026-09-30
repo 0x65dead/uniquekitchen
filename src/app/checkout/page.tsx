@@ -40,9 +40,13 @@ export default async function CheckoutPage() {
     userId: user?.id ?? null,
   });
 
-  // The three reasons checkout cannot proceed are the three the cart page
-  // already explains, each with the action that fixes it. Duplicating that
-  // wording here would mean maintaining it twice and drifting once.
+  // The four reasons checkout cannot proceed are the four the cart page already
+  // explains, each with the action that fixes it. Duplicating that wording here
+  // would mean maintaining it twice and drifting once.
+  //
+  // `UNAVAILABLE` is among them, which is why there is no longer a notice below
+  // saying an unavailable item "will not be ordered": that promise was the bug.
+  // A cart holding one is sent back to the cart, where the line can be removed.
   if (context.blocked) redirect('/cart');
 
   const initialState: CheckoutState = {
@@ -58,15 +62,6 @@ export default async function CheckoutPage() {
           Back to cart
         </Link>
       </header>
-
-      {context.cart.unavailable.length ? (
-        <p className={styles.unavailable} role="status">
-          {context.cart.unavailable.length === 1
-            ? 'One item in your cart is unavailable and will not be ordered.'
-            : `${context.cart.unavailable.length} items in your cart are unavailable and will not be ordered.`}{' '}
-          <Link href="/cart">Review your cart</Link>
-        </p>
-      ) : null}
 
       <CheckoutForm
         initialState={initialState}

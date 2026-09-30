@@ -41,8 +41,36 @@ const { deliverPending, resetEmailTransport, MAX_ATTEMPTS, retryDelayMinutes } =
 
 const MARK = 'queue-test@uniquekitchen.test';
 
-/** Backdate, so this file's rows sort ahead of anything another file queued. */
+/** Spacing between this file's own rows, in seconds. See `claimEpoch`. */
 const DAY = 86_400;
+
+/**
+ * The instant this file's rows are backdated from.
+ *
+ * The claim drains oldest-first in a bounded batch, so a row inserted here is
+ * only reachable if it is among the oldest claimable rows in the whole table. A
+ * fixed backdate is not enough for that, and this is the bug that made seven of
+ * these tests fail: a database that has run these suites before holds
+ * undeliverable rows from those runs — 748 of them on the machine this was
+ * diagnosed on, the oldest three days old, none of which will ever send because
+ * dev has no SMTP host. Every slot in the claim window went to those, this
+ * file's mail was never claimed, and the assertions read `PENDING`.
+ *
+ * So the backdate is measured against the queue as it actually is rather than
+ * assumed, and `agoSeconds` continues to order this file's own rows relative to
+ * one another — which is what the starvation test needs.
+ */
+let epoch = new Date().toISOString();
+
+/** A day older than the oldest row that could compete for a slot. */
+async function claimEpoch(): Promise<string> {
+  const rows = await query<{ at: Date }>(
+    `SELECT least(coalesce(min(created_at), now()), now()) - interval '1 day' AS at
+       FROM notifications
+      WHERE status IN ('PENDING', 'FAILED')`,
+  );
+  return rows[0]!.at.toISOString();
+}
 
 /**
  * How many of this file's own sends should be rejected, and why.
@@ -102,7 +130,8 @@ async function enqueue(options: {
   const rows = await query<{ id: string }>(
     `INSERT INTO notifications
        (channel, template, recipient, subject, payload, status, attempts, next_attempt_at, created_at)
-     VALUES ('EMAIL', $1, $2, 'Test', $3::jsonb, $4, $5, $6, now() - ($7 || ' seconds')::interval)
+     VALUES ('EMAIL', $1, $2, 'Test', $3::jsonb, $4, $5, $6,
+             $8::timestamptz - ($7 || ' seconds')::interval)
      RETURNING id`,
     [
       options.template ?? 'order.created',
@@ -112,6 +141,7 @@ async function enqueue(options: {
       options.attempts ?? 0,
       options.nextAttemptAt ?? null,
       String(options.agoSeconds ?? DAY),
+      epoch,
     ],
   );
   return rows[0]!.id;
@@ -146,6 +176,9 @@ describe('email queue', () => {
     // Only ever this file's rows. A developer's real queue is not the test's
     // to delete.
     await query(`DELETE FROM notifications WHERE recipient = $1`, [MARK]);
+    // After the delete, so this file's own rows from an earlier test in the run
+    // cannot drag the epoch further back on every case.
+    epoch = await claimEpoch();
   });
 
   afterEach(async () => {
@@ -255,9 +288,9 @@ describe('email queue', () => {
     const rows = await query<{ id: string }>(
       `INSERT INTO notifications (channel, template, recipient, subject, payload, status, created_at)
        VALUES ('EMAIL', 'order.created', $1, 'Test', '{"orderNumber": 42}'::jsonb, 'PENDING',
-               now() - interval '1 day')
+               $2::timestamptz - ($3 || ' seconds')::interval)
        RETURNING id`,
-      [MARK],
+      [MARK, epoch, String(DAY)],
     );
     const id = rows[0]!.id;
 

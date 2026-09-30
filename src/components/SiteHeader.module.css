@@ -274,3 +274,12 @@
     display: block;
   }
 }
+
+.logoImage {
+  display: block;
+  width: 96px;
+  height: 64px;
+  object-fit: contain;
+  object-position: center;
+  flex: 0 0 auto;
+}

@@ -328,6 +328,211 @@ export const adminRefundSchema = z.object({
   reason: z.string().trim().min(3).max(500),
 });
 
+/* ------------------------------------------------------------ catalogue -- */
+
+/**
+ * Naira as an admin types it: "450000", "1234.56".
+ *
+ * Parsed as a decimal STRING rather than a number, because the conversion to
+ * kobo has to happen on the digits. `Number('0.145')` is already imprecise
+ * before any arithmetic, and money in this codebase is integer kobo end to
+ * end; see `nairaToKobo` in src/lib/money.ts, which shifts the decimal point
+ * on the string for exactly this reason.
+ *
+ * The ten-digit bound is not arbitrary — it keeps the converted value under
+ * MAX_KOBO, so a price that passes here cannot fail `assertKobo` later and
+ * surface as an uncaught MoneyError.
+ *
+ * The regex has no sign, so a negative price is a shape failure with a
+ * readable message rather than a CHECK violation from the database.
+ */
+export const nairaAmountSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{1,10}(\.\d{1,2})?$/, 'Enter an amount in naira, like 450000 or 1234.56');
+
+/** How the admin chose to express a delivery window. Storage is always minutes. */
+export const deliveryUnitSchema = z.enum(['hours', 'days']);
+
+export type DeliveryUnit = z.infer<typeof deliveryUnitSchema>;
+
+/**
+ * Converts an admin-facing duration into the stored unit.
+ *
+ * Minutes are canonical because a Kano-to-Katsina run is two to three HOURS
+ * and whole days cannot say that. Hours and days are presentation only.
+ */
+export function durationToMinutes(value: number, unit: DeliveryUnit): number {
+  return unit === 'hours' ? value * 60 : value * 1440;
+}
+
+/** Largest window we accept, in minutes. Matches the CHECK on the table. */
+export const MAX_DELIVERY_MINUTES = 525_600;
+
+/**
+ * One per-product, per-state delivery rule.
+ *
+ * `state` goes through the same enum the address form uses, so an arbitrary
+ * state name is rejected before it reaches a query — the admin form and the
+ * customer's address can never disagree about what a valid state is.
+ */
+export const productDeliveryOptionSchema = z
+  .object({
+    state: nigerianStateSchema,
+    feeNaira: nairaAmountSchema,
+    unit: deliveryUnitSchema,
+    minDuration: z.coerce.number().int().positive('Enter a delivery time'),
+    maxDuration: z.coerce.number().int().positive('Enter a delivery time'),
+  })
+  .superRefine((value, ctx) => {
+    if (value.maxDuration < value.minDuration) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maxDuration'],
+        message: 'The longest time cannot be shorter than the shortest time',
+      });
+    }
+    for (const field of ['minDuration', 'maxDuration'] as const) {
+      if (durationToMinutes(value[field], value.unit) > MAX_DELIVERY_MINUTES) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [field],
+          message: 'That delivery time is longer than a year',
+        });
+      }
+    }
+  });
+
+/**
+ * Specifications as an admin types them: one "Material: Solid oak" per line.
+ *
+ * A raw JSON textarea puts the admin one missing brace away from an error they
+ * cannot read, so the form takes lines and this turns them into the jsonb
+ * object the column holds. Lines without a colon are dropped rather than
+ * rejected, so a stray blank or a heading does not fail the whole save.
+ */
+export const specificationsSchema = z
+  .string()
+  .max(4000)
+  .transform((raw) => {
+    const out: Record<string, string> = {};
+    for (const line of raw.split(/\r?\n/)) {
+      const at = line.indexOf(':');
+      if (at < 1) continue;
+      const key = line.slice(0, at).trim().slice(0, 60);
+      const value = line.slice(at + 1).trim().slice(0, 300);
+      if (key && value) out[key] = value;
+    }
+    return out;
+  });
+
+/** Comma-separated tags, de-duplicated and capped. */
+export const tagsSchema = z
+  .string()
+  .max(600)
+  .transform((raw) =>
+    Array.from(
+      new Set(
+        raw
+          .split(',')
+          .map((tag) => tag.trim().toLowerCase())
+          .filter((tag) => tag.length > 0 && tag.length <= 40),
+      ),
+    ).slice(0, 24),
+  );
+
+/**
+ * The fields an admin supplies for a product.
+ *
+ * `sku` and `slug` are absent on purpose, and that absence is the enforcement:
+ * both are generated server-side from the department and the name, so an
+ * injected `sku` in the form body is dropped rather than trusted. An admin
+ * cannot type an identifier here any more than a customer can type a total.
+ */
+const productFieldsSchema = z.object({
+  name: z.string().trim().min(2, 'Enter the product name').max(200),
+  categoryId: uuidSchema,
+  priceNaira: nairaAmountSchema,
+  description: z.string().trim().max(8000).optional().or(z.literal('')),
+});
+
+/**
+ * A whole number of units, as a form field actually carries it.
+ *
+ * `z.coerce.number()` on its own is not enough here, because `Number('')`,
+ * `Number('   ')` and `Number(null)` are every one of them 0. A stock box the
+ * admin cleared — or a post with no quantity field at all — would therefore
+ * arrive as a confident zero, empty the shelf and report "Stock updated."
+ *
+ * Blank is not a quantity. It is a question, and the answer is a message rather
+ * than a guess, which is the same reason nothing here clamps: a typo must not
+ * become a plausible stock level that nobody entered.
+ *
+ * Anything that is not a number or a non-blank string becomes NaN and is
+ * refused, so a `File`, a missing field or a stray array cannot be read as a
+ * count either. Real numbers pass through untouched so a caller may supply 0
+ * deliberately.
+ */
+const unitCountSchema = z.preprocess(
+  (value) =>
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim() !== ''
+        ? value.trim()
+        : Number.NaN,
+  z.coerce
+    .number({ invalid_type_error: 'Enter a whole number of units' })
+    .int('Enter a whole number of units')
+    .min(0, 'Stock cannot be negative')
+    .max(1_000_000, 'That is more stock than we can hold'),
+);
+
+/**
+ * Creating a product. Status is limited to the two states a new product can
+ * sensibly be in — ARCHIVED is something you do to an existing product, not a
+ * thing you create.
+ */
+export const productCreateSchema = productFieldsSchema.extend({
+  quantity: unitCountSchema,
+  status: z.enum(['DRAFT', 'PUBLISHED']).default('DRAFT'),
+});
+
+/**
+ * An HTML checkbox, parsed honestly.
+ *
+ * `z.coerce.boolean()` is wrong here: it is `Boolean(value)`, so the string
+ * "false" coerces to TRUE and a crafted post could set a flag the admin had
+ * unticked. An unchecked box sends no field at all, a checked one sends "on",
+ * so only those exact truthy spellings count.
+ */
+const checkboxSchema = z.preprocess(
+  (value) => value === 'on' || value === 'true' || value === '1' || value === true,
+  z.boolean(),
+);
+
+/**
+ * Editing a product. Adds the merchandising fields and ARCHIVED.
+ *
+ * Still no `sku`: the code is immutable once allocated, because it is printed
+ * on packing lists and quoted by customers. Renaming a product is a label
+ * change and must not silently renumber it.
+ */
+export const productUpdateSchema = productFieldsSchema.extend({
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
+  specifications: specificationsSchema.optional(),
+  tags: tagsSchema.optional(),
+  isFeatured: checkboxSchema,
+  isBestseller: checkboxSchema,
+  isNewArrival: checkboxSchema,
+  requiresQuote: checkboxSchema,
+});
+
+/** Absolute stock level, as the "Update stock" control sets it. */
+export const inventoryQuantitySchema = z.object({
+  productId: uuidSchema,
+  quantity: unitCountSchema,
+});
+
 /* -------------------------------------------------------------- helpers -- */
 
 export interface FieldError {

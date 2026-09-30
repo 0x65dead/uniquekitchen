@@ -82,5 +82,19 @@
   .nav {
     order: 3;
     width: 100%;
+    /*
+     * Each link is a short `white-space: nowrap` label and the row does not
+     * wrap, so on a phone the whole row is wider than the screen. Left alone
+     * that overflow is visible: it widens the document's scrollable area, the
+     * page scrolls sideways, and the fixed tap bar — sized from `inset-inline:
+     * 0` — measures to the widened document rather than to the viewport, so it
+     * hangs 141px off the right of a 412px screen.
+     *
+     * Scrolling the row on its own is the pattern the rest of the admin
+     * already uses for a wide table: the overflow stays inside the thing that
+     * is actually too wide.
+     */
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
   }
 }

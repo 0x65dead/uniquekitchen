@@ -132,6 +132,15 @@ function checkout(
   } as CreateOrderInput;
 }
 
+/** How many orders this suite has placed so far, by its marker contact name. */
+async function countOrdersPlaced(): Promise<number> {
+  const row = await queryOne<{ n: number }>(
+    `SELECT count(*)::int AS n FROM orders WHERE contact_name = $1`,
+    [MARKER],
+  );
+  return row.n;
+}
+
 /** The daily counter, read without advancing it. */
 async function sequenceValue(): Promise<number> {
   const row = await queryMaybe<{ last_value: number }>(
@@ -462,7 +471,15 @@ describe('refusals', () => {
     if (!result.ok) expect(result.reason).toBe('QUOTE_ONLY_ITEMS');
   });
 
-  it('skips a line the catalogue can no longer price, exactly as the cart promised', async () => {
+  it('refuses the whole order rather than quietly dropping a line it can no longer price', async () => {
+    // This test used to assert the opposite, and the behaviour it asserted was
+    // the bug. The unpriceable line was skipped on the grounds that the cart
+    // page had already said it "will not be ordered" — but that notice is a
+    // `role="status"` paragraph on a page the customer has left by the time they
+    // pay, nothing asked them to acknowledge it, and nothing on the order
+    // recorded the omission. The card was charged for the rest and the receipt
+    // looked entirely normal, one item short.
+    const before = await countOrdersPlaced();
     const cart = await cartWith([
       { productId: fx.standardId, quantity: 1 },
       { productId: fx.scarceId, quantity: 1 },
@@ -472,21 +489,22 @@ describe('refusals', () => {
     const result = await createOrder(checkout(cart));
     await query(`UPDATE products SET status = 'PUBLISHED' WHERE id = $1`, [fx.scarceId]);
 
-    if (!result.ok) throw new Error(result.message);
-    const items = await query<{ sku: string }>(
-      `SELECT sku FROM order_items WHERE order_id = $1`,
-      [result.order.id],
-    );
-    expect(items.map((i) => i.sku)).toEqual([`${PREFIX}-STANDARD`]);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.reason).toBe('PRODUCT_UNAVAILABLE');
+    // Named, so the customer knows which line to remove — and phrased as the
+    // catalogue brief requires rather than as a code.
+    expect(result.message).toContain('no longer available');
+    expect(result.message).toContain('Test SCARCE');
 
-    const row = await queryOne<{ subtotal_kobo: string }>(
-      `SELECT subtotal_kobo::text FROM orders WHERE id = $1`,
-      [result.order.id],
-    );
-    expect(Number(row.subtotal_kobo)).toBe(STANDARD_KOBO);
+    // Nothing was charged, and there is no half-order to reconcile later.
+    expect(await countOrdersPlaced()).toBe(before);
   });
 
-  it('refuses when nothing in the cart can be priced at all', async () => {
+  it('names the unavailable line even when it is the only thing in the cart', async () => {
+    // Before, this fell through to EMPTY_CART — true in a sense, and useless:
+    // the customer put something in the cart and is told it is empty. The
+    // specific reason is what lets the page say which product went away.
     const cart = await cartWith([{ productId: fx.scarceId, quantity: 1 }]);
     await query(`UPDATE products SET status = 'DRAFT' WHERE id = $1`, [fx.scarceId]);
 
@@ -494,7 +512,7 @@ describe('refusals', () => {
     await query(`UPDATE products SET status = 'PUBLISHED' WHERE id = $1`, [fx.scarceId]);
 
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toBe('EMPTY_CART');
+    if (!result.ok) expect(result.reason).toBe('PRODUCT_UNAVAILABLE');
   });
 });
 

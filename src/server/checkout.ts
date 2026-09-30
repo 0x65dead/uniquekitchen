@@ -22,13 +22,19 @@ import type { CartOwner } from './session';
 /**
  * Why checkout cannot proceed.
  *
- * These are the same three conditions `createOrder` refuses on, and the cart
+ * These are the same four conditions `createOrder` refuses on, and the cart
  * page already explains each one and offers the fix. So the checkout page
  * sends the customer back there rather than growing its own copy of that
  * wording — one explanation, in the place where the offending line is visible
  * and removable.
+ *
+ * `UNAVAILABLE` is the one that is not about the line's quantity or its pricing
+ * model but about the product itself: the showroom disabled it while the cart
+ * sat. It blocks for the same reason `createOrder` refuses on it — a line the
+ * catalogue will not sell must not be dropped out from under a customer who is
+ * about to pay.
  */
-export type CheckoutBlock = 'EMPTY' | 'SOLD_OUT' | 'QUOTE_ONLY';
+export type CheckoutBlock = 'EMPTY' | 'SOLD_OUT' | 'QUOTE_ONLY' | 'UNAVAILABLE';
 
 export interface CheckoutContext {
   cart: CartView;
@@ -48,6 +54,9 @@ export interface CheckoutQuoteInput {
 
 function blockFor(cart: CartView): CheckoutBlock | null {
   if (cart.lines.length === 0) return 'EMPTY';
+  // Not in `cart.lines` at all — these have no price, so they are invisible to
+  // every check below and were, until this was fixed, invisible to checkout too.
+  if (cart.unavailable.length > 0) return 'UNAVAILABLE';
   if (cart.lines.some((line) => !line.available)) return 'SOLD_OUT';
   if (cart.lines.some((line) => line.requiresQuote)) return 'QUOTE_ONLY';
   return null;
@@ -101,6 +110,7 @@ export async function summariseCart(
     deliveryFreeReason: quote.deliveryFreeReason,
     minDays: quote.deliveryZone?.minDays ?? null,
     maxDays: quote.deliveryZone?.maxDays ?? null,
+    deliveryWindow: quote.deliveryWindow,
     appliedPromotionCode: quote.appliedPromotion?.code ?? null,
     promotionMessage: quote.promotionRejectionMessage,
   };

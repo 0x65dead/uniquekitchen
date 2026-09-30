@@ -289,3 +289,53 @@ export type NigerianState = (typeof NIGERIAN_STATES)[number];
 export function isNigerianState(value: string): value is NigerianState {
   return (NIGERIAN_STATES as readonly string[]).includes(value);
 }
+
+/**
+ * Department code for each top-level category, used to build SKUs.
+ *
+ * This is the single authoritative mapping. `products.sku` is derived from the
+ * department a product sits in — `UK-FUR-0006` is the sixth thing filed under
+ * Furniture — so the prefix has to be decided in exactly one place or two
+ * products in the same department end up with different codes.
+ *
+ * Keys are the ROOT category slugs above. Products attach to leaf categories
+ * ("dining-tables"), so the prefix is resolved by walking up to the root first;
+ * every leaf under Furniture is FUR, which is what makes the code mean
+ * something to someone reading a packing list.
+ *
+ * Codes are permanent. Renaming a department is a label change; changing its
+ * code would orphan every SKU already printed, quoted or filed against it.
+ */
+export const CATEGORY_SKU_PREFIX: Record<string, string> = {
+  'kitchens-cabinets': 'KIT',
+  'beds-bedroom': 'BED',
+  'room-decorations': 'DEC',
+  'womens-fashion': 'FSH',
+  'home-electronics': 'ELC',
+  'home-living': 'HOM',
+  'kitchen-utensils': 'UTN',
+  appliances: 'APP',
+  furniture: 'FUR',
+  lighting: 'LGT',
+  'storage-organization': 'STO',
+};
+
+/**
+ * Prefix used when a product's department has no code of its own.
+ *
+ * Admins can create categories at runtime, and a new department will not be in
+ * the map above until someone adds it. Filing those under a general code is
+ * the lesser evil: refusing to allocate a SKU would block product creation
+ * outright, and inventing a code from the slug would risk two departments
+ * silently colliding on the same three letters.
+ */
+export const FALLBACK_SKU_PREFIX = 'GEN';
+
+/**
+ * The department code for a root category slug.
+ * Unknown slugs resolve to FALLBACK_SKU_PREFIX rather than throwing.
+ */
+export function skuPrefixForRootSlug(rootSlug: string | null | undefined): string {
+  if (!rootSlug) return FALLBACK_SKU_PREFIX;
+  return CATEGORY_SKU_PREFIX[rootSlug] ?? FALLBACK_SKU_PREFIX;
+}
