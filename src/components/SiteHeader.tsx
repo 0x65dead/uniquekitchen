@@ -6,7 +6,9 @@ import { brandConfig } from '@/lib/config';
 import { featuredCategories, CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import { shellCartCount, shellUser } from '@/server/storefront';
 
-import { CartIcon, SearchIcon, UserIcon } from './icons';
+import { CartBadge } from './CartBadge';
+import { CartIcon, UserIcon } from './icons';
+import { SearchSheet } from './SearchSheet';
 import styles from './SiteHeader.module.css';
 
 /**
@@ -18,12 +20,10 @@ import styles from './SiteHeader.module.css';
  */
 async function CartCount() {
   const count = await shellCartCount();
-  if (count === 0) return null;
-  return (
-    <span className={styles.badge} aria-hidden="true">
-      {count > 99 ? '99+' : count}
-    </span>
-  );
+  // Always rendered, even at zero. `CartBadge` decides whether to show
+  // anything, because adding the first item to an empty cart has to have a
+  // badge already mounted to appear in.
+  return <CartBadge serverCount={count} className={styles.badge} />;
 }
 
 async function AccountLink() {
@@ -86,24 +86,8 @@ export function SiteHeader() {
             />
           </Link>
 
-          <form className={styles.search} action="/shop" method="get" role="search">
-            <label className="uk-visually-hidden" htmlFor="site-search">
-              Search products
-            </label>
-            <SearchIcon size={18} />
-            <input
-              id="site-search"
-              className={styles.searchInput}
-              type="search"
-              name="q"
-              placeholder="Search kitchens, beds, fabrics…"
-              autoComplete="off"
-              maxLength={120}
-            />
-            <button className={styles.searchButton} type="submit">
-              Search
-            </button>
-          </form>
+          {/* Renders the same inline form; on a phone it opens a sheet instead. */}
+          <SearchSheet departments={strip.map((c) => ({ slug: c.slug, name: c.name }))} />
 
           <nav className={styles.actions} aria-label="Account and cart">
             <Suspense

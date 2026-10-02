@@ -70,6 +70,21 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  /**
+   * React's `<ViewTransition>`, which is what lets a product card keep its
+   * image while becoming a product page.
+   *
+   * Experimental, and knowingly so. Both halves are present in the installed
+   * versions — Next 15.5.25 accepts the flag, React 19.3.0 exports the
+   * component — and the failure mode is benign: a browser without the View
+   * Transitions API, or a user who has asked for reduced motion, gets the
+   * instant navigation that happens today. Nothing depends on the animation
+   * running, which is the condition for shipping an experimental API at all.
+   */
+  experimental: {
+    viewTransition: true,
+  },
+
   // The version banner is free reconnaissance for anyone scanning for known
   // framework vulnerabilities.
   poweredByHeader: false,

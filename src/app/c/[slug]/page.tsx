@@ -75,7 +75,9 @@ async function resolveCategory(slug: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const category = await resolveCategory(slug);
-  if (!category) return { title: 'Department not found' };
+  // Belt and braces alongside `layout.tsx`, which is what holds the 404 status
+  // open on a segment that has a `loading.tsx`. See the note there.
+  if (!category) notFound();
 
   return {
     title: category.name,

@@ -1,0 +1,228 @@
+/*
+ * Bottom sheet.
+ *
+ * The entry and exit are pure CSS: `@starting-style` describes where the panel
+ * comes from, and `transition-behavior: allow-discrete` lets `display` and the
+ * top layer participate so the element can animate out before it leaves. The
+ * only JavaScript in the transition is the call to `close()` at the end, which
+ * has to wait for the travel to finish.
+ */
+
+.dialog {
+  /* The dialog element is the full-screen stage; the panel inside it is the
+     sheet. Painting the element itself would make the backdrop and the sheet
+     the same box, and the drag would move both. */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: 100vw;
+  height: 100dvh;
+  background: none;
+  color: inherit;
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--uk-forest-800) 55%, transparent);
+  opacity: 0;
+  transition: opacity var(--uk-duration-sheet) var(--uk-ease-emphasised);
+}
+
+.dialog[data-state='open']::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .dialog[data-state='open']::backdrop {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------- panel -- */
+
+.panel {
+  --sheet-drag: 0px;
+
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  border-start-start-radius: var(--uk-radius-xl);
+  border-start-end-radius: var(--uk-radius-xl);
+  box-shadow: var(--uk-shadow-xl);
+  /* The home indicator sits under the last row of a full-width sheet. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  transform: translateY(calc(100% + var(--sheet-drag)));
+  transition: transform var(--uk-duration-sheet) var(--uk-ease-emphasised);
+  will-change: transform;
+}
+
+.dialog[data-state='open'] .panel {
+  transform: translateY(var(--sheet-drag));
+}
+
+/*
+ * While a thumb is on it the panel follows the finger exactly. Leaving the
+ * transition on would add a 280ms lag to every pointermove and the sheet would
+ * feel like it was being dragged through treacle.
+ */
+.panel[data-dragging] {
+  transition: none;
+  will-change: transform;
+}
+
+@starting-style {
+  .dialog[data-state='open'] .panel {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------------------------------------------------------- the handle -- */
+
+/*
+ * A generous invisible band around a small visible bar. The bar says "this can
+ * be dragged"; the band is what a thumb actually lands on, and it is the one
+ * place a drag starts regardless of how far the content is scrolled.
+ */
+.handleZone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding-block: var(--uk-space-3);
+  touch-action: none;
+  cursor: grab;
+}
+
+.handle {
+  display: block;
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-line-strong);
+}
+
+/* -------------------------------------------------------------- header -- */
+
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+  padding: 0 var(--uk-space-4) var(--uk-space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--uk-text-xl);
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: calc(-1 * var(--uk-space-2));
+  border: 0;
+  border-radius: var(--uk-radius-pill);
+  background: none;
+  color: var(--uk-ink-muted);
+  cursor: pointer;
+  transition: background var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.close:hover {
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
+}
+
+/* ---------------------------------------------------------------- body -- */
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Stops a scroll that reaches the end of the sheet from carrying on down the
+     page behind it — the part of a missing scroll lock that actually feels
+     broken. The lock itself is deliberately not taken; see Sheet.tsx. */
+  overscroll-behavior: contain;
+  /* Vertical panning belongs to this scroller. Horizontal is left alone so a
+     gallery or chip rail inside a sheet still swipes. */
+  touch-action: pan-y;
+  padding: 0 var(--uk-space-4) var(--uk-space-4);
+}
+
+/* ------------------------------------------------- centred on a desktop -- */
+
+/*
+ * Above the phone breakpoint an `adaptive` sheet becomes an ordinary centred
+ * dialog. A panel pinned to the bottom edge of a 1440px window is a phone
+ * affordance that has wandered onto a desktop, and the drag that justifies it
+ * is not something a mouse does.
+ */
+@media (min-width: 48rem) {
+  .dialog[data-variant='adaptive'] .panel {
+    inset: 50% auto auto 50%;
+    width: min(32rem, calc(100vw - 2 * var(--uk-space-8)));
+    max-height: 80dvh;
+    border-radius: var(--uk-radius-xl);
+    transform: translate(-50%, calc(-50% + 1.5rem));
+    opacity: 0;
+    transition:
+      transform var(--uk-duration-base) var(--uk-ease-out),
+      opacity var(--uk-duration-base) var(--uk-ease-out);
+  }
+
+  .dialog[data-variant='adaptive'][data-state='open'] .panel {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+
+  @starting-style {
+    .dialog[data-variant='adaptive'][data-state='open'] .panel {
+      transform: translate(-50%, calc(-50% + 1.5rem));
+      opacity: 0;
+    }
+  }
+
+  .dialog[data-variant='adaptive'] .handleZone {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------------- reduced motion -- */
+
+/*
+ * globals.css already collapses every duration, which is enough to stop the
+ * travel. What it cannot do is stop the panel *starting* off-screen: a
+ * transform with a 0.01ms transition still runs, and the sheet would flash in
+ * from the bottom edge. So the closed position is neutralised outright and the
+ * sheet simply is, or is not, there.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .dialog[data-variant='adaptive'] .panel {
+    transition: none;
+  }
+
+  .dialog[data-state='open'] .panel {
+    transform: translateY(0);
+  }
+
+  .dialog[data-variant='adaptive'][data-state='open'] .panel {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+
+  .handleZone {
+    display: none;
+  }
+}

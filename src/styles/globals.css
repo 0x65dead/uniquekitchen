@@ -495,3 +495,51 @@ h4 {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+/* ------------------------------------------------- view transitions -- */
+
+/*
+ * Cross-document continuity.
+ *
+ * These rules are the default behaviour for a route change: the outgoing page
+ * fades out slightly faster than the incoming one fades in, which reads as one
+ * surface changing rather than two pages swapping. Elements that need to
+ * *travel* between routes — a product card's image becoming a product page's
+ * gallery — opt in individually with their own `view-transition-name`, and
+ * those are added with the screens that use them.
+ *
+ * The whole block is inert where the API is unsupported, so there is nothing to
+ * feature-detect: a browser that does not know `::view-transition-old` ignores
+ * these and navigates instantly, which is what happens today.
+ */
+::view-transition-old(root) {
+  animation: uk-vt-out var(--uk-duration-fast) var(--uk-ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: uk-vt-in var(--uk-duration-base) var(--uk-ease-emphasised) both;
+}
+
+@keyframes uk-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes uk-vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * A transition is motion across the whole viewport, which is the kind this
+ * setting exists to refuse. `animation: none` on both halves makes the swap
+ * instant — the navigation still happens, it just does not animate.
+ */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

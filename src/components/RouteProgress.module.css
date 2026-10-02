@@ -1,0 +1,60 @@
+/*
+ * Route progress bar.
+ *
+ * Two pixels of brass at the very top of the viewport. It must not participate
+ * in layout at any point — a bar that pushes the header down by 2px would turn
+ * every navigation into a layout shift, which is exactly the budget this work
+ * is being measured against.
+ */
+
+.bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: var(--uk-z-toast);
+  height: 2px;
+  width: 0;
+  background: var(--uk-brass);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.bar[data-active] {
+  opacity: 1;
+  /*
+   * Decelerating towards 90% and never arriving, because the bar does not know
+   * how long the server will take. Completion is the next page appearing, not
+   * the animation ending — so it is better for it to be visibly still working
+   * than to sit full and wrong.
+   */
+  animation: uk-route-progress 10s var(--uk-ease-emphasised) forwards;
+}
+
+@keyframes uk-route-progress {
+  0% {
+    width: 0;
+  }
+  30% {
+    width: 55%;
+  }
+  60% {
+    width: 78%;
+  }
+  100% {
+    width: 90%;
+  }
+}
+
+/*
+ * Under reduced motion the bar still appears — it is information, not
+ * decoration — but it does not creep. A fixed sliver says "working" without
+ * anything moving across the screen.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .bar[data-active] {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}

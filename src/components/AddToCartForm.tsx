@@ -8,6 +8,8 @@ import { IDLE_ACTION_STATE } from '@/lib/action-state';
 import { formatNaira } from '@/lib/money';
 import type { ProductVariant } from '@/server/catalogue';
 
+import { useCartCount } from './CartProvider';
+import { useToast } from './Toast';
 import styles from './AddToCartForm.module.css';
 
 interface AddToCartFormProps {
@@ -47,6 +49,48 @@ export function AddToCartForm({
   availableQuantity,
 }: AddToCartFormProps) {
   const [state, formAction] = useActionState(addToCartAction, IDLE_ACTION_STATE);
+  const { bump } = useCartCount();
+  const toast = useToast();
+
+  /**
+   * Predict the cart count, then correct it if the server disagrees.
+   *
+   * The quantity is read out of the `FormData` the action is about to receive
+   * rather than from a piece of React state, so the prediction is made from the
+   * same bytes the server will act on. A number typed into the box a moment
+   * before hydration finished is therefore counted correctly — and that is not
+   * hypothetical, it is the case `bad-day.spec.ts` exists to protect.
+   */
+  const pending = useRef(0);
+  const submit = (formData: FormData) => {
+    const quantity = Number(formData.get('quantity'));
+    pending.current = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+    bump(pending.current);
+    formAction(formData);
+  };
+
+  /**
+   * Announce the result once, and take the prediction back if it was wrong.
+   *
+   * Keyed on `state.at` — an epoch millisecond stamped by the action — because
+   * adding the same item twice produces two identical messages, and comparing
+   * the text would swallow the second confirmation.
+   */
+  const announced = useRef<number | null>(null);
+  useEffect(() => {
+    if (state.at === null || state.at === announced.current) return;
+    announced.current = state.at;
+
+    if (state.ok) {
+      toast({ message: state.message });
+      return;
+    }
+    // The server refused. The badge is now one too high, and a cart count that
+    // overstates what is in the basket is the kind of small lie that is found
+    // at checkout, which is the worst possible moment.
+    bump(-pending.current);
+    toast({ message: state.message, tone: 'error' });
+  }, [state.at, state.ok, state.message, bump, toast]);
 
   /**
    * Keep the variant select's *attribute* default in step with the chosen value.
@@ -109,7 +153,7 @@ export function AddToCartForm({
   const max = availableQuantity && availableQuantity > 0 ? Math.min(availableQuantity, 99) : 99;
 
   return (
-    <form className={styles.form} action={formAction}>
+    <form className={styles.form} action={submit}>
       <input type="hidden" name="productId" value={productId} />
 
       {hasVariants ? (

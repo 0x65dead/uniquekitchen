@@ -44,9 +44,26 @@
 .icon {
   position: relative;
   display: inline-flex;
+  /* The lift is small and springy: enough to register as "this one", not
+     enough to be an animation anybody has to sit through. */
+  transition: transform var(--uk-duration-base) var(--uk-ease-spring);
 }
 
-.tab[data-current] .icon::after {
+.tab[data-current] .icon {
+  transform: translateY(-1px) scale(1.08);
+}
+
+.tab:active .icon {
+  transform: scale(var(--uk-press-scale));
+}
+
+/*
+ * The underline is always in the DOM and always the same box, so it fades and
+ * grows rather than appearing. Rendering it only on the current tab made the
+ * indicator pop in with no transition to run — there was nothing to transition
+ * *from*.
+ */
+.icon::after {
   content: '';
   position: absolute;
   inset-inline: 25%;
@@ -54,6 +71,29 @@
   height: 2px;
   border-radius: 2px;
   background: var(--uk-brass);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition:
+    opacity var(--uk-duration-base) var(--uk-ease-out),
+    transform var(--uk-duration-base) var(--uk-ease-spring);
+}
+
+.tab[data-current] .icon::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon,
+  .icon::after {
+    transition: none;
+  }
+  .tab[data-current] .icon {
+    transform: none;
+  }
+  .tab:active .icon {
+    transform: none;
+  }
 }
 
 .badge {

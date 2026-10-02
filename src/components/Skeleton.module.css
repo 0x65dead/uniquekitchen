@@ -1,0 +1,53 @@
+/*
+ * Skeleton shapes. Geometry only — the shimmer comes from `.uk-skeleton` in
+ * globals.css, so there is one animation in the app rather than one per shape.
+ */
+
+.line {
+  display: block;
+  border-radius: var(--uk-radius-sm);
+}
+
+/*
+ * Matches `ProductCard`: a square image, then a three-line body with the same
+ * gaps. The square is what matters — it is the tall part, and getting it wrong
+ * is what makes a skeleton shift the page when the real card arrives.
+ */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uk-space-3);
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--uk-radius-md);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uk-space-1);
+}
+
+/* The shop grid's own breakpoints, so the count per row is the same before and
+   after the swap. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uk-space-5) var(--uk-space-4);
+}
+
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
