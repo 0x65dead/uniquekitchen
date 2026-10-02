@@ -65,3 +65,37 @@ test-only commit. `src/server/pricing.ts` is not to be touched. Target:
 integration 0 failed.
 
 Then: 3 images, 4 JS budget, 5 finish the gate.
+
+## Step 2 — pricing tests (done)
+
+**Is the behaviour intended?** Yes, and both sources say so independently.
+The commit message is `feat: confirm delivery fee separately after checkout`.
+The live customer copy agrees on every surface: `CheckoutForm.tsx` — "Delivery
+is not charged online. After your order is confirmed, the delivery partner will
+contact you to confirm the destination and current service fee before
+dispatch."; the order page — "Your delivery partner will contact you after the
+order is confirmed to agree the…"; and `checkout-state.ts` — "Delivery is
+confirmed separately after checkout." Nothing contradicts it.
+
+`src/server/pricing.ts` untouched. Six stale tests rewritten to the new
+contract, each carrying the reason in the test rather than in a commit nobody
+will read again. The assertions were **inverted rather than deleted**: the
+property still worth guarding is a property about money — the order is written
+with the goods total and nothing else, so it can never be charged for a
+delivery nobody quoted.
+
+**Integration: 206 passed, 0 failed.**
+
+**One consequence worth a decision.** The zone is no longer resolved at all, not
+merely unpriced: `deliveryZoneName`, `minDays` and `maxDays` all come back null,
+so checkout now shows the customer neither who delivers nor roughly when, and
+the hour-level windows in `product_delivery_options` reach nobody on this path.
+I have asserted the nulls so the behaviour is recorded rather than assumed, but
+whether the *estimate* should have gone along with the *fee* looks like a
+product question rather than an implementation one.
+
+## Next: step 3 — images
+
+`img-quality` plus a width cap (gallery ~1000–1200px, cards ~600–800px; phones
+at 412 CSS px are 2–3× DPR so do not under-resolve). Measure KB and LCP on Slow
+4G before and after, and compare 412px screenshots for sharpness.
