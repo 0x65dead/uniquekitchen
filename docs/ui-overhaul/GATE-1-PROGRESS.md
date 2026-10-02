@@ -99,3 +99,65 @@ product question rather than an implementation one.
 `img-quality` plus a width cap (gallery ~1000–1200px, cards ~600–800px; phones
 at 412 CSS px are 2–3× DPR so do not under-resolve). Measure KB and LCP on Slow
 4G before and after, and compare 412px screenshots for sharpness.
+
+## Step 3 — image delivery (done, with a caveat)
+
+Rollback for this step alone: `git reset --hard pre-images-20261002_161614`.
+
+**What the gateway actually does**, measured on a real product CID across the
+whole ladder before changing anything:
+
+| width | plain | `img-quality=76` | `webp` + q76 |
+|---|---|---|---|
+| 320 | jpeg 56.4 KB | jpeg **44.3 KB** | webp 53.0 KB |
+| 480 | jpeg 112.0 KB | jpeg **88.2 KB** | webp 102.4 KB |
+| 640 | jpeg 178.1 KB | jpeg **139.1 KB** | webp 155.2 KB |
+| 800 | jpeg 250.1 KB | jpeg **195.2 KB** | webp 211.9 KB |
+| 1000 | jpeg 291.4 KB | jpeg **208.3 KB** | webp 225.3 KB |
+| 1200 | jpeg 291.4 KB | jpeg 208.3 KB | webp 225.3 KB |
+| 1600 | jpeg 291.4 KB | jpeg 208.3 KB | webp 225.3 KB |
+
+Three conclusions, all evidence not guesswork:
+
+1. **`img-quality` works** — 21–28% off at every width.
+2. **WebP is worse here, at every single width.** The sources are
+   already-compressed JPEGs; re-encoding costs more than it saves. And
+   `img-format=auto` is a plain no-op — identical bytes to omitting it. So the
+   srcSet's old `format: 'auto'` bought nothing, and the obvious "serve WebP"
+   improvement would have made the page heavier. Both are now documented in
+   `media.ts` so nobody re-adds them.
+3. **The source is ~1000px.** 1000, 1200 and 1600 return the identical object,
+   so the old 1440 and 1920 rungs were instructions to send the full file
+   dressed up as a responsive ladder.
+
+**Changed.** `img-quality=76` on every transform; ladder capped to
+`[320, 480, 640, 800, 1000, 1200]`; a shorter `[320…800]` ladder for cards, with
+`scale="full"` on gallery slides. 1200 rather than 1000 so a sharper source
+uploaded later still serves well and a 412px/3× phone is not under-resolved.
+
+**Result on the product page at 412px:**
+
+| | before | after |
+|---|---|---|
+| image bytes | 1,137 KB | **900 KB** (−21%) |
+| requests | 9 | 9 |
+| LCP (Slow 4G, 4× CPU) | 18,568 ms | **17,488 ms** (−6%) |
+
+**The caveat, stated plainly: this is not the win the page needs.** The
+remaining weight is structural, not a transform setting — the gallery loads
+**all four** slides at ~208 KB each because a horizontal scroll strip puts them
+inside the scrollport, so `loading="lazy"` never defers anything. Fixing that is
+worth ~600 KB and several seconds, far more than quality was, but it is gallery
+behaviour (Phase 4) rather than image delivery, so it is **not** done here.
+
+Screenshots for the sharpness check are at
+`docs/ui-overhaul/screenshots/step-3-images/412x915/product.png` against
+`…/phase-0-baseline/412x915/product.png`. **I have not compared them visually
+myself** — owed verification, and the one thing in this step I cannot assert.
+
+## Next: step 4 — JS budget
+
+Lazy-load `Sheet`, `SearchSheet` and the drag code with prefetch on
+touchstart/focus/idle; no-JS fallback unchanged; report first-load JS per route
+before and after. Current: 116.3–119.4 KB per route against a 101.0–106.3 KB
+baseline. Then step 5, finish the gate.

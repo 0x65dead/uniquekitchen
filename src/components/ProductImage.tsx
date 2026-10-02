@@ -6,7 +6,13 @@
  * really buying — a srcSet and reserved space — are both provided here.
  */
 
-import { placeholderTint, publicImageSrcSet, publicImageUrl } from '@/lib/media';
+import {
+  CARD_IMAGE_WIDTHS,
+  IMAGE_WIDTHS,
+  placeholderTint,
+  publicImageSrcSet,
+  publicImageUrl,
+} from '@/lib/media';
 
 import styles from './ProductImage.module.css';
 
@@ -19,6 +25,12 @@ interface ProductImageProps {
   sizes?: string;
   ratio?: 'square' | 'portrait' | 'landscape';
   priority?: boolean;
+  /**
+   * `full` serves the gallery ladder. The default is the card ladder, which
+   * stops at 800px — a thumbnail has no use for more and the upper rungs only
+   * exist to be picked by accident.
+   */
+  scale?: 'card' | 'full';
 }
 
 /**
@@ -36,9 +48,13 @@ export function ProductImage({
   sizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 33vw, 45vw',
   ratio = 'square',
   priority = false,
+  scale = 'card',
 }: ProductImageProps) {
-  const src = publicImageUrl(cid, { width: 828, format: 'auto', fit: 'cover' });
-  const srcSet = publicImageSrcSet(cid);
+  const widths = scale === 'full' ? IMAGE_WIDTHS : CARD_IMAGE_WIDTHS;
+  // The `src` fallback matches the top of the ladder in use, so a browser that
+  // ignores `srcSet` is not handed a larger file than the ladder would pick.
+  const src = publicImageUrl(cid, { width: widths[widths.length - 1], fit: 'cover' });
+  const srcSet = publicImageSrcSet(cid, widths);
 
   if (!src) {
     const initial = seed.trim().charAt(0).toUpperCase() || '·';
