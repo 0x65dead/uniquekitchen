@@ -216,3 +216,85 @@ Tap → paint: add to cart 15 ms, wishlist 9 ms. Both far inside the 100 ms budg
 
 Lazy-load `Sheet`, `SearchSheet` and the drag code with prefetch on touchstart/focus/idle.
 Target +8 KB of the 101.0–106.3 KB baseline. Current 113.2–119.7 KB.
+
+## Step 4 — winning back the JS budget
+
+The brief was to lazy-load `Sheet`, `SearchSheet` and the drag code with prefetch on
+touchstart, focus and idle, and to land within **+8 KB** of baseline per route.
+
+### What the split actually bought: nothing
+
+`SiteHeader` lives in the root layout, so `Sheet` and the ~180 lines of pointer arithmetic
+behind the drag were in the shared first-load chunk of every route — including routes where
+no sheet can be opened. Splitting them out is clearly right, so it was done:
+`SearchSheet` keeps the inline `<form>` and a boolean, and `SearchSheetBody` (which imports
+`Sheet`, and through it `lib/gesture.ts`) is a `next/dynamic` import.
+
+Measured, that split moved the shared chunk by **+0.5 KB in the wrong direction**. The
+`next/dynamic` wrapper and the extra module record cost marginally more than the ~1 KB of
+component code they deferred. The split was kept anyway — it is correct in principle, it is
+what makes the drag code absent from pages that cannot drag, and it will matter as Phases
+3–6 add sheets — but it is not where the budget went.
+
+### Where the budget actually went: a one-line config flag
+
+Bisected by building the same tree twice with nothing but the flag changed:
+
+| `experimental.viewTransition` | Shared first-load chunk |
+|---|---|
+| `true` | **115 KB** (66.2 + 46.3 + 2.1) |
+| `false` | **103 KB** (45.8 + 54.2 + 2.6) |
+
+**12 KB gzipped, on every route, for a flag.** That is the entire overrun, and it is an
+order of magnitude more than every component built in Phase 1 put together (~1 KB).
+
+It is now `false`, with the measurement written into `next.config.ts` so the next person
+does not re-enable it casually. What it currently buys is a root cross-fade — the
+`::view-transition-old/new(root)` rules in `globals.css` are harmless and stay, dormant. The
+shared-element card→page morph the flag exists for is **Phase 4** work. That is the right
+moment to judge 12 KB, because that is the first moment there is something to judge it
+against.
+
+### Per-route first-load JS, gzipped
+
+| Route | Pre-phase-1 | Now | Δ |
+|---|---|---|---|
+| `/` | 104.1 KB | 104.6 KB | **+0.5** |
+| `/shop` | 104.4 KB | 104.9 KB | **+0.5** |
+| `/cart` | 105.2 KB | 105.7 KB | **+0.5** |
+| `/signin` | 101.0 KB | 101.5 KB | **+0.5** |
+| `/kitchen-design` | 104.3 KB | 104.7 KB | **+0.4** |
+| `/p/[slug]` | 106.3 KB | 107.7 KB | **+1.4** |
+| `/c/[slug]` | 104.5 KB | 104.9 KB | **+0.4** |
+
+Worst route **+1.4 KB** against a +8 KB target and a +15 KB budget. For that we have sheets,
+drag, toasts, an optimistic cart, a route progress bar, a collapsing header and five route
+skeletons.
+
+### The first open of the search sheet, on the throttled profile
+
+412×915, 4× CPU, Slow 4G (400 kb/s, 400 ms RTT), production build. Measured in-page with
+`performance.now()` across `requestAnimationFrame` so Playwright's own round trips are not
+counted.
+
+**Prefetch alone was not enough.** The chunk arrived in time — *zero* chunk requests after
+the tap, whether the sheet was tapped 3 s or 9 s after load, so `touchstart`/`focus`/idle all
+win the race. But tap → `data-state="open"` was still **410 ms**, because the network had
+been removed and React's mounting had not. 410 ms after a deliberate tap reads as a missed
+tap.
+
+So the warm path now also *mounts* the sheet, closed, as soon as the chunk lands. The tap
+then only flips an attribute:
+
+| | tap → sheet open |
+|---|---|
+| Lazy + prefetch only | 410 ms |
+| Prefetch + pre-mount closed (now) | **123–157 ms** |
+
+This is safe to do because `Sheet` renders its children only while it is present, so the
+sheet's `autoFocus` input does not exist until it opens — pre-mounting cannot raise the
+keyboard on somebody who never asked for it. That is noted in the component, because it is
+the kind of thing a later refactor breaks silently.
+
+123–157 ms is on a **4× CPU throttle**, i.e. deliberately worse than the phone. It is not a
+real-hardware number and is not claimed as one.
