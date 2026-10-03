@@ -161,3 +161,58 @@ Lazy-load `Sheet`, `SearchSheet` and the drag code with prefetch on
 touchstart/focus/idle; no-JS fallback unchanged; report first-load JS per route
 before and after. Current: 116.3–119.4 KB per route against a 101.0–106.3 KB
 baseline. Then step 5, finish the gate.
+
+## Step 3a — gallery deferral: attempted, reverted
+
+Tag: `pre-gallery-defer-20261002_171310`. Tree returned to `b37a046`.
+
+**Diagnosis first (read-only).** On the throttled profile at 412px the LCP element is the
+first gallery slide (`img-width=1000&img-quality=76`). It is already `loading="eager"`,
+already `fetchpriority="high"`, and its `sizes` correctly selects 1000w for a 412px screen
+at DPR 2. **All three things are already right.** The page simply fetches nine images at
+load — `1000w:196KB 320w:44KB 1000w:165KB 320w:40KB 320w:43KB 1000w:203KB 320w:38KB
+1000w:168KB` = 899 KB — because the strip scrolls sideways, so every slide is inside the
+scrollport and `loading="lazy"` defers nothing. At ~50 KB/s that is ~18 s of image traffic
+competing with the LCP image, which alone is 196 KB ≈ 4 s.
+
+**The fix did not work, twice, and the measurement said so both times.** `data-src` parking
+on slides 2+, promoted on first scroll or `requestIdleCallback`:
+
+  - with `<noscript>{slides.map(...)}</noscript>`: React renders `<noscript>` *children* as
+    real DOM on the client, so the fallback re-fetched exactly what had been deferred.
+    **9 requests before, 9 after.**
+  - with `<noscript dangerouslySetInnerHTML>`: the server HTML was verifiably correct
+    (`data-src` ×3, one eager `src`), and Chrome parsed the `<noscript>` anyway during
+    hydration. **Still 9 requests**, with JS on and with JS off.
+
+So a `data-src` + `<noscript>` gallery cannot work. That makes this a gallery restructure,
+which is out of scope here, so it was reverted rather than left half-done. Recorded in the
+plan as Phase 3 acceptance criteria (initial image bytes < ~350 KB, LCP < 4 s, no-JS still
+shows every image) plus two candidate structures to choose between by measurement.
+
+## Step 3b — measurement hygiene
+
+`scripts/perf.mjs` now runs each route `PERF_RUNS` times (default 3) and reports
+`median [min–max]` for LCP, the median CLS and the worst CLS. The reason is in the numbers:
+the same product page with the same bytes reported LCP at 17,488 ms, then 23,452 ms, then a
+median of 15,392 ms across three runs. A 34% spread between single readings makes any
+before/after built on them meaningless.
+
+**Baseline re-stated on the new method** (median of 3, same build as the step-3 commit):
+
+| Route | LCP median | range | CLS | First-load JS |
+|---|---|---|---|---|
+| `/` | 2,028 ms | 1,928–2,524 | 0.0000 | 116.3 KB |
+| `/shop` | 7,560 ms | 7,560–7,572 | 0.0000 | 116.6 KB |
+| `/cart` | 2,068 ms | 2,020–2,380 | 0.0002 | 117.4 KB |
+| `/signin` | 2,096 ms | 1,984–2,140 | 0.0000 | 113.2 KB |
+| `/kitchen-design` | 2,136 ms | 2,124–2,236 | 0.0000 | 116.5 KB |
+| `/p/material-lace` | **15,392 ms** | 14,032–15,456 | 0.0000 | 119.7 KB |
+| `/c/kitchens-cabinets` | 2,400 ms | 2,396–2,424 | 0.0000 | 116.7 KB |
+
+Tap → paint: add to cart 15 ms, wishlist 9 ms. Both far inside the 100 ms budget.
+
+## Next: step 4 — JS budget
+
+Lazy-load `Sheet`, `SearchSheet` and the drag code with prefetch on touchstart/focus/idle.
+Target +8 KB of the 101.0–106.3 KB baseline. Current 113.2–119.7 KB.

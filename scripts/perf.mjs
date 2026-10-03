@@ -262,6 +262,23 @@ const weights = firstLoadJs();
 const browser = await chromium.launch({ args: ['--disable-dev-shm-usage', '--no-sandbox'] });
 const dynamic = await resolveDynamicPaths(browser);
 
+/**
+ * How many times each route is loaded. Default three.
+ *
+ * One reading is not a measurement. The product page, with the same bytes to
+ * within 2%, reported LCP at 17,488 ms and then at 23,452 ms minutes apart on
+ * this profile — a 34% spread. A before/after built on single readings cannot
+ * tell a regression from a bad afternoon, so every number below is a median and
+ * every number is reported with its range.
+ */
+const RUNS = Math.max(1, Number(process.env.PERF_RUNS ?? 3));
+
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+};
+
 const rows = [];
 for (const route of ROUTES) {
   const path = route.path ?? dynamic[route.slug];
@@ -270,13 +287,38 @@ for (const route of ROUTES) {
     process.stdout.write(`  ${route.slug.padEnd(16)} no published ${route.slug} to measure\n`);
     continue;
   }
-  const result = await measure(browser, BASE + path);
+
+  const attempts = [];
+  for (let run = 0; run < RUNS; run += 1) attempts.push(await measure(browser, BASE + path));
+
+  // A route that errored on any run is reported as errored rather than having
+  // the bad run quietly dropped out of the median.
+  const failed = attempts.find((a) => a.status === 'ERROR');
   const js = weights[route.page] ?? 0;
+
+  if (failed) {
+    rows.push({ ...route, path, js, ...failed });
+    process.stdout.write(`  ${route.slug.padEnd(16)} ERROR  ${failed.error ?? ''}\n`);
+    continue;
+  }
+
+  const lcps = attempts.map((a) => a.lcp);
+  const clss = attempts.map((a) => a.cls);
+  const result = {
+    status: attempts[0].status,
+    lcp: median(lcps),
+    lcpMin: Math.min(...lcps),
+    lcpMax: Math.max(...lcps),
+    cls: Number(median(clss.map((c) => c * 1e6)) / 1e6).toFixed(4),
+    clsMax: Math.max(...clss),
+    shifts: median(attempts.map((a) => a.shifts)),
+    runs: RUNS,
+  };
   rows.push({ ...route, path, js, ...result });
   process.stdout.write(
     `  ${route.slug.padEnd(16)} ${String(result.status).padEnd(6)} ` +
-      `LCP ${String(result.lcp ?? '-').padStart(6)}ms  CLS ${String(result.cls ?? '-').padStart(7)}  ` +
-      `JS ${(js / 1024).toFixed(1).padStart(6)} KB\n`,
+      `LCP ${String(result.lcp).padStart(6)}ms [${result.lcpMin}-${result.lcpMax}]  ` +
+      `CLS ${String(result.cls).padStart(7)}  JS ${(js / 1024).toFixed(1).padStart(6)} KB\n`,
   );
 }
 
@@ -309,11 +351,12 @@ for (const [label, result] of Object.entries(taps)) {
 await browser.close();
 
 const table = [
-  '| Route | Status | LCP (ms) | CLS | Shifts | First-load JS (gz) |',
-  '|---|---|---|---|---|---|',
+  '| Route | Status | LCP median (ms) | LCP range | CLS | Shifts | First-load JS (gz) |',
+  '|---|---|---|---|---|---|---|',
   ...rows.map(
     (r) =>
-      `| \`${r.path ?? r.slug}\` | ${r.status} | ${r.lcp ?? '—'} | ${r.cls ?? '—'} | ` +
+      `| \`${r.path ?? r.slug}\` | ${r.status} | ${r.lcp ?? '—'} | ` +
+      `${r.lcpMin === undefined ? '—' : `${r.lcpMin}–${r.lcpMax}`} | ${r.cls ?? '—'} | ` +
       `${r.shifts ?? '—'} | ${(r.js / 1024).toFixed(1)} KB |`,
   ),
 ].join('\n');
@@ -328,7 +371,8 @@ const tapTable = [
 
 const report =
   `Measured ${new Date().toISOString()} against ${BASE} (dist \`${DIST}\`).\n` +
-  `412×915, 4× CPU throttle, Slow 4G for LCP/CLS; unthrottled for tap → paint.\n\n` +
+  `412×915, 4× CPU throttle, Slow 4G for LCP/CLS; unthrottled for tap → paint.\n` +
+  `LCP and CLS are medians of ${RUNS} loads per route, with the observed range.\n\n` +
   `${table}\n\n${tapTable}\n`;
 
 console.log(`\n${report}`);
