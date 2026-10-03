@@ -298,3 +298,101 @@ the kind of thing a later refactor breaks silently.
 
 123–157 ms is on a **4× CPU throttle**, i.e. deliberately worse than the phone. It is not a
 real-hardware number and is not claimed as one.
+
+## Step 5 — the gate, and the bug it found
+
+The gate found a real bug, in Phase 1 code, that no single test run would have
+caught. It is written up first because it is the most important thing on this page.
+
+### `loading.tsx` on a route with a server action makes that action hang
+
+**Symptom.** Add to cart sits disabled on "Adding…" for ever. No console error, no
+unhandled rejection, no network failure. The item **is** in the cart — the server did its
+job — but the button never comes back, no confirmation is announced, and the cart badge
+never moves. About **one attempt in six**.
+
+**How it was found.** Six end-to-end tests failed. Two were a separate problem of mine (see
+below). The rest looked like flake, and were not.
+
+**Measurement.** Twelve trials per build, phone-sized, against a production build,
+reproduced with `scripts/action-trials.mjs`:
+
+| Build | Product "Add to cart" | Cart "+" |
+|---|---|---|
+| Pre-phase-1 (`9dc9a1f`) | **10/10** | — |
+| Phase 1, with `loading.tsx` | **4/10**, then 8/10, then 10/12 | **10/12** |
+| Phase 1, `loading.tsx` removed | **12/12** | — |
+| Phase 1, fix applied | **12/12** | **12/12** |
+
+**What it was not.** Four hypotheses were measured and killed, each one wrong:
+
+  - *The duplicate POST.* Every add fires a second request that Chrome reports as
+    `ERR_ABORTED`. It is in the pre-phase-1 build too, 9 times in 10, and that build never
+    hangs. It is an unread response body, not a fault.
+  - *My `submit` wrapper.* `action={(fd) => { bump(); formAction(fd) }}` really does
+    dispatch twice, and was really wrong, but removing it did not fix the hang.
+  - *The optimistic `bump()`.* Removed entirely: still 8/10.
+  - *A remount.* A JS property set on the `<form>` node survived every failure, and no
+    skeleton ever appeared. The subtree is never replaced.
+
+**What it is.** The response arrives complete and intact — 33,569 bytes in every trial,
+passing and failing alike, with the *fastest* complete stream among them belonging to a
+failing trial. React simply never applies it: the button stays `disabled`, no toast is
+raised, the badge stays empty. The action promise never settles. The one variable that
+changes the outcome is the presence of the route-level Suspense boundary that `loading.tsx`
+creates on the route the action posts to. Because the update is inside a transition React
+shows no fallback, so the wait is completely invisible.
+
+**The fix.** `loading.tsx` is removed from the three routes that host server-action forms:
+
+| Route | Action forms | Skeleton |
+|---|---|---|
+| `/p/[slug]` | `AddToCartForm`, `ReviewForm`, wishlist | **removed** |
+| `/cart` | `CartLineControls` (±, remove) | **removed** |
+| `/account` (covers `/account/wishlist`) | `removeWishlistAction` | **removed** |
+| `/shop` | none | kept |
+| `/c/[slug]` | none | kept |
+
+A working buy button beats a loading skeleton, and it is not close. The two read-only browse
+routes keep theirs and are unaffected.
+
+**This costs part of a Phase 1 deliverable and part of amendment F**, and it is a decision
+for you — it is in the gate report's "waiting on you" list. It is not closed: Phase 3 can
+try an explicit `<Suspense>` inside `page.tsx` instead of a segment `loading.tsx`, with
+`scripts/action-trials.mjs` as the acceptance test. That carries its own risk, because an
+inner boundary can commit the HTTP status early, which is exactly the 404 bug this gate
+already fixed once.
+
+### A second bug of mine, in the same place
+
+The toast live region was `role="status"`. The inline message under every Add-to-cart button
+is also `role="status"`, so `getByRole('status')` became ambiguous and six tests failed on a
+strict-mode violation. The tests were right: a screen-reader user enumerating statuses would
+have found a permanent empty one. The region is now `aria-live="polite"` with no role, which
+announces identically.
+
+### `bad-day.spec.ts` cannot run, and could not before Phase 1
+
+The progressive-enhancement gate is **dark**, and this is the one gate the plan calls
+non-negotiable, so it is stated plainly rather than buried.
+
+Its setup needs a published, buyable product **with variants**. The database has 54
+products, 52 archived, and the two published ones — `material-lace` and `uk-pot-0001` —
+have **zero** rows in `product_variants` between them. The precondition cannot be met.
+
+Verified pre-existing by running the spec from the `pre-phase-1-20261002_041113` tag against
+a build of that tag, on its own port: **4 failed, 12 did not run** — identical to now. Phase
+1 changed nothing about it.
+
+I did not fix it, because fixing it means creating product data, and the standing
+instruction is not to unarchive or edit product data and not to run `pnpm db:seed`. It needs
+a decision, and it is in the "waiting on you" list.
+
+### The six checkout failures, resolved
+
+Four were the hang. Two were the `role="status"` collision. One more assertion was stale
+rather than failing: `Delivery — Lagos` was the settle signal for a delivery re-price that
+`9dc9a1f` removed, the same change whose six integration assertions were rewritten earlier
+in this gate. It now asserts the contract that actually holds — delivery reads
+"To be confirmed" — so a future change that silently starts pricing delivery at checkout is
+still caught.

@@ -137,13 +137,18 @@ test.describe('purchase journey', () => {
     await page.getByLabel('City or town').fill(BUYER.city);
     await page.getByLabel('Postcode').fill(BUYER.postcode);
 
-    // Choosing a state re-prices delivery, and that is a server round trip.
-    // Waiting for the priced zone to appear is the settle signal: until it
-    // does, the summary still shows "Choose your state" and a total that is
-    // only the subtotal, and reading it here would compare the wrong figure
-    // against the order and call a correct charge a bug.
+    // Since 9dc9a1f ("confirm delivery fee separately after checkout") choosing
+    // a state no longer prices delivery, so there is no round trip to wait for
+    // and no priced zone to appear. This used to wait for `Delivery — Lagos` as
+    // the settle signal; that label no longer exists, and waiting for it failed
+    // on a checkout that was behaving exactly as intended.
+    //
+    // What replaces it is an assertion about the contract that actually holds:
+    // delivery is not charged online, so the summary says so. That is worth
+    // asserting rather than dropping — if a future change silently starts
+    // pricing delivery at checkout again, this line is what notices.
     await page.getByLabel('State', { exact: true }).selectOption(BUYER.state);
-    await expect(page.getByText(`Delivery — ${BUYER.state}`)).toBeVisible();
+    await expect(page.getByText('To be confirmed', { exact: true })).toBeVisible();
 
     const summaryTotal = totalOf(page);
     await expect(summaryTotal).toBeVisible();

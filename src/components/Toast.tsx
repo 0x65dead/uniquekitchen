@@ -23,6 +23,15 @@
  *
  * `polite`, never `assertive`: a cart confirmation is not worth cutting off a
  * sentence someone is in the middle of hearing.
+ *
+ * `aria-live="polite"` and no `role="status"`, deliberately. The two are
+ * equivalent for announcement — `status` has an implicit live value of polite —
+ * but the role also puts a second thing called "status" in the accessibility
+ * tree, next to the one each form already renders under its own button. That is
+ * wrong twice over: a screen-reader user enumerating statuses finds a permanent
+ * empty one, and `getByRole('status')` stops identifying the form's own message.
+ * Six end-to-end tests caught the second half of that; the first half was the
+ * real problem.
  */
 
 import {
@@ -111,7 +120,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className={styles.region} role="status" aria-live="polite" aria-atomic="false">
+      <div className={styles.region} aria-live="polite" aria-atomic="false">
         {toasts.map((toast) => (
           <div key={toast.id} className={styles.toast} data-tone={toast.tone ?? 'ok'}>
             <p className={styles.message}>{toast.message}</p>

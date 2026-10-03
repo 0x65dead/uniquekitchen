@@ -62,11 +62,28 @@ export function AddToCartForm({
    * hypothetical, it is the case `bad-day.spec.ts` exists to protect.
    */
   const pending = useRef(0);
-  const submit = (formData: FormData) => {
-    const quantity = Number(formData.get('quantity'));
+  /**
+   * `onSubmit`, not a wrapper around `formAction`.
+   *
+   * The obvious shape — `action={(formData) => { bump(); formAction(formData) }}`
+   * — posts the action **twice**. React treats the wrapper as the form's action
+   * and dispatches it, and the `formAction` called inside dispatches again; one
+   * of the two is then aborted. Usually the real one wins and nothing looks
+   * wrong. Roughly one time in five the abort wins, `useActionState` never
+   * receives a result, and the button sits on "Adding…" for ever while the item
+   * *is* in the cart — a hang in the only control on the page that matters.
+   * Reproduced 5x and fixed here; three end-to-end tests were failing on it.
+   *
+   * `onSubmit` runs before the action and does not replace it, so there is
+   * exactly one dispatch. The quantity still comes out of the form's own
+   * `FormData` rather than React state, which is the point — it is the same
+   * bytes the server will act on, so a number typed in before hydration
+   * finished is counted correctly.
+   */
+  const predict = (form: HTMLFormElement) => {
+    const quantity = Number(new FormData(form).get('quantity'));
     pending.current = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
     bump(pending.current);
-    formAction(formData);
   };
 
   /**
@@ -153,7 +170,11 @@ export function AddToCartForm({
   const max = availableQuantity && availableQuantity > 0 ? Math.min(availableQuantity, 99) : 99;
 
   return (
-    <form className={styles.form} action={submit}>
+    <form
+      className={styles.form}
+      action={formAction}
+      onSubmit={(event) => predict(event.currentTarget)}
+    >
       <input type="hidden" name="productId" value={productId} />
 
       {hasVariants ? (
