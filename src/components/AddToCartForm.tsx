@@ -8,7 +8,6 @@ import { IDLE_ACTION_STATE } from '@/lib/action-state';
 import { formatNaira } from '@/lib/money';
 import type { ProductVariant } from '@/server/catalogue';
 
-import { useCartCount } from './CartProvider';
 import { useToast } from './Toast';
 import styles from './AddToCartForm.module.css';
 
@@ -49,45 +48,24 @@ export function AddToCartForm({
   availableQuantity,
 }: AddToCartFormProps) {
   const [state, formAction] = useActionState(addToCartAction, IDLE_ACTION_STATE);
-  const { bump } = useCartCount();
   const toast = useToast();
 
-  /**
-   * Predict the cart count, then correct it if the server disagrees.
+  /*
+   * There is deliberately no optimistic cart count here.
    *
-   * The quantity is read out of the `FormData` the action is about to receive
-   * rather than from a piece of React state, so the prediction is made from the
-   * same bytes the server will act on. A number typed into the box a moment
-   * before hydration finished is therefore counted correctly — and that is not
-   * hypothetical, it is the case `bad-day.spec.ts` exists to protect.
+   * An earlier version bumped a shared delta on submit so the header badge
+   * moved under the thumb. `bad-day.spec.ts` showed that predicting the
+   * count both claimed adds that never happened offline, and *lost* real
+   * ones on Slow 4G — the badge reached 1 while the POST was in flight, and
+   * a customer who believed it and navigated cancelled the request. The
+   * reasoning is in `CartBadge.tsx`.
+   *
+   * Instant feedback comes from `SubmitButton`, which flips to "Adding…" on
+   * the frame of the tap, and from the toast below on a confirmed success.
    */
-  const pending = useRef(0);
-  /**
-   * `onSubmit`, not a wrapper around `formAction`.
-   *
-   * The obvious shape — `action={(formData) => { bump(); formAction(formData) }}`
-   * — posts the action **twice**. React treats the wrapper as the form's action
-   * and dispatches it, and the `formAction` called inside dispatches again; one
-   * of the two is then aborted. Usually the real one wins and nothing looks
-   * wrong. Roughly one time in five the abort wins, `useActionState` never
-   * receives a result, and the button sits on "Adding…" for ever while the item
-   * *is* in the cart — a hang in the only control on the page that matters.
-   * Reproduced 5x and fixed here; three end-to-end tests were failing on it.
-   *
-   * `onSubmit` runs before the action and does not replace it, so there is
-   * exactly one dispatch. The quantity still comes out of the form's own
-   * `FormData` rather than React state, which is the point — it is the same
-   * bytes the server will act on, so a number typed in before hydration
-   * finished is counted correctly.
-   */
-  const predict = (form: HTMLFormElement) => {
-    const quantity = Number(new FormData(form).get('quantity'));
-    pending.current = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
-    bump(pending.current);
-  };
 
   /**
-   * Announce the result once, and take the prediction back if it was wrong.
+   * Announce the result once.
    *
    * Keyed on `state.at` — an epoch millisecond stamped by the action — because
    * adding the same item twice produces two identical messages, and comparing
@@ -102,12 +80,8 @@ export function AddToCartForm({
       toast({ message: state.message });
       return;
     }
-    // The server refused. The badge is now one too high, and a cart count that
-    // overstates what is in the basket is the kind of small lie that is found
-    // at checkout, which is the worst possible moment.
-    bump(-pending.current);
     toast({ message: state.message, tone: 'error' });
-  }, [state.at, state.ok, state.message, bump, toast]);
+  }, [state.at, state.ok, state.message, toast]);
 
   /**
    * Keep the variant select's *attribute* default in step with the chosen value.
@@ -170,11 +144,7 @@ export function AddToCartForm({
   const max = availableQuantity && availableQuantity > 0 ? Math.min(availableQuantity, 99) : 99;
 
   return (
-    <form
-      className={styles.form}
-      action={formAction}
-      onSubmit={(event) => predict(event.currentTarget)}
-    >
+    <form className={styles.form} action={formAction}>
       <input type="hidden" name="productId" value={productId} />
 
       {hasVariants ? (

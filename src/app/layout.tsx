@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 
-import { CartProvider } from '@/components/CartProvider';
 import { MobileTapBar } from '@/components/MobileTapBar';
 import { RouteProgress } from '@/components/RouteProgress';
 import { ScrollChrome } from '@/components/ScrollChrome';
@@ -108,7 +107,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
          * badge in the header and the one in the tap bar agree about a change
          * neither of them made.
          */}
-        <CartProvider>
           <ToastProvider>
             <ServiceWorkerRegister />
             <RouteProgress />
@@ -124,7 +122,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteFooter />
             <MobileTapBar />
           </ToastProvider>
-        </CartProvider>
       </body>
     </html>
   );

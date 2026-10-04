@@ -1,0 +1,33 @@
+/*
+ * The badge's own arrival.
+ *
+ * Keyed on the count in `CartBadge.tsx`, so a changed number is a new element
+ * and this animation runs again. `--uk-ease-spring` is the shared overshoot
+ * curve; nothing here invents a timing of its own.
+ */
+
+.badge {
+  animation: pop var(--uk-duration-toast) var(--uk-ease-spring) both;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/*
+ * Someone who has asked for less motion still needs to see the number; it simply
+ * arrives rather than springs.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    animation: none;
+  }
+}
