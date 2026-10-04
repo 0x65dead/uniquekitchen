@@ -396,3 +396,81 @@ rather than failing: `Delivery — Lagos` was the settle signal for a delivery r
 in this gate. It now asserts the contract that actually holds — delivery reads
 "To be confirmed" — so a future change that silently starts pricing delivery at checkout is
 still caught.
+
+## Gate 1 — results
+
+Production build, isolated dist dir `.next-s1`, served on port 3301 via
+`scripts/serve-prod.sh` (which refuses to hand back a server whose assets 404).
+
+| Gate | Result |
+|---|---|
+| `tsc --noEmit` | clean |
+| `eslint .` | clean |
+| Unit (`vitest`) | **540 passed**, 24 files |
+| Integration | **206 passed**, 11 files |
+| Playwright | **33 passed, 4 failed, 13 skipped** — every failure and skip is `bad-day.spec.ts` or the documented desktop-only admin skip |
+| `axe-scan.mjs` | **0 violations**, 5 viewports × 8 routes |
+| Screenshots | 48 light + 48 dark, all 200, incl. 412×915 |
+| Sheet drag, throttled | passes, 5 behaviours (below) |
+
+### Playwright, test by test
+
+Pre-phase-1 figures are **observed**, by building the `pre-phase-1-20261002_041113` tag in a
+separate worktree and running it on its own port — not inferred.
+
+| Test | Pre-phase-1 | Now | Cause |
+|---|---|---|---|
+| `checkout.spec.ts` guest buy (desktop, mobile) | pass | **pass** | was failing mid-gate on the action hang **and** a stale `Delivery — Lagos` assertion; both fixed |
+| `checkout.spec.ts` second order (desktop, mobile) | pass | **pass** | was failing on the `role="status"` collision and the hang |
+| `checkout.spec.ts` order access (desktop, mobile) | pass | **pass** | same |
+| `admin-catalogue.spec.ts` (desktop) | pass | **pass** | step 18 untouched |
+| `admin-catalogue.spec.ts` (mobile) | skip | **skip** | declared `test.skip` — asserts the exact generated slug, so it must be the only claimant of that name. Documented in the file since before this phase |
+| `bad-day.spec.ts` variant purchase (desktop, mobile) | **fail** | **fail** | `the catalogue should publish a buyable product with variants` |
+| `bad-day.spec.ts` back button (desktop, mobile) | **fail** | **fail** | same precondition |
+| `bad-day.spec.ts` other 6 × 2 projects | **did not run** | **did not run** | the precondition above fails first |
+| everything else | pass | **pass** | |
+
+The "13 did not run" the last report owed exact numbers for: **12** are `bad-day.spec.ts`
+(6 tests × 2 projects) blocked by the variant precondition, and **1** is the declared
+desktop-only admin skip. The numbers are identical before and after Phase 1.
+
+### Performance — median of 3, 412×915, 4× CPU, Slow 4G
+
+| Route | LCP median | range | CLS | First-load JS | Δ vs baseline |
+|---|---|---|---|---|---|
+| `/` | 2012 ms | 1784–2200 | 0.0000 | 104.6 KB | +0.5 |
+| `/shop` | 7752 ms | 7652–7760 | 0.0000 | 104.9 KB | +0.5 |
+| `/cart` | 2052 ms | 1956–2220 | 0.0002 | 105.6 KB | +0.4 |
+| `/signin` | 2032 ms | 1956–2032 | 0.0000 | 101.5 KB | +0.5 |
+| `/kitchen-design` | 2228 ms | 2164–3496 | 0.0000 | 104.7 KB | +0.4 |
+| `/p/material-lace` | 16508 ms | 16340–17324 | 0.0000 | 107.7 KB | +1.4 |
+| `/c/kitchens-cabinets` | 2392 ms | 2380–2448 | 0.0000 | 104.9 KB | +0.4 |
+
+| Budget (amendment D) | Threshold | Result |
+|---|---|---|
+| CLS, every route | < 0.05 | **0.0000–0.0002** |
+| First-load JS growth | < ~15 KB | **+1.4 KB worst route** |
+| Tap → visual feedback | < 100 ms | **add to cart 13 ms, wishlist 10 ms** |
+
+The product page's 16.5 s LCP is the image-bandwidth problem diagnosed earlier in this
+document. It is **not** regressed by Phase 1 and it is **not** fixed: it is Phase 3 work with
+written acceptance criteria in the plan.
+
+### The sheet drag, on the throttled profile
+
+4× CPU, Slow 4G, 412×915, production build. Driven with real touch events through
+`Input.dispatchTouchEvent` — the drag ignores `pointerType === 'mouse'` by design, so a
+synthetic mouse drag proves nothing and the first attempt that used one was wrong.
+
+| Behaviour | Result |
+|---|---|
+| Long drag down (460 px) | dismisses; panel tracked the finger across **29 samples, 33px → 460px** |
+| Short drag (40 px) | springs back, stays open |
+| Fast flick (120 px, high velocity) | dismisses on velocity, as designed |
+| Escape | closes |
+| Close button | present, closes |
+
+**The drag has not been tried by a human on a real phone.** Everything above is throttled
+Chromium. Throttling models a slow CPU and a slow network; it does not model a real
+touchscreen's sampling rate, a real compositor, or what the gesture actually feels like
+under a thumb. That check is still owed and is in the "waiting on you" list.
