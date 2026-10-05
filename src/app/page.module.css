@@ -113,6 +113,12 @@
   display: none;
 }
 
+/* It is a tab stop now, so it has to look like one when reached by keyboard. */
+.assurances:focus-visible {
+  outline: none;
+  box-shadow: var(--uk-focus-ring-inverse);
+}
+
 .assurances li {
   display: flex;
   flex-direction: column;

@@ -69,7 +69,17 @@ export default function HomePage() {
           <CategoryChips />
         </div>
 
-        <ul className={styles.assurances}>
+        {/*
+         * Focusable because it scrolls.
+         *
+         * Unlike the department rail above, these panels contain no links, so a
+         * keyboard user had no way to reach the ones off-screen — `axe` flags it
+         * as `scrollable-region-focusable`, and it is right. `tabIndex` makes it
+         * a stop that arrow keys can scroll, and the label is what a screen
+         * reader announces on arrival; a tab stop that says nothing is its own
+         * small cruelty.
+         */}
+        <ul className={styles.assurances} tabIndex={0} aria-label="How we work">
           <li>
             <strong>Measured and fitted</strong>
             <span>We survey your room, quote it, build it and install it.</span>

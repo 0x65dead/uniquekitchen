@@ -153,3 +153,63 @@ each added two products and the rail correctly saw four.
 
 Afterwards: **0 fixture products, 0 orphan inventory rows, 54 products total** —
 the number the owner started with.
+
+## Gate 2 — results
+
+| Gate | Result |
+|---|---|
+| `tsc --noEmit` / `eslint .` | clean / clean |
+| Unit | **540 passed** |
+| Integration | **206 passed** |
+| Playwright | **48 passed, 2 skipped, 2 failed** |
+| `action-trials.mjs` | **12/12** product add, **12/12** cart "+" |
+| `status-codes.spec.ts` | **8 passed** |
+| `axe-scan.mjs` | **0 violations**, 5 viewports × 8 routes |
+| Screenshots | 48 light + 48 dark, all 200 |
+
+Playwright went from Gate 1's *33 passed / 13 skipped / 4 failed* to **48 passed /
+2 skipped / 2 failed** — the twelve `bad-day` tests that never ran now run, and
+ten of them pass.
+
+Both remaining failures are the same test in two projects,
+`a delivery state chosen before the JavaScript lands is not erased`, proven
+pre-existing against a build of the `pre-phase-1` tag. Both skips are declared
+and documented (`admin-catalogue` desktop-only; `home-rails` one-project-only).
+
+One failure during the gate was mine and was fixed, not excused: `bad-day`'s
+`beforeAll` now does a database round trip *and* a page load per candidate
+product, which overran the default 60 s hook budget under the full suite's
+parallel load — on `desktop` while `mobile` passed, which is the signature of
+load rather than a bug. The hook was given 180 s. No assertion was touched.
+
+### One accessibility regression, found and fixed
+
+`axe` reported 2 serious `scrollable-region-focusable` violations at 360px and
+390px on the home page. They were mine: the assurances strip scrolls but, unlike
+the department rail, contains no links, so a keyboard user could not reach the
+panels off-screen. It is now a labelled tab stop with a visible focus ring.
+
+`scripts/axe-scan.mjs` was also changed to print *which* element on *which route
+and viewport* broke each rule. It reported only counts before, so the first move
+after every scan was to reproduce the violation by hand.
+
+### Performance — median of 3, 412×915, 4× CPU, Slow 4G
+
+| Route | LCP median | range | CLS | First-load JS | Δ vs pre-phase-1 |
+|---|---|---|---|---|---|
+| `/` | **1876 ms** | 1856–1964 | 0.0000 | 104.7 KB | +0.6 |
+| `/shop` | 7656 ms | 7652–7660 | 0.0003 | 104.9 KB | +0.5 |
+| `/cart` | 1916 ms | 1872–1960 | 0.0002 | 105.7 KB | +0.5 |
+| `/signin` | 1852 ms | 1820–1860 | 0.0000 | 101.5 KB | +0.5 |
+| `/kitchen-design` | 2080 ms | 2072–2092 | 0.0000 | 104.7 KB | +0.4 |
+| `/p/material-lace` | 16428 ms | 16404–16544 | 0.0000 | 107.5 KB | +1.2 |
+| `/c/kitchens-cabinets` | 2328 ms | 2320–2392 | 0.0000 | 104.9 KB | +0.4 |
+
+Tap → paint: add to cart **14 ms**, wishlist **17 ms**.
+
+The home page got **faster** (2012 ms at Gate 1 → 1876 ms) while gaining a
+department rail, because the hero and the rail no longer wait on a database query
+to paint. Its JS grew by 0.1 KB, since the rail ships no client code at all.
+
+The product page's LCP is the image-bandwidth problem Phase 3 owns, with the
+acceptance criteria already written into the plan.

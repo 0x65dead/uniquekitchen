@@ -106,6 +106,16 @@ let fixtureProject = '';
 let fixtureWorker = 0;
 
 test.beforeAll(async ({ browser }, testInfo) => {
+  /*
+   * This hook does more than it used to: a round trip to Postgres to build the
+   * fixture, then a page load per candidate product to discover one with
+   * variants and one without. Under the full suite, with every project's workers
+   * driving the same server, that overran the default 60 s and took the whole
+   * file down with it — on `desktop` only, while `mobile` passed, which is the
+   * signature of load rather than a bug. The work is setup, not the thing being
+   * measured, so it gets room rather than a stopwatch.
+   */
+  testInfo.setTimeout(180_000);
   fixtureProject = testInfo.project.name;
   fixtureWorker = testInfo.parallelIndex;
   await createVariantFixture(fixtureProject, fixtureWorker);
