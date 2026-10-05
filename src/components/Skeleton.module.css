@@ -51,3 +51,37 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/*
+ * The rail skeleton.
+ *
+ * Mirrors `ProductRail`: a heading, then a row that overflows on a phone and
+ * becomes a grid from tablet up. The breakpoint and the card width match the
+ * real rail so the swap does not move anything.
+ */
+.rail {
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+.railCards {
+  display: flex;
+  gap: var(--uk-space-4);
+  overflow: hidden;
+}
+
+.railCards > * {
+  flex: 0 0 60%;
+}
+
+@media (min-width: 40rem) {
+  .railCards > * {
+    flex: 0 0 30%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .railCards > * {
+    flex: 0 0 20rem;
+  }
+}

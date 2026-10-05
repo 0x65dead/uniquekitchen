@@ -51,6 +51,26 @@ export function SkeletonGrid({ count = 12 }: { count?: number }) {
 }
 
 /**
+ * A horizontal row of cards, shaped like `ProductRail`.
+ *
+ * Three by default, which is `MIN_RAIL_ITEMS` — the fewest a rail is ever
+ * rendered with, so the skeleton can never promise more content than the page
+ * is allowed to show.
+ */
+export function SkeletonRail({ count = 3 }: { count?: number }) {
+  return (
+    <div className={styles.rail} aria-hidden="true">
+      <SkeletonLine w={38} h="1.6em" />
+      <div className={styles.railCards}>
+        {Array.from({ length: count }, (_, index) => (
+          <SkeletonCard key={index} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * The announcement that goes with any of the above.
  *
  * The shapes are `aria-hidden`, because a screen reader reading out twelve

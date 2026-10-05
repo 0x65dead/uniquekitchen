@@ -80,3 +80,76 @@ builds, waiting 90 s for `select[name="deliveryAddress.state"]`. It is checkout'
 own, it predates this work, and **Phase 6 owns it** — that phase rebuilds the
 state picker and must keep the native select as the no-JS path, which is exactly
 what this test guards. It is fixed there, not patched here.
+
+## Phase 2 — Home
+
+The pain point was not that the home page lacked content. It was that at 412px
+the first screen was a headline, two buttons and nothing to touch: eleven
+departments and three product rails all sat below a full screen of hero, so a
+visitor who did not already know they wanted "Kitchens & Cabinets" had to scroll
+to discover that departments existed.
+
+### The department rail
+
+`CategoryChips` — one full-bleed, snapped, horizontally scrolling row of all
+eleven departments plus "All products", placed inside the hero directly under the
+buttons. The chip cut off at the right edge is what says there is more, without a
+scrollbar, an arrow or a line of instruction. From 48rem up it wraps into a group
+instead, because nothing is hidden off-screen there.
+
+**No JavaScript and no database.** The names come from `CATEGORY_TAXONOMY`, a
+module constant, so the rail is in the first bytes of HTML and works before — and
+without — hydration. `listCategories` would have added artwork and counts, but it
+would have put the one thing that must appear instantly behind a query, and a
+count beside a department name is a claim that goes stale the moment something is
+archived.
+
+### The hero, tightened
+
+Phone padding reduced, lede and actions pulled up, and the four assurance panels
+turned from a stacked grid into a snapped horizontal strip — about 320px of a
+phone screen reduced to about 80px, with the half-visible panel doing the same
+job the chips do. From 40rem up it is the grid it always was. The typographic
+hero, the forest/cream/brass palette and the serif headline are untouched.
+
+### Rails, and the rule against padding them
+
+`ProductRail` now renders nothing below `MIN_RAIL_ITEMS` (3), up from "nothing
+when empty". Two products under "New arrivals" does not mean the shop has new
+arrivals; it means the shop has two products, and a heading over a half-empty
+strip is a merchandising claim the catalogue cannot support.
+
+Added `listNewestByDepartment`, which gets the newest published products for
+**every** department in one round trip — a recursive term maps each category to
+the top-level department it sits under, since products hang off leaves like
+`lace` rather than off `womens-fashion`, and `ROW_NUMBER` takes the newest few
+per department. The alternative was eleven queries on a `force-dynamic` page with
+no cache to hide behind. At most three departments get a row, so the front page
+shows the shape of the shop rather than dumping the catalogue.
+
+"New in <department>" is a statement about publish order, which is a fact in the
+data — unlike a bestseller or a rating, which this shop has no basis for (D9).
+
+### Loading: an explicit boundary, not a `loading.tsx`
+
+Per decision 2 there is no `loading.tsx` here. The hero and the department rail
+render outside any boundary — neither touches the database — and everything that
+does is inside one `<Suspense>` with a `SkeletonRail` fallback. The home page has
+no action form, but the rule is applied anyway so the next person to add one does
+not have to rediscover the hang.
+
+### Proving the rails render
+
+`tests/e2e/home-rails.spec.ts` asserts the boundary from both sides with
+test-owned products: two are **not** dressed up as a rail, three are, the
+per-department row fills from the same set, and after cleanup the rail is gone
+again. It captures `screenshots/phase-2-rails/home-with-rails.png`, which is the
+only way to see the rails as a customer with a full catalogue would.
+
+It runs in **one project only**. It asserts a whole-catalogue property — how many
+published products carry `is_featured` — so it needs sole ownership while it
+runs. The first version failed for exactly that reason: `desktop` and `mobile`
+each added two products and the rail correctly saw four.
+
+Afterwards: **0 fixture products, 0 orphan inventory rows, 54 products total** —
+the number the owner started with.

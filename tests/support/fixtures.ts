@@ -164,6 +164,84 @@ export async function createVariantFixture(
 }
 
 /**
+ * Create `count` plain published products inside a single department.
+ *
+ * For the home page's rails, which only render at `MIN_RAIL_ITEMS` or more. This
+ * shop publishes two products, so without a fixture the rails are permanently
+ * empty and "it renders when there is data" is an untested claim. The products
+ * are flagged `is_featured` and `is_new_arrival` so the curated rails fill from
+ * the same set, and they all sit in one department so the per-department rail
+ * fills too.
+ *
+ * Returned in creation order. Removed by the same prefix sweep as everything
+ * else here, and — like the variant fixture — never shipped and never a real
+ * product.
+ */
+export async function createRailFixture(
+  token: string,
+  count: number,
+): Promise<{ departmentSlug: string; slugs: string[] }> {
+  const client = await connect();
+  try {
+    // A top-level department, because that is the level the home rails group by.
+    const department = await client.query<{ id: string; slug: string }>(
+      `SELECT id, slug FROM categories WHERE parent_id IS NULL ORDER BY slug LIMIT 1`,
+    );
+    const row = department.rows[0];
+    if (!row) throw new Error('no top-level category to attach rail fixtures to');
+
+    const slugs: string[] = [];
+    for (let index = 0; index < count; index += 1) {
+      const sku = `${FIXTURE_SKU_PREFIX}RAIL-${token}-${index}`;
+      const slug = `zz-e2e-rail-${token.toLowerCase()}-${index}`;
+      await client.query('DELETE FROM products WHERE sku = $1 OR slug = $2', [sku, slug]);
+      const created = await client.query<{ id: string }>(
+        `INSERT INTO products
+           (sku, name, slug, category_id, description, price_kobo, status, published_at,
+            requires_quote, is_featured, is_bestseller, is_new_arrival)
+         VALUES ($1, $2, $3, $4, $5, $6, 'PUBLISHED', now(), false, true, false, true)
+         RETURNING id`,
+        [
+          sku,
+          `E2E rail fixture ${index + 1} (${token})`,
+          slug,
+          row.id,
+          'Created by the end-to-end suite to fill a home rail, and removed again afterwards.',
+          FIXTURE_PRICE_KOBO,
+        ],
+      );
+      const productId = created.rows[0]?.id;
+      if (!productId) throw new Error('a rail fixture product was not created');
+      await client.query(
+        `INSERT INTO inventory (product_id, variant_id, quantity, reserved, track_inventory, allow_backorder)
+         VALUES ($1, null, $2, 0, true, false)`,
+        [productId, FIXTURE_STOCK],
+      );
+      slugs.push(slug);
+    }
+
+    return { departmentSlug: row.slug, slugs };
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Remove every rail fixture created under `token`.
+ */
+export async function removeRailFixture(token: string): Promise<number> {
+  const client = await connect();
+  try {
+    const result = await client.query('DELETE FROM products WHERE sku LIKE $1', [
+      `${FIXTURE_SKU_PREFIX}RAIL-${token}-%`,
+    ]);
+    return result.rowCount ?? 0;
+  } finally {
+    await client.end();
+  }
+}
+
+/**
  * Remove this project's fixture, or every fixture when no project is given.
  *
  * The no-argument form is the sweep for a run that was killed before its

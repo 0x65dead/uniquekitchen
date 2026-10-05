@@ -12,7 +12,13 @@
 }
 
 .heroInner {
-  padding-block: var(--uk-space-12) var(--uk-space-10);
+  /*
+   * Tightened for the phone. The hero used to fill the whole first screen at
+   * 412px, so every way into the catalogue — eleven departments and three
+   * product rails — was below the fold. It keeps its proportions from tablet up,
+   * where there was never a shortage of room.
+   */
+  padding-block: var(--uk-space-10) var(--uk-space-8);
   max-width: 62rem;
 }
 
@@ -51,7 +57,7 @@
 }
 
 .heroLede {
-  margin: var(--uk-space-5) 0 0;
+  margin: var(--uk-space-4) 0 0;
   max-width: 46ch;
   font-size: var(--uk-text-lg);
   line-height: var(--uk-leading-relaxed);
@@ -62,7 +68,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--uk-space-3);
-  margin-top: var(--uk-space-8);
+  margin-top: var(--uk-space-6);
 }
 
 /* A ghost button on the dark panel needs its own border and focus ring. */
@@ -82,13 +88,29 @@
 }
 
 .assurances {
-  display: grid;
+  /*
+   * One snapped row on a phone, a grid from tablet up.
+   *
+   * Four stacked panels cost about 320px — a third of a phone screen — to say
+   * four things nobody has asked about yet. They are worth keeping and worth
+   * demoting: as a rail they cost roughly 80px, and the half-visible fourth
+   * panel is what says there are more.
+   */
+  display: flex;
   gap: 1px;
   list-style: none;
   margin: 0;
   padding: 0;
   background: rgb(250 247 242 / 0.14);
   border-top: 1px solid rgb(250 247 242 / 0.14);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.assurances::-webkit-scrollbar {
+  display: none;
 }
 
 .assurances li {
@@ -97,6 +119,8 @@
   gap: 3px;
   padding: var(--uk-space-5) var(--uk-gutter);
   background: var(--uk-forest);
+  flex: 0 0 min(17rem, 78%);
+  scroll-snap-align: start;
 }
 
 .assurances strong {
@@ -165,7 +189,13 @@
 
 @media (min-width: 40rem) {
   .assurances {
+    display: grid;
     grid-template-columns: repeat(2, 1fr);
+    overflow-x: visible;
+  }
+
+  .assurances li {
+    flex: initial;
   }
 
   .departmentGrid {
