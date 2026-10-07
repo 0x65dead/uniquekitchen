@@ -4,6 +4,33 @@
   z-index: var(--uk-z-header);
   background: var(--uk-surface);
   border-bottom: 1px solid var(--uk-line);
+  /*
+   * Only the paint position moves. The flow box is untouched, so sliding the
+   * header away cannot shift the page — see `ScrollChrome` for why that
+   * mattered more than a partial collapse would have.
+   */
+  transition: transform var(--uk-duration-base) var(--uk-ease-out);
+  will-change: transform;
+}
+
+:global(html[data-chrome-hidden]) .header {
+  /* Its own height plus the border, so no sliver is left behind. */
+  transform: translateY(-101%);
+}
+
+/*
+ * The header is how you search and how you reach the cart. Taking it away is a
+ * convenience for reading, and under reduced motion a convenience that moves
+ * is not worth the movement — so it simply stays.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    transition: none;
+  }
+
+  :global(html[data-chrome-hidden]) .header {
+    transform: none;
+  }
 }
 
 /* --------------------------------------------------------------- utility -- */
@@ -282,4 +309,90 @@
   object-fit: contain;
   object-position: center;
   flex: 0 0 auto;
+}
+
+/* ----------------------------------------------------- search sheet -- */
+
+/*
+ * The search panel's own controls. Separate classes rather than reusing the
+ * header's: `.searchInput` is sized to fit between a logo and two icons, and
+ * the whole reason for the sheet is that that is not enough room.
+ */
+.sheetSearch {
+  display: grid;
+  gap: var(--uk-space-3);
+  padding-block-start: var(--uk-space-2);
+}
+
+.sheetSearchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  padding-inline: var(--uk-space-3);
+  border: 1px solid var(--uk-line-control);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface);
+  color: var(--uk-ink-muted);
+}
+
+.sheetSearchRow:focus-within {
+  border-color: var(--uk-forest-ink);
+  box-shadow: var(--uk-focus-ring);
+}
+
+.sheetSearchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--uk-ink);
+  /* 16px keeps iOS Safari from zooming the viewport when the field takes focus,
+     which on a sheet would also scroll the sheet out from under the keyboard. */
+  font-size: max(16px, var(--uk-text-base));
+}
+
+.sheetSearchInput:focus {
+  outline: none;
+}
+
+.sheetHint {
+  margin: var(--uk-space-6) 0 var(--uk-space-3);
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+}
+
+.sheetChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uk-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sheetChips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--uk-space-4);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
+  font-size: var(--uk-text-sm);
+  transition: transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.sheetChips a:active {
+  transform: scale(var(--uk-press-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheetChips a {
+    transition: none;
+  }
+  .sheetChips a:active {
+    transform: none;
+  }
 }

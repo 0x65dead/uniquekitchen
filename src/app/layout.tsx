@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
+import { RouteProgress } from '@/components/RouteProgress';
+import { ScrollChrome } from '@/components/ScrollChrome';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { SetupNotice } from '@/components/SetupNotice';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
+import { ToastProvider } from '@/components/Toast';
 import { brandConfig, publicConfig } from '@/lib/config';
 
 import '@/styles/globals.css';
@@ -97,17 +100,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <ServiceWorkerRegister />
-        <a className="uk-skip-link" href="#main">
-          Skip to content
-        </a>
-        <SetupNotice />
-        <SiteHeader />
-        <main id="main" className={styles.main}>
-          {children}
-        </main>
-        <SiteFooter />
-        <MobileTapBar />
+        {/*
+         * Both providers are client components wrapping an otherwise
+         * server-rendered tree. That costs nothing at the boundary — children
+         * passed through stay server components — and it is what lets the cart
+         * badge in the header and the one in the tap bar agree about a change
+         * neither of them made.
+         */}
+          <ToastProvider>
+            <ServiceWorkerRegister />
+            <RouteProgress />
+            <ScrollChrome />
+            <a className="uk-skip-link" href="#main">
+              Skip to content
+            </a>
+            <SetupNotice />
+            <SiteHeader />
+            <main id="main" className={styles.main}>
+              {children}
+            </main>
+            <SiteFooter />
+            <MobileTapBar />
+          </ToastProvider>
       </body>
     </html>
   );

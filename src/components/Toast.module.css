@@ -1,0 +1,110 @@
+/*
+ * Toast region.
+ *
+ * Sits above the tap bar rather than over it: the bar is how you get to the
+ * cart, and covering it at the moment someone has just added something to the
+ * cart would be the worst possible timing.
+ */
+
+.region {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--uk-tapbar-height) + env(safe-area-inset-bottom, 0px) + var(--uk-space-3));
+  z-index: var(--uk-z-toast);
+  display: grid;
+  gap: var(--uk-space-2);
+  justify-items: center;
+  padding-inline: var(--uk-gutter);
+  /* The region spans the screen so its children can be centred; only the
+     toasts themselves may be tapped. */
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .region {
+    bottom: var(--uk-space-6);
+  }
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+  width: min(28rem, 100%);
+  padding: var(--uk-space-3) var(--uk-space-3) var(--uk-space-3) var(--uk-space-4);
+  border-radius: var(--uk-radius-lg);
+  /* Dark in both themes, so it reads as an overlay rather than as a card that
+     has come loose. That is why the text below takes the pinned on-dark trio
+     rather than --uk-ink. */
+  background: var(--uk-forest-800);
+  color: var(--uk-on-dark);
+  box-shadow: var(--uk-shadow-lg);
+  animation: uk-toast-in var(--uk-duration-toast) var(--uk-ease-emphasised);
+}
+
+.toast[data-tone='error'] {
+  background: var(--uk-clay-solid);
+}
+
+.message {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-snug);
+}
+
+.action {
+  flex: none;
+  min-height: 36px;
+  padding-inline: var(--uk-space-3);
+  border: 1px solid var(--uk-on-dark-accent);
+  border-radius: var(--uk-radius-md);
+  background: none;
+  color: var(--uk-on-dark-accent);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  cursor: pointer;
+  transition: background var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.action:hover {
+  background: color-mix(in srgb, var(--uk-on-dark-accent) 16%, transparent);
+}
+
+.dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--uk-radius-pill);
+  background: none;
+  color: var(--uk-on-dark-muted);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  color: var(--uk-on-dark);
+}
+
+@keyframes uk-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/*
+ * globals.css already cuts the duration to near zero under reduced motion, so
+ * the toast appears rather than rises. Restating it here is not redundant: the
+ * global rule caps `animation-duration`, and an entry animation that starts at
+ * `opacity: 0` can still be caught mid-frame. Removing it outright is the only
+ * way to guarantee the toast is simply present.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

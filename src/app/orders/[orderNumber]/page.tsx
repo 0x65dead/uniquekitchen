@@ -345,7 +345,13 @@ function TotalsPanel({ order }: { order: OrderView }) {
         ) : null}
         <Row
           label="Delivery"
-          value={order.deliveryKobo === 0 ? 'Free' : formatNaira(order.deliveryKobo)}
+          value={
+            order.deliveryKobo > 0
+              ? formatNaira(order.deliveryKobo)
+              : order.estimatedFrom !== null || order.estimatedTo !== null
+                ? 'Free'
+                : 'To be confirmed'
+          }
         />
         {order.taxKobo > 0 ? <Row label="Tax" value={formatNaira(order.taxKobo)} /> : null}
         <Row label="Total" value={formatNaira(order.totalKobo)} tone="total" />
@@ -384,6 +390,14 @@ function DeliveryPanel({ order }: { order: OrderView }) {
       </address>
       {order.deliveryZoneName ? (
         <p className="uk-hint">Delivery zone: {order.deliveryZoneName}</p>
+      ) : null}
+      {order.deliveryKobo === 0 &&
+      order.estimatedFrom === null &&
+      order.estimatedTo === null ? (
+        <p className="uk-hint">
+          Your delivery partner will contact you after the order is confirmed to agree the
+          destination and current delivery service fee before dispatch.
+        </p>
       ) : null}
       {order.notes ? (
         <>

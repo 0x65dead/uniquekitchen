@@ -190,6 +190,28 @@
   --uk-duration-base: 200ms;
   --uk-duration-slow: 320ms;
 
+  /*
+   * Surfaces that arrive rather than appear: sheets, toasts, the collapsing
+   * header. These get their own curves because the two above are tuned for
+   * something already on screen changing state, and reusing them for a panel
+   * travelling most of the screen height reads as a jump cut.
+   *
+   * --uk-ease-emphasised decelerates hard: fast for the first two thirds of the
+   * distance, then settles. It is how a thrown thing stops.
+   *
+   * --uk-ease-spring overshoots by a few percent and comes back. Reserved for
+   * things that should feel picked up — a press, a count ticking over — and
+   * never used on anything carrying text, where the overshoot reads as a wobble.
+   */
+  --uk-ease-emphasised: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --uk-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --uk-duration-sheet: 280ms;
+  --uk-duration-toast: 240ms;
+
+  /* How far a tappable surface sinks under a thumb. Small: this is feedback,
+     not an animation. */
+  --uk-press-scale: 0.97;
+
   /* ---- Z-index — one scale, so nothing is invented at the call site ---- */
   --uk-z-base: 0;
   --uk-z-sticky: 100;

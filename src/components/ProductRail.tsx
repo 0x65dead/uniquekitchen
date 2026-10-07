@@ -10,9 +10,21 @@ import styles from './ProductRail.module.css';
  * A curated row of products.
  *
  * Scrolls horizontally with snap points on a phone and becomes a grid from
- * tablet up. Renders nothing at all when the set is empty — a heading over a
- * blank strip is worse than the section simply not being there.
+ * tablet up. Renders nothing at all below `MIN_RAIL_ITEMS` — a heading over a
+ * blank strip is worse than the section simply not being there, and a "rail" of
+ * one or two items is a rail that has been padded out with a heading. Two
+ * products under "New arrivals" does not mean the shop has new arrivals; it
+ * means it has two products.
  */
+
+/**
+ * The fewest products that make a row a row.
+ *
+ * Exported so the home page can ask the same question before it decides whether
+ * a section is worth a database round trip, and so a test can assert the number
+ * rather than infer it.
+ */
+export const MIN_RAIL_ITEMS = 3;
 export function ProductRail({
   title,
   description,
@@ -28,7 +40,7 @@ export function ProductRail({
   hrefLabel?: string;
   priority?: boolean;
 }) {
-  if (products.length === 0) return null;
+  if (products.length < MIN_RAIL_ITEMS) return null;
 
   return (
     <section className={styles.section}>

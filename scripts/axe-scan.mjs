@@ -107,4 +107,9 @@ console.log(`distinct rules broken: ${byId.size}\n`);
 for (const [k, n] of [...byId.entries()].sort((a, b) => b[1] - a[1])) {
   const [id, impact, help] = k.split('|');
   console.log(`${String(n).padStart(4)}  ${impact.padEnd(9)} ${id.padEnd(34)} ${help}`);
+  // Where, exactly. A count tells you something broke; this tells you what to
+  // open. Without it the first move after every scan is to reproduce by hand.
+  for (const r of results.filter((r) => r.id === id)) {
+    console.log(`        ${r.viewport.padEnd(10)} ${r.route.padEnd(18)} ${r.sample}`);
+  }
 }

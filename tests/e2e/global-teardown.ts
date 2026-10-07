@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 import { Client } from 'pg';
 
 import { loadTestEnv } from '../support/env';
+import { countFixtureRows, removeFixtures } from '../support/fixtures';
 
 /**
  * Give back the stock this suite reserved.
@@ -30,6 +31,13 @@ import { loadTestEnv } from '../support/env';
  * The sweep runs as a subprocess rather than an import because Playwright's
  * transform does not apply this project's `@/*` path alias to modules under
  * `src/`, and the npm script already carries the loader hooks that do.
+ *
+ * This also removes the catalogue fixtures `bad-day.spec.ts` creates, and is the
+ * place that proves none survived. Each worker deletes its own in `afterAll`, so
+ * normally there is nothing left to do — but a worker that is killed never runs
+ * its teardown, and synthetic stock left in a real shop is not acceptable even
+ * briefly. Being the last thing to run, this is the only point at which "zero
+ * fixture rows anywhere" is a question that can honestly be answered.
  */
 
 /** Matches the buyer in `checkout.spec.ts`; these are the orders we may touch. */
@@ -41,6 +49,20 @@ export default async function globalTeardown(): Promise<void> {
   loadTestEnv();
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) return;
+
+  // Catalogue fixtures first: they cascade to inventory, so releasing order
+  // stock afterwards works on the rows that are actually still there.
+  const swept = await removeFixtures();
+  const left = await countFixtureRows();
+  if (swept > 0) {
+    console.log(`[e2e teardown] swept ${swept} leftover catalogue fixture(s) from a killed worker`);
+  }
+  if (left.products > 0 || left.variants > 0 || left.inventory > 0) {
+    throw new Error(
+      `[e2e teardown] fixture rows survived the run: ${JSON.stringify(left)}. ` +
+        `Synthetic stock must never be left in the catalogue.`,
+    );
+  }
 
   const client = new Client({ connectionString });
   let aged = 0;

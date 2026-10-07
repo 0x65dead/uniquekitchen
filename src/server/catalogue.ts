@@ -508,6 +508,60 @@ export async function listCurated(curation: Curation, limit = 8): Promise<Produc
   return rows.map(toSummary);
 }
 
+/**
+ * The newest published products in every department, in one round trip.
+ *
+ * The home page wants a "New in <department>" row per department. The obvious
+ * way is a query per department, which on this page means eleven of them on
+ * every request — it is `force-dynamic`, so there is no cache to hide behind.
+ *
+ * So this does it once. A recursive term maps every category to the top-level
+ * department it ultimately sits under — products hang off leaves like `lace`,
+ * not off `womens-fashion` — and `ROW_NUMBER` takes the newest few within each
+ * of those departments. The caller gets a map keyed by department slug and
+ * decides which rows are worth showing.
+ *
+ * Ordering matches `listCurated`: `published_at` first, falling back to
+ * `created_at` for a row that was published before that column was recorded.
+ */
+export async function listNewestByDepartment(
+  perDepartment = 8,
+): Promise<Map<string, ProductSummary[]>> {
+  const rows = await query<ProductRow & { root_slug: string }>(
+    `WITH RECURSIVE roots AS (
+         SELECT id, slug AS root_slug
+           FROM categories
+          WHERE parent_id IS NULL
+         UNION ALL
+         SELECT child.id, r.root_slug
+           FROM categories child
+           JOIN roots r ON child.parent_id = r.id
+       ),
+       ranked AS (
+         SELECT ${PRODUCT_SELECT},
+                roots.root_slug,
+                ROW_NUMBER() OVER (
+                  PARTITION BY roots.root_slug
+                  ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
+                ) AS rn
+           FROM products p
+           JOIN categories c ON c.id = p.category_id
+           JOIN roots ON roots.id = p.category_id
+          WHERE p.status = 'PUBLISHED'
+       )
+     SELECT * FROM ranked WHERE rn <= $1`,
+    [perDepartment],
+  );
+
+  const byDepartment = new Map<string, ProductSummary[]>();
+  for (const row of rows) {
+    const existing = byDepartment.get(row.root_slug);
+    if (existing) existing.push(toSummary(row));
+    else byDepartment.set(row.root_slug, [toSummary(row)]);
+  }
+  return byDepartment;
+}
+
 export async function listProductsByCategory(
   categorySlug: string,
   limit = 8,

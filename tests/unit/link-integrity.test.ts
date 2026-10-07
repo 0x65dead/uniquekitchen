@@ -152,15 +152,29 @@ describe('navigation link integrity', () => {
     // A scanner that silently matched nothing would make the next test pass
     // vacuously. These are the exact call sites NAV-1 documents.
     const links = internalLinks();
-    const sites = links.map((l) => `${l.site} → ${l.path}`);
 
     expect(links.length).toBeGreaterThan(30);
+
+    /*
+     * Matched by file, not by file:line.
+     *
+     * These three assertions name the shapes the scanner has to cope with — an
+     * `actionHref` prop, a plain JSX attribute, and a href declared as an
+     * object property — and the line number was only ever incidental to that.
+     * It was also a tripwire for unrelated work: three edits in this phase
+     * added or removed a comment above one of these call sites and failed the
+     * suite with a number, which teaches people to update the number rather
+     * than to read the test.
+     */
+    const files = (path: string) =>
+      links.filter((l) => l.path === path).map((l) => l.site.split(':')[0]);
+
     // The `actionHref` site the static audit undercounted.
-    expect(sites).toContain('src/app/c/[slug]/page.tsx:181 → /kitchen-design');
+    expect(files('/kitchen-design')).toContain('src/app/c/[slug]/page.tsx');
     // The 404 page's own recovery link.
-    expect(sites).toContain('src/app/not-found.tsx:23 → /kitchen-design');
+    expect(files('/kitchen-design')).toContain('src/app/not-found.tsx');
     // The bottom-nav tab, declared as an object property rather than a JSX attr.
-    expect(sites).toContain('src/components/TapBarNav.tsx:12 → /kitchen-design');
+    expect(files('/kitchen-design')).toContain('src/components/TapBarNav.tsx');
     // All nine /kitchen-design call sites.
     expect(links.filter((l) => l.path === '/kitchen-design')).toHaveLength(9);
     // And it must not pick up dLocal's API paths, which are on their host.

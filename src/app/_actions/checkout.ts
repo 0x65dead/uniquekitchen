@@ -22,8 +22,8 @@ import { cartOwner, currentUser, ownerKey } from '@/server/session';
  * then creates the order.
  *
  * Nothing the form posts can influence a price. There is no field for a total,
- * a discount or a delivery fee — `createOrder` derives all three from the
- * catalogue, the promotion table and the delivery zones — and the summary this
+ * a discount or a delivery fee — `createOrder` derives the item, promotion and
+ * tax amounts server-side, while delivery is confirmed separately after checkout — and the summary this
  * returns is a view of that calculation, never an input to it.
  *
  * The order is created before any payment is attempted, so the customer leaves
@@ -96,7 +96,7 @@ export async function checkoutAction(
 
   // The state and code the summary is priced against, whatever else on the
   // form turns out to be wrong. A customer correcting their phone number
-  // should not watch the delivery fee disappear while they do it.
+  // should not watch the order total change while they do it.
   const quoteInput = checkoutQuoteSchema.safeParse({
     state: text(formData, 'deliveryAddress.state'),
     promoCode: text(formData, 'promoCode'),

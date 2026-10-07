@@ -1,5 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
+import { createVariantFixture, removeFixtures } from '../support/fixtures';
+
 /**
  * The customer on a bad day — brief §2.8.
  *
@@ -78,11 +80,46 @@ async function expectCartCount(page: Page, expected: number) {
  * slug is not a contract and a spec that pins one fails for a reason that has
  * nothing to do with the behaviour under test. Discovery runs unthrottled: it is
  * setup, not the thing being measured.
+ *
+ * ── The variant product is ours ───────────────────────────────────────────
+ *
+ * Discovery alone is not enough any more. This catalogue has 54 products, 52
+ * archived, and the two published ones have no variants between them — so this
+ * file's precondition could not be met, four tests failed and twelve never ran.
+ * The progressive-enhancement gate was dark.
+ *
+ * So the suite brings its own: `createVariantFixture` adds one published,
+ * in-stock product with three active variants before discovery, and `afterAll`
+ * removes it. The owner's products are never published, unarchived or edited to
+ * make this pass. Discovery still runs exactly as it did, and finds the fixture
+ * the same way it would find anything else — nothing below this block changed,
+ * including every assertion.
+ *
+ * One fixture **per worker**, not per project: `beforeAll` runs in every worker
+ * that receives any of this file's tests, so a project-wide SKU made two workers
+ * race on the same insert. Per worker also means no two workers draw down the
+ * same stock.
  */
 let withVariants = '';
 let withoutVariants = '';
+let fixtureProject = '';
+let fixtureWorker = 0;
 
-test.beforeAll(async ({ browser }) => {
+test.beforeAll(async ({ browser }, testInfo) => {
+  /*
+   * This hook does more than it used to: a round trip to Postgres to build the
+   * fixture, then a page load per candidate product to discover one with
+   * variants and one without. Under the full suite, with every project's workers
+   * driving the same server, that overran the default 60 s and took the whole
+   * file down with it — on `desktop` only, while `mobile` passed, which is the
+   * signature of load rather than a bug. The work is setup, not the thing being
+   * measured, so it gets room rather than a stopwatch.
+   */
+  testInfo.setTimeout(180_000);
+  fixtureProject = testInfo.project.name;
+  fixtureWorker = testInfo.parallelIndex;
+  await createVariantFixture(fixtureProject, fixtureWorker);
+
   const page = await browser.newPage();
   await page.goto('/shop', { waitUntil: 'load' });
   const hrefs = await page
@@ -109,6 +146,21 @@ test.beforeAll(async ({ browser }) => {
   await page.close();
   expect(withVariants, 'the catalogue should publish a buyable product with variants').toBeTruthy();
   expect(withoutVariants, 'the catalogue should publish a buyable product without variants').toBeTruthy();
+});
+
+/**
+ * Take this worker's fixture away again.
+ *
+ * `products` cascades to variants, inventory, cart items and media, while
+ * `order_items.product_id` is `ON DELETE SET NULL` — so the orders this file
+ * really placed keep their history and their own snapshot of what was bought.
+ * Nothing here deletes an order or an order item.
+ *
+ * That every fixture row is gone is asserted in `global-teardown.ts`, which is
+ * the only place that runs after all workers have finished.
+ */
+test.afterAll(async () => {
+  await removeFixtures(fixtureProject, fixtureWorker);
 });
 
 /**

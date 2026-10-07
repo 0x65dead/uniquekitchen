@@ -45,6 +45,8 @@ export interface CheckoutSummary {
   deliveryFreeReason: string | null;
   minDays: number | null;
   maxDays: number | null;
+  /** Delivery is confirmed separately after checkout. */
+  deliveryWindow: string | null;
   /** The code actually applied, not the one typed. */
   appliedPromotionCode: string | null;
   /** Why a typed code was not applied. Null when none was typed or it worked. */
@@ -78,6 +80,7 @@ export function emptySummary(subtotalKobo: number, itemCount: number): CheckoutS
     deliveryFreeReason: null,
     minDays: null,
     maxDays: null,
+    deliveryWindow: null,
     appliedPromotionCode: null,
     promotionMessage: null,
   };

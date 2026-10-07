@@ -28,7 +28,6 @@
  */
 
 import { commerceConfig } from '@/lib/config';
-import { overrideZone, resolveProductDelivery } from './product-delivery';
 import { query, queryMaybe } from '@/lib/db';
 import { koboFromDb, subtractKobo } from '@/lib/money';
 import {
@@ -144,7 +143,8 @@ async function findZone(
     );
   }
 
-  return toZone(rows[0]);
+  const first = rows[0];
+  return first ? toZone(first) : null;
 }
 
 /**
@@ -353,26 +353,19 @@ export async function quoteOrder<L extends PriceableLine>(
   const now = request.now ?? new Date();
   const code = request.promoCode?.trim() ?? '';
 
-  // Independent reads; no reason to pay for them in series.
-  const [zone, lookup] = await Promise.all([
-    resolveDeliveryZone(request.state, request.deliveryZoneId),
-    code ? resolvePromotion(code, request.userId) : Promise.resolve(null),
-  ]);
+  // Delivery is intentionally NOT priced online.
+  //
+  // Motor owners / delivery partners confirm the actual service fee after the
+  // order is confirmed. The fee depends on the agreed destination and current
+  // transport pricing.
+  //
+  // Keep the delivery tables and migrations intact for future use, but never
+  // turn their configured amount into an online charge.
+  const lookup = code
+    ? await resolvePromotion(code, request.userId)
+    : null;
 
-  const productDelivery = await resolveProductDelivery(
-    request.lines.map((line) => line.productId),
-    request.state,
-    zone,
-  );
-
-  // A product configured for this state prices its own delivery; everything else
-  // is priced by its zone exactly as before. The override is shaped as a
-  // `DeliveryZone` on purpose — the calculator below, the free-delivery
-  // threshold, the receipt and the webhook comparison then need no knowledge
-  // that per-product delivery exists at all, which is the only way to keep one
-  // delivery calculation rather than two.
-  const delivery =
-    productDelivery === null ? zone : overrideZone(zone, productDelivery, request.state);
+  const delivery = null;
 
   // A promotion rejected here is simply not handed to the calculator: `quote()`
   // decides only from rules it was given, and passing a rule it must then ignore
@@ -399,10 +392,7 @@ export async function quoteOrder<L extends PriceableLine>(
   // Derived from the calculator's output rather than recomputed. Re-testing the
   // threshold here would be a second implementation of the exact rule this
   // rewrite exists to unify — and the one that was previously wrong.
-  const deliveryFreeReason =
-    delivery !== null && delivery.feeKobo > 0 && base.deliveryKobo === 0
-      ? 'Free delivery on this order'
-      : null;
+  const deliveryFreeReason = null;
 
   return {
     ...base,
@@ -417,15 +407,9 @@ export async function quoteOrder<L extends PriceableLine>(
       promotionRejection === null ? null : ORDER_PROMOTION_REJECTION_MESSAGES[promotionRejection],
     taxIncludedKobo:
       tax !== null && tax.inclusive ? inclusiveTaxPortion(discountedSubtotal, tax.percent) : 0,
-    deliveryZone: delivery,
+    deliveryZone: null,
     deliveryFreeReason,
-    deliveryConfigured: delivery !== null,
-    deliveryWindow:
-      productDelivery === null
-        ? null
-        : formatDeliveryWindow(
-            productDelivery.minMinutes,
-            productDelivery.maxMinutes,
-          ),
+    deliveryConfigured: false,
+    deliveryWindow: null,
   };
 }

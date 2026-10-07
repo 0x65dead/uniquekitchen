@@ -1,0 +1,107 @@
+/*
+ * A full-bleed, snapped, horizontally scrolling row of department links.
+ *
+ * Full-bleed on purpose. A rail that stops at the container's gutter looks like
+ * a list that happens to be wide; one that runs off the edge of the screen with
+ * a chip cut in half reads as scrollable without a scrollbar, an arrow or a
+ * line of instruction.
+ */
+
+.wrap {
+  /*
+   * Escape the parent's gutter without needing a wrapper element. 100vw would
+   * cause horizontal overflow when a scrollbar is present, which is a CLS
+   * problem on desktop; `100%` plus a negative margin of the gutter stays
+   * inside the viewport.
+   */
+  margin-inline: calc(var(--uk-gutter) * -1);
+  margin-top: var(--uk-space-6);
+}
+
+.rail {
+  display: flex;
+  gap: var(--uk-space-2);
+  list-style: none;
+  margin: 0;
+  /* The gutter is restored as padding, so the first chip lines up with the
+     headline above it and the last one can still scroll clear of the edge. */
+  padding: var(--uk-space-1) var(--uk-gutter);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline-start: var(--uk-gutter);
+  /* A horizontal rail inside a vertically scrolling page: keep an over-scroll
+     at either end from turning into a page-level bounce or a back-navigation. */
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > li {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  /* 44px, the same floor every other tap target in this project uses. */
+  min-height: 2.75rem;
+  padding-inline: var(--uk-space-5);
+  border: 1px solid rgb(250 247 242 / 0.34);
+  border-radius: 999px;
+  color: var(--uk-on-dark);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  white-space: nowrap;
+  text-decoration: none;
+  background: rgb(250 247 242 / 0.06);
+  transition:
+    background var(--uk-duration-fast) var(--uk-ease-out),
+    border-color var(--uk-duration-fast) var(--uk-ease-out),
+    transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.chip:hover {
+  background: rgb(250 247 242 / 0.14);
+  border-color: var(--uk-on-dark);
+}
+
+/* The press is the feedback; there is no round trip to wait for. */
+.chip:active {
+  transform: scale(var(--uk-press-scale));
+}
+
+.chip:focus-visible {
+  box-shadow: var(--uk-focus-ring-inverse);
+  outline: none;
+}
+
+/* The way out of the taxonomy, marked as different from a department. */
+.all {
+  border-color: var(--uk-brass);
+  color: var(--uk-on-dark-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+
+  .chip:active {
+    transform: none;
+  }
+}
+
+/*
+ * From tablet up there is room for the rail to be a wrapped group rather than a
+ * scroller: nothing is hidden off-screen, so nothing needs to be scrolled to.
+ */
+@media (min-width: 48rem) {
+  .rail {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}

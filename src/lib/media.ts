@@ -72,7 +72,11 @@ export function publicImageUrl(
   const params = new URLSearchParams();
   if (transform.width) params.set('img-width', String(Math.round(transform.width)));
   if (transform.height) params.set('img-height', String(Math.round(transform.height)));
-  if (transform.quality) params.set('img-quality', String(Math.round(transform.quality)));
+  // Quality is applied to every transformed image, not only where a caller
+  // remembers to ask. See DEFAULT_IMAGE_QUALITY for the measurements.
+  if (transform.width || transform.height || transform.quality) {
+    params.set('img-quality', String(Math.round(transform.quality ?? DEFAULT_IMAGE_QUALITY)));
+  }
   if (transform.format) params.set('img-format', transform.format);
   if (transform.fit) params.set('img-fit', transform.fit);
 
@@ -87,16 +91,59 @@ export function publicImageUrl(
  * to a 360px screen is the most expensive mistake a storefront can make, so
  * every product image ships a width ladder and the browser picks.
  */
-export const IMAGE_WIDTHS = [320, 480, 640, 828, 1080, 1440, 1920] as const;
+/**
+ * Re-encode quality for gateway transforms.
+ *
+ * Measured against a real product photograph on the configured Pinata gateway,
+ * at every rung of the ladder below. 76 saves 21–28% over the gateway's default
+ * at identical dimensions — 291 KB to 208 KB at full width — with no visible
+ * difference on a phone.
+ *
+ * Two things were tried and rejected on the same evidence:
+ *
+ *   - `img-format=auto` is a **no-op** here. It returns `image/jpeg` and
+ *     exactly the same byte count as omitting it, so the AVIF/WebP intent the
+ *     srcSet used to express bought nothing at all.
+ *   - `img-format=webp` is **worse**. At every width it produced a larger file
+ *     than the JPEG at the same quality (53.0 KB vs 44.3 KB at 320px, 225 KB vs
+ *     208 KB at 1000px) — the sources are already-compressed JPEGs, and
+ *     re-encoding them to WebP costs more than it saves.
+ */
+export const DEFAULT_IMAGE_QUALITY = 76;
+
+/**
+ * The responsive ladder, capped at the source.
+ *
+ * The widest useful request is the source width. Beyond it the gateway returns
+ * the original untouched — measured: 1000px, 1200px and 1600px all return the
+ * identical 291 KB object — so the old 1440 and 1920 rungs were an instruction
+ * to send the full file, dressed up as a responsive ladder.
+ *
+ * 1200 is the cap rather than 1000 so that a sharper source uploaded later is
+ * still served at a sensible size, and a phone at 412 CSS px and 3× DPR is not
+ * under-resolved. The 828 rung becomes 800 and 1000: a 412px screen at 2× asks
+ * for 824, which used to land on 828 and now lands on 1000, and because the
+ * source is 1000 those are the same pixels for 83 KB less.
+ */
+export const IMAGE_WIDTHS = [320, 480, 640, 800, 1000, 1200] as const;
+
+/**
+ * A shorter ladder for grid and rail thumbnails.
+ *
+ * A card is never more than half a phone's width, so the upper rungs only
+ * exist to be chosen by mistake — by a `sizes` attribute that is wrong, or by a
+ * browser being cautious on a fast connection. Capping it is cheaper than
+ * relying on every call site getting `sizes` exactly right.
+ */
+export const CARD_IMAGE_WIDTHS = [320, 480, 640, 800] as const;
 
 export function publicImageSrcSet(
   cid: string | null | undefined,
   widths: readonly number[] = IMAGE_WIDTHS,
 ): string | null {
   if (!publicMediaUrl(cid)) return null;
-  return widths
-    .map((width) => `${publicImageUrl(cid, { width, format: 'auto' })} ${width}w`)
-    .join(', ');
+  // No `format`: `auto` does nothing on this gateway and `webp` is bigger.
+  return widths.map((width) => `${publicImageUrl(cid, { width })} ${width}w`).join(', ');
 }
 
 /** Whether the media layer can serve public images at all. */

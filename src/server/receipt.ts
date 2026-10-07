@@ -365,7 +365,11 @@ export async function renderReceiptPdf(order: OrderView): Promise<Buffer> {
   }
   totals.push([
     'Delivery',
-    order.deliveryKobo === 0 ? 'Free' : pdfMoney(order.deliveryKobo),
+    order.deliveryKobo > 0
+      ? pdfMoney(order.deliveryKobo)
+      : order.estimatedFrom !== null || order.estimatedTo !== null
+        ? 'Free'
+        : 'To be confirmed separately',
     false,
   ]);
   // Zero under the default inclusive-tax configuration, in which case the real

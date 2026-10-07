@@ -50,6 +50,7 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
               ratio="square"
               sizes="(min-width: 64rem) 34rem, (min-width: 48rem) 50vw, 100vw"
               priority={index === 0}
+              scale="full"
             />
           </figure>
         ))}

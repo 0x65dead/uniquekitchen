@@ -8,6 +8,7 @@ import { IDLE_ACTION_STATE } from '@/lib/action-state';
 import { formatNaira } from '@/lib/money';
 import type { ProductVariant } from '@/server/catalogue';
 
+import { useToast } from './Toast';
 import styles from './AddToCartForm.module.css';
 
 interface AddToCartFormProps {
@@ -47,6 +48,40 @@ export function AddToCartForm({
   availableQuantity,
 }: AddToCartFormProps) {
   const [state, formAction] = useActionState(addToCartAction, IDLE_ACTION_STATE);
+  const toast = useToast();
+
+  /*
+   * There is deliberately no optimistic cart count here.
+   *
+   * An earlier version bumped a shared delta on submit so the header badge
+   * moved under the thumb. `bad-day.spec.ts` showed that predicting the
+   * count both claimed adds that never happened offline, and *lost* real
+   * ones on Slow 4G — the badge reached 1 while the POST was in flight, and
+   * a customer who believed it and navigated cancelled the request. The
+   * reasoning is in `CartBadge.tsx`.
+   *
+   * Instant feedback comes from `SubmitButton`, which flips to "Adding…" on
+   * the frame of the tap, and from the toast below on a confirmed success.
+   */
+
+  /**
+   * Announce the result once.
+   *
+   * Keyed on `state.at` — an epoch millisecond stamped by the action — because
+   * adding the same item twice produces two identical messages, and comparing
+   * the text would swallow the second confirmation.
+   */
+  const announced = useRef<number | null>(null);
+  useEffect(() => {
+    if (state.at === null || state.at === announced.current) return;
+    announced.current = state.at;
+
+    if (state.ok) {
+      toast({ message: state.message });
+      return;
+    }
+    toast({ message: state.message, tone: 'error' });
+  }, [state.at, state.ok, state.message, toast]);
 
   /**
    * Keep the variant select's *attribute* default in step with the chosen value.

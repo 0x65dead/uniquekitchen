@@ -319,7 +319,7 @@ export function CheckoutForm({
                 </p>
               ) : (
                 <p className="uk-hint" id="deliveryAddress-state-hint">
-                  Sets your delivery fee and estimated arrival.
+                  Your delivery partner will confirm the service fee after the order is confirmed.
                 </p>
               )}
             </div>
@@ -406,14 +406,8 @@ export function CheckoutForm({
             ) : null}
 
             <div className={styles.totalRow}>
-              <dt>Delivery{summary.deliveryZoneName ? ` — ${summary.deliveryZoneName}` : ''}</dt>
-              <dd className={summary.deliveryConfigured ? 'uk-numeric' : undefined}>
-                {summary.deliveryConfigured
-                  ? summary.deliveryKobo === 0
-                    ? 'Free'
-                    : formatNaira(summary.deliveryKobo)
-                  : 'Choose your state'}
-              </dd>
+              <dt>Delivery</dt>
+              <dd>To be confirmed</dd>
             </div>
 
             {summary.taxKobo > 0 ? (
@@ -435,28 +429,10 @@ export function CheckoutForm({
             </p>
           ) : null}
 
-          {summary.deliveryFreeReason ? (
-            <p className={styles.good}>{summary.deliveryFreeReason}</p>
-          ) : null}
-
-          {summary.deliveryConfigured && summary.minDays !== null && summary.maxDays !== null ? (
-            <p className={styles.fineprint}>
-              Estimated arrival {summary.minDays}–{summary.maxDays} working days after payment.
-            </p>
-          ) : null}
-
-          {/* A rejected code is worth saying out loud — silence reads as
-              "applied", and the customer only finds out from the total. */}
-          {summary.promotionMessage ? (
-            <p className={styles.warn}>{summary.promotionMessage}</p>
-          ) : null}
-
-          {!summary.deliveryConfigured && state.values['deliveryAddress.state'] ? (
-            <p className={styles.warn}>
-              We do not have a published delivery rate for that state yet. Place the order and we
-              will confirm the cost with you before dispatch.
-            </p>
-          ) : null}
+          <p className={styles.fineprint}>
+            Delivery is not charged online. After your order is confirmed, the delivery partner
+            will contact you to confirm the destination and current service fee before dispatch.
+          </p>
 
           {state.at && !state.ok && state.message ? (
             <p className={styles.error} role="alert">

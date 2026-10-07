@@ -14,8 +14,22 @@ import path from 'node:path';
 const OUT = process.argv[2] ?? 'docs/ui-overhaul/baseline/screenshots';
 const BASE = process.argv[3] ?? 'http://localhost:3200';
 
+/*
+ * THEME=dark captures the dark palette.
+ *
+ * There is no theme toggle to click — D7 keeps dark mode driven entirely by
+ * `prefers-color-scheme` — so the preference is emulated on the context. Half
+ * the token set flips, including every shadow and both focus rings, and none of
+ * it is visible in a light-only pass.
+ */
+const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
+
 const VIEWPORTS = [
   { name: '360x800', width: 360, height: 800, mobile: true },
+  // Pixel 7, which is both the width the UI review was recorded at and the
+  // device Playwright's `mobile` project emulates, so a screenshot here and a
+  // failing E2E assertion describe the same pixels.
+  { name: '412x915', width: 412, height: 915, mobile: true },
   { name: '390x844', width: 390, height: 844, mobile: true },
   { name: '768x1024', width: 768, height: 1024, mobile: true },
   { name: '1280x800', width: 1280, height: 800, mobile: false },
@@ -26,7 +40,21 @@ const ROUTES = [
   { slug: 'home', path: '/' },
   { slug: 'shop', path: '/shop' },
   { slug: 'category', path: '/c/kitchen-utensils' },
-  { slug: 'product', path: '/p/5-burner-gas-cooker-electric-oven' },
+  /*
+   * Resolved at run time, not hardcoded.
+   *
+   * The catalogue is curated through the admin, and the slug this list used to
+   * name was archived — so every capture of the most important route in the shop
+   * was silently a screenshot of a 404 page. `resolve` asks the live shop for a
+   * product it will actually serve; `path` stays as the historical default so a
+   * run against an empty shop still has something to report.
+   */
+  {
+    slug: 'product',
+    path: '/p/5-burner-gas-cooker-electric-oven',
+    resolve: (page) =>
+      page.evaluate(() => document.querySelector('a[href^="/p/"]')?.getAttribute('href') ?? null),
+  },
   { slug: 'cart-empty', path: '/cart' },
   { slug: 'search-no-results', path: '/shop?q=zzzzqqq' },
   // Captured in the baseline as `404-kitchen-design` — the route did not
@@ -85,6 +113,7 @@ for (const vp of targets) {
     args: ['--disable-dev-shm-usage', '--no-sandbox'],
   });
   const ctx = await browser.newContext({
+    colorScheme: THEME,
     // 2x on phones where it matters and the canvas is small; 1x on desktop
     // where a full-page 2x shot is four times the pixels for little gain.
     deviceScaleFactor: vp.mobile ? 2 : 1,
@@ -99,12 +128,27 @@ for (const vp of targets) {
   const dir = path.join(OUT, vp.name);
   await mkdir(dir, { recursive: true });
 
+  // One visit to the shop answers every `resolve` in the route list.
+  const resolved = new Map();
+  if (routeTargets.some((r) => r.resolve)) {
+    try {
+      await page.goto(`${BASE}/shop`, { waitUntil: 'load', timeout: 60_000 });
+      for (const route of routeTargets.filter((r) => r.resolve)) {
+        const found = await route.resolve(page);
+        if (found) resolved.set(route.slug, found);
+      }
+    } catch {
+      /* fall back to each route's static path */
+    }
+  }
+
   for (const route of routeTargets) {
     const file = path.join(dir, `${route.slug}.png`);
+    const target = resolved.get(route.slug) ?? route.path;
     try {
       const res = route.visit
         ? await route.visit(page, BASE)
-        : await page.goto(BASE + route.path, {
+        : await page.goto(BASE + target, {
             // Not `networkidle`. This app never reaches it: the header and
             // tap bar prefetch their routes, and two of those prefetches
             // 404 and retry, so there is always a request in flight and
@@ -136,8 +180,11 @@ for (const vp of targets) {
       });
       await page.waitForTimeout(400);
       await page.screenshot({ path: file, fullPage: true });
-      results.push({ vp: vp.name, route: route.slug, status: res?.status() ?? 0, file });
-      process.stdout.write(`  ${vp.name.padEnd(9)} ${route.slug.padEnd(20)} ${res?.status()}\n`);
+      results.push({ vp: vp.name, route: route.slug, status: res?.status() ?? 0, file, target });
+      process.stdout.write(
+        `  ${vp.name.padEnd(9)} ${route.slug.padEnd(20)} ${res?.status()}` +
+          `${resolved.has(route.slug) ? `  (${target})` : ''}\n`,
+      );
     } catch (err) {
       results.push({ vp: vp.name, route: route.slug, status: 'ERROR', error: err.message });
       process.stdout.write(`  ${vp.name.padEnd(9)} ${route.slug.padEnd(20)} ERROR ${err.message.split('\n')[0]}\n`);
@@ -148,5 +195,5 @@ for (const vp of targets) {
 }
 
 const failed = results.filter((r) => r.status !== 200);
-console.log(`\n${results.length} captured, ${failed.length} non-200`);
+console.log(`\n${results.length} captured (${THEME}), ${failed.length} non-200`);
 for (const f of failed) console.log(`  ${f.vp} ${f.route} -> ${f.status}`);

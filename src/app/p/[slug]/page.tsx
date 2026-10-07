@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { cache } from 'react';
 
 import { AddToCartForm } from '@/components/AddToCartForm';
 import { addWishlistAndReturn } from '@/app/_actions/wishlist';
@@ -11,11 +10,12 @@ import { ProductGallery } from '@/components/ProductGallery';
 import { ProductRail } from '@/components/ProductRail';
 import { ReviewForm } from '@/components/ReviewForm';
 import { findCategory } from '@/lib/taxonomy';
-import { getProductBySlug, relatedProducts, type ProductDetail, type ProductSummary } from '@/server/catalogue';
+import { relatedProducts, type ProductSummary } from '@/server/catalogue';
 import { productReviews } from '@/server/reviews';
 import { currentUser } from '@/server/session';
 import { readCatalogue } from '@/server/health';
 
+import { loadProduct } from './product';
 import styles from './page.module.css';
 import type { ProductReviewRow } from '@/server/reviews';
 
@@ -30,19 +30,20 @@ interface PageProps {
 /**
  * The product, read once per request.
  *
- * `generateMetadata` and the page body both need the whole record, and Next
- * calls them separately — without `cache()` that is two identical queries for
- * every view of the busiest page on the site.
+ * Now defined in `layout.tsx`, because the layout has to resolve existence
+ * before this page is allowed to stream — see the note there. `cache()` means
+ * the layout, `generateMetadata` and the body below are still one query.
  */
-const load = cache(
-  async (slug: string): Promise<ProductDetail | null> =>
-    readCatalogue<ProductDetail | null>(null, () => getProductBySlug(slug)),
-);
+const load = loadProduct;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await load(slug);
-  if (!product) return { title: 'Product not found' };
+  // Belt and braces. `layout.tsx` is what actually keeps the status at 404 once
+  // this segment has a `loading.tsx` — see the note there — but refusing here
+  // too costs nothing (`loadProduct` is cached) and means metadata is never
+  // generated for a product that is not for sale.
+  if (!product) notFound();
 
   return {
     title: product.seoTitle ?? product.name,

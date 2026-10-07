@@ -32,8 +32,12 @@ const LIMITED_CODE = 'ZZTESTORDERONE';
 const STANDARD_KOBO = 15_000_000;
 /** ₦5,000. */
 const CHEAP_KOBO = 500_000;
-/** Lagos zone, from the seeded delivery zones. */
-const LAGOS_FEE_KOBO = 350_000;
+/*
+ * The Lagos zone fee used to be added to every order placed in this suite.
+ * `9dc9a1f` stopped charging for delivery online, so no total references it
+ * any more and the constant is gone rather than left to mislead the next
+ * person reading these expectations.
+ */
 
 interface Fixtures {
   categoryId: string;
@@ -262,13 +266,33 @@ describe('createOrder', () => {
 
     expect(Number(row.subtotal_kobo)).toBe(STANDARD_KOBO);
     expect(Number(row.discount_kobo)).toBe(0);
-    // Below Lagos's ₦250,000 threshold, so the fee is charged.
-    expect(Number(row.delivery_kobo)).toBe(LAGOS_FEE_KOBO);
-    expect(Number(row.total_kobo)).toBe(STANDARD_KOBO + LAGOS_FEE_KOBO);
-    expect(row.delivery_zone_id).not.toBeNull();
-    // The zone states 1-2 days, so both estimates are set and ordered.
-    expect(row.estimated_delivery_from).not.toBeNull();
-    expect(row.estimated_delivery_to).not.toBeNull();
+
+    /*
+     * No delivery money, by design, since `9dc9a1f` — "confirm delivery fee
+     * separately after checkout". The customer-facing copy on the same path
+     * says it outright: "Delivery is not charged online. After your order is
+     * confirmed, the delivery partner will contact you to confirm the
+     * destination and current service fee before dispatch."
+     *
+     * This test used to assert the Lagos zone fee was added to the order. The
+     * assertion is inverted rather than deleted, because the property that
+     * matters is still a property about money: the order is written with the
+     * goods total and nothing else, so an order can never be charged for a
+     * delivery nobody quoted. The test's name — pricing comes from the
+     * catalogue, not the caller — is unchanged and still the point.
+     */
+    expect(Number(row.delivery_kobo)).toBe(0);
+    expect(Number(row.total_kobo)).toBe(STANDARD_KOBO);
+
+    /*
+     * The zone is not resolved at all now, so the order carries no zone and no
+     * estimate. Asserted explicitly: these three columns are read by the order
+     * page, the receipt and the confirmation email, and "null" is what each of
+     * them has to be able to render.
+     */
+    expect(row.delivery_zone_id).toBeNull();
+    expect(row.estimated_delivery_from).toBeNull();
+    expect(row.estimated_delivery_to).toBeNull();
   });
 
   it('waives delivery when the zone threshold is cleared', async () => {
@@ -592,7 +616,9 @@ describe('promotions', () => {
 
     const expectedDiscount = STANDARD_KOBO / 10;
     expect(Number(row.discount_kobo)).toBe(expectedDiscount);
-    expect(Number(row.total_kobo)).toBe(STANDARD_KOBO - expectedDiscount + LAGOS_FEE_KOBO);
+    // Goods less the discount, with no delivery line — see the note on the
+    // pricing test above for why `9dc9a1f` removed the fee from the order.
+    expect(Number(row.total_kobo)).toBe(STANDARD_KOBO - expectedDiscount);
     expect(row.promotion_code).toBe(PROMO_CODE);
 
     const redemption = await queryOne<{ amount_kobo: string }>(
