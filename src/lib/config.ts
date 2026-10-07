@@ -538,6 +538,7 @@ export function inspectConfig(): ConfigIssue[] {
 
     for (const [variable, date, message] of attestations) {
       if (date === null) issues.push({ variable, message, severity: 'error' });
+    else if (date.getTime() > Date.now()) issues.push({ variable, message: `${message} Recorded timestamp cannot be in the future.`, severity: 'error' });
     }
   }
 
