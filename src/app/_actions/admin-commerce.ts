@@ -115,6 +115,8 @@ export async function createDeliveryZoneAction(formData: FormData): Promise<void
     : null;
 
   await withTransaction(async (tx) => {
+    await tx.query(`SELECT pg_advisory_xact_lock(hashtextextended('uniquekitchen:delivery-zones', 0))`);
+
     const overlap = await tx.query<{ name: string }>(
       `SELECT name
          FROM delivery_zones
