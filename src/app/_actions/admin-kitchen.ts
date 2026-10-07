@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { adminKitchenStatusSchema, uuidSchema } from '@/lib/validation';
+import { nairaToKobo } from '@/lib/money';
 import { withTransaction } from '@/lib/db';
 import { requireStaff } from '@/server/session';
 
@@ -63,7 +64,7 @@ export async function updateKitchenStatusAction(formData: FormData): Promise<voi
     }
 
     const quoteKobo =
-      parsed.data.quoteNaira === undefined ? current.quote_kobo : Math.round(parsed.data.quoteNaira * 100);
+      parsed.data.quoteNaira === undefined ? current.quote_kobo : nairaToKobo(parsed.data.quoteNaira);
 
     await tx.query(
       `UPDATE kitchen_requests
