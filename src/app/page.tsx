@@ -68,6 +68,7 @@ export default function HomePage() {
           </div>
 
           <CategoryChips />
+          <PersonalizationCue />
         </div>
 
         <div className={styles.heroVisual} aria-hidden="false">

@@ -259,7 +259,21 @@
 }
 
 .heroVisual {
-  display: none;
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 0 var(--uk-gutter) var(--uk-space-6);
+}
+
+.heroVisualFrame {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--uk-radius-xl);
+  background: radial-gradient(circle at 70% 25%, rgb(240 217 180 / .16), transparent 36%), var(--uk-forest-700);
+  box-shadow: var(--uk-shadow-xl);
+  transform: perspective(var(--uk-perspective)) rotateX(1deg);
 }
 
 .heroVisualFrame {
@@ -298,6 +312,16 @@
 }
 
 @media (min-width: 64rem) {
+  .heroVisual {
+    padding: 0;
+  }
+
+  .heroVisualFrame {
+    aspect-ratio: auto;
+    background: transparent;
+    box-shadow: none;
+  }
+
   .hero {
     min-height: 39rem;
   }

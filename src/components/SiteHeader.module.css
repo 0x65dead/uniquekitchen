@@ -2,8 +2,10 @@
   position: sticky;
   top: 0;
   z-index: var(--uk-z-header);
-  background: var(--uk-surface);
-  border-bottom: 1px solid var(--uk-line);
+  background: color-mix(in srgb, var(--uk-surface) 82%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--uk-line) 70%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
   /*
    * Only the paint position moves. The flow box is untouched, so sliding the
    * header away cannot shift the page — see `ScrollChrome` for why that
