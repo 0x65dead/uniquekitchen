@@ -92,7 +92,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={styles.catalogueSections}
+      <section className={styles.catalogueSections}>
         <div className="uk-container">
           <ProductGrid title="Best sellers" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
           <ProductGrid title="Free-delivery picks" products={freeDelivery} href="/shop?tags=free-delivery" hrefLabel="View free delivery" />
