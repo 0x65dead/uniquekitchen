@@ -181,13 +181,9 @@ const PRODUCT_SELECT = `
      WHERE pv.product_id = p.id AND pv.is_active
   ) AS variant_count,
   (
-    SELECT CASE WHEN count(*) = 1 THEN min_id.id ELSE NULL END
-      FROM (
-        SELECT pv.id
-          FROM product_variants pv
-         WHERE pv.product_id = p.id AND pv.is_active
-         ORDER BY pv.id
-      ) AS min_id
+    SELECT CASE WHEN count(*) = 1 THEN (array_agg(pv.id))[1] ELSE NULL END
+      FROM product_variants pv
+     WHERE pv.product_id = p.id AND pv.is_active
   ) AS quick_add_variant_id,
   (
     SELECT m.cid FROM product_media pm
