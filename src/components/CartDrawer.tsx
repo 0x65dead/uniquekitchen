@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 import type { CartView } from '@/server/cart';
@@ -19,10 +19,13 @@ export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
   const [payload, setPayload] = useState<CartPayload | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function refresh(openAfter = false) {
+  const refresh = useCallback(async (openAfter = false) => {
     setLoading(true);
     try {
-      const response = await fetch('/api/cart', { credentials: 'same-origin', cache: 'no-store' });
+      const response = await fetch('/api/cart', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
       if (!response.ok) return;
       const next = (await response.json()) as CartPayload;
       setPayload(next);
@@ -30,13 +33,22 @@ export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     const onCartUpdated = () => void refresh(true);
     window.addEventListener('uk:cart-updated', onCartUpdated);
     return () => window.removeEventListener('uk:cart-updated', onCartUpdated);
-  }, []);
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open]);
 
   const count = payload?.cart.itemCount ?? serverCount;
 
@@ -63,7 +75,6 @@ export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
           payload={payload}
           loading={loading}
           onClose={() => setOpen(false)}
-          onRefresh={() => void refresh(false)}
         />
       ) : null}
     </>
@@ -74,15 +85,18 @@ function CartDrawer({
   payload,
   loading,
   onClose,
-  onRefresh,
 }: {
   payload: CartPayload | null;
   loading: boolean;
   onClose: () => void;
-  onRefresh: () => void;
 }) {
   const cart = payload?.cart ?? null;
   const threshold = payload?.freeDeliveryThresholdKobo ?? null;
+  const canCheckout =
+    !!cart &&
+    cart.unavailable.length === 0 &&
+    cart.lines.every((line) => line.available && !line.requiresQuote);
+
   const progress = useMemo(() => {
     if (!cart || threshold === null || threshold <= 0) return null;
     const ratio = Math.min(1, cart.subtotalKobo / threshold);
@@ -93,16 +107,27 @@ function CartDrawer({
   }, [cart, threshold]);
 
   return (
-    <div className={styles.layer} role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <aside className={styles.drawer} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+    <div
+      className={styles.layer}
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <aside
+        className={styles.drawer}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-drawer-title"
+      >
         <header className={styles.header}>
           <div>
             <p className="uk-eyebrow">Your basket</p>
             <h2 id="cart-drawer-title">Cart</h2>
           </div>
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Close cart">×</button>
+          <button type="button" className={styles.close} onClick={onClose} aria-label="Close cart">
+            ×
+          </button>
         </header>
 
         {loading && !cart ? <div className={styles.loading}>Loading your cart…</div> : null}
@@ -112,7 +137,9 @@ function CartDrawer({
             <span className={styles.emptyIcon} aria-hidden="true">🛍</span>
             <h3>Your cart is empty</h3>
             <p>Add something from the catalogue and it will appear here.</p>
-            <Link href="/shop" className="uk-button" onClick={onClose}>Start shopping</Link>
+            <Link href="/shop" className="uk-button" onClick={onClose}>
+              Start shopping
+            </Link>
           </div>
         ) : cart ? (
           <>
@@ -120,9 +147,18 @@ function CartDrawer({
               {cart.lines.map((line) => {
                 const image = publicImageUrl(line.imageCid);
                 return (
-                  <Link key={line.itemId} href={'/p/' + line.productSlug} className={styles.line} onClick={onClose}>
+                  <Link
+                    key={line.itemId}
+                    href={'/p/' + line.productSlug}
+                    className={styles.line}
+                    onClick={onClose}
+                  >
                     <span className={styles.thumb}>
-                      {image ? <img src={image} alt="" loading="lazy" /> : <span aria-hidden="true">{line.productName.charAt(0)}</span>}
+                      {image ? (
+                        <img src={image} alt="" loading="lazy" />
+                      ) : (
+                        <span aria-hidden="true">{line.productName.charAt(0)}</span>
+                      )}
                     </span>
                     <span className={styles.lineBody}>
                       <strong>{line.productName}</strong>
@@ -140,7 +176,9 @@ function CartDrawer({
                 {progress.ratio >= 1 ? (
                   <strong>Free delivery threshold reached</strong>
                 ) : (
-                  <strong>Add {formatNaira(progress.remaining)} more for free delivery on eligible zones</strong>
+                  <strong>
+                    Add {formatNaira(progress.remaining)} more for free delivery on eligible zones
+                  </strong>
                 )}
                 <div className={styles.progressTrack} aria-hidden="true">
                   <span style={{ width: `${Math.round(progress.ratio * 100)}%` }} />
@@ -156,8 +194,18 @@ function CartDrawer({
               </div>
               <p>Delivery is calculated at checkout. Nothing is charged until you confirm.</p>
               <div className={styles.actions}>
-                <Link href="/cart" className="uk-button uk-button--secondary" onClick={onClose}>Go to cart</Link>
-                <Link href="/checkout" className="uk-button" onClick={onClose}>Checkout</Link>
+                <Link href="/cart" className="uk-button uk-button--secondary" onClick={onClose}>
+                  Go to cart
+                </Link>
+                {canCheckout ? (
+                  <Link href="/checkout" className="uk-button" onClick={onClose}>
+                    Checkout
+                  </Link>
+                ) : (
+                  <span className="uk-button" aria-disabled="true">
+                    Resolve cart first
+                  </span>
+                )}
               </div>
             </footer>
           </>
