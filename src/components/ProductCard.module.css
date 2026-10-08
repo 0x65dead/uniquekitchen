@@ -1,5 +1,7 @@
 .card {
   position: relative;
+  transform-style: preserve-3d;
+  perspective: var(--uk-perspective);
   display: flex;
   flex-direction: column;
   gap: var(--uk-space-3);
@@ -9,17 +11,47 @@
 }
 
 .card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px) perspective(var(--uk-perspective)) rotateX(1deg) rotateY(-1deg);
+  box-shadow: var(--uk-shadow-lg);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: var(--uk-radius-md);
+  background: linear-gradient(120deg, rgb(255 255 255 / .16), transparent 35%);
+  opacity: 0;
+  transition: opacity var(--uk-duration-base) var(--uk-ease-out);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card:hover {
+  .card:hover,
+  .card:hover .media {
     transform: none;
   }
+  .card::before { display: none; }
 }
 
 .media {
   position: relative;
+  overflow: hidden;
+  border-radius: var(--uk-radius-lg);
+  box-shadow: var(--uk-shadow-sm);
+  transform: translateZ(0);
+  transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out);
+}
+
+.card:hover .media {
+  transform: translateZ(var(--uk-depth-hover));
+  box-shadow: var(--uk-shadow-lg);
 }
 
 .flags {
