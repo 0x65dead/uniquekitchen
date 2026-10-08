@@ -415,6 +415,39 @@ h4 {
   color: var(--uk-danger);
 }
 
+/* ------------------------------------------------------- commerce layout -- */
+
+.uk-commerce-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uk-space-4);
+}
+
+.uk-commerce-stack {
+  display: grid;
+  gap: var(--uk-space-4);
+  margin-top: var(--uk-space-4);
+}
+
+@media (max-width: 760px) {
+  .uk-commerce-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .uk-card {
+    padding: var(--uk-space-4);
+    border-radius: var(--uk-radius-md);
+  }
+
+  .uk-input,
+  .uk-select,
+  .uk-textarea {
+    min-height: 48px;
+  }
+}
+
 /* ------------------------------------------------------------- cards -- */
 
 .uk-card {
