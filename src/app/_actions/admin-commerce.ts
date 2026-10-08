@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { nairaToKobo } from '@/lib/money';
 import { adminDeliveryZoneSchema, adminPromotionSchema } from '@/lib/validation';
-import { query, withTransaction } from '@/lib/db';
+import { withTransaction } from '@/lib/db';
 import { requireStaff } from '@/server/session';
 
 function fail(message: string): never {

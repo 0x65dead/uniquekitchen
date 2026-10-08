@@ -525,7 +525,7 @@ export function inspectConfig(): ConfigIssue[] {
     }
 
     const configuredAppUrl = brandConfig().url;
-    const publicAppUrl = optional('NEXT_PUBLIC_APP_URL')?.replace(/\\/+$/, '');
+    const publicAppUrl = optional('NEXT_PUBLIC_APP_URL')?.replace(/\/+$/, '');
     if (!configuredAppUrl || publicAppUrl !== configuredAppUrl) {
       issues.push({
         variable: 'NEXT_PUBLIC_APP_URL',
