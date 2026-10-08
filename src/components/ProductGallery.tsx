@@ -53,9 +53,10 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
                 preload={index === 0 ? 'metadata' : 'none'}
                 aria-label={image.altText ?? `${productName} — video ${index + 1}`}
               >
-                {publicMediaUrl(image.cid) ? (
-                  <source src={publicMediaUrl(image.cid) ?? undefined} type={image.mimeType} />
-                ) : null}
+                <source
+                  src={`/api/media/${image.mediaId}/public`}
+                  type={image.mimeType}
+                />
               </video>
             ) : (
               <ProductImage
