@@ -137,7 +137,6 @@ export function PremiumSelect({
         aria-controls={`${id}-sheet`}
         aria-label={selectedOption ? `${title}: ${selectedOption.label}` : title}
         aria-describedby={ariaDescribedBy}
-        aria-invalid={ariaInvalid || undefined}
         onClick={() => setOpen(true)}
       >
         <span className={styles.triggerCopy}>
