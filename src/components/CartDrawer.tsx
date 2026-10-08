@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { CartView } from '@/server/cart';
 import { formatNaira } from '@/lib/money';
 import { publicImageUrl } from '@/lib/media';
+import { CartIcon } from './icons';
 
 import styles from './CartDrawer.module.css';
 
@@ -65,7 +66,7 @@ export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <span className={styles.icon} aria-hidden="true">🛒</span>
+        <span className={styles.icon} aria-hidden="true"><CartIcon size={18} /></span>
         {count > 0 ? <span className={styles.badge}>{count > 99 ? '99+' : count}</span> : null}
         <span className={styles.label}>Cart</span>
       </button>
@@ -134,7 +135,7 @@ function CartDrawer({
 
         {cart && cart.lines.length === 0 ? (
           <div className={styles.empty}>
-            <span className={styles.emptyIcon} aria-hidden="true">🛍</span>
+            <span className={styles.emptyIcon} aria-hidden="true">Cart</span>
             <h3>Your cart is empty</h3>
             <p>Add something from the catalogue and it will appear here.</p>
             <Link href="/shop" className="uk-button" onClick={onClose}>
