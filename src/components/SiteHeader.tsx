@@ -23,7 +23,7 @@ async function CartCount() {
   // Always rendered, even at zero. `CartBadge` decides whether to show
   // anything, because adding the first item to an empty cart has to have a
   // badge already mounted to appear in.
-  return <CartDrawerTrigger serverCount={count} />;
+  return <CartDrawerTrigger serverCount={count} className={styles.action} labelClassName={styles.actionLabel} />;
 }
 
 async function AccountLink() {
