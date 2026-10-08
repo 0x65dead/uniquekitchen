@@ -23,6 +23,7 @@
 import { useActionState, useMemo, useState } from 'react';
 
 import { updateProductAction } from '@/app/_actions/admin-catalogue';
+import { PremiumSelect } from '@/components/PremiumSelect';
 import { IDLE_ACTION_STATE } from '@/lib/action-state';
 import type { AdminProductDetail, CategoryOption } from '@/server/catalogue-admin';
 import { IdentifierPreview } from './IdentifierPreview';
@@ -85,23 +86,23 @@ export function EditProductForm({
 
           <div className={styles.field}>
             <label htmlFor="categoryId">Category</label>
-            <select
+            <PremiumSelect
               id="categoryId"
               name="categoryId"
               value={categoryId}
-              onChange={(event) => setCategoryId(event.target.value)}
+              options={grouped.flatMap(([group, options]) =>
+                options.map((option) => ({
+                  value: option.id,
+                  label: option.name,
+                  meta: group,
+                })),
+              )}
+              placeholder="Select a category"
+              title="Choose a product category"
+              searchPlaceholder="Search categories…"
               required
-            >
-              {grouped.map(([group, options]) => (
-                <optgroup key={group} label={group}>
-                  {options.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+              onChange={setCategoryId}
+            />
           </div>
         </div>
 
@@ -187,11 +188,18 @@ export function EditProductForm({
         <div className={styles.grid}>
           <div className={styles.field}>
             <label htmlFor="status">Status</label>
-            <select id="status" name="status" defaultValue={product.status}>
-              <option value="DRAFT">Draft — not on the storefront</option>
-              <option value="PUBLISHED">Published — findable and purchasable</option>
-              <option value="ARCHIVED">Disabled — cannot be bought, history kept</option>
-            </select>
+            <PremiumSelect
+              id="status"
+              name="status"
+              defaultValue={product.status}
+              options={[
+                { value: 'DRAFT', label: 'Draft', meta: 'Not on the storefront' },
+                { value: 'PUBLISHED', label: 'Published', meta: 'Findable and purchasable' },
+                { value: 'ARCHIVED', label: 'Disabled', meta: 'Cannot be bought; history kept' },
+              ]}
+              placeholder="Select status"
+              title="Choose publishing status"
+            />
             <p className={styles.hint}>
               Disabling blocks new purchases and removes it from the shop. Orders that already
               contain it are untouched.

@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState, useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { useActionState, useRef, type ReactNode, type Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { checkoutAction } from '@/app/_actions/checkout';
+import { PremiumSelect } from '@/components/PremiumSelect';
 import type { CheckoutState } from '@/lib/checkout-state';
 import { formatNaira } from '@/lib/money';
 import { NIGERIAN_STATES } from '@/lib/taxonomy';
@@ -151,7 +152,6 @@ export function CheckoutForm({
 }: CheckoutFormProps) {
   const [state, action] = useActionState(checkoutAction, initialState);
   const updateRef = useRef<HTMLButtonElement>(null);
-  const stateRef = useRef<HTMLSelectElement>(null);
   const { summary } = state;
 
   // With JavaScript, choosing a state re-prices at once. Without it, the same
@@ -160,44 +160,6 @@ export function CheckoutForm({
 
   const stateError = state.errors['deliveryAddress.state'];
   const chosenState = state.values['deliveryAddress.state'] ?? '';
-
-  // Keep the state select's *attribute* default in step with the chosen value.
-  //
-  // React 19 resets a form once its action completes, and a reset restores
-  // every control to its attribute default rather than to whatever React last
-  // rendered. For an input that is harmless: React rewrites the value attribute
-  // from `defaultValue` on every render, so the reset puts back the same text.
-  // It does not do the same for `<select>` — the matching option is marked
-  // `defaultSelected` when the select first mounts and never again.
-  //
-  // So choosing Lagos re-priced delivery correctly, the summary showed the
-  // Lagos fee, and then the reset snapped the select back to "Choose your
-  // state". Since the select is `required`, the next press of "Place order"
-  // was refused by the browser's own validation, which renders no message into
-  // the page: the button simply did nothing. Re-asserting the attribute after
-  // each action makes the reset a no-op, which is what React already does for
-  // every other field in this form.
-  useEffect(() => {
-    const select = stateRef.current;
-    if (!select) return;
-
-    /*
-     * `chosenState` is the server's echo, so it is still empty on the first
-     * render after a state was chosen *before* hydration finished — which on a
-     * 4x-slower phone is an ordinary thing to do, and is why "Update totals"
-     * exists as a real button. Writing that empty value back over the select
-     * erased the customer's choice, and because the control is `required` the
-     * next press of "Place order" was then refused by native validation with no
-     * message: the same dead button this effect was written to prevent, moved
-     * into the pre-hydration window. Measured under a 6x CPU throttle, the
-     * choice was gone within 500 ms of hydration.
-     *
-     * So the DOM's own value wins while the server has not echoed one yet.
-     */
-    const effective = chosenState || select.value;
-    for (const option of select.options) option.defaultSelected = option.value === effective;
-    if (select.value !== effective) select.value = effective;
-  }, [chosenState, state.at]);
 
   return (
     <form className={styles.layout} action={action}>
@@ -292,27 +254,22 @@ export function CheckoutForm({
               <label className="uk-label" htmlFor="deliveryAddress-state">
                 State
               </label>
-              <select
-                className="uk-select"
+              <PremiumSelect
                 id="deliveryAddress-state"
                 name="deliveryAddress.state"
-                ref={stateRef}
-                defaultValue={chosenState}
+                value={chosenState}
+                options={NIGERIAN_STATES.map((name) => ({ value: name, label: name }))}
+                placeholder="Select your state"
+                title="Choose your delivery state"
+                searchPlaceholder="Search Nigerian states…"
                 autoComplete="shipping address-level1"
                 required
-                onChange={repriceNow}
-                aria-invalid={stateError ? 'true' : undefined}
-                aria-describedby={
+                ariaInvalid={Boolean(stateError)}
+                ariaDescribedBy={
                   stateError ? 'deliveryAddress-state-error' : 'deliveryAddress-state-hint'
                 }
-              >
-                <option value="">Select your state</option>
-                {NIGERIAN_STATES.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+                onChange={repriceNow}
+              />
               {stateError ? (
                 <p className="uk-error" id="deliveryAddress-state-error">
                   {stateError}

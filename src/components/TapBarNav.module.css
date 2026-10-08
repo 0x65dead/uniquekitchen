@@ -117,3 +117,30 @@
     display: none;
   }
 }
+
+
+/* Premium mobile navigation */
+.bar {
+  background: color-mix(in srgb, var(--uk-surface) 86%, transparent);
+  border-top-color: color-mix(in srgb, var(--uk-line) 72%, transparent);
+  box-shadow: 0 -10px 30px color-mix(in srgb, var(--uk-forest-800) 8%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+}
+
+.tab {
+  min-height: 64px;
+  border-radius: var(--uk-radius-lg);
+  transition:
+    color var(--uk-duration-fast) var(--uk-ease-out),
+    transform var(--uk-duration-fast) var(--uk-ease-out),
+    background-color var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.tab[data-current] {
+  background: color-mix(in srgb, var(--uk-brass-soft) 34%, transparent);
+}
+
+.tab:active {
+  background: var(--uk-surface-sunken);
+}

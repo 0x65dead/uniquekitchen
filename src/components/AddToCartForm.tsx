@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { addToCartAction } from '@/app/_actions/cart';
+import { PremiumSelect } from '@/components/PremiumSelect';
 import { IDLE_ACTION_STATE } from '@/lib/action-state';
 import { formatNaira } from '@/lib/money';
 import type { ProductVariant } from '@/server/catalogue';
@@ -112,30 +113,7 @@ export function AddToCartForm({
    * successful add is conventional and wanted. It is "what" that must survive.
    */
   const [variantId, setVariantId] = useState('');
-  const variantRef = useRef<HTMLSelectElement>(null);
-
-  useEffect(() => {
-    const select = variantRef.current;
-    if (!select) return;
-
-    /*
-     * A value already in the DOM that React knows nothing about was chosen by the
-     * customer before hydration finished. On a 4x-slower phone that is ordinary,
-     * and it is the whole point of this form working without JavaScript — so it
-     * is adopted, not overwritten. Writing `''` over it here cost a real add in
-     * the throttled E2E run: the choice vanished, `required` then blocked the
-     * submit, and the button went dead.
-     */
-    if (!variantId && select.value) {
-      setVariantId(select.value);
-      return;
-    }
-
-    for (const option of select.options) option.defaultSelected = option.value === variantId;
-    // Repairs a reset that has already happened, which is the post-action case.
-    if (select.value !== variantId) select.value = variantId;
-  }, [variantId, state.at]);
-
+undefined
   const sellable = variants.filter((variant) => variant.inStock);
   const hasVariants = variants.length > 0;
   // Every variant sold out is a different situation from "pick one": there is
@@ -150,24 +128,22 @@ export function AddToCartForm({
       {hasVariants ? (
         <label className={styles.field}>
           <span className={styles.label}>Option</span>
-          <select
-            className={styles.select}
+          <PremiumSelect
+            id="product-option"
             name="variantId"
-            ref={variantRef}
+            value={variantId}
+            options={variants.map((variant) => ({
+              value: variant.id,
+              label: variant.name,
+              meta: `${formatNaira(variant.priceKobo)}${variant.inStock ? '' : ' · Sold out'}`,
+              disabled: !variant.inStock,
+            }))}
+            placeholder="Choose an option"
+            title="Choose a product option"
+            searchPlaceholder="Search options…"
             required
-            defaultValue=""
-            onChange={(event) => setVariantId(event.target.value)}
-          >
-            <option value="" disabled>
-              Choose an option
-            </option>
-            {variants.map((variant) => (
-              <option key={variant.id} value={variant.id} disabled={!variant.inStock}>
-                {variant.name} — {formatNaira(variant.priceKobo)}
-                {variant.inStock ? '' : ' (sold out)'}
-              </option>
-            ))}
-          </select>
+            onChange={setVariantId}
+          />
         </label>
       ) : null}
 

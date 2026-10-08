@@ -34,7 +34,8 @@ export function CategoryTile({
       href={`/c/${slug}`}
       style={image ? undefined : { background: placeholderTint(slug) }}
     >
-      {!image ? <CategoryIllustration slug={slug} /> : null}\n      {image ? (
+      {!image ? <CategoryIllustration slug={slug} /> : null}
+      {image ? (
         /* eslint-disable-next-line @next/next/no-img-element -- gateway-resized; see ProductImage */
         <img className={styles.image} src={image} alt="" loading="lazy" decoding="async" />
       ) : null}

@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState, useEffect, useRef, type ReactNode } from 'react';
+import { useActionState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { submitKitchenEnquiry } from '@/app/_actions/kitchen';
+import { PremiumSelect } from '@/components/PremiumSelect';
 import {
   APPLIANCE_CHOICES,
   LAYOUT_CHOICES,
@@ -200,19 +201,8 @@ function SubmitButton(): ReactNode {
 
 export function KitchenEnquiryForm() {
   const [state, action] = useActionState(submitKitchenEnquiry, idleKitchenState);
-  const stateRef = useRef<HTMLSelectElement>(null);
   const chosenState = state.values.state ?? '';
 
-  // Keep the one remaining select's *attribute* default in step with what was
-  // chosen, for the reason set out in the component note above and at length in
-  // `CheckoutForm`. Without this, a submit that fails validation snaps the state
-  // back to "Select your state" while every other answer stays put.
-  useEffect(() => {
-    const select = stateRef.current;
-    if (!select) return;
-    for (const option of select.options) option.defaultSelected = option.value === chosenState;
-    if (select.value !== chosenState) select.value = chosenState;
-  }, [chosenState, state.at]);
 
   const stateError = state.errors.state;
 
@@ -330,22 +320,18 @@ export function KitchenEnquiryForm() {
             <label className="uk-label" htmlFor="state">
               State<span className={styles.optional}> (optional)</span>
             </label>
-            <select
-              className="uk-select"
+            <PremiumSelect
               id="state"
               name="state"
-              ref={stateRef}
-              defaultValue={chosenState}
-              aria-invalid={stateError ? 'true' : undefined}
-              aria-describedby={stateError ? 'state-error' : 'state-hint'}
-            >
-              <option value="">Choose your state</option>
-              {NIGERIAN_STATES.map((nigerianState) => (
-                <option key={nigerianState} value={nigerianState}>
-                  {nigerianState}
-                </option>
-              ))}
-            </select>
+              value={chosenState}
+              options={NIGERIAN_STATES.map((name) => ({ value: name, label: name }))}
+              placeholder="Choose your state"
+              title="Choose your kitchen state"
+              searchPlaceholder="Search Nigerian states…"
+              required={false}
+              ariaInvalid={Boolean(stateError)}
+              ariaDescribedBy={stateError ? 'state-error' : 'state-hint'}
+            />
             {stateError ? (
               <p className="uk-error" id="state-error">
                 {stateError}

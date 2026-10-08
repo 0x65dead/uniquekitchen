@@ -101,3 +101,39 @@
     gap: var(--uk-space-10);
   }
 }
+
+
+.footer {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(4rem, 9vw, 8rem);
+  border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
+  box-shadow: 0 -20px 60px color-mix(in srgb, var(--uk-forest-800) 10%, transparent);
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--uk-brass) 14%, transparent), transparent 24rem),
+    linear-gradient(120deg, transparent 40%, rgb(255 255 255 / .035), transparent 60%);
+}
+
+.inner,
+.legal {
+  position: relative;
+}
+
+.column a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+}
+
+@media (max-width: 639px) {
+  .footer {
+    border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
+  }
+}
