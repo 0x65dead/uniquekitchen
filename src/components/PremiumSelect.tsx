@@ -210,7 +210,7 @@ export function PremiumSelect({
               ) : null}
             </label>
 
-            <div className={styles.options} role="listbox" aria-label={title} aria-required={required || undefined}>
+            <div className={styles.options} role="group" aria-label={title}>
               {filteredOptions.length ? (
                 filteredOptions.map((option) => {
                   const selected = option.value === selectedValue;
@@ -219,8 +219,7 @@ export function PremiumSelect({
                       key={option.value}
                       type="button"
                       className={styles.option}
-                      role="option"
-                      aria-selected={selected}
+                      aria-pressed={selected}
                       aria-disabled={option.disabled || undefined}
                       disabled={option.disabled}
                       onClick={() => selectValue(option.value)}
