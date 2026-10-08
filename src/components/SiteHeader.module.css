@@ -288,3 +288,25 @@
   color: var(--uk-ink);
   font-size: var(--uk-text-sm);
 }
+
+/* Fluid header: prevent cramped 320–390px layouts and respect device safe areas. */
+@media (max-width: 767px) {
+  .barInner {
+    gap: clamp(.25rem, 1.5vw, .65rem);
+    padding-inline: max(var(--uk-gutter), env(safe-area-inset-left)) max(var(--uk-gutter), env(safe-area-inset-right));
+  }
+  .brand { min-width: 0; }
+  .logoImage { width: clamp(56px, 18vw, 72px); height: clamp(44px, 13vw, 52px); }
+  .search { min-width: 0; }
+  .actions { gap: 0; }
+  .actions .action { min-width: clamp(38px, 11vw, 44px); padding-inline: .2rem; }
+}
+@media (max-width: 360px) {
+  .barInner { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .search { padding-left: .5rem; }
+  .searchInput { font-size: 16px; }
+  .actions .action { min-width: 36px; }
+}
+@media (min-width: 64rem) {
+  .barInner { min-height: clamp(68px, 5vw, 82px); }
+}
