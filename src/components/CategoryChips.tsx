@@ -30,6 +30,8 @@ import Link from 'next/link';
 
 import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 
+import { GridIcon } from './icons';
+
 import styles from './CategoryChips.module.css';
 
 export function CategoryChips() {
@@ -39,12 +41,14 @@ export function CategoryChips() {
         {CATEGORY_TAXONOMY.map((department) => (
           <li key={department.slug}>
             <Link className={styles.chip} href={`/c/${department.slug}`}>
+              <GridIcon size={14} />
               {department.name}
             </Link>
           </li>
         ))}
         <li>
           <Link className={`${styles.chip} ${styles.all}`} href="/shop">
+            <GridIcon size={14} />
             All products
           </Link>
         </li>
