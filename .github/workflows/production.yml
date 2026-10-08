@@ -65,6 +65,11 @@ jobs:
           DATABASE_URL: postgresql://uniquekitchen:uniquekitchen@localhost:5432/uniquekitchen_test
         run: pnpm db:migrate
 
+      - name: Seed integration catalogue
+        env:
+          DATABASE_URL: postgresql://uniquekitchen:uniquekitchen@localhost:5432/uniquekitchen_test
+        run: pnpm db:seed
+
       - name: Integration tests
         env:
           DATABASE_URL: postgresql://uniquekitchen:uniquekitchen@localhost:5432/uniquekitchen_test
@@ -85,7 +90,7 @@ jobs:
           MEDIA_SIGNING_SECRET: ci-media-secret-1234567890123456789012
         run: pnpm build
 
-      - name: Seed browser-test catalogue
+      - name: Refresh browser-test catalogue
         env:
           DATABASE_URL: postgresql://uniquekitchen:uniquekitchen@localhost:5432/uniquekitchen_test
         run: pnpm db:seed
