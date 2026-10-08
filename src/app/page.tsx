@@ -56,7 +56,7 @@ export default async function HomePage() {
               <h1>Shop the home. <em>Simply.</em></h1>
               <p>Kitchen, bedroom, décor, fashion, electronics and everyday pieces — priced in naira and delivered across Nigeria.</p>
             </div>
-            <Link href="/shop" className={styles.leadLink}>Browse all products <span aria-hidden="true">→</span></Link>
+            <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/shop" className={styles.leadLink}>Browse all products <span aria-hidden="true">→</span></Link></div>
           </div>
           <CategoryChips />
         </div>
@@ -94,7 +94,7 @@ export default async function HomePage() {
 
       <section className={styles.catalogueSections}>
         <div className="uk-container">
-          <ProductGrid title="Best sellers" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
+          <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
           <ProductGrid title="Free-delivery picks" products={freeDelivery} href="/shop?tags=free-delivery" hrefLabel="View free delivery" />
           <ProductGrid title="Top picks" products={topPicks} href="/shop?sort=rating" hrefLabel="View top rated" />
 
