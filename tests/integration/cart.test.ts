@@ -45,7 +45,7 @@ interface Fixtures {
 let fx: Fixtures;
 
 /** A distinct guest cart per test, so no test can inherit another's state. */
-function guest(): CartOwner {
+function guest(): Extract<CartOwner, { kind: 'guest' }> {
   return { kind: 'guest', cartToken: crypto.randomUUID() };
 }
 
