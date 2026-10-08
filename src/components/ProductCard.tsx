@@ -44,6 +44,7 @@ export function ProductCard({
         <Link
           className={styles.mediaLink}
           href={`/p/${product.slug}`}
+          data-testid="product-media-link"
           aria-label={`View ${product.name}`}
         >
           <ProductImage
