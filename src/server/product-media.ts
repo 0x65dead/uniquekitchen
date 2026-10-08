@@ -51,7 +51,6 @@ function toItem(row: MediaRow): ProductMediaItem {
     id: row.id,
     mediaId: row.media_id,
     cid: row.cid,
-    mimeType: row.mime_type,
     filename: row.filename,
     mimeType: row.mime_type,
     sizeBytes: Number(row.size_bytes),
