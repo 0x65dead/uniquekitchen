@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Uploading product images.
+ * Uploading product media (images and short product videos).
  *
  * Several at once, each with its own progress bar, its own error and its own
  * retry — because the failure this replaces was a single "Uploading…" label for
@@ -156,17 +156,16 @@ export function MediaUploadField({ productId = null, onUploaded }: Props) {
       <label className={styles.uploadButton}>
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm"
           multiple
           onChange={onPick}
           data-testid="media-input"
         />
-        <span>Choose images</span>
+        <span>Choose photos &amp; videos</span>
       </label>
 
       <p className={styles.hint}>
-        JPEG, PNG, WebP or AVIF. Several at once is fine. The first image becomes the one shown on
-        listings; you can change that after saving.
+        JPEG, PNG, WebP, AVIF, GIF, MP4 or WebM. Up to 25 MB each. Add several at once; the first image remains the storefront cover.
       </p>
 
       {uploads.length === 0 ? null : (

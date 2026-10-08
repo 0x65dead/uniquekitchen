@@ -28,6 +28,7 @@ const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const GIF87 = [...Buffer.from('GIF87a'), 0x01, 0x00];
 const GIF89 = [...Buffer.from('GIF89a'), 0x01, 0x00];
 const WEBM = [0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x00, 0x00, 0x00];
+const MP4 = isoBmff('isom');
 const PDF = [...Buffer.from('%PDF-1.7')];
 
 /** RIFF containers carry the real format at byte 8. */
@@ -58,6 +59,7 @@ describe('sniffMediaType', () => {
     expect(sniffMediaType(head(isoBmff('avif')))).toBe('image/avif');
     expect(sniffMediaType(head(isoBmff('avis')))).toBe('image/avif');
     expect(sniffMediaType(head(WEBM))).toBe('video/webm');
+    expect(sniffMediaType(head(MP4))).toBe('video/mp4');
     expect(sniffMediaType(head(PDF))).toBe('application/pdf');
   });
 
@@ -102,6 +104,12 @@ describe('assertDeclaredTypeMatchesBytes', () => {
     ).resolves.toBeUndefined();
     await expect(
       assertDeclaredTypeMatchesBytes(fileOf(PNG, 'table.png', 'image/png')),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertDeclaredTypeMatchesBytes(fileOf(MP4, 'table.mp4', 'video/mp4')),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertDeclaredTypeMatchesBytes(fileOf(WEBM, 'table.webm', 'video/webm')),
     ).resolves.toBeUndefined();
   });
 
