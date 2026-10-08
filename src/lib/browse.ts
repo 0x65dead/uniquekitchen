@@ -21,6 +21,7 @@ export const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest' },
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'best-selling', label: 'Best selling' },
   { value: 'rating', label: 'Top rated' },
 ] as const satisfies readonly { value: SearchInput['sort']; label: string }[];
 
