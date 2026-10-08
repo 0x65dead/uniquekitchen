@@ -1,0 +1,263 @@
+'use client';
+
+import { useEffect, useId, useMemo, useRef, useState, type InvalidEvent } from 'react';
+
+import { Sheet } from '@/components/Sheet';
+
+import styles from './PremiumSelect.module.css';
+
+export interface PremiumSelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  meta?: string;
+}
+
+interface PremiumSelectProps {
+  id?: string;
+  name: string;
+  value?: string;
+  defaultValue?: string;
+  options: readonly PremiumSelectOption[];
+  placeholder: string;
+  title?: string;
+  searchPlaceholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  autoComplete?: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
+  className?: string;
+  onChange?: (value: string) => void;
+}
+
+export function PremiumSelect({
+  id: providedId,
+  name,
+  value: controlledValue,
+  defaultValue = '',
+  options,
+  placeholder,
+  title = placeholder,
+  searchPlaceholder = 'Search options…',
+  disabled = false,
+  required = false,
+  autoComplete,
+  ariaInvalid = false,
+  ariaDescribedBy,
+  className,
+  onChange,
+}: PremiumSelectProps) {
+  const generatedId = useId();
+  const id = providedId ?? `premium-select-${generatedId}`;
+  const [enhanced, setEnhanced] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [internalValue, setInternalValue] = useState(controlledValue ?? defaultValue);
+  const [query, setQuery] = useState('');
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
+
+  const selectedValue = controlledValue ?? internalValue;
+  const selectedOption = options.find((option) => option.value === selectedValue);
+  const filteredOptions = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    if (!needle) return options;
+    return options.filter((option) =>
+      `${option.label} ${option.meta ?? ''}`.toLocaleLowerCase().includes(needle),
+    );
+  }, [options, query]);
+
+  useEffect(() => setEnhanced(true), []);
+
+  useEffect(() => {
+    if (controlledValue !== undefined) setInternalValue(controlledValue);
+  }, [controlledValue]);
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => searchRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+
+  const selectValue = (next: string) => {
+    setInternalValue(next);
+    const select = selectRef.current;
+    if (select) {
+      select.value = next;
+      for (const option of select.options) option.defaultSelected = option.value === next;
+    }
+    onChange?.(next);
+    setQuery('');
+    setOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+
+  const handleInvalid = (event: InvalidEvent<HTMLSelectElement>) => {
+    event.preventDefault();
+    triggerRef.current?.focus();
+    setOpen(true);
+  };
+
+  return (
+    <div className={`${styles.root} ${enhanced ? styles.enhanced : ''}${className ? ` ${className}` : ''}`}>
+      <select
+        ref={selectRef}
+        className={styles.native}
+        id={id}
+        name={name}
+        value={selectedValue}
+        autoComplete={autoComplete}
+        required={required}
+        disabled={disabled}
+        aria-invalid={ariaInvalid || undefined}
+        aria-describedby={ariaDescribedBy}
+        onChange={(event) => {
+          const next = event.target.value;
+          setInternalValue(next);
+          onChange?.(next);
+        }}
+        onInvalid={handleInvalid}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value} disabled={option.disabled}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.trigger}
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={`${id}-sheet`}
+        aria-invalid={ariaInvalid || undefined}
+        onClick={() => setOpen(true)}
+      >
+        <span className={styles.triggerCopy}>
+          <span className={`${styles.value} ${!selectedOption ? styles.placeholder : ''}`}>
+            {selectedOption?.label ?? placeholder}
+          </span>
+          {selectedOption?.meta ? <span className={styles.meta}>{selectedOption.meta}</span> : null}
+        </span>
+        <span className={styles.chevron} aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path
+              d="m5 7.5 5 5 5-5"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </button>
+
+      {enhanced ? (
+        <div id={`${id}-sheet`}>
+          <Sheet
+            open={open}
+            onClose={() => {
+              setOpen(false);
+              setQuery('');
+            }}
+            title={title}
+            variant="adaptive"
+          >
+            <div className={styles.sheetIntro}>
+              <span>{options.length} options</span>
+              {selectedOption ? (
+                <strong>{selectedOption.label} selected</strong>
+              ) : (
+                <span>Choose one to continue</span>
+              )}
+            </div>
+
+            <label className={styles.search}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path
+                  d="m16 16 4.5 4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="uk-visually-hidden">Search {title}</span>
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={searchPlaceholder}
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className={styles.clearSearch}
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              ) : null}
+            </label>
+
+            <div className={styles.options} role="listbox" aria-label={title} aria-required={required || undefined}>
+              {filteredOptions.length ? (
+                filteredOptions.map((option) => {
+                  const selected = option.value === selectedValue;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={styles.option}
+                      role="option"
+                      aria-selected={selected}
+                      aria-disabled={option.disabled || undefined}
+                      disabled={option.disabled}
+                      onClick={() => selectValue(option.value)}
+                    >
+                      <span className={styles.optionMark} aria-hidden="true">
+                        {selected ? (
+                          <svg viewBox="0 0 20 20" fill="none">
+                            <circle cx="10" cy="10" r="9" fill="currentColor" />
+                            <path
+                              d="m6 10 2.4 2.4L14.5 7"
+                              stroke="var(--uk-on-dark)"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        ) : (
+                          <span />
+                        )}
+                      </span>
+                      <span className={styles.optionText}>
+                        <strong>{option.label}</strong>
+                        {option.meta ? <small>{option.meta}</small> : null}
+                      </span>
+                      <span className={styles.optionArrow} aria-hidden="true">
+                        ›
+                      </span>
+                    </button>
+                  );
+                })
+              ) : (
+                <div className={styles.empty}>No options match “{query}”.</div>
+              )}
+            </div>
+          </Sheet>
+        </div>
+      ) : null}
+    </div>
+  );
+}
