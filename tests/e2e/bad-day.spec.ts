@@ -203,7 +203,10 @@ test.describe('a customer on a bad day', () => {
     const href = await card.getByTestId('product-media-link').getAttribute('href');
     expect(href).toMatch(/^\/p\//);
     await card.getByTestId('product-media-link').click();
-    await expect(page).toHaveURL(new RegExp('/p/[^/?#]+
+    await expect(page).toHaveURL(/\/p\/[^/?#]+$/);
+  });
+
+  test('renders exactly one canonical header cart control', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.getByTestId('header-cart')).toHaveCount(1);
     await expect(page.getByTestId('header-cart').first()).toHaveAttribute('aria-haspopup', 'dialog');
