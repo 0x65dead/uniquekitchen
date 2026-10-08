@@ -86,3 +86,12 @@
     padding-inline: .65rem;
   }
 }
+
+.label[data-visible='true'] {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: nowrap;
+}
