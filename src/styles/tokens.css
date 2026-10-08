@@ -217,6 +217,14 @@
      not an animation. */
   --uk-press-scale: 0.97;
 
+  /* ---- Premium surfaces ---- */
+  --uk-surface-glass: color-mix(in srgb, var(--uk-surface) 82%, transparent);
+  --uk-surface-glass-strong: color-mix(in srgb, var(--uk-surface) 94%, transparent);
+  --uk-shadow-float: 0 18px 50px color-mix(in srgb, var(--uk-forest-800) 11%, transparent);
+  --uk-shadow-control: 0 8px 24px color-mix(in srgb, var(--uk-forest-800) 7%, transparent);
+  --uk-ring-soft: color-mix(in srgb, var(--uk-brass) 28%, transparent);
+  --uk-content-measure: 68ch;
+
   /* ---- Z-index — one scale, so nothing is invented at the call site ---- */
   --uk-z-base: 0;
   --uk-z-sticky: 100;
