@@ -222,7 +222,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: var(--uk-overlay);
+    background: color-mix(in srgb, var(--uk-forest-800) 42%, transparent);
   }
 
   .filterDisclosureBody {
