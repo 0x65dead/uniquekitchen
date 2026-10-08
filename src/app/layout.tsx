@@ -6,7 +6,6 @@ import { RouteProgress } from '@/components/RouteProgress';
 import { ScrollChrome } from '@/components/ScrollChrome';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { SetupNotice } from '@/components/SetupNotice';
-import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { ToastProvider } from '@/components/Toast';
 import { brandConfig, publicConfig } from '@/lib/config';
@@ -121,7 +120,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main id="main" className={styles.main}>
               {children}
             </main>
-            <SiteFooter />
             <MobileTapBar />
           </ToastProvider>
       </body>
