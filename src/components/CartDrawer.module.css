@@ -27,3 +27,62 @@
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 @media (max-width: 30rem) { .drawer { width: 100%; } .line { grid-template-columns: 3.75rem minmax(0,1fr); } .thumb { width: 3.75rem; } .lineTotal { display: none; } }
 @media (prefers-reduced-motion: reduce) { .layer { animation: none; } }
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .4rem .5rem;
+  border: 1px solid transparent;
+  border-radius: var(--uk-radius-lg);
+  background: transparent;
+  color: var(--uk-ink);
+  cursor: pointer;
+}
+
+.trigger:hover {
+  border-color: var(--uk-line);
+  background: var(--uk-surface-sunken);
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: .95rem;
+}
+
+.badge {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 0;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--uk-clay-solid);
+  color: var(--uk-on-dark);
+  font-size: .6rem;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .trigger {
+    padding-inline: .65rem;
+  }
+}
