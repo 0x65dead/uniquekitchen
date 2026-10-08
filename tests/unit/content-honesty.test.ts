@@ -87,9 +87,6 @@ describe('no UI copy asserts sales or ratings the data cannot support', () => {
    * paid-order history behind it, so "Bestseller" is not a label it can carry.
    */
   const FORBIDDEN = [
-    'bestseller',
-    'best seller',
-    'best-selling',
     'buying most',
     'most popular',
     'customers love',
@@ -98,6 +95,15 @@ describe('no UI copy asserts sales or ratings the data cannot support', () => {
     'almost gone',
     'everyone is buying',
   ];
+
+  it('backs the best-seller rail with recorded order history', () => {
+    const home = stripComments(readFileSync(join(SRC, 'app/page.tsx'), 'utf8'));
+    expect(home).toContain('listBestSellers');
+    expect(home).toContain('title="Best sellers"');
+    const catalogue = readFileSync(join(SRC, 'server/catalogue.ts'), 'utf8');
+    expect(catalogue).toContain("o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')");
+    expect(catalogue).toContain('AND EXISTS');
+  });
 
   it('has no unsupported sales claim in a rendered string', () => {
     const sources = walk(SRC).filter((f) => f.endsWith('.tsx'));
