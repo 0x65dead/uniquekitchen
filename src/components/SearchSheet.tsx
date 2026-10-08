@@ -130,7 +130,7 @@ export function SearchSheet({
           className={styles.searchInput}
           type="search"
           name="q"
-          placeholder="Search kitchens, beds, fabrics…"
+          placeholder="Search products…"
           autoComplete="off"
           maxLength={120}
           onTouchStart={warm}

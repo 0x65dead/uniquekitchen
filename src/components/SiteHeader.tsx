@@ -6,7 +6,7 @@ import { brandConfig } from '@/lib/config';
 import { featuredCategories, CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import { shellCartCount, shellUser } from '@/server/storefront';
 
-import { CartBadge } from './CartBadge';
+import { CartDrawerTrigger } from './CartDrawer';
 import { CartIcon, UserIcon } from './icons';
 import { SearchSheet } from './SearchSheet';
 import styles from './SiteHeader.module.css';
@@ -23,7 +23,7 @@ async function CartCount() {
   // Always rendered, even at zero. `CartBadge` decides whether to show
   // anything, because adding the first item to an empty cart has to have a
   // badge already mounted to appear in.
-  return <CartBadge serverCount={count} className={styles.badge} />;
+  return <CartDrawerTrigger serverCount={count} />;
 }
 
 async function AccountLink() {

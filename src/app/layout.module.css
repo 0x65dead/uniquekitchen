@@ -4,7 +4,7 @@
    * Clears the fixed tap bar so the last element of any page stays reachable.
    * The bar itself is hidden from 48rem up, where this padding drops away.
    */
-  padding-bottom: calc(var(--uk-tapbar-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(max(var(--uk-tapbar-height), 64px) + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 48rem) {

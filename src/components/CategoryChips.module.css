@@ -107,3 +107,39 @@
     overflow-x: visible;
   }
 }
+
+
+/* Marketplace surface: compact chips sit on the light catalogue background. */
+.wrap {
+  margin-inline: 0;
+  margin-top: 0;
+}
+
+.rail {
+  gap: .45rem;
+  padding: .35rem 0;
+  scroll-padding-inline-start: 0;
+}
+
+.chip {
+  gap: .4rem;
+  min-height: 44px;
+  padding-inline: .75rem;
+  border-color: var(--uk-line-control);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  color: var(--uk-ink-strong);
+  font-size: .72rem;
+  box-shadow: var(--uk-shadow-xs);
+  backdrop-filter: none;
+}
+
+.chip:hover {
+  background: var(--uk-surface-sunken);
+  border-color: var(--uk-brass);
+}
+
+.all {
+  border-color: var(--uk-brass);
+  color: var(--uk-forest);
+}

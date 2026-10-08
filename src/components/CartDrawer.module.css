@@ -1,0 +1,88 @@
+.layer { position: fixed; inset: 0; z-index: calc(var(--uk-z-header) + 20); display: flex; justify-content: flex-end; background: color-mix(in srgb, var(--uk-forest-800) 42%, transparent); }
+.drawer { width: min(100%, 28rem); height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--uk-chalk); box-shadow: var(--uk-shadow-lg); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--uk-gutter); border-bottom: 1px solid var(--uk-line); }
+.header h2 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: 1.25rem; }
+.close { width: 44px; height: 44px; border: 1px solid var(--uk-line); border-radius: 50%; background: var(--uk-surface); color: var(--uk-ink); font-size: 1.5rem; cursor: pointer; }
+.loading, .empty { display: grid; place-items: center; align-content: center; gap: .5rem; padding: 2rem; text-align: center; color: var(--uk-ink-muted); }
+.empty h3 { margin: .25rem 0 0; color: var(--uk-ink-strong); }
+.empty p { max-width: 30ch; margin: 0 0 .75rem; }
+.emptyIcon { font-size: 2rem; }
+.lines { min-height: 0; overflow-y: auto; padding: .65rem var(--uk-gutter); }
+.line { display: grid; grid-template-columns: 4.5rem minmax(0,1fr) auto; gap: .65rem; align-items: center; padding-block: .65rem; border-bottom: 1px solid var(--uk-line); color: inherit; text-decoration: none; }
+.thumb { display: grid; place-items: center; width: 4.5rem; aspect-ratio: 1; overflow: hidden; border-radius: var(--uk-radius-md); background: var(--uk-surface-sunken); color: var(--uk-forest-ink); font-weight: 800; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lineBody { display: grid; gap: .2rem; min-width: 0; }
+.lineBody strong { overflow: hidden; color: var(--uk-ink-strong); font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+.lineBody small { color: var(--uk-ink-muted); font-size: .68rem; }
+.lineTotal { color: var(--uk-brass-ink); font-size: .75rem; white-space: nowrap; }
+.delivery { margin: .75rem var(--uk-gutter) 0; padding: .75rem; border: 1px solid var(--uk-line); border-radius: var(--uk-radius-md); background: var(--uk-surface); }
+.delivery strong { display: block; color: var(--uk-forest-ink); font-size: .72rem; line-height: 1.35; }
+.delivery small { display: block; margin-top: .35rem; color: var(--uk-ink-muted); font-size: .62rem; line-height: 1.35; }
+.progressTrack { height: .35rem; margin-top: .55rem; overflow: hidden; border-radius: 999px; background: var(--uk-surface-sunken); }
+.progressTrack span { display: block; height: 100%; border-radius: inherit; background: var(--uk-brass); }
+.footer { padding: .8rem var(--uk-gutter) calc(.8rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--uk-line); background: var(--uk-surface); }
+.subtotal { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.subtotal strong { color: var(--uk-brass-ink); font-size: 1.1rem; }
+.footer > p { margin: .35rem 0 .7rem; color: var(--uk-ink-muted); font-size: .66rem; line-height: 1.35; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+@media (max-width: 30rem) { .drawer { width: 100%; } .line { grid-template-columns: 3.75rem minmax(0,1fr); } .thumb { width: 3.75rem; } .lineTotal { display: none; } }
+@media (prefers-reduced-motion: reduce) { .layer { animation: none; } }
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .4rem .5rem;
+  border: 1px solid transparent;
+  border-radius: var(--uk-radius-lg);
+  background: transparent;
+  color: var(--uk-ink);
+  cursor: pointer;
+}
+
+.trigger:hover {
+  border-color: var(--uk-line);
+  background: var(--uk-surface-sunken);
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: .95rem;
+}
+
+.badge {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 0;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--uk-clay-solid);
+  color: var(--uk-on-dark);
+  font-size: .6rem;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .trigger {
+    padding-inline: .65rem;
+  }
+}

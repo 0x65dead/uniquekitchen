@@ -1,0 +1,25 @@
+.marketplaceLead { background: var(--uk-chalk); border-bottom: 1px solid var(--uk-line); }
+.leadRow { display: flex; align-items: end; justify-content: space-between; gap: 1.25rem; padding-block: 1rem .7rem; }
+.leadRow h1 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 5vw, 2.7rem); line-height: 1; letter-spacing: -.04em; }
+.leadRow h1 em { color: var(--uk-brass-ink); font-style: normal; }
+.leadRow p:not(.uk-eyebrow) { max-width: 60ch; margin: .45rem 0 0; color: var(--uk-ink-muted); font-size: .8rem; line-height: 1.45; }
+.leadLink { display: inline-flex; align-items: center; min-height: 44px; flex: 0 0 auto; color: var(--uk-forest-ink); font-size: .76rem; font-weight: 800; text-decoration: none; }
+.departments { padding-block: 1.25rem; background: var(--uk-surface); border-block: 1px solid var(--uk-line); }
+.sectionHead { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+.sectionHead h2 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: 1.2rem; letter-spacing: -.025em; }
+.sectionHead > a, .sectionHead > span { color: var(--uk-ink-muted); font-size: .72rem; text-decoration: none; }
+.departmentGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; list-style: none; margin: 0; padding: 0; }
+.department { min-width: 0; min-height: 148px; display: grid; grid-template-rows: 82px auto auto; align-content: start; overflow: hidden; padding: .65rem; border: 1px solid var(--uk-line); border-radius: var(--uk-radius-md); background: var(--uk-chalk); color: var(--uk-ink); text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-out), border-color var(--uk-duration-fast) var(--uk-ease-out); }
+.department:hover { transform: translateY(-2px); border-color: var(--uk-line-control); }
+.departmentArt { display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.departmentArt :global(svg) { width: 100%; height: 82px; }
+.departmentName { margin-top: .35rem; font-size: .78rem; font-weight: 800; line-height: 1.15; }
+.departmentCount { margin-top: .2rem; color: var(--uk-ink-subtle); font-size: .64rem; }
+.catalogueSections { background: var(--uk-chalk); padding-block: 1.25rem 4rem; }
+.recommended { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--uk-line); }
+@media (min-width: 40rem) { .departmentGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 48rem) { .leadRow { padding-block: 1.2rem .8rem; } .departmentGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .department { min-height: 158px; } }
+@media (min-width: 64rem) { .departmentGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .department { min-height: 165px; } }
+@media (min-width: 90rem) { .departmentGrid { grid-template-columns: repeat(11, minmax(0, 1fr)); } .department { min-height: 160px; padding: .55rem; } .departmentName { font-size: .7rem; } }
+@media (max-width: 639px) { .leadRow { align-items: start; flex-direction: column; gap: .35rem; } .leadRow h1 { max-width: 14ch; } .leadLink { margin-top: -.2rem; } .sectionHead { align-items: start; flex-direction: column; gap: .25rem; } .sectionHead > a, .sectionHead > span { align-self: start; } }
+@media (prefers-reduced-motion: reduce) { .department { transition: none; } }
