@@ -241,6 +241,19 @@ export async function cartItemCount(owner: CartOwner): Promise<number> {
   return Number(row?.total ?? 0);
 }
 
+/** Lowest configured free-delivery threshold across active zones.
+ * Null means no active zone currently advertises a free-delivery threshold.
+ * The storefront never invents a threshold when operations have not configured one.
+ */
+export async function freeDeliveryThresholdKobo(): Promise<number | null> {
+  const row = await queryMaybe<{ threshold: string | null }>(
+    `SELECT min(free_above_kobo)::text AS threshold
+       FROM delivery_zones
+      WHERE is_active AND free_above_kobo IS NOT NULL`,
+  );
+  return row?.threshold === null || row?.threshold === undefined ? null : Number(row.threshold);
+}
+
 /* -------------------------------------------------------------- mutation -- */
 
 export type CartResult =
