@@ -554,6 +554,14 @@ export async function listBestSellers(limit = 12): Promise<ProductSummary[]> {
     `SELECT ${PRODUCT_SELECT}
        FROM products p JOIN categories c ON c.id = p.category_id
       WHERE p.status = 'PUBLISHED'
+        AND EXISTS (
+          SELECT 1
+            FROM order_items oi
+            JOIN orders o ON o.id = oi.order_id
+           WHERE oi.product_id = p.id
+             AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+             AND oi.quantity > 0
+        )
       ORDER BY (
         SELECT COALESCE(SUM(oi.quantity), 0)
           FROM order_items oi JOIN orders o ON o.id = oi.order_id
