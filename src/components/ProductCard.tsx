@@ -41,13 +41,19 @@ export function ProductCard({
   return (
     <article className={styles.card} data-testid="product-card">
       <div className={styles.media}>
-        <ProductImage
-          cid={product.primaryImageCid}
-          alt={product.primaryImageAlt ?? product.name}
-          seed={product.name || product.id}
-          priority={priority}
-          {...(sizes ? { sizes } : {})}
-        />
+        <Link
+          className={styles.mediaLink}
+          href={`/p/${product.slug}`}
+          aria-label={`View ${product.name}`}
+        >
+          <ProductImage
+            cid={product.primaryImageCid}
+            alt={product.primaryImageAlt ?? product.name}
+            seed={product.name || product.id}
+            priority={priority}
+            {...(sizes ? { sizes } : {})}
+          />
+        </Link>
         <div className={styles.flags}>
           {product.isNewArrival ? <span data-tone="new">New</span> : null}
           {showFreeDelivery ? <span data-tone="delivery">Free delivery</span> : null}
