@@ -46,6 +46,8 @@ export function LightningDeals({ products }: { products: ProductSummary[] }) {
           <li key={product.id} className={styles.card}>
             <Link href={'/p/' + product.slug} className={styles.media}>
               {product.primaryImageCid ? (
+                {/* eslint-disable-next-line @next/next/no-img-element -- IPFS gateway URL is already optimized and remote */}
+
                 <img src={publicImageUrl(product.primaryImageCid) ?? ''} alt="" loading="lazy" decoding="async" />
               ) : <span aria-hidden="true">{product.name.charAt(0)}</span>}
               {product.discountPercent ? <b>−{product.discountPercent}%</b> : null}
