@@ -92,3 +92,24 @@
 @media (max-width: 360px) {
   .rail { grid-auto-columns: min(82vw, 18rem); gap: .75rem; }
 }
+
+
+.head {
+  border-bottom-color: color-mix(in srgb, var(--uk-line) 78%, transparent);
+}
+
+.more {
+  padding-inline: .8rem;
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  transition:
+    color var(--uk-duration-fast) var(--uk-ease-out),
+    border-color var(--uk-duration-fast) var(--uk-ease-out),
+    transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.more:hover {
+  border-color: var(--uk-brass);
+  transform: translateX(2px);
+}
