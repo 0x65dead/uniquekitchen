@@ -6,6 +6,7 @@ import { MarketplaceBanner } from '@/components/MarketplaceBanner';
 import { LightningDeals } from '@/components/LightningDeals';
 import { ProductGrid } from '@/components/ProductGrid';
 import { RecommendedGrid } from '@/components/RecommendedGrid';
+import { SiteFooter } from '@/components/SiteFooter';
 import { CategoryIllustration } from '@/components/CategoryIllustration';
 import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import {
@@ -91,7 +92,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <main className={styles.catalogueSections}>
+      <section className={styles.catalogueSections}
         <div className="uk-container">
           <ProductGrid title="Best sellers" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
           <ProductGrid title="Free-delivery picks" products={freeDelivery} href="/shop?tags=free-delivery" hrefLabel="View free delivery" />
@@ -114,7 +115,8 @@ export default async function HomePage() {
             </section>
           ) : null}
         </div>
-      </main>
+      </section>
+      <SiteFooter />
     </>
   );
 }
