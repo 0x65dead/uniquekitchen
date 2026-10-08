@@ -1,4 +1,6 @@
 .tile {
+  transform-style: preserve-3d;
+  perspective: var(--uk-perspective);
   position: relative;
   display: flex;
   align-items: flex-end;
