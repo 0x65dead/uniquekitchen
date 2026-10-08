@@ -15,7 +15,7 @@ interface CartPayload {
   freeDeliveryThresholdKobo: number | null;
 }
 
-export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
+export function CartDrawerTrigger({ serverCount, className, labelClassName }: { serverCount: number; className?: string; labelClassName?: string }) {
   const [open, setOpen] = useState(false);
   const [payload, setPayload] = useState<CartPayload | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,7 +57,7 @@ export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
     <>
       <button
         type="button"
-        className={styles.trigger}
+        className={className ? `${styles.trigger} ${className}` : styles.trigger}
         onClick={() => {
           if (payload) setOpen(true);
           else void refresh(true);
@@ -68,7 +68,7 @@ export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
       >
         <span className={styles.icon} aria-hidden="true"><CartIcon size={18} /></span>
         {count > 0 ? <span className={styles.badge}>{count > 99 ? '99+' : count}</span> : null}
-        <span className={styles.label}>Cart</span>
+        <span className={labelClassName ? `${styles.label} ${labelClassName}` : styles.label}>Cart</span>
       </button>
 
       {open ? (
