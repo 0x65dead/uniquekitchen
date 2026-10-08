@@ -8,6 +8,7 @@ import { Breadcrumbs, type Crumb } from '@/components/Breadcrumbs';
 import { Price } from '@/components/Price';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductRail } from '@/components/ProductRail';
+import { ProductViewTracker } from '@/components/ProductViewTracker';
 import { ReviewForm } from '@/components/ReviewForm';
 import { findCategory } from '@/lib/taxonomy';
 import { relatedProducts, type ProductSummary } from '@/server/catalogue';
@@ -80,6 +81,13 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <div className={`uk-container ${styles.page}`}>
+      <ProductViewTracker
+        productId={product.id}
+        productName={product.name}
+        category={product.categorySlug}
+        categoryName={product.categoryName}
+      />
+
       <div className={styles.breadcrumbRow}>
         <Breadcrumbs trail={trail} />
       </div>
