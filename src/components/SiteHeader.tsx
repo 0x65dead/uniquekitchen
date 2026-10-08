@@ -101,15 +101,16 @@ export function SiteHeader() {
               <AccountLink />
             </Suspense>
 
-            <Link className={styles.action} href="/cart" data-testid="header-cart">
-              <span className={styles.cartIcon}>
-                <CartIcon />
-                <Suspense fallback={null}>
-                  <CartCount />
-                </Suspense>
-              </span>
-              <span className={styles.actionLabel}>Cart</span>
-            </Link>
+            <Suspense
+              fallback={
+                <span className={styles.action} aria-hidden="true">
+                  <CartIcon />
+                  <span className={styles.actionLabel}>Cart</span>
+                </span>
+              }
+            >
+              <CartCount />
+            </Suspense>
           </nav>
         </div>
       </div>
