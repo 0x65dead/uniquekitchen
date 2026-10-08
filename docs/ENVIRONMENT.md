@@ -285,11 +285,12 @@ publicly reachable, or payments will take money and never confirm.
 | --- | --- | --- |
 | `CRON_SECRET` | — | `POST /api/tasks/expire-orders` and `POST /api/tasks/send-emails` both return 503. |
 
-Two scheduled tasks exist:
+Three scheduled tasks exist:
 
 | Task | Shell | HTTP | What breaks without it |
 | --- | --- | --- | --- |
 | Expiry sweep | `npm run task:expire-orders` | `POST /api/tasks/expire-orders` | Reserved stock is never released; the shop gradually reports itself out of stock. |
+| Refund reconciliation | `npm run task:reconcile-refunds` | `POST /api/tasks/reconcile-refunds` | Provider-side refund outcomes can remain unresolved until the next manual check. |
 | Email drain | `npm run task:send-emails` | `POST /api/tasks/send-emails` | Any message the post-response hook drops is never retried. |
 
 The expiry sweep cancels orders and releases reserved stock, so an unprotected
