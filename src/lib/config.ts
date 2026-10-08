@@ -454,14 +454,24 @@ export function inspectConfig(): ConfigIssue[] {
     });
   }
 
-  const dlocal = dlocalConfig();
-  if (!dlocal.configured) {
+  let dlocal: DlocalConfig | null = null;
+  try {
+    dlocal = dlocalConfig();
+  } catch (error) {
+    issues.push({
+      variable: 'DLOCAL_ENVIRONMENT',
+      message: (error as Error).message,
+      severity: 'error',
+    });
+  }
+
+  if (dlocal && !dlocal.configured) {
     issues.push({
       variable: 'DLOCAL_X_LOGIN',
       message: 'dLocal is not configured. Online payment is unavailable at checkout.',
-      severity: 'warning',
+      severity: isProduction() ? 'error' : 'warning',
     });
-  } else if (dlocal.environment === 'sandbox' && isProduction()) {
+  } else if (dlocal?.environment === 'sandbox' && isProduction()) {
     issues.push({
       variable: 'DLOCAL_ENVIRONMENT',
       message: 'Running in production against the dLocal sandbox. No real payment will settle.',
@@ -470,7 +480,25 @@ export function inspectConfig(): ConfigIssue[] {
   }
 
   if (isProduction()) {
-    const readiness = productionReadinessConfig();
+    let readiness: ReturnType<typeof productionReadinessConfig>;
+    try {
+      readiness = productionReadinessConfig();
+    } catch (error) {
+      issues.push({
+        variable: 'PRODUCTION_ATTESTATION',
+        message: (error as Error).message,
+        severity: 'error',
+      });
+      readiness = {
+        legalApproved: false,
+        taxConfirmed: false,
+        backupRestoreVerifiedAt: null,
+        paymentSandboxVerifiedAt: null,
+        paymentProductionVerifiedAt: null,
+        emailDeliveryVerifiedAt: null,
+        mediaUploadVerifiedAt: null,
+      };
+    }
 
     if (!email.configured) {
       issues.push({
@@ -496,7 +524,9 @@ export function inspectConfig(): ConfigIssue[] {
       });
     }
 
-    if (optional('NEXT_PUBLIC_APP_URL')?.replace(/\\/+$/, '') !== brandConfig().url) {
+    const configuredAppUrl = brandConfig().url;
+    const publicAppUrl = optional('NEXT_PUBLIC_APP_URL')?.replace(/\\/+$/, '');
+    if (!configuredAppUrl || publicAppUrl !== configuredAppUrl) {
       issues.push({
         variable: 'NEXT_PUBLIC_APP_URL',
         message: 'NEXT_PUBLIC_APP_URL must exactly match APP_URL.',
@@ -504,10 +534,27 @@ export function inspectConfig(): ConfigIssue[] {
       });
     }
 
-    if (commerceConfig().taxPercent < 0 || commerceConfig().taxPercent > 100) {
+    if (optional('DATABASE_SSL') !== 'require') {
+      issues.push({
+        variable: 'DATABASE_SSL',
+        message: 'Production requires DATABASE_SSL=require for networked PostgreSQL.',
+        severity: 'error',
+      });
+    }
+
+    try {
+      const taxPercent = commerceConfig().taxPercent;
+      if (taxPercent < 0 || taxPercent > 100) {
+        issues.push({
+          variable: 'TAX_PERCENT',
+          message: 'Tax rate must be between 0 and 100.',
+          severity: 'error',
+        });
+      }
+    } catch (error) {
       issues.push({
         variable: 'TAX_PERCENT',
-        message: 'Tax rate must be between 0 and 100.',
+        message: (error as Error).message,
         severity: 'error',
       });
     }
@@ -542,17 +589,26 @@ export function inspectConfig(): ConfigIssue[] {
     }
   }
 
-  if (!pinataConfig().configured) {
+  try {
+    const pinata = pinataConfig();
+    if (!pinata.configured) {
+      issues.push({
+        variable: 'PINATA_JWT',
+        message: 'Pinata is not configured. Media upload is unavailable.',
+        severity: isProduction() ? 'error' : 'warning',
+      });
+    } else if (!pinata.gateway) {
+      issues.push({
+        variable: 'PINATA_GATEWAY',
+        message: 'No dedicated gateway set; public media URLs cannot be built.',
+        severity: isProduction() ? 'error' : 'warning',
+      });
+    }
+  } catch (error) {
     issues.push({
       variable: 'PINATA_JWT',
-      message: 'Pinata is not configured. Media upload is unavailable.',
-      severity: 'warning',
-    });
-  } else if (!pinataConfig().gateway) {
-    issues.push({
-      variable: 'PINATA_GATEWAY',
-      message: 'No dedicated gateway set; public media URLs cannot be built.',
-      severity: 'warning',
+      message: (error as Error).message,
+      severity: 'error',
     });
   }
 
