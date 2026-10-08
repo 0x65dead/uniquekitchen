@@ -611,3 +611,247 @@ h4 {
     animation: none;
   }
 }
+
+
+/* ---------------------------------------------------- premium UI layer -- */
+/*
+ * Shared surface language for storefront, account and commerce screens.
+ * Components can still opt into their own composition; this layer keeps the
+ * interaction grammar consistent: soft depth, clear hierarchy, generous
+ * touch targets and fluid behavior rather than device-specific layouts.
+ */
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  background: var(--uk-chalk);
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% -10%, color-mix(in srgb, var(--uk-brass-soft) 32%, transparent), transparent 30rem),
+    radial-gradient(circle at 96% 12%, color-mix(in srgb, var(--uk-forest) 5%, transparent), transparent 34rem),
+    var(--uk-chalk);
+}
+
+::selection {
+  background: var(--uk-brass-soft);
+  color: var(--uk-forest-800);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--uk-surface-sunken);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--uk-surface-sunken);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-line-control);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--uk-forest-600);
+}
+
+.uk-button {
+  position: relative;
+  overflow: hidden;
+  min-height: 48px;
+  border-radius: var(--uk-radius-pill);
+  box-shadow: var(--uk-shadow-xs);
+  isolation: isolate;
+}
+
+.uk-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 18%, rgb(255 255 255 / .14) 50%, transparent 82%);
+  transform: translateX(-120%);
+  transition: transform 500ms var(--uk-ease-out);
+}
+
+.uk-button:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+.uk-button:hover:not(:disabled) {
+  box-shadow: var(--uk-shadow-control);
+  transform: translateY(-1px);
+}
+
+.uk-button:active:not(:disabled) {
+  transform: scale(var(--uk-press-scale));
+}
+
+.uk-button--lg {
+  min-height: 56px;
+  border-radius: var(--uk-radius-pill);
+}
+
+.uk-input,
+.uk-select,
+.uk-textarea {
+  min-height: 50px;
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface-glass-strong);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), var(--uk-shadow-xs);
+  backdrop-filter: blur(12px);
+}
+
+.uk-input:hover:not(:disabled),
+.uk-select:hover:not(:disabled),
+.uk-textarea:hover:not(:disabled) {
+  border-color: var(--uk-brass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), var(--uk-shadow-control);
+}
+
+.uk-input:focus,
+.uk-select:focus,
+.uk-textarea:focus {
+  border-color: var(--uk-forest-ink);
+  outline: none;
+  box-shadow: var(--uk-focus-ring), var(--uk-shadow-xs);
+}
+
+.uk-card {
+  border-color: color-mix(in srgb, var(--uk-line) 86%, transparent);
+  border-radius: var(--uk-radius-xl);
+  box-shadow: var(--uk-shadow-xs);
+  background: var(--uk-surface-glass-strong);
+  backdrop-filter: blur(16px);
+}
+
+.uk-card:hover {
+  box-shadow: var(--uk-shadow-float);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--uk-forest-ink);
+}
+
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+
+input[type='radio'] {
+  width: 20px;
+  height: 20px;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+table {
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface);
+}
+
+th {
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-align: start;
+  text-transform: uppercase;
+}
+
+th,
+td {
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--uk-line);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr {
+  transition: background-color var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+tbody tr:hover {
+  background: color-mix(in srgb, var(--uk-brass-soft) 18%, transparent);
+}
+
+:where(.uk-container, main) > h1 {
+  text-wrap: balance;
+}
+
+:where(p, li) {
+  text-wrap: pretty;
+}
+
+.uk-lede,
+.uk-hint {
+  max-width: var(--uk-content-measure);
+}
+
+@media (max-width: 767px) {
+  .uk-container {
+    padding-inline: max(var(--uk-gutter), env(safe-area-inset-left))
+      max(var(--uk-gutter), env(safe-area-inset-right));
+  }
+
+  .uk-section {
+    padding-block: clamp(2.25rem, 8vw, 3.5rem);
+  }
+
+  .uk-button {
+    min-height: 50px;
+  }
+
+  .uk-button--block {
+    width: 100%;
+  }
+
+  .uk-card {
+    border-radius: var(--uk-radius-lg);
+    padding: clamp(1rem, 4vw, 1.35rem);
+  }
+
+  th,
+  td {
+    padding: .75rem .7rem;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 48rem) {
+  .uk-button {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .uk-button::after {
+    display: none;
+  }
+
+  .uk-button:hover:not(:disabled) {
+    transform: none;
+  }
+}
