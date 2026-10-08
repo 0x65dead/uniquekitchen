@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { CategoryChips } from '@/components/CategoryChips';
-import { KitchenHeroIllustration, SparkMark } from '@/components/BrandVisuals';
+import { SparkMark } from '@/components/BrandVisuals';
+import { ProductGrid } from '@/components/ProductGrid';
+import { TrustStrip } from '@/components/MarketplaceChrome';
 import { CategoryTile } from '@/components/CategoryTile';
 import { MIN_RAIL_ITEMS, ProductRail } from '@/components/ProductRail';
-import { PersonalizationCue } from '@/components/PersonalizationCue';
 import { SkeletonRail, SkeletonStatus } from '@/components/Skeleton';
 import { SpatialShowcase } from '@/components/SpatialShowcase';
 import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
@@ -30,63 +31,31 @@ const MAX_DEPARTMENT_RAILS = 3;
 export default function HomePage() {
   return (
     <>
-      <section className={styles.hero}>
-        <div className={styles.heroGlow} aria-hidden="true" />
-        <div className={`uk-container ${styles.heroInner}`}>
-          <div className={styles.heroCopy}>
-            <div className={styles.heroMeta}>
-              <span>01 / Unique Kitchen</span>
-              <span>Home, made personal</span>
+      <section className={styles.marketplaceLead}>
+        <div className="uk-container">
+          <div className={styles.marketplaceIntro}>
+            <div>
+              <p className="uk-eyebrow">Unique Kitchen marketplace</p>
+              <h1>Shop for the home, <em>your way.</em></h1>
+              <p>Kitchen, bedroom, décor, fashion and everyday pieces — priced in naira and delivered across Nigeria.</p>
             </div>
-            <p className={styles.heroEyebrow}>A Nigerian home, beautifully considered</p>
-            <h1 className={styles.heroTitle}>
-              Your home
-              <em> deserves more</em>
-              than ordinary.
-            </h1>
-            <p className={styles.heroLede}>
-              Bespoke kitchens, considered furniture, fabrics, lighting and the pieces that make a
-              room feel like yours.
-            </p>
-            <div className={styles.heroActions}>
-              <Link className="uk-button uk-button--brass uk-button--lg" href="/kitchen-design">
-                Design your kitchen <span aria-hidden="true">↗</span>
-              </Link>
-              <Link className={styles.heroTextLink} href="/shop">
-                Explore the collection <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <CategoryChips />
-            <PersonalizationCue />
+            <Link href="/shop" className={styles.marketplaceBrowse}>
+              Browse all products <span aria-hidden="true">→</span>
+            </Link>
           </div>
 
-          <div className={styles.heroVisual}>
-            <div className={styles.heroVisualTop}>
-              <span>Collection / 2026</span>
-              <span>Measured · made · delivered</span>
-            </div>
-            <div className={styles.heroVisualFrame}>
-              <div className={styles.heroVisualHalo} aria-hidden="true" />
-              <div className={styles.heroVisualArch} aria-hidden="true" />
-              <KitchenHeroIllustration />
-              <div className={styles.heroVisualNote}>
-                <span>01</span>
-                <strong>The kitchen as a room, not a product.</strong>
-              </div>
-            </div>
-            <div className={styles.heroVisualBottom}>
-              <span>Made in Nigeria</span>
-              <span>Scroll to explore ↓</span>
-            </div>
-          </div>
+          <CategoryChips />
         </div>
+      </section>
 
-        <ul className={styles.assurances} aria-label="Why shop with Unique Kitchen">
-          <li><span>01</span><strong>Measured & fitted</strong><small>Built around your room</small></li>
-          <li><span>02</span><strong>Curated catalogue</strong><small>For every room at home</small></li>
-          <li><span>03</span><strong>₦ pricing</strong><small>Clear before checkout</small></li>
-          <li><span>04</span><strong>Nationwide delivery</strong><small>Quoted by your state</small></li>
-        </ul>
+      <TrustStrip />
+
+      <section className={styles.marketplaceProducts}>
+        <div className="uk-container">
+          <Suspense fallback={<MarketplaceGridSkeleton />}>
+            <FeaturedMarketplaceProducts />
+          </Suspense>
+        </div>
       </section>
 
       <Suspense fallback={<BelowTheFoldSkeleton />}>
@@ -111,6 +80,21 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+async function FeaturedMarketplaceProducts() {
+  const products = await readCatalogue(NO_PRODUCTS, () => listCurated('featured', 12));
+  return <ProductGrid title="Featured products" products={products} href="/shop" />;
+}
+
+function MarketplaceGridSkeleton() {
+  return (
+    <div className={styles.marketplaceSkeleton} aria-label="Loading products" aria-busy="true">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div key={index} className={styles.marketplaceSkeletonCard} />
+      ))}
+    </div>
   );
 }
 
