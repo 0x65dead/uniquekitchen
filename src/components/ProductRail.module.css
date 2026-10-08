@@ -77,3 +77,18 @@
   .head { align-items: start; }
   .description { max-width: 25ch; }
 }
+/* Cards respond to their rail width, not only the viewport. */
+.rail > li { container-type: inline-size; min-width: 0; }
+@container (width < 15rem) {
+  .rail > li .name { font-size: 1rem; }
+  .rail > li .quote,
+  .rail > li .rating { font-size: .68rem; }
+}
+@media (max-width: 39.99rem) {
+  .section { gap: 1rem; }
+  .head { gap: .75rem; }
+  .more { min-height: 40px; }
+}
+@media (max-width: 360px) {
+  .rail { grid-auto-columns: min(82vw, 18rem); gap: .75rem; }
+}

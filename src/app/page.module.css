@@ -539,3 +539,27 @@
     transition: none;
   }
 }
+
+/* Fluid device adaptation: height, width, orientation and safe areas. */
+@media (max-height: 760px) and (min-width: 48rem) {
+  .heroInner { min-height: auto; padding-block: clamp(2rem, 5vh, 4rem); }
+  .heroMeta { margin-bottom: clamp(1.5rem, 4vh, 3rem); }
+  .heroVisualFrame { min-height: min(62vh, 34rem); }
+}
+@media (min-width: 64rem) and (min-aspect-ratio: 16/10) {
+  .heroInner { min-height: min(760px, 78svh); }
+  .heroVisualFrame { min-height: min(68svh, 38rem); }
+}
+@media (max-width: 600px) {
+  .heroInner { padding-inline: max(var(--uk-gutter), env(safe-area-inset-left)) max(var(--uk-gutter), env(safe-area-inset-right)); }
+  .heroTitle { font-size: clamp(3.1rem, 15vw, 5.2rem); }
+  .heroVisualFrame { min-height: min(96vw, 38rem); }
+  .assurances { padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (max-width: 360px) {
+  .heroMeta { font-size: .6rem; }
+  .heroEyebrow { letter-spacing: .11em; }
+  .heroTitle { font-size: clamp(2.8rem, 15vw, 3.7rem); }
+  .heroVisualNote { gap: .5rem; }
+  .heroVisualNote strong { max-width: 15ch; font-size: .95rem; }
+}

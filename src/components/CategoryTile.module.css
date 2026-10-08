@@ -97,3 +97,13 @@
 @media (prefers-reduced-motion: reduce) {
   .image, .tile:hover .image, .tile:focus-visible .image { transition: none; transform: none; }
 }
+@media (max-width: 600px) {
+  .tile { aspect-ratio: 4 / 5; }
+  .tile[data-size='lg'] { aspect-ratio: 4 / 5; }
+}
+@media (max-width: 360px) {
+  .tile { aspect-ratio: 5 / 6; }
+  .body { padding: .85rem; }
+  .name { font-size: 1.15rem; }
+  .blurb { font-size: .68rem; }
+}
