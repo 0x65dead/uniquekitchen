@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { CategoryChips } from '@/components/CategoryChips';
+import { ArchMotif, KitchenHeroIllustration, SparkMark } from '@/components/BrandVisuals';
 import { CategoryTile } from '@/components/CategoryTile';
 import { MIN_RAIL_ITEMS, ProductRail } from '@/components/ProductRail';
 import { SkeletonRail, SkeletonStatus } from '@/components/Skeleton';
@@ -67,6 +68,14 @@ export default function HomePage() {
           </div>
 
           <CategoryChips />
+        </div>
+
+        <div className={styles.heroVisual} aria-hidden="false">
+          <div className={styles.heroVisualFrame}>
+            <span className={styles.heroVisualLabel}>The heart of the home</span>
+            <KitchenHeroIllustration />
+            <span className={styles.heroVisualStamp}>Designed · measured · fitted</span>
+          </div>
         </div>
 
         {/*
