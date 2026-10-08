@@ -13,7 +13,21 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: uniquekitchen
+          POSTGRES_PASSWORD: uniquekitchen
+          POSTGRES_DB: uniquekitchen_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U uniquekitchen -d uniquekitchen_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     steps:
       - name: Checkout
@@ -46,5 +60,27 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      - name: Migrate integration database
+        env:
+          DATABASE_URL: postgresql://uniquekitchen:uniquekitchen@localhost:5432/uniquekitchen_test
+        run: pnpm db:migrate
+
+      - name: Integration tests
+        env:
+          DATABASE_URL: postgresql://uniquekitchen:uniquekitchen@localhost:5432/uniquekitchen_test
+          APP_URL: http://localhost:3000
+          SESSION_SECRET: ci-session-secret-123456789012345678901234
+          RECEIPT_TOKEN_SECRET: ci-receipt-secret-12345678901234567890
+          MEDIA_SIGNING_SECRET: ci-media-secret-1234567890123456789012
+          CRON_SECRET: ci-cron-secret-123456789012345678901234
+        run: pnpm test:integration
+
       - name: Production build
+        env:
+          APP_URL: http://localhost:3000
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          DATABASE_URL: postgresql://uniquekitchen:uniquekitchen@localhost:5432/uniquekitchen_test
+          SESSION_SECRET: ci-session-secret-123456789012345678901234
+          RECEIPT_TOKEN_SECRET: ci-receipt-secret-12345678901234567890
+          MEDIA_SIGNING_SECRET: ci-media-secret-1234567890123456789012
         run: pnpm build
