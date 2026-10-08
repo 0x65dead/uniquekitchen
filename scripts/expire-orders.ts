@@ -16,6 +16,7 @@
 
 import { closePool } from '../src/lib/db.ts';
 import { expireStalePayments } from '../src/server/payments.ts';
+import { pruneExpiredCarts } from '../src/server/cart.ts';
 
 async function main(): Promise<void> {
   if (!process.env.DATABASE_URL) {
@@ -26,11 +27,13 @@ async function main(): Promise<void> {
 
   const started = Date.now();
   const result = await expireStalePayments();
+  const cartsPruned = await pruneExpiredCarts();
   const ms = Date.now() - started;
 
   console.log(
-    `expiry sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
-      `rescued ${result.rescued}, skipped ${result.skipped}, failed ${result.failed} (${ms}ms)`,
+    `maintenance sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
+      `rescued ${result.rescued}, skipped ${result.skipped}, failed ${result.failed}, ` +
+      `carts pruned ${cartsPruned} (${ms}ms)`,
   );
 
   if (result.rescued > 0) {

@@ -26,6 +26,8 @@ function describeUploadFailure(code: string): { status: number; text: string } {
       return { status: 400, text: 'That file type cannot be used here. Use a JPEG, PNG, WebP, AVIF or GIF image, or an MP4/WebM video.' };
     case 'UNSUPPORTED_MEDIA_CONTENT':
       return { status: 400, text: 'That file is not a readable image or video. It may be damaged.' };
+    case 'UNSUPPORTED_VIDEO_CODEC':
+      return { status: 400, text: 'That MP4 uses a video codec that is not reliable across browsers. Export it as H.264/AVC MP4 or VP8/VP9 WebM and try again.' };
     case 'UNSUPPORTED_MEDIA_MISMATCH':
       return { status: 400, text: 'That file\u2019s contents do not match its name \u2014 a renamed file, most likely. Re-export it and try again.' };
     case 'PINATA_UPLOAD_FAILED':
@@ -70,11 +72,11 @@ export async function POST(request: Request) {
   }
   try {
     const data = await uploadToPinata(file, requestedVisibility, {entity_type:entityType??'', entity_id:entityId??'', uploaded_by:user.id});
-    const media = await insertMedia({cid:data.cid!,providerFileId:data.id??null,filename:file.name,mimeType:file.type,sizeBytes:file.size,visibility:requestedVisibility,uploadedBy:user.id,entityType,entityId,altText,sortOrder,checksum:await checksum(file),providerSizeBytes:data.size??null});
+    const media = await insertMedia({cid:data.cid!,providerFileId:data.id??null,filename:file.name,mimeType:data.mime_type ?? file.type,sizeBytes:file.size,visibility:requestedVisibility,uploadedBy:user.id,entityType,entityId,altText,sortOrder,checksum:await checksum(file),providerSizeBytes:data.size??null});
     if (requestedVisibility === 'PUBLIC' && entityType === 'product' && entityId) {
       await import('@/lib/db').then(({query})=>query(`INSERT INTO product_media(product_id,media_id,alt_text,position) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,[entityId,media.id,altText,sortOrder]));
     }
-    return NextResponse.json({id:media.id,cid:media.cid,visibility:requestedVisibility,mimeType:file.type,sizeBytes:file.size},{status:201});
+    return NextResponse.json({id:media.id,cid:media.cid,visibility:requestedVisibility,mimeType:data.mime_type ?? file.type,sizeBytes:file.size},{status:201});
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Upload failed';
     const { status, text } = describeUploadFailure(message);

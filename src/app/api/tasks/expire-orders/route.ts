@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { tasksConfig } from '@/lib/config';
 import { isDatabaseConfigured } from '@/server/health';
 import { expireStalePayments } from '@/server/payments';
+import { pruneExpiredCarts } from '@/server/cart';
 
 /**
  * The expiry sweep, over HTTP, for platform schedulers that have no shell.
@@ -48,11 +49,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const result = await expireStalePayments();
+  const cartsPruned = await pruneExpiredCarts();
   if (result.expired > 0 || result.rescued > 0 || result.failed > 0) {
     console.warn(
       `[tasks] expiry sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
         `rescued ${result.rescued}, skipped ${result.skipped}, failed ${result.failed}`,
     );
   }
-  return NextResponse.json({ ok: true, ...result }, { status: 200 });
+  return NextResponse.json({ ok: true, ...result, cartsPruned }, { status: 200 });
 }

@@ -23,7 +23,7 @@ async function CartCount() {
   // Always rendered, even at zero. `CartBadge` decides whether to show
   // anything, because adding the first item to an empty cart has to have a
   // badge already mounted to appear in.
-  return <CartDrawerTrigger serverCount={count} />;
+  return <CartDrawerTrigger serverCount={count} className={styles.action} testId="header-cart" showLabel />;
 }
 
 async function AccountLink() {
@@ -101,15 +101,16 @@ export function SiteHeader() {
               <AccountLink />
             </Suspense>
 
-            <Link className={styles.action} href="/cart" data-testid="header-cart">
-              <span className={styles.cartIcon}>
-                <CartIcon />
-                <Suspense fallback={null}>
-                  <CartCount />
-                </Suspense>
-              </span>
-              <span className={styles.actionLabel}>Cart</span>
-            </Link>
+            <Suspense
+              fallback={
+                <span className={styles.action} aria-hidden="true">
+                  <CartIcon />
+                  <span className={styles.actionLabel}>Cart</span>
+                </span>
+              }
+            >
+              <CartCount />
+            </Suspense>
           </nav>
         </div>
       </div>

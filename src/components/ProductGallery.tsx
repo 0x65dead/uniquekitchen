@@ -45,19 +45,32 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
             className={styles.slide}
             aria-label={`${image.mimeType.startsWith('video/') ? 'Video' : 'Image'} ${index + 1} of ${slides.length}`}
           >
-            {image.mimeType.startsWith('video/') ? (
-              <video
-                className={styles.video}
-                controls
-                playsInline
-                preload={index === 0 ? 'metadata' : 'none'}
-                aria-label={image.altText ?? `${productName} — video ${index + 1}`}
-              >
-                {publicMediaUrl(image.cid) ? (
-                  <source src={publicMediaUrl(image.cid) ?? undefined} type={image.mimeType} />
-                ) : null}
-              </video>
-            ) : (
+            {image.mimeType.startsWith('video/') ? (() => {
+              const videoUrl = publicMediaUrl(image.cid);
+              return (
+                <video
+                  className={styles.video}
+                  controls
+                  playsInline
+                  preload={index === 0 ? 'metadata' : 'none'}
+                  aria-label={image.altText ?? `${productName} — video ${index + 1}`}
+                >
+                  {videoUrl ? (
+                    <>
+                      <source src={videoUrl} type={image.mimeType} />
+                      <p className={styles.videoFallback}>
+                        This video could not be played here.{' '}
+                        <a href={videoUrl}>Open the video</a>.
+                      </p>
+                    </>
+                  ) : (
+                    <p className={styles.videoFallback}>
+                      Video is temporarily unavailable because media storage is not configured.
+                    </p>
+                  )}
+                </video>
+              );
+            })() : (
               <ProductImage
                 cid={image.cid}
                 alt={image.altText ?? `${productName} — view ${index + 1}`}

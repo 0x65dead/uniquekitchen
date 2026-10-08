@@ -217,8 +217,8 @@ describe('the page promises only what this system can keep', () => {
   });
 
   it('asks exactly the eight questions the homepage says it will', () => {
-    const home = stripComments(read(join(ROOT, 'src/app/page.tsx')));
-    expect(home).toMatch(/eight short questions/i);
+    const kitchen = stripComments(read(PAGE));
+    expect(kitchen).toMatch(/eight short questions/i);
 
     // The legends are numbered "1." to "8.", which is what a customer counts.
     const numbered = [...stripComments(read(FORM)).matchAll(/legend=["'](\d)\./g)].map((m) => m[1]);

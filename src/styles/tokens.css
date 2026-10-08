@@ -50,6 +50,7 @@
   --uk-forest-700: #112b23;
   --uk-forest-800: #0c1f19;
   --uk-forest-spatial: #132e22;
+  --uk-forest-soft: #e0ebe5;
 
   --uk-brass: #b08240;
   --uk-brass-ink: #855f26; /* brass, darkened until it passes AA on chalk */
@@ -177,6 +178,7 @@
 
   /* ---- Layout ---- */
   --uk-container: 1240px;
+  --uk-container-max: 1240px;
   --uk-container-narrow: 760px;
   --uk-container-wide: 1480px;
   --uk-header-height: 56px;
@@ -252,6 +254,7 @@
     --uk-forest-600: #358067;
     --uk-forest-700: #235849;
     --uk-forest-800: #1a4237;
+    --uk-forest-soft: #203b32;
 
     --uk-brass: #d6a765;
     --uk-brass-ink: #e2bb86;
@@ -305,6 +308,7 @@
   --uk-forest-600: #358067;
   --uk-forest-700: #235849;
   --uk-forest-800: #1a4237;
+  --uk-forest-soft: #203b32;
 
   --uk-brass: #d6a765;
   --uk-brass-ink: #e2bb86;
