@@ -27,6 +27,7 @@
 import { useActionState, useMemo, useState } from 'react';
 
 import { createProductAction } from '@/app/_actions/admin-catalogue';
+import { PremiumSelect } from '@/components/PremiumSelect';
 import { IDLE_ACTION_STATE } from '@/lib/action-state';
 import type { CategoryOption } from '@/server/catalogue-admin';
 import { DeliveryRowsField, isCompleteRow, type DraftDeliveryRow } from './DeliveryRowsField';
@@ -90,24 +91,23 @@ export function CreateProductForm({ categories }: { categories: CategoryOption[]
 
           <div className={styles.field}>
             <label htmlFor="categoryId">Category</label>
-            <select
+            <PremiumSelect
               id="categoryId"
               name="categoryId"
               value={categoryId}
-              onChange={(event) => setCategoryId(event.target.value)}
+              options={grouped.flatMap(([group, options]) =>
+                options.map((option) => ({
+                  value: option.id,
+                  label: option.name,
+                  meta: group,
+                })),
+              )}
+              placeholder="Select a category"
+              title="Choose a product category"
+              searchPlaceholder="Search categories…"
               required
-            >
-              <option value="">Select a category</option>
-              {grouped.map(([group, options]) => (
-                <optgroup key={group} label={group}>
-                  {options.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+              onChange={setCategoryId}
+            />
             <p className={styles.hint}>
               Sets the department code in the SKU. A product can be moved later; its SKU will not
               change.
