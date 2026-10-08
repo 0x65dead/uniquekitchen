@@ -28,7 +28,6 @@ export type ProductMediaItem = {
   id: string;
   mediaId: string;
   cid: string;
-  mimeType: string;
   filename: string;
   mimeType: string;
   sizeBytes: number;
