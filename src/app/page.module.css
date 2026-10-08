@@ -1,423 +1,541 @@
-/* ------------------------------------------------------------------ hero -- */
+/* Complete storefront redesign: editorial, spatial and mobile-first. */
 
-/*
- * The hero is typographic rather than photographic. A shop on its first day has
- * no photography, and a hero that depends on a hero image looks broken until
- * someone uploads one — so the headline, the rule and the palette carry it, and
- * product photography does its work further down the page where it is real.
- */
 .hero {
-  background: var(--uk-forest);
+  position: relative;
+  overflow: hidden;
+  min-height: min(860px, 92svh);
+  background:
+    radial-gradient(circle at 78% 35%, rgb(240 217 180 / .16), transparent 28rem),
+    radial-gradient(circle at 12% 80%, rgb(70 112 86 / .2), transparent 26rem),
+    var(--uk-forest);
   color: var(--uk-on-dark);
+}
+
+.heroGlow {
+  position: absolute;
+  width: 48rem;
+  aspect-ratio: 1;
+  right: -18rem;
+  top: -14rem;
+  border: 1px solid rgb(240 217 180 / .12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 7rem rgb(240 217 180 / .025), 0 0 0 14rem rgb(240 217 180 / .018);
+  pointer-events: none;
 }
 
 .heroInner {
-  /*
-   * Tightened for the phone. The hero used to fill the whole first screen at
-   * 412px, so every way into the catalogue — eleven departments and three
-   * product rails — was below the fold. It keeps its proportions from tablet up,
-   * where there was never a shortage of room.
-   */
-  padding-block: var(--uk-space-10) var(--uk-space-8);
-  max-width: 62rem;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(25rem, 1.08fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: center;
+  min-height: min(780px, 84svh);
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.heroCopy {
+  max-width: 42rem;
+}
+
+.heroMeta,
+.heroVisualTop,
+.heroVisualBottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--uk-on-dark-muted);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.heroMeta {
+  margin-bottom: clamp(2.5rem, 7vw, 5rem);
 }
 
 .heroEyebrow {
-  margin: 0 0 var(--uk-space-4);
+  margin: 0 0 1rem;
+  color: var(--uk-brass);
   font-size: var(--uk-text-xs);
-  font-weight: var(--uk-weight-semibold);
-  letter-spacing: var(--uk-tracking-caps);
+  font-weight: 700;
+  letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--uk-on-dark-accent);
-  display: flex;
-  align-items: center;
-  gap: var(--uk-space-3);
-}
-
-.heroEyebrow::after {
-  content: '';
-  height: 1px;
-  flex: 0 1 5rem;
-  background: var(--uk-brass);
-  opacity: 0.55;
 }
 
 .heroTitle {
+  max-width: 8.5ch;
   margin: 0;
-  font-size: var(--uk-text-4xl);
-  line-height: var(--uk-leading-tight);
-  letter-spacing: var(--uk-tracking-tight);
   color: var(--uk-on-dark);
+  font-size: clamp(4rem, 7.4vw, 7.8rem);
+  line-height: .87;
+  letter-spacing: -.055em;
   text-wrap: balance;
 }
 
-.heroTitle span {
-  display: block;
-  color: var(--uk-on-dark-accent);
+.heroTitle em,
+.sectionIntro h2 em,
+.quoteBand h2 em {
+  color: var(--uk-brass);
+  font-style: normal;
 }
 
 .heroLede {
-  margin: var(--uk-space-4) 0 0;
-  max-width: 46ch;
-  font-size: var(--uk-text-lg);
-  line-height: var(--uk-leading-relaxed);
-  opacity: 0.84;
+  max-width: 42ch;
+  margin: 2rem 0 0;
+  color: var(--uk-on-dark-muted);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.7;
 }
 
 .heroActions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: var(--uk-space-3);
-  margin-top: var(--uk-space-6);
+  gap: 1.25rem;
+  margin-top: 2rem;
 }
 
-/* A ghost button on the dark panel needs its own border and focus ring. */
-.heroGhost {
-  background: transparent;
+.heroTextLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 52px;
   color: var(--uk-on-dark);
-  border: 1px solid rgb(250 247 242 / 0.4);
+  font-size: .95rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgb(250 247 242 / .35);
+  transition: gap 180ms ease, border-color 180ms ease;
 }
 
-.heroGhost:hover {
-  background: rgb(250 247 242 / 0.1);
-  border-color: var(--uk-on-dark);
+.heroTextLink:hover {
+  gap: 1rem;
+  border-color: var(--uk-brass);
 }
 
-.heroGhost:focus-visible {
-  box-shadow: var(--uk-focus-ring-inverse);
+.heroVisual {
+  min-width: 0;
+}
+
+.heroVisualTop,
+.heroVisualBottom {
+  padding-inline: .25rem;
+}
+
+.heroVisualFrame {
+  position: relative;
+  min-height: clamp(25rem, 55vw, 39rem);
+  margin-block: .75rem;
+  overflow: hidden;
+  border: 1px solid rgb(240 217 180 / .18);
+  border-radius: 48% 48% 1.75rem 1.75rem;
+  background:
+    linear-gradient(180deg, rgb(250 247 242 / .04), rgb(250 247 242 / .015)),
+    rgb(250 247 242 / .035);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 3rem 7rem rgb(0 0 0 / .2);
+}
+
+.heroVisualHalo {
+  position: absolute;
+  width: 65%;
+  aspect-ratio: 1;
+  left: 18%;
+  top: 5%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(240 217 180 / .24), transparent 66%);
+  filter: blur(12px);
+}
+
+.heroVisualArch {
+  position: absolute;
+  width: 74%;
+  height: 80%;
+  left: 13%;
+  bottom: -13%;
+  border: 1px solid rgb(240 217 180 / .22);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+}
+
+.heroVisualFrame svg {
+  position: absolute;
+  inset: 5% 5% 8%;
+  width: 90%;
+  height: 87%;
+}
+
+.heroVisualNote {
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: 1.35rem;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--uk-on-dark);
+}
+
+.heroVisualNote span {
+  color: var(--uk-brass);
+  font-size: .72rem;
+  letter-spacing: .12em;
+}
+
+.heroVisualNote strong {
+  max-width: 18ch;
+  font-family: var(--uk-font-display);
+  font-size: clamp(1.1rem, 2vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.05;
 }
 
 .assurances {
-  /*
-   * One snapped row on a phone, a grid from tablet up.
-   *
-   * Four stacked panels cost about 320px — a third of a phone screen — to say
-   * four things nobody has asked about yet. They are worth keeping and worth
-   * demoting: as a rail they cost roughly 80px, and the half-visible fourth
-   * panel is what says there are more.
-   */
-  display: flex;
-  gap: 1px;
-  list-style: none;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   margin: 0;
   padding: 0;
-  background: rgb(250 247 242 / 0.14);
-  border-top: 1px solid rgb(250 247 242 / 0.14);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.assurances::-webkit-scrollbar {
-  display: none;
-}
-
-/* It is a tab stop now, so it has to look like one when reached by keyboard. */
-.assurances:focus-visible {
-  outline: none;
-  box-shadow: var(--uk-focus-ring-inverse);
+  list-style: none;
+  border-top: 1px solid rgb(250 247 242 / .14);
 }
 
 .assurances li {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: var(--uk-space-5) var(--uk-gutter);
-  background: var(--uk-forest);
-  flex: 0 0 min(17rem, 78%);
-  scroll-snap-align: start;
+  min-height: 7.5rem;
+  padding: 1.35rem clamp(1rem, 2vw, 2.5rem);
+  border-right: 1px solid rgb(250 247 242 / .14);
 }
 
-.assurances strong {
-  font-size: var(--uk-text-sm);
-  font-weight: var(--uk-weight-semibold);
-  color: var(--uk-on-dark-accent);
+.assurances li:first-child {
+  padding-left: max(var(--uk-gutter), calc((100vw - var(--uk-container)) / 2));
 }
 
 .assurances span {
-  font-size: var(--uk-text-xs);
-  line-height: var(--uk-leading-relaxed);
-  opacity: 0.76;
+  display: block;
+  margin-bottom: .7rem;
+  color: var(--uk-brass);
+  font-size: .65rem;
+  letter-spacing: .14em;
 }
 
-/* ----------------------------------------------------------- departments -- */
-
-.sectionHead {
-  margin-bottom: var(--uk-space-6);
+.assurances strong,
+.assurances small {
+  display: block;
 }
 
-.sectionHead h2 {
-  margin: 0;
-  font-size: var(--uk-text-2xl);
-  letter-spacing: var(--uk-tracking-tight);
+.assurances strong {
+  color: var(--uk-on-dark);
+  font-size: .85rem;
 }
 
-.sectionHead p {
-  margin: var(--uk-space-1) 0 0;
-  font-size: var(--uk-text-sm);
+.assurances small {
+  margin-top: .3rem;
+  color: var(--uk-on-dark-muted);
+  font-size: .72rem;
+}
+
+.collection {
+  background: var(--uk-chalk);
+}
+
+.departments {
+  padding-top: clamp(4rem, 9vw, 8rem);
+}
+
+.sectionIntro {
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 3rem;
+  align-items: end;
+  margin-bottom: 3rem;
+}
+
+.sectionIntro h2 {
+  margin: .45rem 0 0;
+  font-size: clamp(2.7rem, 5.2vw, 5.5rem);
+  line-height: .92;
+  letter-spacing: -.045em;
+}
+
+.sectionIntroSide {
+  max-width: 28rem;
+  justify-self: end;
+  color: var(--uk-ink-muted);
+}
+
+.sectionIntroSide p {
+  margin: 0 0 1rem;
+  line-height: 1.7;
+}
+
+.sectionIntroSide a {
+  color: var(--uk-forest);
+  font-weight: 700;
+  border-bottom: 1px solid var(--uk-brass);
 }
 
 .departmentGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--uk-space-3);
+  grid-template-columns: repeat(4, 1fr);
+  gap: .85rem;
 }
 
-/* ------------------------------------------------------------------ band -- */
-
-.band {
-  background: var(--uk-surface-sunken);
-  border-block: 1px solid var(--uk-line);
-  margin-top: var(--uk-space-8);
+.departmentGrid > :first-child {
+  grid-column: span 2;
+  grid-row: span 2;
 }
 
-.bandInner {
-  padding-block: var(--uk-space-16);
-  text-align: center;
+.editorialRail {
+  display: grid;
+  grid-template-columns: minmax(13rem, .35fr) minmax(0, 1.65fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  padding-block: clamp(5rem, 10vw, 9rem);
+  border-top: 1px solid var(--uk-line);
 }
 
-.bandInner h2 {
-  margin: var(--uk-space-2) 0 var(--uk-space-4);
-  font-size: var(--uk-text-3xl);
-  letter-spacing: var(--uk-tracking-tight);
-  text-wrap: balance;
+.railLead {
+  position: sticky;
+  top: 6rem;
+  padding-top: .25rem;
 }
 
-.bandInner p {
-  margin: 0 auto var(--uk-space-8);
-  max-width: 54ch;
+.railLead > span {
+  display: inline-block;
+  margin-bottom: 2rem;
+  color: var(--uk-brass-ink);
+  font: 600 .7rem var(--uk-font-mono);
+}
+
+.railLead h2 {
+  margin: .5rem 0 1rem;
+  max-width: 7ch;
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+  line-height: .95;
+}
+
+.railLead > p:last-child {
+  max-width: 22ch;
   color: var(--uk-ink-muted);
-  line-height: var(--uk-leading-relaxed);
+  font-size: .9rem;
+  line-height: 1.65;
 }
 
-/* ----------------------------------------------------------- breakpoints -- */
-
-@media (min-width: 40rem) {
-  .assurances {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    overflow-x: visible;
-  }
-
-  .assurances li {
-    flex: initial;
-  }
-
-  .departmentGrid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--uk-space-4);
-  }
+.railSection {
+  padding-block: 1rem 5rem;
 }
 
-@media (min-width: 64rem) {
-  .heroInner {
-    padding-block: var(--uk-space-20) var(--uk-space-16);
-  }
-
-  .assurances {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .departmentGrid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-
-.hero {
-  position: relative;
-  overflow: hidden;
-}
-
-.hero::before,
-.hero::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  border: 1px solid rgb(240 217 180 / .14);
-  border-radius: 50%;
-}
-
-.hero::before {
-  width: 42rem;
-  height: 42rem;
-  right: -18rem;
-  top: -17rem;
-}
-
-.hero::after {
-  width: 24rem;
-  height: 24rem;
-  left: -13rem;
-  bottom: -13rem;
-}
-
-.heroInner {
-  position: relative;
-  z-index: 2;
-}
-
-.heroVisual {
-  display: block;
-  position: relative;
-  z-index: 1;
-  width: min(100%, 34rem);
-  margin: 0 auto;
-  padding: 0 var(--uk-gutter) var(--uk-space-6);
-}
-
-.heroVisualFrame {
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--uk-radius-xl);
-  background: radial-gradient(circle at 70% 25%, rgb(240 217 180 / .16), transparent 36%), var(--uk-forest-700);
-  box-shadow: var(--uk-shadow-xl);
-  transform: perspective(var(--uk-perspective)) rotateX(1deg);
-}
-
-.heroVisualFrame {
-  position: relative;
+.quoteBand {
+  margin-top: 2rem;
+  background: var(--uk-forest);
   color: var(--uk-on-dark);
 }
 
-.heroVisualLabel,
-.heroVisualStamp {
-  position: absolute;
-  z-index: 2;
-  font-size: var(--uk-text-xs);
-  font-weight: var(--uk-weight-semibold);
-  letter-spacing: var(--uk-tracking-caps);
-  text-transform: uppercase;
-  color: var(--uk-on-dark-accent);
+.quoteBandInner {
+  display: grid;
+  grid-template-columns: 1fr .8fr;
+  gap: 5rem;
+  padding-block: clamp(4rem, 9vw, 8rem);
 }
 
-.heroVisualLabel {
-  top: 8%;
-  right: 4%;
+.quoteBand h2 {
+  margin-top: .7rem;
+  color: var(--uk-on-dark);
+  font-size: clamp(2.7rem, 5vw, 5rem);
+  line-height: .94;
+  letter-spacing: -.04em;
 }
 
-.heroVisualStamp {
-  bottom: 7%;
-  left: 4%;
+.quoteBandInner > div:last-child {
+  align-self: end;
+}
+
+.quoteBandInner > div:last-child p {
+  max-width: 42ch;
+  margin: 0 0 2rem;
   color: var(--uk-on-dark-muted);
+  line-height: 1.7;
 }
 
-.heroVisualFrame::before {
-  content: '';
-  position: absolute;
-  inset: 7% 3%;
-  border: 1px solid rgb(240 217 180 / .16);
-  border-radius: 50% 50% 0 0;
+.spark {
+  width: 1rem;
+  height: 1rem;
+  display: inline-block;
+  vertical-align: -.15rem;
+  margin-right: .35rem;
 }
 
-@media (min-width: 64rem) {
-  .heroVisual {
-    padding: 0;
-  }
-
-  .heroVisualFrame {
-    aspect-ratio: auto;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .hero {
-    min-height: 39rem;
-  }
-
+@media (max-width: 900px) {
   .heroInner {
-    max-width: 1240px;
-    margin-inline: auto;
-    margin-left: max(var(--uk-gutter), calc((100vw - var(--uk-container)) / 2));
-    padding-right: 43%;
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 3rem;
   }
 
-  .heroVisual {
-    display: block;
-    position: absolute;
-    z-index: 1;
-    width: min(49vw, 46rem);
-    right: max(0rem, calc((100vw - var(--uk-container)) / 2 - 1rem));
-    top: 50%;
-    transform: translateY(-48%);
+  .heroCopy {
+    max-width: none;
   }
 
   .heroTitle {
-    max-width: 12ch;
+    max-width: 9ch;
+  }
+
+  .heroVisualFrame {
+    min-height: min(78vw, 36rem);
+  }
+
+  .assurances {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .assurances li:first-child {
+    padding-left: var(--uk-gutter);
+  }
+
+  .departmentGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .departmentGrid > :first-child {
+    grid-column: span 2;
+  }
+
+  .editorialRail {
+    grid-template-columns: 1fr;
+  }
+
+  .railLead {
+    position: static;
+  }
+
+  .railLead h2,
+  .railLead > p:last-child {
+    max-width: none;
+  }
+
+  .quoteBandInner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    min-height: auto;
+  }
+
+  .heroInner {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .heroMeta span:last-child {
+    display: none;
+  }
+
+  .heroTitle {
+    font-size: clamp(3.6rem, 17vw, 5.2rem);
   }
 
   .heroLede {
-    max-width: 40ch;
+    margin-top: 1.4rem;
   }
-}
 
-@media (min-width: 90rem) {
-  .heroVisual {
-    width: min(47vw, 50rem);
-    right: max(1rem, calc((100vw - var(--uk-container)) / 2 - 2rem));
+  .heroActions {
+    align-items: stretch;
+    flex-direction: column;
   }
-}
 
-.visualSection {
-  position: relative;
-  overflow: hidden;
-}
+  .heroActions .uk-button,
+  .heroTextLink {
+    width: 100%;
+    justify-content: center;
+  }
 
-.visualSection::after {
-  content: '';
-  position: absolute;
-  width: 9rem;
-  height: 9rem;
-  right: 2%;
-  top: 8%;
-  border: 1px solid var(--uk-line);
-  border-radius: 50%;
-  pointer-events: none;
-}
+  .heroVisualFrame {
+    min-height: 92vw;
+    border-radius: 44% 44% 1.25rem 1.25rem;
+  }
 
-.visualSectionHeader {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--uk-space-6);
-}
+  .heroVisualNote {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
 
-.visualSectionHeader::before {
-  content: '';
-  width: 2px;
-  height: 3rem;
-  background: var(--uk-brass);
-  flex: 0 0 auto;
-}
+  .heroVisualNote strong {
+    font-size: 1.05rem;
+  }
 
-.visualSectionHeader .sectionHead {
-  margin-bottom: 0;
-}
+  .assurances {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
 
-.archMotif {
-  display: block;
-  width: 3.75rem;
-  height: auto;
-  color: var(--uk-forest);
-  opacity: .7;
+  .assurances::-webkit-scrollbar {
+    display: none;
+  }
+
+  .assurances li {
+    min-width: 76vw;
+    flex: 0 0 76vw;
+    scroll-snap-align: start;
+    border-right: 1px solid rgb(250 247 242 / .14);
+  }
+
+  .sectionIntro {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .sectionIntroSide {
+    justify-self: start;
+  }
+
+  .sectionIntro h2 {
+    font-size: clamp(2.6rem, 13vw, 4rem);
+  }
+
+  .departmentGrid {
+    display: flex;
+    overflow-x: auto;
+    gap: .75rem;
+    padding-bottom: .5rem;
+    margin-right: calc(var(--uk-gutter) * -1);
+    padding-right: var(--uk-gutter);
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .departmentGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .departmentGrid > * {
+    flex: 0 0 78vw;
+    scroll-snap-align: start;
+  }
+
+  .departmentGrid > :first-child {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .editorialRail {
+    padding-block: 4rem;
+  }
+
+  .quoteBandInner {
+    padding-block: 4rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroVisual {
-    transform: none;
+  .heroTextLink {
+    transition: none;
   }
-}
-
-
-.bandInner .uk-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--uk-space-2);
-}
-
-.bandInner .spark {
-  width: 1.1rem;
-  height: 1.1rem;
 }
