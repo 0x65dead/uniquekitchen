@@ -194,7 +194,7 @@ async function BelowTheFold() {
 
   return (
     <div className="uk-container">
-      <section className={`uk-section ${styles.departments}`}>
+      <section className={`uk-section ${styles.departments} ${styles.visualSection}`}>
         <div className={styles.visualSectionHeader}>
           <div className={styles.sectionHead}>
             <h2>Shop by department</h2>
