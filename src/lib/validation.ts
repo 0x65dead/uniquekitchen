@@ -270,7 +270,7 @@ export const searchSchema = z.object({
   maxPrice: z.coerce.number().int().min(0).optional(),
   tags: z.array(z.string().trim().max(40)).max(10).optional(),
   inStock: z.coerce.boolean().optional(),
-  sort: z.enum(['relevance', 'newest', 'price-asc', 'price-desc', 'rating']).default('relevance'),
+  sort: z.enum(['relevance', 'newest', 'price-asc', 'price-desc', 'best-selling', 'rating']).default('relevance'),
   page: z.coerce.number().int().min(1).max(500).default(1),
   perPage: z.coerce.number().int().min(1).max(60).default(24),
 });

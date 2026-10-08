@@ -1,0 +1,17 @@
+.section { padding-block: 1rem 1.5rem; background: var(--uk-chalk); }
+.head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; padding-inline: var(--uk-gutter); }
+.head h2 { margin: .2rem 0 0; font-family: var(--uk-font-sans); font-size: 1.15rem; }
+.timer { padding: .3rem .5rem; border-radius: 4px; background: var(--uk-forest); color: var(--uk-on-dark); font-size: .65rem; font-weight: 800; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(66%, 1fr); gap: .65rem; overflow-x: auto; padding-inline: var(--uk-gutter); list-style: none; margin: 0; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.rail::-webkit-scrollbar { display: none; }
+.card { display: grid; grid-template-columns: 42% 1fr; min-width: 0; overflow: hidden; border: 1px solid var(--uk-line); border-radius: var(--uk-radius-md); background: var(--uk-surface); scroll-snap-align: start; }
+.media { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--uk-surface-sunken); }
+.media img { width: 100%; height: 100%; object-fit: cover; }
+.media span { display: grid; place-items: center; width: 100%; height: 100%; font-size: 2rem; font-weight: 800; color: var(--uk-forest-ink); }
+.media b { position: absolute; left: .4rem; top: .4rem; padding: .2rem .3rem; border-radius: 3px; background: var(--uk-brass); color: var(--uk-ink-strong); font-size: .62rem; }
+.body { position: relative; min-width: 0; padding: .6rem; }
+.countdown { margin: 0 0 .3rem; color: var(--uk-forest-ink); font-size: .68rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.name { display: -webkit-box; overflow: hidden; min-height: 2.4em; color: var(--uk-ink); font-size: .76rem; line-height: 1.2; text-decoration: none; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.body strong { display: inline-block; margin-top: .35rem; color: var(--uk-brass-ink); font-size: .9rem; }
+.body s { margin-left: .35rem; color: var(--uk-ink-subtle); font-size: .66rem; }
+@media (min-width: 48rem) { .rail { grid-auto-columns: minmax(18rem, 24rem); } }

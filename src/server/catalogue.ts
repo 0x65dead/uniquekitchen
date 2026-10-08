@@ -72,6 +72,7 @@ export interface ProductSummary {
   availableQuantity: number | null;
   variantCount: number;
   quickAddVariantId: string | null;
+  dealEndsAt: string | null;
   primaryImageCid: string | null;
   primaryImageAlt: string | null;
   inStock: boolean;
@@ -137,6 +138,7 @@ interface ProductRow {
   available_quantity: string | null;
   variant_count: string;
   quick_add_variant_id: string | null;
+  deal_ends_at: Date | null;
   primary_image_cid: string | null;
   primary_image_alt: string | null;
   in_stock: boolean;
@@ -154,7 +156,7 @@ const PRODUCT_SELECT = `
   p.category_id, c.name AS category_name, c.slug AS category_slug,
   p.price_kobo, p.compare_at_kobo,
   p.is_featured, p.is_bestseller, p.is_new_arrival, p.requires_quote,
-  p.tags, p.rating_avg, p.rating_count, p.published_at,
+  p.tags, p.rating_avg, p.rating_count, p.published_at, p.deal_ends_at,
   (
     SELECT COALESCE(SUM(oi.quantity), 0)
       FROM order_items oi
@@ -238,6 +240,7 @@ function toSummary(row: ProductRow): ProductSummary {
     availableQuantity: row.available_quantity === null ? null : Number(row.available_quantity),
     variantCount: Number(row.variant_count),
     quickAddVariantId: row.quick_add_variant_id,
+    dealEndsAt: row.deal_ends_at ? row.deal_ends_at.toISOString() : null,
     primaryImageCid: row.primary_image_cid,
     primaryImageAlt: row.primary_image_alt,
     inStock: row.in_stock,
@@ -397,6 +400,13 @@ function orderBy(sort: SearchInput['sort'], relevance: string | null): string {
       return 'p.price_kobo DESC, p.name ASC';
     case 'rating':
       return 'p.rating_avg DESC, p.rating_count DESC, p.name ASC';
+    case 'best-selling':
+      return `(
+        SELECT COALESCE(SUM(oi.quantity), 0)
+          FROM order_items oi JOIN orders o ON o.id = oi.order_id
+         WHERE oi.product_id = p.id
+           AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+      ) DESC, p.rating_count DESC, p.name ASC`;
     case 'relevance':
     default:
       return relevance
@@ -538,6 +548,106 @@ const CURATION_CLAUSE: Record<Curation, string> = {
   bestseller: 'p.is_bestseller',
   'new-arrival': 'p.is_new_arrival',
 };
+
+export async function listBestSellers(limit = 12): Promise<ProductSummary[]> {
+  const rows = await query<ProductRow>(
+    `SELECT ${PRODUCT_SELECT}
+       FROM products p JOIN categories c ON c.id = p.category_id
+      WHERE p.status = 'PUBLISHED'
+      ORDER BY (
+        SELECT COALESCE(SUM(oi.quantity), 0)
+          FROM order_items oi JOIN orders o ON o.id = oi.order_id
+         WHERE oi.product_id = p.id
+           AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+      ) DESC, p.rating_count DESC, p.published_at DESC NULLS LAST
+      LIMIT $1`,
+    [limit],
+  );
+  return rows.map(toSummary);
+}
+
+export async function listFreeDeliveryPicks(limit = 12): Promise<ProductSummary[]> {
+  const rows = await query<ProductRow>(
+    `SELECT ${PRODUCT_SELECT}
+       FROM products p JOIN categories c ON c.id = p.category_id
+      WHERE p.status = 'PUBLISHED'
+        AND EXISTS (
+          SELECT 1 FROM unnest(p.tags) AS tag
+           WHERE lower(tag) = 'free-delivery'
+        )
+      ORDER BY p.is_featured DESC, p.rating_count DESC, p.published_at DESC NULLS LAST
+      LIMIT $1`,
+    [limit],
+  );
+  return rows.map(toSummary);
+}
+
+export async function listTopPicks(limit = 12): Promise<ProductSummary[]> {
+  const rows = await query<ProductRow>(
+    `SELECT ${PRODUCT_SELECT}
+       FROM products p JOIN categories c ON c.id = p.category_id
+      WHERE p.status = 'PUBLISHED' AND p.rating_count > 0
+      ORDER BY p.rating_avg DESC, p.rating_count DESC,
+               (
+                 SELECT COALESCE(SUM(oi.quantity), 0)
+                   FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                  WHERE oi.product_id = p.id
+                    AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+               ) DESC
+      LIMIT $1`,
+    [limit],
+  );
+  return rows.map(toSummary);
+}
+
+export async function listLightningDeals(limit = 12): Promise<ProductSummary[]> {
+  const rows = await query<ProductRow>(
+    `SELECT ${PRODUCT_SELECT}
+       FROM products p JOIN categories c ON c.id = p.category_id
+      WHERE p.status = 'PUBLISHED'
+        AND p.deal_ends_at > now()
+        AND p.compare_at_kobo IS NOT NULL
+        AND p.compare_at_kobo > p.price_kobo
+      ORDER BY p.deal_ends_at ASC, p.rating_count DESC
+      LIMIT $1`,
+    [limit],
+  );
+  return rows.map(toSummary);
+}
+
+export async function listRecommendedProducts(
+  page = 1,
+  perPage = 20,
+): Promise<ProductPage> {
+  const safePage = Math.max(1, Math.min(page, 500));
+  const safePerPage = Math.max(1, Math.min(perPage, 60));
+  const offset = (safePage - 1) * safePerPage;
+  const countRows = await query<{ total: string }>(
+    `SELECT count(*) AS total FROM products p WHERE p.status = 'PUBLISHED'`,
+  );
+  const total = Number(countRows[0]?.total ?? 0);
+  const rows = await query<ProductRow>(
+    `SELECT ${PRODUCT_SELECT}
+       FROM products p JOIN categories c ON c.id = p.category_id
+      WHERE p.status = 'PUBLISHED'
+      ORDER BY p.is_featured DESC, p.is_new_arrival DESC,
+               (
+                 SELECT COALESCE(SUM(oi.quantity), 0)
+                   FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                  WHERE oi.product_id = p.id
+                    AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+               ) DESC, p.rating_count DESC, p.published_at DESC NULLS LAST
+      LIMIT $1 OFFSET $2`,
+    [safePerPage, offset],
+  );
+  return {
+    items: rows.map(toSummary),
+    total,
+    page: safePage,
+    perPage: safePerPage,
+    pageCount: Math.max(1, Math.ceil(total / safePerPage)),
+  };
+}
 
 export async function listCurated(curation: Curation, limit = 8): Promise<ProductSummary[]> {
   const rows = await query<ProductRow>(
