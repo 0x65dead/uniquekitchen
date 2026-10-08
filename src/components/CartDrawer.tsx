@@ -15,7 +15,7 @@ interface CartPayload {
   freeDeliveryThresholdKobo: number | null;
 }
 
-export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
+export function CartDrawerTrigger({ serverCount, className, testId }: { serverCount: number; className?: string; testId?: string }) {
   const [open, setOpen] = useState(false);
   const [payload, setPayload] = useState<CartPayload | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,7 +57,8 @@ export function CartDrawerTrigger({ serverCount }: { serverCount: number }) {
     <>
       <button
         type="button"
-        className={styles.trigger}
+        className={[styles.trigger, className].filter(Boolean).join(' ')}
+        data-testid={testId}
         onClick={() => {
           if (payload) setOpen(true);
           else void refresh(true);
