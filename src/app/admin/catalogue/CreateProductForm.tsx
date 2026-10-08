@@ -97,7 +97,7 @@ export function CreateProductForm({ categories }: { categories: CategoryOption[]
               onChange={(event) => setCategoryId(event.target.value)}
               required
             >
-              <option value="">Choose a category…</option>
+              <option value="">Select a category</option>
               {grouped.map(([group, options]) => (
                 <optgroup key={group} label={group}>
                   {options.map((option) => (
