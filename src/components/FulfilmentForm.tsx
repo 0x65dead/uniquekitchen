@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { advanceFulfilmentAction } from '@/app/_actions/admin';
+import { PremiumSelect } from '@/components/PremiumSelect';
 import { IDLE_ACTION_STATE } from '@/lib/action-state';
 import { FULFILMENT_STATE_LABELS, type FulfilmentState } from '@/lib/order-state';
 
@@ -64,19 +65,18 @@ export default function FulfilmentForm({
         <label className="uk-label" htmlFor="to">
           Move to
         </label>
-        <select
-          className="uk-select"
+        <PremiumSelect
           id="to"
           name="to"
           value={target}
-          onChange={(event) => setTarget(event.target.value)}
-        >
-          {allowed.map((state_) => (
-            <option key={state_} value={state_}>
-              {FULFILMENT_STATE_LABELS[state_]}
-            </option>
-          ))}
-        </select>
+          options={allowed.map((state_) => ({
+            value: state_,
+            label: FULFILMENT_STATE_LABELS[state_],
+          }))}
+          placeholder="Choose a status"
+          title="Choose the next order status"
+          onChange={setTarget}
+        />
       </div>
 
       {target === 'SHIPPED' ? (
