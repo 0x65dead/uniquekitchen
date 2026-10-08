@@ -20,7 +20,7 @@ import {
 } from '@/server/catalogue';
 import { readCatalogue } from '@/server/health';
 
-import styles from './page.module.css';
+import styles from './marketplace-page.module.css';
 
 export const dynamic = 'force-dynamic';
 
