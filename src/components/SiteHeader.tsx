@@ -109,7 +109,7 @@ export function SiteHeader() {
                 </span>
               }
             >
-              <CartCount />
+              <CartDrawerTrigger serverCount={count} className={styles.action} testId="header-cart" />
             </Suspense>
           </nav>
         </div>
