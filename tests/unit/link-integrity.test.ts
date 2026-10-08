@@ -76,7 +76,23 @@ function resolves(path: string): boolean {
   // `/shop?sort=newest` and `/p/x#specs` are the `/shop` and `/p/x` routes.
   const [bare = path] = path.split(/[?#]/);
   const segments = bare.split('/').filter(Boolean);
-  return ROUTES.some((route) => matches(segments, route));
+
+  if (ROUTES.some((route) => matches(segments, route))) return true;
+
+  // Static source scanning intentionally stops a template literal at the
+  // interpolation, so href={`/p/${product.slug}`} is observed as /p/.
+  // Treat a trailing slash as an unresolved dynamic segment only when the real
+  // App Router has exactly that dynamic child. This validates the route shape
+  // instead of adding /p/ or /c/ to a suppression ledger.
+  if (bare.endsWith('/')) {
+    return ROUTES.some((route) => {
+      if (route.length !== segments.length + 1) return false;
+      if (!route.at(-1)?.startsWith('[')) return false;
+      return segments.every((segment, index) => route[index] === segment);
+    });
+  }
+
+  return false;
 }
 
 /** Strip comments, so a path mentioned in prose is not read as a link. */
