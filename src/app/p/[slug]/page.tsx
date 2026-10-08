@@ -11,6 +11,7 @@ import { ProductRail } from '@/components/ProductRail';
 import { ProductViewTracker } from '@/components/ProductViewTracker';
 import { ReviewForm } from '@/components/ReviewForm';
 import { findCategory } from '@/lib/taxonomy';
+import { brandConfig } from '@/lib/config';
 import { relatedProducts, type ProductSummary } from '@/server/catalogue';
 import { productReviews } from '@/server/reviews';
 import { currentUser } from '@/server/session';
@@ -78,6 +79,8 @@ export default async function ProductPage({ params }: PageProps) {
 
   const specs = Object.entries(product.specifications).filter(([, value]) => value != null);
   const dimensions = Object.entries(product.dimensions ?? {}).filter(([, value]) => value != null);
+  const brand = brandConfig();
+  const whatsappHref = whatsappLink(brand.supportPhone, product.name, product.slug);
 
   return (
     <div className={`uk-container ${styles.page}`}>
@@ -140,10 +143,10 @@ export default async function ProductPage({ params }: PageProps) {
 
               <div className={styles.actionsRow}>
                 <AddToCartForm
-                productId={product.id}
-                variants={product.variants}
-                inStock={product.inStock}
-                availableQuantity={product.availableQuantity}
+                  productId={product.id}
+                  variants={product.variants}
+                  inStock={product.inStock}
+                  availableQuantity={product.availableQuantity}
                 />
                 <form action={addWishlistAndReturn}>
                   <input type="hidden" name="productId" value={product.id} />
@@ -151,6 +154,21 @@ export default async function ProductPage({ params }: PageProps) {
                   <button className="uk-button uk-button--secondary" type="submit">♡ Save</button>
                 </form>
               </div>
+              <div className={styles.purchaseTrust} aria-label="Purchase assurances">
+                <span>Secure payment</span>
+                <span>Pay on delivery where supported</span>
+                <span>Easy returns</span>
+              </div>
+              {whatsappHref ? (
+                <a
+                  className={styles.whatsapp}
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ask about this item on WhatsApp <span aria-hidden="true">↗</span>
+                </a>
+              ) : null}
             </>
           )}
 
@@ -298,6 +316,15 @@ function QuoteBox({ name }: { name: string }) {
 }
 
 /** `doorFinish` / `door_finish` → `Door finish`. */
+function whatsappLink(phone: string | null, productName: string, slug: string): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, '');
+  if (!digits) return null;
+  const international = digits.startsWith('0') ? '234' + digits.slice(1) : digits;
+  const message = `Hi Unique Kitchen, I'm interested in "${productName}" (${slug}). Is it available?`;
+  return `https://wa.me/${international}?text=${encodeURIComponent(message)}`;
+}
+
 function humanise(key: string): string {
   const spaced = key.replace(/[_-]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
   return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
