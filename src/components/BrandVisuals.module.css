@@ -1,0 +1,20 @@
+.heroArt {
+  width: min(100%, 42rem);
+  height: auto;
+  color: var(--uk-on-dark);
+  opacity: .96;
+  filter: drop-shadow(0 24px 48px rgb(0 0 0 / .12));
+}
+
+.motif {
+  width: 5rem;
+  height: auto;
+  color: var(--uk-forest);
+  opacity: .72;
+}
+
+.spark {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--uk-brass);
+}
