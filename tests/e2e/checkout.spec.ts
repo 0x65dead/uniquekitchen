@@ -75,7 +75,10 @@ async function addFirstProductToCart(page: Page): Promise<string> {
   // card with no media CID renders a generated placeholder, not an `<img>` —
   // so anything keyed off the image would only find the products that happen
   // to have one uploaded.
-  const card = page.getByTestId('product-card').first();
+  const card = page
+    .getByTestId('product-card')
+    .filter({ has: page.getByRole('button', { name: 'Add to cart' }) })
+    .first();
   await expect(card).toBeVisible();
   await card.getByRole('link').first().click();
 
