@@ -1,0 +1,22 @@
+.form {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--uk-line-control);
+  border-radius: 50%;
+  background: var(--uk-surface);
+  color: var(--uk-forest);
+  box-shadow: var(--uk-shadow-xs);
+  cursor: pointer;
+}
+
+.button:hover { border-color: var(--uk-brass); }
+.button:disabled { opacity: .5; cursor: not-allowed; }
