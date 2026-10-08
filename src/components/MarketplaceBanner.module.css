@@ -10,6 +10,6 @@
 .action { display: inline-flex; align-items: center; min-height: 44px; gap: .35rem; color: var(--uk-on-dark); font-size: .76rem; font-weight: 800; text-decoration: none; }
 @media (min-width: 48rem) {
   .section { padding-block: 1rem 1.25rem; }
-  .rail { grid-auto-columns: minmax(31%, 1fr); padding-inline: max(var(--uk-gutter), calc((100vw - var(--uk-content-max)) / 2)); }
+  .rail { grid-auto-columns: minmax(31%, 1fr); padding-inline: max(var(--uk-gutter), calc((100vw - var(--uk-container-max)) / 2)); }
   .banner { min-height: 170px; }
 }
