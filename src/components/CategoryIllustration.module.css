@@ -1,0 +1,109 @@
+.illustration {
+  position: absolute;
+  z-index: 0;
+  top: 8%;
+  left: 8%;
+  width: 84%;
+  height: 62%;
+  overflow: visible;
+  color: var(--uk-forest);
+  opacity: .72;
+  transform: translateZ(0) perspective(var(--uk-perspective)) rotateX(2deg) rotateY(-2deg);
+  transform-origin: 50% 75%;
+  transition:
+    transform var(--uk-duration-slow) var(--uk-ease-out),
+    opacity var(--uk-duration-base) ease;
+}
+
+.shadow {
+  fill: var(--uk-forest);
+  opacity: .08;
+}
+
+.fill {
+  fill: var(--uk-surface);
+  stroke: var(--uk-forest);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.depth {
+  fill: var(--uk-forest);
+  opacity: .1;
+  stroke: var(--uk-forest);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.line,
+.softLine {
+  stroke: var(--uk-forest);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.softLine {
+  opacity: .24;
+}
+
+.accent {
+  fill: var(--uk-brass-soft);
+  stroke: var(--uk-brass);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lineFill {
+  fill: var(--uk-surface-sunken);
+  stroke: var(--uk-forest);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.screen {
+  fill: var(--uk-forest-800);
+  stroke: var(--uk-forest);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.glow {
+  fill: var(--uk-brass-soft);
+  opacity: .5;
+}
+
+.tile:hover .illustration,
+.tile:focus-visible .illustration {
+  opacity: .9;
+  transform: translate3d(0, -5px, 0) perspective(var(--uk-perspective)) rotateX(0) rotateY(2deg) scale(1.025);
+}
+
+@media (max-width: 600px) {
+  .illustration {
+    top: 6%;
+    left: 10%;
+    width: 80%;
+    height: 60%;
+  }
+}
+
+@media (max-width: 360px) {
+  .illustration {
+    top: 7%;
+    width: 78%;
+    height: 57%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .illustration,
+  .tile:hover .illustration,
+  .tile:focus-visible .illustration {
+    transition: none;
+    transform: none;
+  }
+}
