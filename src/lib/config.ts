@@ -377,6 +377,40 @@ export interface ConfigIssue {
  * Check configuration without throwing, for the admin "system health" panel
  * and for a boot-time log line. Returns every problem rather than the first.
  */
+function productionFlag(name: string): boolean {
+  const raw = optional(name);
+  return raw === 'true' || raw === '1' || raw === 'yes';
+}
+
+function productionDate(name: string): Date | null {
+  const raw = optional(name);
+  if (!raw) return null;
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) {
+    throw new ConfigError(`${name} must be an ISO date/time, received "${raw}"`);
+  }
+  return date;
+}
+
+/**
+ * Operational attestations are intentionally explicit. The application cannot
+ * prove that an operator restored a real production backup, completed a real
+ * payment, or received an email in an external inbox. Production preflight
+ * therefore requires those facts to be recorded after the corresponding
+ * runbook step has actually happened.
+ */
+export function productionReadinessConfig() {
+  return {
+    legalApproved: productionFlag('LEGAL_POLICIES_APPROVED'),
+    taxConfirmed: productionFlag('TAX_TREATMENT_CONFIRMED'),
+    backupRestoreVerifiedAt: productionDate('BACKUP_RESTORE_VERIFIED_AT'),
+    paymentSandboxVerifiedAt: productionDate('PAYMENT_SANDBOX_VERIFIED_AT'),
+    paymentProductionVerifiedAt: productionDate('PAYMENT_PRODUCTION_VERIFIED_AT'),
+    emailDeliveryVerifiedAt: productionDate('EMAIL_DELIVERY_VERIFIED_AT'),
+    mediaUploadVerifiedAt: productionDate('MEDIA_UPLOAD_VERIFIED_AT'),
+  };
+}
+
 export function inspectConfig(): ConfigIssue[] {
   const issues: ConfigIssue[] = [];
 
@@ -433,6 +467,79 @@ export function inspectConfig(): ConfigIssue[] {
       message: 'Running in production against the dLocal sandbox. No real payment will settle.',
       severity: 'error',
     });
+  }
+
+  if (isProduction()) {
+    const readiness = productionReadinessConfig();
+
+    if (!email.configured) {
+      issues.push({
+        variable: 'SMTP_HOST/EMAIL_FROM',
+        message: 'Production requires a configured transactional SMTP relay and verified From address.',
+        severity: 'error',
+      });
+    }
+
+    if (tasksConfig().secret === null) {
+      issues.push({
+        variable: 'CRON_SECRET',
+        message: 'Production requires CRON_SECRET so expiry, refund reconciliation and email delivery can run remotely.',
+        severity: 'error',
+      });
+    }
+
+    if (brandConfig().supportEmail === null) {
+      issues.push({
+        variable: 'SUPPORT_EMAIL',
+        message: 'Production requires a monitored customer-support email address.',
+        severity: 'error',
+      });
+    }
+
+    if (optional('NEXT_PUBLIC_APP_URL')?.replace(/\\/+$/, '') !== brandConfig().url) {
+      issues.push({
+        variable: 'NEXT_PUBLIC_APP_URL',
+        message: 'NEXT_PUBLIC_APP_URL must exactly match APP_URL.',
+        severity: 'error',
+      });
+    }
+
+    if (commerceConfig().taxPercent < 0 || commerceConfig().taxPercent > 100) {
+      issues.push({
+        variable: 'TAX_PERCENT',
+        message: 'Tax rate must be between 0 and 100.',
+        severity: 'error',
+      });
+    }
+
+    if (!readiness.legalApproved) {
+      issues.push({
+        variable: 'LEGAL_POLICIES_APPROVED',
+        message: 'Terms, privacy, returns, delivery and kitchen policies must be approved before production launch.',
+        severity: 'error',
+      });
+    }
+
+    if (!readiness.taxConfirmed) {
+      issues.push({
+        variable: 'TAX_TREATMENT_CONFIRMED',
+        message: 'The merchant tax treatment must be confirmed before production launch.',
+        severity: 'error',
+      });
+    }
+
+    const attestations: Array<[string, Date | null, string]> = [
+      ['BACKUP_RESTORE_VERIFIED_AT', readiness.backupRestoreVerifiedAt, 'A real production backup restore test is required.'],
+      ['PAYMENT_SANDBOX_VERIFIED_AT', readiness.paymentSandboxVerifiedAt, 'A dLocal sandbox payment round-trip is required.'],
+      ['PAYMENT_PRODUCTION_VERIFIED_AT', readiness.paymentProductionVerifiedAt, 'A low-value production payment and webhook round-trip is required.'],
+      ['EMAIL_DELIVERY_VERIFIED_AT', readiness.emailDeliveryVerifiedAt, 'A real transactional email delivery test is required.'],
+      ['MEDIA_UPLOAD_VERIFIED_AT', readiness.mediaUploadVerifiedAt, 'A real Pinata upload and retrieval test is required.'],
+    ];
+
+    for (const [variable, date, message] of attestations) {
+      if (date === null) issues.push({ variable, message, severity: 'error' });
+    else if (date.getTime() > Date.now()) issues.push({ variable, message: `${message} Recorded timestamp cannot be in the future.`, severity: 'error' });
+    }
   }
 
   if (!pinataConfig().configured) {

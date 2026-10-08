@@ -333,3 +333,20 @@ variables as errors, unconfigured optional subsystems as warnings.
   `RECEIPT_TOKEN_SECRET`, `SMTP_PASSWORD`, card data or passwords.
 - Never reuse one secret for two purposes. Generate each separately.
 - Never run production against `DLOCAL_ENVIRONMENT=sandbox`.
+
+
+## Production launch attestations
+
+Production is intentionally fail-closed. In addition to credentials, the operator must record these environment attestations **only after performing the real-world check**:
+
+| Variable | Record after |
+| --- | --- |
+| `LEGAL_POLICIES_APPROVED=true` | The merchant has supplied and approved Terms, Privacy, Returns, Delivery and Kitchen policies. |
+| `TAX_TREATMENT_CONFIRMED=true` | The merchant/accountant has confirmed the applicable tax treatment and the configured rate/inclusive model. |
+| `BACKUP_RESTORE_VERIFIED_AT=...` | A real production PostgreSQL backup has been restored into an isolated database and verified. |
+| `PAYMENT_SANDBOX_VERIFIED_AT=...` | A real dLocal sandbox payment was created, completed and its webhook reconciled the order. |
+| `PAYMENT_PRODUCTION_VERIFIED_AT=...` | A controlled low-value production payment was completed and its webhook reconciled the order. |
+| `EMAIL_DELIVERY_VERIFIED_AT=...` | A real transactional email reached a monitored external inbox and was checked for sender/authentication. |
+| `MEDIA_UPLOAD_VERIFIED_AT=...` | A real Pinata upload was created and retrieved through the configured gateway. |
+
+These values are attestations, not simulated health checks. Do not set them merely to make preflight green.

@@ -2,3 +2,8 @@
 */5 * * * * curl -fsS -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL}/api/tasks/expire-orders" >/dev/null
 */10 * * * * curl -fsS -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL}/api/tasks/reconcile-refunds" >/dev/null
 */5 * * * * curl -fsS -X POST -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL}/api/tasks/send-emails" >/dev/null
+
+# PostgreSQL backup is intentionally a shell job, not an HTTP endpoint.
+# Store BACKUP_DIR on encrypted persistent storage and copy completed dumps to
+# a separate backup provider/object store according to the retention policy.
+0 2 * * * cd /srv/uniquekitchen/current && DATABASE_URL="$DATABASE_URL" BACKUP_DIR=/srv/uniquekitchen/backups ./deploy/backup-postgres.sh >/var/log/uniquekitchen-backup.log 2>&1

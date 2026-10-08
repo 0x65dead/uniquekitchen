@@ -2,8 +2,6 @@ import { requireStaff } from '@/server/session';
 import { query } from '@/lib/db';
 import { updateKitchenStatusAction } from '@/app/_actions/admin-kitchen';
 import { formatNaira } from '@/lib/money';
-import type { KitchenStatus } from '@/lib/order-state';
-
 export const dynamic = 'force-dynamic';
 
 const STATUSES = [
@@ -29,7 +27,7 @@ export default async function AdminKitchen() {
     contact_phone: string;
     contact_email: string | null;
     layout: string;
-    status: KitchenStatus;
+    status: (typeof STATUSES)[number];
     quote_kobo: string | null;
     created_at: Date;
     account_email: string | null;
