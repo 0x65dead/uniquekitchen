@@ -19,13 +19,14 @@ export function ProductGrid({
   priorityCount?: number;
 }) {
   if (!products.length) return null;
+  const headingId = 'product-grid-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   return (
-    <section className={styles.section} aria-labelledby="product-grid-title">
+    <section className={styles.section} aria-labelledby={headingId}>
       <div className={styles.head}>
         <div>
           <p className="uk-eyebrow">Shop the collection</p>
-          <h2 id="product-grid-title">{title}</h2>
+          <h2 id={headingId}>{title}</h2>
         </div>
         {href ? (
           <Link className={styles.more} href={href}>
