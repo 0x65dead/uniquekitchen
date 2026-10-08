@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { CategoryIllustration } from '@/components/CategoryIllustration';
 import { placeholderTint, publicImageUrl } from '@/lib/media';
 
 import styles from './CategoryTile.module.css';
@@ -33,7 +34,7 @@ export function CategoryTile({
       href={`/c/${slug}`}
       style={image ? undefined : { background: placeholderTint(slug) }}
     >
-      {image ? (
+      {!image ? <CategoryIllustration slug={slug} /> : null}\n      {image ? (
         /* eslint-disable-next-line @next/next/no-img-element -- gateway-resized; see ProductImage */
         <img className={styles.image} src={image} alt="" loading="lazy" decoding="async" />
       ) : null}
