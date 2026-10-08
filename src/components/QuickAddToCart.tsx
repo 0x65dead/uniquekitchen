@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { addToCartAction } from '@/app/_actions/cart';
@@ -32,7 +32,14 @@ export function QuickAddToCart({
   variantId?: string | null;
   disabled?: boolean;
 }) {
-  const [, formAction] = useActionState(addToCartAction, IDLE_ACTION_STATE);
+  const [state, formAction] = useActionState(addToCartAction, IDLE_ACTION_STATE);
+  const announced = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (state.at === null || state.at === announced.current) return;
+    announced.current = state.at;
+    if (state.ok) window.dispatchEvent(new Event('uk:cart-updated'));
+  }, [state.at, state.ok]);
 
   return (
     <form className={styles.form} action={formAction}>
