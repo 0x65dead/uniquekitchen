@@ -12,12 +12,14 @@ const PASS_THROUGH_HEADERS = [
   'last-modified',
 ] as const;
 
-function responseHeaders(upstream: Response): Headers {
+function responseHeaders(upstream: Response, storedMimeType: string): Headers {
   const headers = new Headers();
   for (const name of PASS_THROUGH_HEADERS) {
     const value = upstream.headers.get(name);
     if (value) headers.set(name, value);
   }
+
+  headers.set('Content-Type', storedMimeType);
 
   // Media is addressed by an immutable media row/CID. Keep the browser's
   // second visit off the application server while preserving the upstream
@@ -67,7 +69,7 @@ async function proxy(
 
   return new Response(method === 'HEAD' ? null : upstream.body, {
     status: upstream.status,
-    headers: responseHeaders(upstream),
+    headers: responseHeaders(upstream, media.mime_type),
   });
 }
 
