@@ -30,6 +30,7 @@ export interface CategorySummary {
 
 export interface ProductImage {
   mediaId: string;
+  mimeType: string;
   cid: string;
   altText: string | null;
   position: number;
@@ -149,7 +150,7 @@ const PRODUCT_SELECT = `
   (
     SELECT m.cid FROM product_media pm
       JOIN media_assets m ON m.id = pm.media_id
-     WHERE pm.product_id = p.id AND m.status = 'READY'
+     WHERE pm.product_id = p.id AND m.status = 'READY' AND m.mime_type LIKE 'image/%'
      ORDER BY pm.position, m.created_at
      LIMIT 1
   ) AS primary_image_cid,
@@ -649,12 +650,13 @@ async function productImages(productId: string): Promise<ProductImage[]> {
   const rows = await query<{
     media_id: string;
     cid: string;
+    mime_type: string;
     alt_text: string | null;
     position: number;
     width: number | null;
     height: number | null;
   }>(
-    `SELECT pm.media_id, m.cid, coalesce(pm.alt_text, m.alt_text) AS alt_text,
+    `SELECT pm.media_id, m.cid, m.mime_type, coalesce(pm.alt_text, m.alt_text) AS alt_text,
             pm.position, m.width, m.height
        FROM product_media pm JOIN media_assets m ON m.id = pm.media_id
       WHERE pm.product_id = $1 AND m.status = 'READY' AND m.visibility = 'PUBLIC'
@@ -664,6 +666,7 @@ async function productImages(productId: string): Promise<ProductImage[]> {
   return rows.map((row) => ({
     mediaId: row.media_id,
     cid: row.cid,
+    mimeType: row.mime_type,
     altText: row.alt_text,
     position: row.position,
     width: row.width,
@@ -827,7 +830,7 @@ export async function priceLines(
                   ELSE p.compare_at_kobo END)::text AS compare_at_kobo,
             (
               SELECT m.cid FROM product_media pm JOIN media_assets m ON m.id = pm.media_id
-               WHERE pm.product_id = p.id AND m.status = 'READY'
+               WHERE pm.product_id = p.id AND m.status = 'READY' AND m.mime_type LIKE 'image/%'
                ORDER BY pm.position LIMIT 1
             ) AS image_cid,
             p.requires_quote,

@@ -1,10 +1,10 @@
 /**
- * The images attached to a product, and their order — server only.
+ * The media attached to a product, and their order — server only.
  *
  * `product_media` is a join table with a `position` column, and position 0 is
- * the primary image: it is what the listing card shows, what the order
+ * the primary media: it is what the listing card shows, what the order
  * confirmation email shows, and what gets snapshotted onto an order line. That
- * makes "which image is primary" an editorial decision, so it is a stored
+ * makes "which media is primary" an editorial decision, so it is a stored
  * ordering rather than whichever row the planner happens to return first.
  *
  * Two constraints shape everything here.
@@ -127,7 +127,7 @@ export async function attachProductMedia(
   return result.length;
 }
 
-/** Unlinks one image. The asset itself is kept — see the module note. */
+/** Unlinks one media asset. The asset itself is kept — see the module note. */
 export async function detachProductMedia(productId: string, linkId: string): Promise<boolean> {
   return withTransaction(async (tx) => {
     const removed = await tx.query<{ id: string }>(
@@ -140,7 +140,7 @@ export async function detachProductMedia(productId: string, linkId: string): Pro
   });
 }
 
-/** Makes one image the primary one, keeping the relative order of the rest. */
+/** Makes one media asset the primary one, keeping the relative order of the rest. */
 export async function setPrimaryProductMedia(productId: string, linkId: string): Promise<boolean> {
   return withTransaction(async (tx) => {
     const target = await tx.queryMaybe<{ id: string }>(
@@ -157,7 +157,7 @@ export async function setPrimaryProductMedia(productId: string, linkId: string):
 }
 
 /**
- * Moves one image one step earlier or later.
+ * Moves one media asset one step earlier or later.
  *
  * Buttons rather than drag-and-drop, because a list of a dozen thumbnails is
  * reorderable with two keystrokes this way and is not reorderable at all by
@@ -192,7 +192,7 @@ export async function moveProductMedia(
   });
 }
 
-/** Alt text is the accessibility record for the image; editable in place. */
+/** Alt text is the accessibility record for visual media; editable in place. */
 export async function setProductMediaAltText(
   productId: string,
   linkId: string,

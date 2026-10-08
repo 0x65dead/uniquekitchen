@@ -74,3 +74,22 @@
     scroll-behavior: auto;
   }
 }
+
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--uk-surface-sunken);
+}
+
+.videoThumb {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  place-items: center;
+  background: var(--uk-forest-ink);
+  color: var(--uk-cream);
+  font-size: 1.25rem;
+}

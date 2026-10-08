@@ -1,4 +1,5 @@
 import { ProductImage } from './ProductImage';
+import { publicMediaUrl } from '@/lib/media';
 import type { ProductImage as ProductImageRecord } from '@/server/catalogue';
 
 import styles from './ProductGallery.module.css';
@@ -26,6 +27,7 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
         {
           mediaId: 'primary',
           cid: fallbackCid,
+          mimeType: 'image/jpeg',
           altText: null,
           position: 0,
           width: null,
@@ -35,40 +37,59 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
 
   return (
     <div className={styles.gallery}>
-      <div className={styles.strip} tabIndex={0} role="group" aria-label={`${productName} images`}>
+      <div className={styles.strip} tabIndex={0} role="group" aria-label={`${productName} media`}>
         {slides.map((image, index) => (
           <figure
             key={image.mediaId}
             id={`product-image-${index + 1}`}
             className={styles.slide}
-            aria-label={`Image ${index + 1} of ${slides.length}`}
+            aria-label={`${image.mimeType.startsWith('video/') ? 'Video' : 'Image'} ${index + 1} of ${slides.length}`}
           >
-            <ProductImage
-              cid={image.cid}
-              alt={image.altText ?? `${productName} — view ${index + 1}`}
-              seed={productName}
-              ratio="square"
-              sizes="(min-width: 64rem) 34rem, (min-width: 48rem) 50vw, 100vw"
-              priority={index === 0}
-              scale="full"
-            />
+            {image.mimeType.startsWith('video/') ? (
+              <video
+                className={styles.video}
+                controls
+                playsInline
+                loading={index === 0 ? 'eager' : 'lazy'}
+                preload={index === 0 ? 'metadata' : 'none'}
+                aria-label={image.altText ?? `${productName} — video ${index + 1}`}
+              >
+                {publicMediaUrl(image.cid) ? (
+                  <source src={publicMediaUrl(image.cid) ?? undefined} type={image.mimeType} />
+                ) : null}
+              </video>
+            ) : (
+              <ProductImage
+                cid={image.cid}
+                alt={image.altText ?? `${productName} — view ${index + 1}`}
+                seed={productName}
+                ratio="square"
+                sizes="(min-width: 64rem) 34rem, (min-width: 48rem) 50vw, 100vw"
+                priority={index === 0}
+                scale="full"
+              />
+            )}
           </figure>
         ))}
       </div>
 
       {slides.length > 1 ? (
-        <nav className={styles.thumbs} aria-label="Choose an image">
+        <nav className={styles.thumbs} aria-label="Choose product media">
           <ul>
             {slides.map((image, index) => (
               <li key={image.mediaId}>
                 <a className={styles.thumb} href={`#product-image-${index + 1}`}>
-                  <ProductImage
-                    cid={image.cid}
-                    alt={`View image ${index + 1}`}
-                    seed={productName}
-                    ratio="square"
-                    sizes="72px"
-                  />
+                  {image.mimeType.startsWith('video/') ? (
+                    <span className={styles.videoThumb} aria-hidden="true">▶</span>
+                  ) : (
+                    <ProductImage
+                      cid={image.cid}
+                      alt={`View image ${index + 1}`}
+                      seed={productName}
+                      ratio="square"
+                      sizes="72px"
+                    />
+                  )}
                 </a>
               </li>
             ))}
