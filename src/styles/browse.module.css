@@ -188,3 +188,97 @@
   color: var(--uk-ink-subtle);
   font-variant-numeric: tabular-nums;
 }
+
+
+/* ------------------------------------------------ marketplace browse -- */
+
+@media (max-width: 47.9375rem) {
+  .page {
+    padding-block: var(--uk-space-4) calc(var(--uk-space-16) + 4rem);
+  }
+
+  .header {
+    margin-bottom: var(--uk-space-3);
+  }
+
+  .title {
+    font-size: clamp(1.5rem, 7vw, 2rem);
+  }
+
+  .lede {
+    font-size: .78rem;
+  }
+
+  .filterDisclosure {
+    position: sticky;
+    top: calc(var(--uk-header-height) + .35rem);
+    z-index: 20;
+    border-radius: var(--uk-radius-md);
+    box-shadow: var(--uk-shadow-sm);
+  }
+
+  .filterDisclosure[open]::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--uk-overlay);
+  }
+
+  .filterDisclosureBody {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    max-height: min(78svh, 42rem);
+    overflow-y: auto;
+    padding: var(--uk-space-5) var(--uk-gutter) calc(var(--uk-space-6) + env(safe-area-inset-bottom));
+    border: 1px solid var(--uk-line);
+    border-radius: 1rem 1rem 0 0;
+    background: var(--uk-surface);
+    box-shadow: var(--uk-shadow-lg);
+  }
+
+  .filterDisclosureBody :global(form) {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .sortBar {
+    position: sticky;
+    top: calc(var(--uk-header-height) + 3.3rem);
+    z-index: 15;
+    padding-block: .45rem;
+    margin-bottom: .65rem;
+    background: color-mix(in srgb, var(--uk-chalk) 94%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .count {
+    font-size: .7rem;
+    font-weight: 700;
+  }
+
+  .grid {
+    gap: .9rem .55rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem .65rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterDisclosureBody {
+    scroll-behavior: auto;
+  }
+}
