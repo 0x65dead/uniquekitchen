@@ -400,6 +400,13 @@ function orderBy(sort: SearchInput['sort'], relevance: string | null): string {
       return 'p.price_kobo DESC, p.name ASC';
     case 'rating':
       return 'p.rating_avg DESC, p.rating_count DESC, p.name ASC';
+    case 'best-selling':
+      return `(
+        SELECT COALESCE(SUM(oi.quantity), 0)
+          FROM order_items oi JOIN orders o ON o.id = oi.order_id
+         WHERE oi.product_id = p.id
+           AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+      ) DESC, p.rating_count DESC, p.name ASC`;
     case 'relevance':
     default:
       return relevance
