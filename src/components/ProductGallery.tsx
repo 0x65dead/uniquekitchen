@@ -27,6 +27,7 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
         {
           mediaId: 'primary',
           cid: fallbackCid,
+          mimeType: 'image/jpeg',
           altText: null,
           position: 0,
           width: null,
@@ -42,7 +43,7 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
             key={image.mediaId}
             id={`product-image-${index + 1}`}
             className={styles.slide}
-            aria-label={`Image ${index + 1} of ${slides.length}`}
+            aria-label={`${image.mimeType.startsWith('video/') ? 'Video' : 'Image'} ${index + 1} of ${slides.length}`}
           >
             {image.mimeType.startsWith('video/') ? (
               <video
