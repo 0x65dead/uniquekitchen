@@ -263,3 +263,36 @@
 .actionsRow{display:flex;gap:.75rem;align-items:stretch;flex-wrap:wrap}.actionsRow form:first-child{flex:1;min-width:220px}.actionsRow form:first-child button{width:100%}
 
 .reviews{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--uk-line)}.reviewList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}@media(max-width:760px){.reviewList{grid-template-columns:1fr}}
+
+
+@media (max-width: 59.99rem) {
+  .page {
+    padding-bottom: calc(var(--uk-space-20) + var(--uk-tapbar-height));
+  }
+
+  .breadcrumbRow {
+    margin-bottom: var(--uk-space-3);
+  }
+
+  .actionsRow {
+    position: sticky;
+    bottom: calc(var(--uk-tapbar-height) + env(safe-area-inset-bottom, 0px));
+    z-index: var(--uk-z-sticky);
+    margin-inline: calc(var(--uk-gutter) * -1);
+    padding: var(--uk-space-3) var(--uk-gutter);
+    background: color-mix(in srgb, var(--uk-surface) 88%, transparent);
+    border-top: 1px solid var(--uk-line);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .actionsRow form:first-child {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion > summary::after {
+    transition: none;
+  }
+}
