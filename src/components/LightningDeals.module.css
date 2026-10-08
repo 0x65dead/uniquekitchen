@@ -1,5 +1,5 @@
 .section { padding-block: 1rem 1.5rem; background: var(--uk-chalk); }
-.head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; padding-inline: var(--uk-gutter); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; padding-inline: var(--uk-gutter); }
 .head h2 { margin: .2rem 0 0; font-family: var(--uk-font-sans); font-size: 1.15rem; }
 .timer { padding: .3rem .5rem; border-radius: 4px; background: var(--uk-forest); color: var(--uk-on-dark); font-size: .65rem; font-weight: 800; }
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(66%, 1fr); gap: .65rem; overflow-x: auto; padding-inline: var(--uk-gutter); list-style: none; margin: 0; scrollbar-width: none; scroll-snap-type: x mandatory; }
