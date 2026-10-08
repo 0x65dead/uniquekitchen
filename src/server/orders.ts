@@ -568,6 +568,10 @@ async function writeOrder(
   // for, and payment is retried from the order rather than from here, so a cart
   // left full would only offer them a way to buy it all twice.
   await tx.query(`DELETE FROM cart_items WHERE cart_id = $1`, [input.cartId]);
+  // The order is now the durable copy of the basket. Drop the empty cart row so
+  // abandoned checkout attempts do not accumulate forever; a replay is keyed by
+  // checkout_attempts, not by the cart id.
+  await tx.query(`DELETE FROM carts WHERE id = $1`, [input.cartId]);
 
   // 8. Record that the customer is owed a confirmation, in this same
   // transaction. If the order commits so does the obligation; if it rolls back

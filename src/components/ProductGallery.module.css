@@ -93,3 +93,17 @@
   color: var(--uk-chalk);
   font-size: 1.25rem;
 }
+
+.videoFallback {
+  margin: 0;
+  padding: 1rem;
+  color: var(--uk-ink-muted);
+  font-size: .78rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.videoFallback a {
+  color: var(--uk-forest-ink);
+  font-weight: 800;
+}

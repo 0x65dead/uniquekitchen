@@ -85,6 +85,39 @@ export function sniffMediaType(head: Uint8Array): string | null {
  * declaration is therefore refused, by `validateUpload` first and by the
  * comparison below in any case.
  */
+const VIDEO_CODEC_SCAN_BYTES = 1024 * 1024;
+
+function containsAscii(head: Uint8Array, token: string): boolean {
+  const bytes = new TextEncoder().encode(token);
+  outer: for (let offset = 0; offset <= head.length - bytes.length; offset += 1) {
+    for (let index = 0; index < bytes.length; index += 1) {
+      if (head[offset + index] !== bytes[index]) continue outer;
+    }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Reject the two MP4 codec families that are a frequent cross-browser trap.
+ *
+ * The container alone is not enough: MP4 can carry H.264, HEVC or MPEG-4
+ * Part 2, and the latter two are not reliable targets for the browsers this
+ * storefront serves. H.264/AVC in MP4 is the broad-compatibility baseline.
+ * We deliberately do not reject unknown codec markers here because the codec
+ * atom can sit beyond the scan window in a valid file.
+ */
+export async function assertSupportedVideoCodec(file: File): Promise<void> {
+  if (file.type !== 'video/mp4') return;
+  const head = new Uint8Array(await file.slice(0, VIDEO_CODEC_SCAN_BYTES).arrayBuffer());
+  if (containsAscii(head, 'hvc1') || containsAscii(head, 'hev1')) {
+    throw new Error('UNSUPPORTED_VIDEO_CODEC');
+  }
+  if (containsAscii(head, 'mp4v')) {
+    throw new Error('UNSUPPORTED_VIDEO_CODEC');
+  }
+}
+
 export async function assertDeclaredTypeMatchesBytes(file: File): Promise<void> {
   const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());
   const sniffed = sniffMediaType(head);
@@ -98,6 +131,7 @@ export async function uploadToPinata(file: File, visibility: 'PUBLIC'|'PRIVATE',
   // Bytes before billing: this runs before the pin, so a disguised file costs
   // a 400 rather than a permanent object on a paid account.
   await assertDeclaredTypeMatchesBytes(file);
+  await assertSupportedVideoCodec(file);
   const config = pinataConfig();
   const body = new FormData();
   body.append('network', visibility.toLowerCase());

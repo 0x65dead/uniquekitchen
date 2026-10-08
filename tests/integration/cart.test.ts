@@ -14,7 +14,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { query, queryOne } from '@/lib/db';
+import { query, queryMaybe, queryOne } from '@/lib/db';
 import {
   addToCart,
   getCart,
@@ -45,7 +45,7 @@ interface Fixtures {
 let fx: Fixtures;
 
 /** A distinct guest cart per test, so no test can inherit another's state. */
-function guest(): CartOwner {
+function guest(): Extract<CartOwner, { kind: 'guest' }> {
   return { kind: 'guest', cartToken: crypto.randomUUID() };
 }
 
@@ -130,6 +130,21 @@ async function cleanup(): Promise<void> {
 afterAll(cleanup);
 
 describe('addToCart refusals', () => {
+  it('does not create an empty cart when the add is rejected', async () => {
+    const owner = guest();
+    const result = await addToCart(owner, {
+      productId: fx.quoteId,
+      variantId: null,
+      quantity: 1,
+    });
+
+    expect(result.ok).toBe(false);
+    const cart = await queryMaybe<{ id: string }>(
+      'SELECT id FROM carts WHERE session_id = $1',
+      [owner.cartToken],
+    );
+    expect(cart).toBeNull();
+  });
   it('refuses a made-to-order product', async () => {
     const result = await addToCart(guest(), {
       productId: fx.quoteId,
