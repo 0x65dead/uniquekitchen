@@ -1,4 +1,6 @@
 .tile {
+  transform-style: preserve-3d;
+  perspective: var(--uk-perspective);
   position: relative;
   display: flex;
   align-items: flex-end;
@@ -32,6 +34,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tile { transform: none; box-shadow: none; }
   .image {
     transition: none;
   }

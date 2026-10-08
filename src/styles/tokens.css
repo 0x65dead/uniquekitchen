@@ -162,9 +162,9 @@
 
   /* ---- Radii ---- */
   --uk-radius-sm: 0.25rem;
-  --uk-radius-md: 0.5rem;
-  --uk-radius-lg: 0.875rem;
-  --uk-radius-xl: 1.25rem;
+  --uk-radius-md: 0.75rem;
+  --uk-radius-lg: 1.125rem;
+  --uk-radius-xl: 1.5rem;
   --uk-radius-pill: 999px;
 
   /* ---- Elevation — warm-tinted shadows, never neutral grey ---- */
@@ -189,6 +189,10 @@
   --uk-duration-fast: 120ms;
   --uk-duration-base: 200ms;
   --uk-duration-slow: 320ms;
+
+  /* Spatial motion: depth should feel physical, never decorative. */
+  --uk-perspective: 1200px;
+  --uk-depth-hover: 10px;
 
   /*
    * Surfaces that arrive rather than appear: sheets, toasts, the collapsing
