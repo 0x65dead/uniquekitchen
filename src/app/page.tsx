@@ -124,7 +124,7 @@ export default function HomePage() {
 
       <section className={styles.band}>
         <div className={`uk-container uk-container--narrow ${styles.bandInner}`}>
-          <p className="uk-eyebrow">Custom kitchens</p>
+          <p className="uk-eyebrow"><SparkMark className={styles.spark} /> Custom kitchens</p>
           <h2>Tell us about your kitchen and we will quote it</h2>
           <p>
             Answer eight short questions about your space, your style and your budget. We come back
@@ -195,9 +195,12 @@ async function BelowTheFold() {
   return (
     <div className="uk-container">
       <section className={`uk-section ${styles.departments}`}>
-        <div className={styles.sectionHead}>
-          <h2>Shop by department</h2>
-          <p className="uk-muted">Eleven departments, from fitted cabinetry to Atamfa.</p>
+        <div className={styles.visualSectionHeader}>
+          <div className={styles.sectionHead}>
+            <h2>Shop by department</h2>
+            <p className="uk-muted">Eleven departments, from fitted cabinetry to Atamfa.</p>
+          </div>
+          <ArchMotif className={styles.archMotif} />
         </div>
         <div className={styles.departmentGrid}>
           {departments.map((department) => (
