@@ -99,7 +99,7 @@ describe('no UI copy asserts sales or ratings the data cannot support', () => {
   it('backs the best-seller rail with recorded order history', () => {
     const home = stripComments(readFileSync(join(SRC, 'app/page.tsx'), 'utf8'));
     expect(home).toContain('listBestSellers');
-    expect(home).toContain('title="Best sellers"');
+    expect(home).toContain('title="Customer picks"');
     const catalogue = readFileSync(join(SRC, 'server/catalogue.ts'), 'utf8');
     expect(catalogue).toContain("o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')");
     expect(catalogue).toContain('AND EXISTS');

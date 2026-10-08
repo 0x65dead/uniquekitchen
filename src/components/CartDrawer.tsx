@@ -157,7 +157,10 @@ function CartDrawer({
                   >
                     <span className={styles.thumb}>
                       {image ? (
-                        <img src={image} alt="" loading="lazy" />
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- remote IPFS gateway already provides the optimized asset */}
+                          <img src={image} alt="" loading="lazy" />
+                        </>
                       ) : (
                         <span aria-hidden="true">{line.productName.charAt(0)}</span>
                       )}

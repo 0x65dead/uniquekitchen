@@ -179,6 +179,7 @@
   /* ---- Layout ---- */
   --uk-container: 1240px;
   --uk-container-max: 1240px;
+  --uk-content-max: 68ch;
   --uk-container-narrow: 760px;
   --uk-container-wide: 1480px;
   --uk-header-height: 56px;

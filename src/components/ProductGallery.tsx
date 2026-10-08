@@ -1,5 +1,4 @@
 import { ProductImage } from './ProductImage';
-import { publicMediaUrl } from '@/lib/media';
 import type { ProductImage as ProductImageRecord } from '@/server/catalogue';
 
 import styles from './ProductGallery.module.css';
@@ -46,7 +45,7 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
             aria-label={`${image.mimeType.startsWith('video/') ? 'Video' : 'Image'} ${index + 1} of ${slides.length}`}
           >
             {image.mimeType.startsWith('video/') ? (() => {
-              const videoUrl = publicMediaUrl(image.cid);
+              const videoUrl = `/api/media/${image.mediaId}/public`;
               return (
                 <video
                   className={styles.video}

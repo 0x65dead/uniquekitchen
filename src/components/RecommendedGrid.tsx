@@ -19,7 +19,12 @@ function RecommendedCard({ product }: { product: ProductSummary }) {
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        {image ? <img src={image} alt={product.primaryImageAlt ?? product.name} loading="lazy" decoding="async" /> : (
+        {image ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote IPFS gateway already provides the optimized asset */}
+            <img src={image} alt={product.primaryImageAlt ?? product.name} loading="lazy" decoding="async" />
+          </>
+        ) : (
           <div className={styles.placeholder} aria-hidden="true">{product.name.charAt(0).toUpperCase()}</div>
         )}
         {product.discountPercent ? <span className={styles.badge}>−{product.discountPercent}%</span> : null}
