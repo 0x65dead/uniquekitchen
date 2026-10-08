@@ -17,6 +17,20 @@
   isolation: isolate;
 }
 
+.mediaLink {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.mediaLink:focus-visible {
+  outline: var(--uk-focus-ring);
+  outline-offset: -3px;
+}
+
 .media::after {
   content: '';
   position: absolute;
