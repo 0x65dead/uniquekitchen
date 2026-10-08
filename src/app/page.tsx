@@ -1,19 +1,20 @@
 import Link from 'next/link';
-import { Suspense } from 'react';
 
 import { CategoryChips } from '@/components/CategoryChips';
-import { SparkMark } from '@/components/BrandVisuals';
-import { ProductGrid } from '@/components/ProductGrid';
 import { TrustStrip } from '@/components/MarketplaceChrome';
-import { CategoryTile } from '@/components/CategoryTile';
-import { MIN_RAIL_ITEMS, ProductRail } from '@/components/ProductRail';
-import { SkeletonRail, SkeletonStatus } from '@/components/Skeleton';
-import { SpatialShowcase } from '@/components/SpatialShowcase';
+import { MarketplaceBanner } from '@/components/MarketplaceBanner';
+import { LightningDeals } from '@/components/LightningDeals';
+import { ProductGrid } from '@/components/ProductGrid';
+import { RecommendedGrid } from '@/components/RecommendedGrid';
+import { CategoryIllustration } from '@/components/CategoryIllustration';
 import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import {
+  listBestSellers,
   listCategories,
-  listCurated,
-  listNewestByDepartment,
+  listFreeDeliveryPicks,
+  listLightningDeals,
+  listRecommendedProducts,
+  listTopPicks,
   type CategorySummary,
   type ProductSummary,
 } from '@/server/catalogue';
@@ -25,172 +26,95 @@ export const dynamic = 'force-dynamic';
 
 const NO_PRODUCTS: ProductSummary[] = [];
 const NO_CATEGORIES: CategorySummary[] = [];
-const NO_DEPARTMENTS = new Map<string, ProductSummary[]>();
-const MAX_DEPARTMENT_RAILS = 3;
+const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [categories, lightning, bestSellers, freeDelivery, topPicks, recommendations] = await Promise.all([
+    readCatalogue(NO_CATEGORIES, () => listCategories()),
+    readCatalogue(NO_PRODUCTS, () => listLightningDeals(12)),
+    readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
+    readCatalogue(NO_PRODUCTS, () => listFreeDeliveryPicks(12)),
+    readCatalogue(NO_PRODUCTS, () => listTopPicks(12)),
+    readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
+  ]);
+
+  const bySlug = new Map(categories.map((category) => [category.slug, category]));
+  const departments = CATEGORY_TAXONOMY.map((seed) => ({
+    slug: seed.slug,
+    name: seed.name,
+    count: bySlug.get(seed.slug)?.productCount ?? 0,
+  }));
+
   return (
     <>
       <section className={styles.marketplaceLead}>
         <div className="uk-container">
-          <div className={styles.marketplaceIntro}>
+          <div className={styles.leadRow}>
             <div>
               <p className="uk-eyebrow">Unique Kitchen marketplace</p>
-              <h1>Shop for the home, <em>your way.</em></h1>
-              <p>Kitchen, bedroom, décor, fashion and everyday pieces — priced in naira and delivered across Nigeria.</p>
+              <h1>Shop the home. <em>Simply.</em></h1>
+              <p>Kitchen, bedroom, décor, fashion, electronics and everyday pieces — priced in naira and delivered across Nigeria.</p>
             </div>
-            <Link href="/shop" className={styles.marketplaceBrowse}>
-              Browse all products <span aria-hidden="true">→</span>
-            </Link>
+            <Link href="/shop" className={styles.leadLink}>Browse all products <span aria-hidden="true">→</span></Link>
           </div>
-
           <CategoryChips />
         </div>
       </section>
 
+      <MarketplaceBanner />
       <TrustStrip />
 
-      <section className={styles.marketplaceProducts}>
+      <LightningDeals products={lightning} />
+
+      <section className={styles.departments} aria-labelledby="departments-title">
         <div className="uk-container">
-          <Suspense fallback={<MarketplaceGridSkeleton />}>
-            <FeaturedMarketplaceProducts />
-          </Suspense>
-        </div>
-      </section>
-
-      <Suspense fallback={<BelowTheFoldSkeleton />}>
-        <BelowTheFold />
-      </Suspense>
-
-      <section className={styles.quoteBand}>
-        <div className={`uk-container ${styles.quoteBandInner}`}>
-          <div>
-            <p className="uk-eyebrow"><SparkMark className={styles.spark} /> The Unique Kitchen service</p>
-            <h2>Start with the room.<br /><em>We will handle the rest.</em></h2>
-          </div>
-          <div>
-            <p>
-              Tell us about your space, taste and budget. We will turn eight short answers into a
-              measured kitchen concept and written quote.
-            </p>
-            <Link className="uk-button uk-button--brass uk-button--lg" href="/kitchen-design">
-              Start your kitchen journey
-            </Link>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-async function FeaturedMarketplaceProducts() {
-  const products = await readCatalogue(NO_PRODUCTS, () => listCurated('featured', 12));
-  return <ProductGrid title="Featured products" products={products} href="/shop" />;
-}
-
-function MarketplaceGridSkeleton() {
-  return (
-    <div className={styles.marketplaceSkeleton} aria-label="Loading products" aria-busy="true">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className={styles.marketplaceSkeletonCard} />
-      ))}
-    </div>
-  );
-}
-
-function BelowTheFoldSkeleton() {
-  return (
-    <div className="uk-container">
-      <SkeletonStatus label="Curating the collection" />
-      <div className="uk-section"><SkeletonRail /></div>
-      <div className="uk-section"><SkeletonRail /></div>
-    </div>
-  );
-}
-
-async function BelowTheFold() {
-  const [featured, arrivals, bestsellers, categories, newest] = await Promise.all([
-    readCatalogue(NO_PRODUCTS, () => listCurated('featured', 8)),
-    readCatalogue(NO_PRODUCTS, () => listCurated('new-arrival', 8)),
-    readCatalogue(NO_PRODUCTS, () => listCurated('bestseller', 8)),
-    readCatalogue(NO_CATEGORIES, () => listCategories()),
-    readCatalogue(NO_DEPARTMENTS, () => listNewestByDepartment(8)),
-  ]);
-
-  const byslug = new Map(categories.map((category) => [category.slug, category]));
-  const departments = CATEGORY_TAXONOMY.map((seed) => ({
-    slug: seed.slug,
-    name: seed.name,
-    blurb: seed.description,
-    imageCid: byslug.get(seed.slug)?.imageCid ?? null,
-  }));
-
-  const departmentRails = CATEGORY_TAXONOMY.map((department) => ({
-    slug: department.slug,
-    name: department.name,
-    products: newest.get(department.slug) ?? NO_PRODUCTS,
-  }))
-    .filter((department) => department.products.length >= MIN_RAIL_ITEMS)
-    .slice(0, MAX_DEPARTMENT_RAILS);
-
-  const showcaseProduct = featured[0] ?? arrivals[0] ?? null;
-
-  return (
-    <div className={styles.collection}>
-      <div className="uk-container">
-        <section className={`uk-section ${styles.departments}`}>
-          <div className={styles.sectionIntro}>
+          <div className={styles.sectionHead}>
             <div>
-              <p className="uk-eyebrow">Explore the home</p>
-              <h2>Shop by room, mood<br /><em>or material.</em></h2>
+              <p className="uk-eyebrow">11 departments</p>
+              <h2 id="departments-title">Shop by department</h2>
             </div>
-            <div className={styles.sectionIntroSide}>
-              <p>From the kitchen at the centre of the home to the details that finish a room.</p>
-              <Link href="/shop">View all products <span aria-hidden="true">↗</span></Link>
-            </div>
+            <Link href="/shop">All products →</Link>
           </div>
-          <div className={styles.departmentGrid}>
-            {departments.map((department, index) => (
-              <CategoryTile
-                key={department.slug}
-                name={department.name}
-                slug={department.slug}
-                blurb={department.blurb}
-                imageCid={department.imageCid}
-                size={index === 0 ? 'lg' : 'sm'}
-              />
+          <ul className={styles.departmentGrid}>
+            {departments.map((department) => (
+              <li key={department.slug}>
+                <Link href={'/c/' + department.slug} className={styles.department}>
+                  <span className={styles.departmentArt}>
+                    <CategoryIllustration slug={department.slug} />
+                  </span>
+                  <span className={styles.departmentName}>{department.name}</span>
+                  {department.count > 0 ? <span className={styles.departmentCount}>{department.count.toLocaleString('en-NG')} items</span> : null}
+                </Link>
+              </li>
             ))}
-          </div>
-        </section>
-
-        {showcaseProduct ? <SpatialShowcase product={showcaseProduct} /> : null}
-
-        <section className={styles.editorialRail}>
-          <div className={styles.railLead}>
-            <span>02</span>
-            <p className="uk-eyebrow">The collection</p>
-            <h2>Pieces that make the room.</h2>
-            <p>Selected for Nigerian homes. Chosen for how they live together.</p>
-          </div>
-          <div>
-            <ProductRail title="Featured this month" description="Chosen by our showroom team." products={featured} href="/shop?sort=relevance" priority />
-          </div>
-        </section>
-
-        <div className={styles.railSection}>
-          <ProductRail title="New arrivals" description="Fresh pieces across the collection." products={arrivals} href="/shop?sort=newest" />
+          </ul>
         </div>
+      </section>
 
-        {departmentRails.map((department) => (
-          <div className={styles.railSection} key={department.slug}>
-            <ProductRail title={`New in ${department.name}`} products={department.products} href={`/c/${department.slug}`} hrefLabel="Explore department" />
-          </div>
-        ))}
+      <main className={styles.catalogueSections}>
+        <div className="uk-container">
+          <ProductGrid title="Best sellers" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
+          <ProductGrid title="Free-delivery picks" products={freeDelivery} href="/shop?tags=free-delivery" hrefLabel="View free delivery" />
+          <ProductGrid title="Top picks" products={topPicks} href="/shop?sort=rating" hrefLabel="View top rated" />
 
-        <div className={styles.railSection}>
-          <ProductRail title="Showroom picks" description="The pieces our showroom team keeps coming back to." products={bestsellers} href="/shop?sort=relevance" />
+          {recommendations.items.length ? (
+            <section className={styles.recommended} aria-labelledby="recommended-title">
+              <div className={styles.sectionHead}>
+                <div>
+                  <p className="uk-eyebrow">Keep discovering</p>
+                  <h2 id="recommended-title">Recommended for you</h2>
+                </div>
+                <span>More products load as you browse</span>
+              </div>
+              <RecommendedGrid
+                initialProducts={recommendations.items}
+                initialPage={recommendations.page}
+                initialPageCount={recommendations.pageCount}
+              />
+            </section>
+          ) : null}
         </div>
-      </div>
-    </div>
+      </main>
+    </>
   );
 }
