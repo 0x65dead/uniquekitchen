@@ -830,7 +830,7 @@ export async function priceLines(
                   ELSE p.compare_at_kobo END)::text AS compare_at_kobo,
             (
               SELECT m.cid FROM product_media pm JOIN media_assets m ON m.id = pm.media_id
-               WHERE pm.product_id = p.id AND m.status = 'READY'
+               WHERE pm.product_id = p.id AND m.status = 'READY' AND m.mime_type LIKE 'image/%'
                ORDER BY pm.position LIMIT 1
             ) AS image_cid,
             p.requires_quote,
