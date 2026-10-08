@@ -1,0 +1,15 @@
+.section { background: var(--uk-chalk); padding-block: .75rem 1rem; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84%, 1fr); gap: .65rem; overflow-x: auto; padding-inline: var(--uk-gutter); scrollbar-width: none; scroll-snap-type: x mandatory; }
+.rail::-webkit-scrollbar { display: none; }
+.banner { position: relative; min-height: 160px; display: flex; align-items: flex-end; overflow: hidden; padding: 1.1rem; border-radius: var(--uk-radius-md); background: linear-gradient(135deg, var(--uk-forest) 0%, var(--uk-forest-ink) 70%); color: var(--uk-on-dark); scroll-snap-align: start; }
+.banner::after { content: ''; position: absolute; width: 180px; height: 180px; right: -70px; top: -80px; border: 1px solid var(--uk-brass); border-radius: 50%; opacity: .35; }
+.index { position: absolute; top: .8rem; right: .9rem; font-size: .68rem; opacity: .7; font-variant-numeric: tabular-nums; }
+.eyebrow { margin: 0 0 .25rem; color: var(--uk-brass); font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.banner h2 { margin: 0; max-width: 16ch; font-family: var(--uk-font-sans); font-size: clamp(1.25rem, 5vw, 1.9rem); line-height: 1.05; }
+.body { max-width: 48ch; margin: .45rem 0 .7rem; color: rgb(255 255 255 / .76); font-size: .76rem; line-height: 1.45; }
+.action { display: inline-flex; align-items: center; min-height: 44px; gap: .35rem; color: var(--uk-on-dark); font-size: .76rem; font-weight: 800; text-decoration: none; }
+@media (min-width: 48rem) {
+  .section { padding-block: 1rem 1.25rem; }
+  .rail { grid-auto-columns: minmax(31%, 1fr); padding-inline: max(var(--uk-gutter), calc((100vw - var(--uk-content-max)) / 2)); }
+  .banner { min-height: 170px; }
+}
