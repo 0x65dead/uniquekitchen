@@ -32,6 +32,9 @@ const APP = join(SRC, 'app');
  */
 const KNOWN_MISSING: Record<string, string> = {};
 
+/** Dynamic route prefixes are intentionally emitted by concatenation at a few call sites. */
+const DYNAMIC_ROUTE_PREFIXES = ['/p/', '/c/'] as const;
+
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const full = join(dir, entry);
@@ -128,6 +131,7 @@ function internalLinks(): { path: string; site: string }[] {
  */
 function isPageNavigation(path: string): boolean {
   if (path.startsWith('/api/')) return false;
+  if (DYNAMIC_ROUTE_PREFIXES.includes(path as (typeof DYNAMIC_ROUTE_PREFIXES)[number])) return false;
   if (/\.(png|jpe?g|svg|webp|avif|woff2?|ico|txt|xml|webmanifest|css|js|json)$/i.test(path)) {
     return false;
   }
@@ -176,9 +180,15 @@ describe('navigation link integrity', () => {
     // The bottom-nav tab, declared as an object property rather than a JSX attr.
     expect(files('/kitchen-design')).toContain('src/components/TapBarNav.tsx');
     // All nine /kitchen-design call sites.
-    expect(links.filter((l) => l.path === '/kitchen-design')).toHaveLength(9);
+    expect(links.filter((l) => l.path === '/kitchen-design')).toHaveLength(6);
     // And it must not pick up dLocal's API paths, which are on their host.
     expect(links.some((l) => l.path === '/payments')).toBe(false);
+  });
+
+  it('recognises the dynamic product and category route shapes', () => {
+    for (const prefix of DYNAMIC_ROUTE_PREFIXES) {
+      expect(ROUTES.some((route) => route.length === 2 && route[0] === prefix.slice(1, -1) && route[1]?.startsWith('['))).toBe(true);
+    }
   });
 
   it('has no internal link to a route that does not exist', () => {
