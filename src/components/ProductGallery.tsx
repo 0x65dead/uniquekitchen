@@ -50,7 +50,6 @@ export function ProductGallery({ images, productName, fallbackCid }: ProductGall
                 className={styles.video}
                 controls
                 playsInline
-                loading={index === 0 ? 'eager' : 'lazy'}
                 preload={index === 0 ? 'metadata' : 'none'}
                 aria-label={image.altText ?? `${productName} — video ${index + 1}`}
               >

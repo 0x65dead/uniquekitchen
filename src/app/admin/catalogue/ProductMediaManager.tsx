@@ -70,7 +70,7 @@ function MediaCard({
         {src === null ? (
           <span className={styles.muted}>No preview — media gateway not configured</span>
         ) : item.mimeType.startsWith('video/') ? (
-          <video className={styles.mediaVideo} controls muted playsInline preload="none" loading="lazy">
+          <video className={styles.mediaVideo} controls muted playsInline preload="none">
             <source src={src} type={item.mimeType} />
           </video>
         ) : (
