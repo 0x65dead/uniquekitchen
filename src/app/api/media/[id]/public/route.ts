@@ -59,7 +59,7 @@ async function proxy(
     return new NextResponse('Media unavailable', { status: 502 });
   }
 
-  if (!upstream.ok && upstream.status !== 206) {
+  if (!upstream.ok && upstream.status !== 206 && upstream.status !== 416) {
     return new NextResponse('Media unavailable', {
       status: upstream.status === 404 ? 404 : 502,
     });
