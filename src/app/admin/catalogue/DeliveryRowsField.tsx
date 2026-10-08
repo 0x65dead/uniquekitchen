@@ -143,7 +143,7 @@ export function DeliveryRowsField({ rows, onChange }: Props) {
                   value={row.state}
                   onChange={(event) => patch(row.key, { state: event.target.value })}
                 >
-                  <option value="">Choose…</option>
+                  <option value="">Select a state</option>
                   {NIGERIAN_STATES.map((state) => (
                     <option
                       key={state}

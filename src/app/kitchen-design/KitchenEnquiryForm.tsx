@@ -206,7 +206,7 @@ export function KitchenEnquiryForm() {
   // Keep the one remaining select's *attribute* default in step with what was
   // chosen, for the reason set out in the component note above and at length in
   // `CheckoutForm`. Without this, a submit that fails validation snaps the state
-  // back to "Choose your state" while every other answer stays put.
+  // back to "Select your state" while every other answer stays put.
   useEffect(() => {
     const select = stateRef.current;
     if (!select) return;
