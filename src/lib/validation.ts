@@ -322,6 +322,41 @@ export const adminKitchenStatusSchema = z.object({
  * receipt and the customer's email. No staff surface has a raw UUID to paste,
  * so asking for one would have meant the order desk could not use this form.
  */
+/** Admin promotion creation. Percent values are whole percentages; fixed values are kobo. */
+export const adminPromotionSchema = z.object({
+  code: promoCodeSchema,
+  description: z.string().trim().max(500).optional().or(z.literal('')),
+  type: z.enum(['PERCENTAGE', 'FIXED']),
+  value: z.coerce.number().positive('Enter a promotion value').max(500_000_000),
+  minOrderNaira: z.coerce.number().min(0).max(500_000_000),
+  maxDiscountNaira: z.coerce.number().min(0).max(500_000_000).optional().or(z.literal('')),
+  startsAt: z.string().trim().optional().or(z.literal('')),
+  endsAt: z.string().trim().optional().or(z.literal('')),
+  usageLimit: z.coerce.number().int().positive().max(1_000_000).optional().or(z.literal('')),
+  usageLimitPerUser: z.coerce.number().int().positive().max(1_000_000).optional().or(z.literal('')),
+}).superRefine((value, ctx) => {
+  if (value.type === 'PERCENTAGE' && value.value > 100) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['value'], message: 'Percentage promotions cannot exceed 100%' });
+  }
+  if (value.maxDiscountNaira !== '' && value.maxDiscountNaira !== undefined && value.maxDiscountNaira < 0) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['maxDiscountNaira'], message: 'Discount cap cannot be negative' });
+  }
+});
+
+/** Admin delivery zone creation. States are canonical Nigerian state names. */
+export const adminDeliveryZoneSchema = z.object({
+  name: z.string().trim().min(2, 'Enter a delivery zone name').max(100),
+  states: z.array(nigerianStateSchema).min(1, 'Choose at least one Nigerian state'),
+  feeNaira: z.coerce.number().min(0).max(500_000_000),
+  freeAboveNaira: z.coerce.number().min(0).max(500_000_000).optional().or(z.literal('')),
+  minDays: z.coerce.number().int().min(0).max(365),
+  maxDays: z.coerce.number().int().min(0).max(365),
+}).superRefine((value, ctx) => {
+  if (value.maxDays < value.minDays) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['maxDays'], message: 'Maximum delivery days cannot be less than minimum days' });
+  }
+});
+
 export const adminRefundSchema = z.object({
   orderNumber: orderNumberSchema,
   amountNaira: z.number().positive().max(500_000_000),
