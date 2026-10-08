@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { CategoryChips } from '@/components/CategoryChips';
-import { ArchMotif, KitchenHeroIllustration, SparkMark } from '@/components/BrandVisuals';
+import { KitchenHeroIllustration, SparkMark } from '@/components/BrandVisuals';
 import { CategoryTile } from '@/components/CategoryTile';
 import { MIN_RAIL_ITEMS, ProductRail } from '@/components/ProductRail';
 import { PersonalizationCue } from '@/components/PersonalizationCue';
