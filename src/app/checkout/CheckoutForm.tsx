@@ -306,7 +306,7 @@ export function CheckoutForm({
                   stateError ? 'deliveryAddress-state-error' : 'deliveryAddress-state-hint'
                 }
               >
-                <option value="">Choose your state</option>
+                <option value="">Select your state</option>
                 {NIGERIAN_STATES.map((name) => (
                   <option key={name} value={name}>
                     {name}

@@ -357,6 +357,41 @@ h4 {
 }
 
 .uk-input:focus-visible,
+.uk-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: var(--uk-space-3) 3rem;
+  background-color: var(--uk-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233b453d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1.1rem;
+  cursor: pointer;
+}
+
+.uk-select:hover:not(:disabled) {
+  border-color: var(--uk-brass);
+  background-color: var(--uk-surface-raised, var(--uk-surface));
+}
+
+.uk-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.uk-select option {
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+}
+
+.uk-select[multiple] {
+  appearance: auto;
+  -webkit-appearance: auto;
+  padding: var(--uk-space-3);
+  background-image: none;
+  min-height: 9rem;
+}
+
 .uk-select:focus-visible,
 .uk-textarea:focus-visible {
   border-color: var(--uk-forest-ink);
@@ -378,6 +413,39 @@ h4 {
   font-size: var(--uk-text-xs);
   font-weight: var(--uk-weight-medium);
   color: var(--uk-danger);
+}
+
+/* ------------------------------------------------------- commerce layout -- */
+
+.uk-commerce-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uk-space-4);
+}
+
+.uk-commerce-stack {
+  display: grid;
+  gap: var(--uk-space-4);
+  margin-top: var(--uk-space-4);
+}
+
+@media (max-width: 760px) {
+  .uk-commerce-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .uk-card {
+    padding: var(--uk-space-4);
+    border-radius: var(--uk-radius-md);
+  }
+
+  .uk-input,
+  .uk-select,
+  .uk-textarea {
+    min-height: 48px;
+  }
 }
 
 /* ------------------------------------------------------------- cards -- */
