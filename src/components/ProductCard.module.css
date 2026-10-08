@@ -128,3 +128,37 @@
   .category { font-size: .58rem; }
   .name { font-size: 1rem; }
 }
+
+
+/* Editorial product surface */
+.card {
+  gap: .95rem;
+}
+
+.media {
+  border: 1px solid color-mix(in srgb, var(--uk-line) 76%, transparent);
+  box-shadow: var(--uk-shadow-md);
+}
+
+.card:hover .media,
+.card:focus-within .media {
+  box-shadow: var(--uk-shadow-float);
+}
+
+.body {
+  gap: .28rem;
+}
+
+.name {
+  letter-spacing: -.025em;
+}
+
+.link::after {
+  border-radius: var(--uk-radius-xl);
+}
+
+@media (max-width: 600px) {
+  .media {
+    border-radius: var(--uk-radius-lg);
+  }
+}

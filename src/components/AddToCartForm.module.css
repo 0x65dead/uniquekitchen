@@ -71,3 +71,40 @@
   font-size: var(--uk-text-sm);
   color: var(--uk-ink-muted);
 }
+
+
+.form {
+  padding: var(--uk-space-3);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-xl);
+  background: var(--uk-surface-glass-strong);
+  box-shadow: var(--uk-shadow-control);
+  backdrop-filter: blur(14px);
+}
+
+.select,
+.qty {
+  min-height: 50px;
+  border-radius: var(--uk-radius-lg);
+  box-shadow: var(--uk-shadow-xs);
+}
+
+.submit {
+  min-height: 52px;
+  border-radius: var(--uk-radius-pill);
+}
+
+@media (max-width: 480px) {
+  .row {
+    position: sticky;
+    bottom: calc(var(--uk-tapbar-height) + env(safe-area-inset-bottom) + .5rem);
+    z-index: 20;
+    margin-inline: -.5rem;
+    padding: .5rem;
+    border: 1px solid var(--uk-line);
+    border-radius: var(--uk-radius-xl);
+    background: color-mix(in srgb, var(--uk-surface) 88%, transparent);
+    box-shadow: var(--uk-shadow-lg);
+    backdrop-filter: blur(18px);
+  }
+}
