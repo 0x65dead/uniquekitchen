@@ -23,7 +23,7 @@ function describeUploadFailure(code: string): { status: number; text: string } {
       return { status: 400, text: 'That file is too large. Resize it and try again.' };
     case 'UNSUPPORTED_MEDIA_TYPE':
     case 'UNSUPPORTED_PUBLIC_MEDIA_TYPE':
-      return { status: 400, text: 'That file type cannot be used here. Use a JPEG, PNG, WebP or AVIF image.' };
+      return { status: 400, text: 'That file type cannot be used here. Use a JPEG, PNG, WebP, AVIF or GIF image, or an MP4/WebM video.' };
     case 'UNSUPPORTED_MEDIA_CONTENT':
       return { status: 400, text: 'That file is not a readable image or video. It may be damaged.' };
     case 'UNSUPPORTED_MEDIA_MISMATCH':
