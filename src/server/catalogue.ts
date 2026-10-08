@@ -72,6 +72,7 @@ export interface ProductSummary {
   availableQuantity: number | null;
   variantCount: number;
   quickAddVariantId: string | null;
+  dealEndsAt: string | null;
   primaryImageCid: string | null;
   primaryImageAlt: string | null;
   inStock: boolean;
@@ -137,6 +138,7 @@ interface ProductRow {
   available_quantity: string | null;
   variant_count: string;
   quick_add_variant_id: string | null;
+  deal_ends_at: Date | null;
   primary_image_cid: string | null;
   primary_image_alt: string | null;
   in_stock: boolean;
@@ -154,7 +156,7 @@ const PRODUCT_SELECT = `
   p.category_id, c.name AS category_name, c.slug AS category_slug,
   p.price_kobo, p.compare_at_kobo,
   p.is_featured, p.is_bestseller, p.is_new_arrival, p.requires_quote,
-  p.tags, p.rating_avg, p.rating_count, p.published_at,
+  p.tags, p.rating_avg, p.rating_count, p.published_at, p.deal_ends_at,
   (
     SELECT COALESCE(SUM(oi.quantity), 0)
       FROM order_items oi
@@ -238,6 +240,7 @@ function toSummary(row: ProductRow): ProductSummary {
     availableQuantity: row.available_quantity === null ? null : Number(row.available_quantity),
     variantCount: Number(row.variant_count),
     quickAddVariantId: row.quick_add_variant_id,
+    dealEndsAt: row.deal_ends_at ? row.deal_ends_at.toISOString() : null,
     primaryImageCid: row.primary_image_cid,
     primaryImageAlt: row.primary_image_alt,
     inStock: row.in_stock,
