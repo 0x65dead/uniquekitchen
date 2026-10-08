@@ -27,7 +27,7 @@ import {
   setPrimaryMediaAction,
 } from '@/app/_actions/admin-media';
 import { IDLE_ACTION_STATE } from '@/lib/action-state';
-import { publicImageUrl } from '@/lib/media';
+import { publicImageUrl, publicMediaUrl } from '@/lib/media';
 import type { ProductMediaItem } from '@/server/product-media';
 import { MediaUploadField } from './MediaUploadField';
 import styles from './page.module.css';
@@ -57,7 +57,9 @@ function MediaCard({
     IDLE_ACTION_STATE,
   );
 
-  const src = publicImageUrl(item.cid, { width: 320, fit: 'cover', format: 'auto' });
+  const src = item.mimeType.startsWith('video/')
+    ? publicMediaUrl(item.cid)
+    : publicImageUrl(item.cid, { width: 320, fit: 'cover', format: 'auto' });
   const failure = [primaryState, moveState, removeState, altState].find(
     (state) => state.at !== null && !state.ok,
   );
