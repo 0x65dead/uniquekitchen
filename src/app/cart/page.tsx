@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Price } from '@/components/Price';
 import { ProductImage } from '@/components/ProductImage';
 import { formatNaira } from '@/lib/money';
-import { EMPTY_CART, getCart, type CartLine } from '@/server/cart';
+import { EMPTY_CART, freeDeliveryThresholdKobo, getCart, type CartLine } from '@/server/cart';
 import { readCatalogue } from '@/server/health';
 import { cartOwner } from '@/server/session';
 
@@ -24,7 +24,10 @@ export const dynamic = 'force-dynamic';
 
 export default async function CartPage() {
   const owner = await cartOwner();
-  const cart = await readCatalogue(EMPTY_CART, () => getCart(owner));
+  const [cart, freeDeliveryThreshold] = await Promise.all([
+    readCatalogue(EMPTY_CART, () => getCart(owner)),
+    readCatalogue<number | null>(null, freeDeliveryThresholdKobo),
+  ]);
 
   if (cart.lines.length === 0) {
     return (
@@ -83,6 +86,13 @@ export default async function CartPage() {
         <aside className={styles.summary} aria-label="Order summary">
           <div className={styles.summaryCard}>
             <h2 className={styles.summaryTitle}>Summary</h2>
+
+            {freeDeliveryThreshold !== null && freeDeliveryThreshold > 0 ? (
+              <FreeDeliveryProgress
+                subtotalKobo={cart.subtotalKobo}
+                thresholdKobo={freeDeliveryThreshold}
+              />
+            ) : null}
 
             <dl className={styles.totals}>
               <div className={styles.totalRow}>
@@ -171,6 +181,34 @@ function UnavailableNotice({
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+function FreeDeliveryProgress({
+  subtotalKobo,
+  thresholdKobo,
+}: {
+  subtotalKobo: number;
+  thresholdKobo: number;
+}) {
+  const remaining = Math.max(0, thresholdKobo - subtotalKobo);
+  const progress = Math.min(1, subtotalKobo / thresholdKobo);
+
+  return (
+    <div className={styles.deliveryProgress}>
+      <div className={styles.deliveryProgressHead}>
+        <strong>
+          {remaining > 0
+            ? `Add ${formatNaira(remaining)} more for free delivery`
+            : 'Free delivery threshold reached'}
+        </strong>
+        <span>{Math.round(progress * 100)}%</span>
+      </div>
+      <div className={styles.deliveryTrack} aria-hidden="true">
+        <span style={{ width: `${Math.round(progress * 100)}%` }} />
+      </div>
+      <p>Available on eligible delivery zones. Final eligibility is confirmed at checkout.</p>
     </div>
   );
 }
