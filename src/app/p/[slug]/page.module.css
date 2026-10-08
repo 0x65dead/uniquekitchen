@@ -212,3 +212,108 @@
 @media (prefers-reduced-motion: reduce) {
   .accordion > summary::after { transition: none; }
 }
+
+.purchaseTrust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .6rem;
+  color: var(--uk-ink-muted);
+  font-size: .66rem;
+}
+
+.purchaseTrust span {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.purchaseTrust span::before {
+  content: '✓';
+  color: var(--uk-brass-ink);
+  font-weight: 800;
+}
+
+.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 48px;
+  padding-inline: .85rem;
+  border: 1px solid var(--uk-line-control);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface);
+  color: var(--uk-forest-ink);
+  font-size: .76rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.whatsapp:hover {
+  border-color: var(--uk-brass);
+  background: var(--uk-surface-sunken);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-bottom: calc(11rem + var(--uk-tapbar-height) + env(safe-area-inset-bottom));
+  }
+
+  .actionsRow {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--uk-tapbar-height) + env(safe-area-inset-bottom));
+    z-index: var(--uk-z-sticky);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .55rem;
+    padding: .55rem max(var(--uk-gutter), env(safe-area-inset-left)) .55rem max(var(--uk-gutter), env(safe-area-inset-right));
+    border-top: 1px solid var(--uk-line);
+    background: color-mix(in srgb, var(--uk-chalk) 90%, transparent);
+    box-shadow: 0 -10px 30px color-mix(in srgb, var(--uk-forest-800) 7%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .actionsRow form:first-child {
+    min-width: 0;
+  }
+
+  .actionsRow form:last-child {
+    min-width: 0;
+  }
+
+  .actionsRow .uk-button {
+    min-height: 48px;
+  }
+
+  .purchaseTrust {
+    padding-bottom: .25rem;
+  }
+}
+
+
+/* Marketplace product detail: compact commerce hierarchy, not editorial display type. */
+.title {
+  max-width: 22ch;
+  font-family: var(--uk-font-sans);
+  font-size: clamp(1.65rem, 4vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -.035em;
+}
+
+@media (max-width: 760px) {
+  .title {
+    max-width: 18ch;
+    font-size: clamp(1.55rem, 8vw, 2.15rem);
+  }
+
+  .buyBox {
+    gap: .85rem;
+  }
+
+  .description {
+    font-size: .82rem;
+    line-height: 1.6;
+  }
+}

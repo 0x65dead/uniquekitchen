@@ -79,6 +79,7 @@ export function AddToCartForm({
 
     if (state.ok) {
       toast({ message: state.message });
+      window.dispatchEvent(new Event('uk:cart-updated'));
       return;
     }
     toast({ message: state.message, tone: 'error' });
@@ -113,7 +114,6 @@ export function AddToCartForm({
    * successful add is conventional and wanted. It is "what" that must survive.
    */
   const [variantId, setVariantId] = useState('');
-undefined
   const sellable = variants.filter((variant) => variant.inStock);
   const hasVariants = variants.length > 0;
   // Every variant sold out is a different situation from "pick one": there is
