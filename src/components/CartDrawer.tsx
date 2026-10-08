@@ -66,7 +66,6 @@ export function CartDrawerTrigger({ serverCount, className, testId, showLabel = 
         aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}
         aria-haspopup="dialog"
         aria-expanded={open}
-        data-testid="header-cart"
       >
         <span className={styles.icon} aria-hidden="true"><CartIcon size={18} /></span>
         {count > 0 ? <span className={styles.badge}>{count > 99 ? '99+' : count}</span> : null}
