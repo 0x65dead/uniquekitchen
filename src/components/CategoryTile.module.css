@@ -68,3 +68,42 @@
   font-size: var(--uk-text-xs);
   opacity: 0.86;
 }
+
+
+/* The no-photo state is still art-directed: an architectural arch keeps the
+   grid feeling intentional before the merchant uploads category photography. */
+.tile:not(:has(.image))::before {
+  content: '';
+  position: absolute;
+  width: 52%;
+  aspect-ratio: 3 / 4;
+  left: 24%;
+  top: 12%;
+  border: 1px solid currentColor;
+  border-bottom: 0;
+  border-radius: 52% 52% 0 0;
+  opacity: .12;
+  transition: transform var(--uk-duration-slow) var(--uk-ease-out), opacity var(--uk-duration-slow) var(--uk-ease-out);
+}
+
+.tile:not(:has(.image))::after {
+  content: '';
+  position: absolute;
+  width: 36%;
+  height: 1px;
+  left: 32%;
+  top: 32%;
+  background: var(--uk-brass);
+  opacity: .28;
+}
+
+.tile:not(:has(.image)):hover::before {
+  transform: translateY(-5px) scale(1.03);
+  opacity: .2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:not(:has(.image))::before {
+    transition: none;
+  }
+}

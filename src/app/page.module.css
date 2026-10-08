@@ -223,3 +223,177 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgb(240 217 180 / .14);
+  border-radius: 50%;
+}
+
+.hero::before {
+  width: 42rem;
+  height: 42rem;
+  right: -18rem;
+  top: -17rem;
+}
+
+.hero::after {
+  width: 24rem;
+  height: 24rem;
+  left: -13rem;
+  bottom: -13rem;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
+}
+
+.heroVisual {
+  display: none;
+}
+
+.heroVisualFrame {
+  position: relative;
+  color: var(--uk-on-dark);
+}
+
+.heroVisualLabel,
+.heroVisualStamp {
+  position: absolute;
+  z-index: 2;
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+  color: var(--uk-on-dark-accent);
+}
+
+.heroVisualLabel {
+  top: 8%;
+  right: 4%;
+}
+
+.heroVisualStamp {
+  bottom: 7%;
+  left: 4%;
+  color: var(--uk-on-dark-muted);
+}
+
+.heroVisualFrame::before {
+  content: '';
+  position: absolute;
+  inset: 7% 3%;
+  border: 1px solid rgb(240 217 180 / .16);
+  border-radius: 50% 50% 0 0;
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    min-height: 39rem;
+  }
+
+  .heroInner {
+    max-width: 1240px;
+    margin-inline: auto;
+    margin-left: max(var(--uk-gutter), calc((100vw - var(--uk-container)) / 2));
+    padding-right: 43%;
+  }
+
+  .heroVisual {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    width: min(49vw, 46rem);
+    right: max(0rem, calc((100vw - var(--uk-container)) / 2 - 1rem));
+    top: 50%;
+    transform: translateY(-48%);
+  }
+
+  .heroTitle {
+    max-width: 12ch;
+  }
+
+  .heroLede {
+    max-width: 40ch;
+  }
+}
+
+@media (min-width: 90rem) {
+  .heroVisual {
+    width: min(47vw, 50rem);
+    right: max(1rem, calc((100vw - var(--uk-container)) / 2 - 2rem));
+  }
+}
+
+.visualSection {
+  position: relative;
+  overflow: hidden;
+}
+
+.visualSection::after {
+  content: '';
+  position: absolute;
+  width: 9rem;
+  height: 9rem;
+  right: 2%;
+  top: 8%;
+  border: 1px solid var(--uk-line);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.visualSectionHeader {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--uk-space-6);
+}
+
+.visualSectionHeader::before {
+  content: '';
+  width: 2px;
+  height: 3rem;
+  background: var(--uk-brass);
+  flex: 0 0 auto;
+}
+
+.visualSectionHeader .sectionHead {
+  margin-bottom: 0;
+}
+
+.archMotif {
+  display: block;
+  width: 3.75rem;
+  height: auto;
+  color: var(--uk-forest);
+  opacity: .7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroVisual {
+    transform: none;
+  }
+}
+
+
+.bandInner .uk-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+}
+
+.bandInner .spark {
+  width: 1.1rem;
+  height: 1.1rem;
+}
