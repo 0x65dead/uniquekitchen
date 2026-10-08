@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
+import { PromoBar } from '@/components/MarketplaceChrome';
 import { RouteProgress } from '@/components/RouteProgress';
 import { ScrollChrome } from '@/components/ScrollChrome';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
@@ -115,6 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Skip to content
             </a>
             <SetupNotice />
+            <PromoBar />
             <SiteHeader />
             <main id="main" className={styles.main}>
               {children}
