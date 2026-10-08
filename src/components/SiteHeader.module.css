@@ -310,3 +310,57 @@
 @media (min-width: 64rem) {
   .barInner { min-height: clamp(68px, 5vw, 82px); }
 }
+
+
+/* Premium responsive chrome */
+.header {
+  background: color-mix(in srgb, var(--uk-chalk) 76%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--uk-line) 60%, transparent);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--uk-forest-800) 4%, transparent);
+}
+
+.barInner {
+  position: relative;
+}
+
+.search {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65), var(--uk-shadow-xs);
+}
+
+.action {
+  border: 1px solid transparent;
+}
+
+.action:hover {
+  border-color: var(--uk-line);
+  box-shadow: var(--uk-shadow-xs);
+}
+
+.strip {
+  background: color-mix(in srgb, var(--uk-surface) 72%, transparent);
+}
+
+@media (max-width: 767px) {
+  .header {
+    border-bottom: 0;
+  }
+
+  .barInner {
+    min-height: 64px;
+  }
+
+  .brand,
+  .actions .action {
+    border-radius: var(--uk-radius-lg);
+  }
+
+  .search {
+    min-height: 48px;
+    border-radius: var(--uk-radius-pill);
+  }
+
+  .strip {
+    border-top: 1px solid color-mix(in srgb, var(--uk-line) 70%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .45);
+  }
+}
