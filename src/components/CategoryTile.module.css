@@ -34,6 +34,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tile { transform: none; box-shadow: none; }
   .image {
     transition: none;
   }
