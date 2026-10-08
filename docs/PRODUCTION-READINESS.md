@@ -21,6 +21,12 @@ This repository now contains the production application paths for catalogue, che
 15. Upload real product photography and configure category/banner media. The code deliberately does not fabricate product photos.
 16. Replace the legal checklist pages with the merchant's approved Nigerian terms, privacy notice, returns/refunds, shipping/installation and custom-kitchen terms.
 
+## Engineering completion status
+
+The application-side kitchen enquiry workflow and the staff administration surfaces are implemented. Kitchen requests support server-side validation, atomic references, duplicate-submit protection, staff workflow transitions, quotes, internal notes and audit events. The admin surface also covers catalogue/inventory, reviews, customers, promotions and delivery zones.
+
+The remaining launch blockers are deployment/business inputs, not missing application routes: approved legal/policy copy, real catalogue/media, production dLocal/Pinata/SMTP credentials, tax position, backups/restore verification, and real sandbox/production payment and email round-trips.
+
 ## Scheduled tasks
 
 - `/api/tasks/expire-orders`
