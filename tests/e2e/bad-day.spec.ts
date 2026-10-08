@@ -196,6 +196,13 @@ async function chooseVariant(page: Page): Promise<string> {
 }
 
 test.describe('a customer on a bad day', () => {
+  test('renders exactly one canonical header cart control', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.getByTestId('header-cart')).toHaveCount(1);
+    await expect(page.getByTestId('header-cart').first()).toHaveAttribute('aria-haspopup', 'dialog');
+  });
+
+
   // Slow 4G plus a 4x CPU makes every journey several seconds of real waiting.
   test.slow();
 
