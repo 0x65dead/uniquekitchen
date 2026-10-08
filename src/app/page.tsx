@@ -31,54 +31,61 @@ export default function HomePage() {
   return (
     <>
       <section className={styles.hero}>
+        <div className={styles.heroGlow} aria-hidden="true" />
         <div className={`uk-container ${styles.heroInner}`}>
-          <p className={styles.heroEyebrow}>Made in Nigeria</p>
-          <h1 className={styles.heroTitle}>
-            Kitchens built to your room.
-            <span> Everything else, ready to deliver.</span>
-          </h1>
-          <p className={styles.heroLede}>
-            Fitted cabinetry measured and installed by our own team — alongside beds, décor,
-            fabrics, appliances and lighting you can order today.
-          </p>
-          <div className={styles.heroActions}>
-            <Link className="uk-button uk-button--brass uk-button--lg" href="/kitchen-design">
-              Design your kitchen
-            </Link>
-            <Link className={`uk-button uk-button--lg ${styles.heroGhost}`} href="/shop">
-              Shop the catalogue
-            </Link>
+          <div className={styles.heroCopy}>
+            <div className={styles.heroMeta}>
+              <span>01 / Unique Kitchen</span>
+              <span>Home, made personal</span>
+            </div>
+            <p className={styles.heroEyebrow}>A Nigerian home, beautifully considered</p>
+            <h1 className={styles.heroTitle}>
+              Your home
+              <em> deserves more</em>
+              than ordinary.
+            </h1>
+            <p className={styles.heroLede}>
+              Bespoke kitchens, considered furniture, fabrics, lighting and the pieces that make a
+              room feel like yours.
+            </p>
+            <div className={styles.heroActions}>
+              <Link className="uk-button uk-button--brass uk-button--lg" href="/kitchen-design">
+                Design your kitchen <span aria-hidden="true">↗</span>
+              </Link>
+              <Link className={styles.heroTextLink} href="/shop">
+                Explore the collection <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <CategoryChips />
+            <PersonalizationCue />
           </div>
 
-          <CategoryChips />
-          <PersonalizationCue />
-        </div>
-
-        <div className={styles.heroVisual} aria-hidden="false">
-          <div className={styles.heroVisualFrame}>
-            <span className={styles.heroVisualLabel}>The heart of the home</span>
-            <KitchenHeroIllustration />
-            <span className={styles.heroVisualStamp}>Designed · measured · fitted</span>
+          <div className={styles.heroVisual}>
+            <div className={styles.heroVisualTop}>
+              <span>Collection / 2026</span>
+              <span>Measured · made · delivered</span>
+            </div>
+            <div className={styles.heroVisualFrame}>
+              <div className={styles.heroVisualHalo} aria-hidden="true" />
+              <div className={styles.heroVisualArch} aria-hidden="true" />
+              <KitchenHeroIllustration />
+              <div className={styles.heroVisualNote}>
+                <span>01</span>
+                <strong>The kitchen as a room, not a product.</strong>
+              </div>
+            </div>
+            <div className={styles.heroVisualBottom}>
+              <span>Made in Nigeria</span>
+              <span>Scroll to explore ↓</span>
+            </div>
           </div>
         </div>
 
-        <ul className={styles.assurances} tabIndex={0} aria-label="How we work">
-          <li>
-            <strong>Measured and fitted</strong>
-            <span>We survey your room, quote it, build it and install it.</span>
-          </li>
-          <li>
-            <strong>Priced in naira</strong>
-            <span>Every figure on the site is ₦, inclusive of what it says it includes.</span>
-          </li>
-          <li>
-            <strong>Delivered nationwide</strong>
-            <span>Delivery is quoted by state at checkout before you pay.</span>
-          </li>
-          <li>
-            <strong>Tracked end to end</strong>
-            <span>Every order gets a reference and a receipt you can verify.</span>
-          </li>
+        <ul className={styles.assurances} aria-label="Why shop with Unique Kitchen">
+          <li><span>01</span><strong>Measured & fitted</strong><small>Built around your room</small></li>
+          <li><span>02</span><strong>Curated catalogue</strong><small>For every room at home</small></li>
+          <li><span>03</span><strong>₦ pricing</strong><small>Clear before checkout</small></li>
+          <li><span>04</span><strong>Nationwide delivery</strong><small>Quoted by your state</small></li>
         </ul>
       </section>
 
@@ -86,17 +93,21 @@ export default function HomePage() {
         <BelowTheFold />
       </Suspense>
 
-      <section className={styles.band}>
-        <div className={`uk-container uk-container--narrow ${styles.bandInner}`}>
-          <p className="uk-eyebrow"><SparkMark className={styles.spark} /> Custom kitchens</p>
-          <h2>Tell us about your kitchen and we will quote it</h2>
-          <p>
-            Answer eight short questions about your space, your style and your budget. We come back
-            with a measured design and a written quote — no obligation, and nothing to pay to start.
-          </p>
-          <Link className="uk-button uk-button--brass uk-button--lg" href="/kitchen-design">
-            Start your enquiry
-          </Link>
+      <section className={styles.quoteBand}>
+        <div className={`uk-container ${styles.quoteBandInner}`}>
+          <div>
+            <p className="uk-eyebrow"><SparkMark className={styles.spark} /> The Unique Kitchen service</p>
+            <h2>Start with the room.<br /><em>We will handle the rest.</em></h2>
+          </div>
+          <div>
+            <p>
+              Tell us about your space, taste and budget. We will turn eight short answers into a
+              measured kitchen concept and written quote.
+            </p>
+            <Link className="uk-button uk-button--brass uk-button--lg" href="/kitchen-design">
+              Start your kitchen journey
+            </Link>
+          </div>
         </div>
       </section>
     </>
@@ -106,13 +117,9 @@ export default function HomePage() {
 function BelowTheFoldSkeleton() {
   return (
     <div className="uk-container">
-      <SkeletonStatus label="Loading the catalogue" />
-      <div className="uk-section">
-        <SkeletonRail />
-      </div>
-      <div className="uk-section">
-        <SkeletonRail />
-      </div>
+      <SkeletonStatus label="Curating the collection" />
+      <div className="uk-section"><SkeletonRail /></div>
+      <div className="uk-section"><SkeletonRail /></div>
     </div>
   );
 }
@@ -145,67 +152,60 @@ async function BelowTheFold() {
   const showcaseProduct = featured[0] ?? arrivals[0] ?? null;
 
   return (
-    <div className="uk-container">
-      <section className={`uk-section ${styles.departments} ${styles.visualSection}`}>
-        <div className={styles.visualSectionHeader}>
-          <div className={styles.sectionHead}>
-            <h2>Shop by department</h2>
-            <p className="uk-muted">Eleven departments, from fitted cabinetry to Atamfa.</p>
+    <div className={styles.collection}>
+      <div className="uk-container">
+        <section className={`uk-section ${styles.departments}`}>
+          <div className={styles.sectionIntro}>
+            <div>
+              <p className="uk-eyebrow">Explore the home</p>
+              <h2>Shop by room, mood<br /><em>or material.</em></h2>
+            </div>
+            <div className={styles.sectionIntroSide}>
+              <p>From the kitchen at the centre of the home to the details that finish a room.</p>
+              <Link href="/shop">View all products <span aria-hidden="true">↗</span></Link>
+            </div>
           </div>
-          <ArchMotif className={styles.archMotif} />
+          <div className={styles.departmentGrid}>
+            {departments.map((department, index) => (
+              <CategoryTile
+                key={department.slug}
+                name={department.name}
+                slug={department.slug}
+                blurb={department.blurb}
+                imageCid={department.imageCid}
+                size={index === 0 ? 'lg' : 'sm'}
+              />
+            ))}
+          </div>
+        </section>
+
+        {showcaseProduct ? <SpatialShowcase product={showcaseProduct} /> : null}
+
+        <section className={styles.editorialRail}>
+          <div className={styles.railLead}>
+            <span>02</span>
+            <p className="uk-eyebrow">The collection</p>
+            <h2>Pieces that make the room.</h2>
+            <p>Selected for Nigerian homes. Chosen for how they live together.</p>
+          </div>
+          <div>
+            <ProductRail title="Featured this month" description="Chosen by our showroom team." products={featured} href="/shop?sort=relevance" priority />
+          </div>
+        </section>
+
+        <div className={styles.railSection}>
+          <ProductRail title="New arrivals" description="Fresh pieces across the collection." products={arrivals} href="/shop?sort=newest" />
         </div>
-        <div className={styles.departmentGrid}>
-          {departments.map((department) => (
-            <CategoryTile
-              key={department.slug}
-              name={department.name}
-              slug={department.slug}
-              blurb={department.blurb}
-              imageCid={department.imageCid}
-            />
-          ))}
+
+        {departmentRails.map((department) => (
+          <div className={styles.railSection} key={department.slug}>
+            <ProductRail title={`New in ${department.name}`} products={department.products} href={`/c/${department.slug}`} hrefLabel="Explore department" />
+          </div>
+        ))}
+
+        <div className={styles.railSection}>
+          <ProductRail title="Showroom picks" description="The pieces our showroom team keeps coming back to." products={bestsellers} href="/shop?sort=relevance" />
         </div>
-      </section>
-
-      {showcaseProduct ? <SpatialShowcase product={showcaseProduct} /> : null}
-
-      <div className="uk-section">
-        <ProductRail
-          title="Featured this month"
-          description="Chosen by our showroom team."
-          products={featured}
-          href="/shop?sort=relevance"
-          priority
-        />
-      </div>
-
-      <div className="uk-section">
-        <ProductRail
-          title="New arrivals"
-          description="The most recent additions across every department."
-          products={arrivals}
-          href="/shop?sort=newest"
-        />
-      </div>
-
-      {departmentRails.map((department) => (
-        <div className="uk-section" key={department.slug}>
-          <ProductRail
-            title={`New in ${department.name}`}
-            products={department.products}
-            href={`/c/${department.slug}`}
-            hrefLabel="See the department"
-          />
-        </div>
-      ))}
-
-      <div className="uk-section">
-        <ProductRail
-          title="Showroom picks"
-          description="The pieces our showroom team keeps coming back to."
-          products={bestsellers}
-          href="/shop?sort=relevance"
-        />
       </div>
     </div>
   );
