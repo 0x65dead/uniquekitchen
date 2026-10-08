@@ -115,3 +115,16 @@
 @media (prefers-reduced-motion: reduce) {
   .media, .card:hover .media, .card:focus-within .media { transition: none; transform: none; }
 }
+@container (width < 15rem) {
+  .media { border-radius: .85rem; }
+  .body { gap: .15rem; }
+  .name { font-size: 1rem; }
+  .flags { inset: .5rem; }
+  .flags span { padding: .25rem .4rem; font-size: .56rem; }
+}
+@media (max-width: 360px) {
+  .media { border-radius: .8rem; }
+  .body { padding-inline: .05rem; }
+  .category { font-size: .58rem; }
+  .name { font-size: 1rem; }
+}
