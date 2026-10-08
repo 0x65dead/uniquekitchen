@@ -282,14 +282,17 @@ export async function addToCart(
     };
   }
 
-  const cartId = await getOrCreateCartId(owner);
-
-  const existing = await queryMaybe<{ quantity: number }>(
-    `SELECT quantity FROM cart_items
-      WHERE cart_id = $1 AND product_id = $2
-        AND (variant_id = $3::uuid OR (variant_id IS NULL AND $3::uuid IS NULL))`,
-    [cartId, input.productId, input.variantId],
-  );
+  // Read an existing cart without creating one. A rejected add must not
+  // leave a brand-new empty cart behind for the maintenance sweep to clean up.
+  const existingCartId = await findCartId(owner);
+  const existing = existingCartId
+    ? await queryMaybe<{ quantity: number }>(
+        `SELECT quantity FROM cart_items
+          WHERE cart_id = $1 AND product_id = $2
+            AND (variant_id = $3::uuid OR (variant_id IS NULL AND $3::uuid IS NULL))`,
+        [existingCartId, input.productId, input.variantId],
+      )
+    : null;
 
   const desired = (existing?.quantity ?? 0) + input.quantity;
   const tracked = priced.trackInventory && !priced.allowBackorder;
@@ -311,6 +314,8 @@ export async function addToCart(
   if (desired > 99) {
     return { ok: false, message: 'For more than 99 units please request a trade quote' };
   }
+
+  const cartId = existingCartId ?? (await getOrCreateCartId(owner));
 
   await query(
     `INSERT INTO cart_items (cart_id, product_id, variant_id, quantity)
