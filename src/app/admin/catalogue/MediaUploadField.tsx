@@ -20,7 +20,7 @@
  * not know an account.
  *
  * Two modes:
- *   *   - attached (`productId` given) — the endpoint links each asset to the
+ *   - attached (`productId` given) — the endpoint links each asset to the
  *     product as it arrives, and `onUploaded` refreshes the gallery.
  *   - staged (no `productId`) — used by the create form, where the product does
  *     not exist yet. Each successful upload renders a hidden `mediaId` input, so
