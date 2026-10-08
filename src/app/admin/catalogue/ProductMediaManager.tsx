@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * The gallery for one product.
+ * The media gallery for one product.
  *
- * Position 0 is the primary image, and it is not a cosmetic choice: it is what
+ * Position 0 is the primary media item, and it is not a cosmetic choice: it is what
  * the listing card shows, what the order confirmation carries and what gets
  * snapshotted onto an order line. So it is a stored ordering with an explicit
  * "make primary" button rather than whichever row the planner returned first.
@@ -12,7 +12,7 @@
  * reorderable with two keystrokes this way, and are not reorderable at all by
  * keyboard the other way.
  *
- * "Remove" unlinks the image from this product; it does not delete the file. An
+ * "Remove" unlinks the media asset from this product; it does not delete the file. An
  * order placed months ago carries that CID in its line snapshot, and a receipt
  * that renders a broken image is worse than an unreferenced row.
  */
@@ -67,6 +67,10 @@ function MediaCard({
       <div className={styles.mediaThumb}>
         {src === null ? (
           <span className={styles.muted}>No preview — media gateway not configured</span>
+        ) : item.mimeType.startsWith('video/') ? (
+          <video className={styles.mediaVideo} controls muted playsInline preload="metadata">
+            <source src={src} type={item.mimeType} />
+          </video>
         ) : (
           // An admin thumbnail served straight from the gateway, which already
           // applied the width and format transform in the URL. Routing it
@@ -136,7 +140,7 @@ function MediaCard({
           name="altText"
           defaultValue={item.altText ?? ''}
           maxLength={240}
-          placeholder="Describe the image"
+          placeholder="Describe this photo or video"
           aria-label={`Description for ${item.filename}`}
         />
         <button type="submit" disabled={altPending}>
@@ -166,7 +170,7 @@ export function ProductMediaManager({
     <>
       {items.length === 0 ? (
         <p className={styles.deliveryEmpty}>
-          No images yet. A product without one shows a placeholder on the shop.
+          No media yet. Add product photos or a short video above.
         </p>
       ) : (
         <ul className={styles.mediaGrid}>
