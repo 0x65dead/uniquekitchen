@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { browseHref, hasActiveFilters, koboToNairaField } from '@/lib/browse';
+import { PremiumSelect } from '@/components/PremiumSelect';
 import type { CatalogueFacets } from '@/server/catalogue';
 import type { SearchInput } from '@/lib/validation';
 
@@ -60,18 +61,18 @@ export function FilterPanel({ path, input, facets, lockCategory = false }: Filte
               make one of them unreachable by label. */}
           <label className={styles.selectLabel}>
             <span className={styles.srOnly}>Department</span>
-            <select
-              className={styles.select}
+            <PremiumSelect
               name="category"
-              defaultValue={input.category ?? ''}
-            >
-              <option value="">All departments</option>
-              {facets.categories.map((category) => (
-                <option key={category.id} value={category.slug}>
-                  {category.name} ({category.count})
-                </option>
-              ))}
-            </select>
+              value={input.category ?? ''}
+              options={facets.categories.map((category) => ({
+                value: category.slug,
+                label: category.name,
+                meta: `${category.count} items`,
+              }))}
+              placeholder="All departments"
+              title="Choose a department"
+              searchPlaceholder="Search departments…"
+            />
           </label>
         </fieldset>
       ) : null}
