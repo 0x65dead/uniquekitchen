@@ -25,7 +25,7 @@
   font-family: var(--uk-font-sans);
   font-weight: var(--uk-weight-semibold);
   font-variant-numeric: tabular-nums;
-  color: var(--uk-ink-strong);
+  color: var(--uk-brass-ink);
   letter-spacing: var(--uk-tracking-tight);
 }
 
@@ -54,4 +54,25 @@
   background: var(--uk-clay-soft);
   border-radius: var(--uk-radius-sm);
   padding: 2px var(--uk-space-2);
+}
+
+
+/* Compact marketplace price treatment. */
+.price[data-size='sm'] {
+  gap: .35rem;
+  line-height: 1.15;
+}
+
+.price[data-size='sm'] .current {
+  font-size: .98rem;
+  font-weight: 800;
+}
+
+.price[data-size='sm'] .was {
+  font-size: .66rem;
+}
+
+.price[data-size='sm'] .off {
+  padding: 2px 4px;
+  font-size: .58rem;
 }

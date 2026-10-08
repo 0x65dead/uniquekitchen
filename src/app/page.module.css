@@ -563,3 +563,114 @@
   .heroVisualNote { gap: .5rem; }
   .heroVisualNote strong { max-width: 15ch; font-size: .95rem; }
 }
+
+
+/* ---------------------------------------------------------------- marketplace phase 1 -- */
+
+.marketplaceLead {
+  background: var(--uk-chalk);
+  border-bottom: 1px solid var(--uk-line);
+}
+
+.marketplaceIntro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: 1.35rem .8rem;
+}
+
+.marketplaceIntro h1 {
+  max-width: 18ch;
+  margin: .2rem 0 0;
+  color: var(--uk-ink-strong);
+  font-family: var(--uk-font-display);
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+
+.marketplaceIntro h1 em {
+  color: var(--uk-brass-ink);
+  font-style: normal;
+}
+
+.marketplaceIntro p:not(.uk-eyebrow) {
+  max-width: 58ch;
+  margin: .5rem 0 0;
+  color: var(--uk-ink-muted);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.marketplaceBrowse {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  flex-shrink: 0;
+  color: var(--uk-forest);
+  font-size: .78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.marketplaceProducts {
+  background: var(--uk-chalk);
+  padding-block: 1.25rem 3rem;
+}
+
+.marketplaceSkeleton {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem .65rem;
+}
+
+.marketplaceSkeletonCard {
+  aspect-ratio: 1 / 1.28;
+  border-radius: var(--uk-radius-md);
+  background:
+    linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .55) 40%, transparent 60%),
+    var(--uk-surface-sunken);
+  background-size: 220% 100%;
+  animation: marketplaceSkeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes marketplaceSkeleton {
+  from { background-position: 120% 0; }
+  to { background-position: -20% 0; }
+}
+
+@media (min-width: 40rem) {
+  .marketplaceSkeleton { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64rem) {
+  .marketplaceSkeleton { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (max-width: 639px) {
+  .marketplaceIntro {
+    align-items: start;
+    flex-direction: column;
+    gap: .5rem;
+    padding-top: 1rem;
+  }
+
+  .marketplaceIntro h1 {
+    max-width: 15ch;
+    font-size: clamp(1.8rem, 8vw, 2.35rem);
+  }
+
+  .marketplaceIntro p:not(.uk-eyebrow) {
+    font-size: .78rem;
+  }
+
+  .marketplaceProducts {
+    padding-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketplaceSkeletonCard { animation: none; }
+}

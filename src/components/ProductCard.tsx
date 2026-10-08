@@ -4,16 +4,20 @@ import type { ProductSummary } from '@/server/catalogue';
 
 import { Price } from './Price';
 import { ProductImage } from './ProductImage';
+import { QuickAddToCart } from './QuickAddToCart';
 import styles from './ProductCard.module.css';
 
-/**
- * A product in a grid or a rail.
- *
- * The whole card is one link. The stretched-link technique — a pseudo-element
- * over the card from the anchor inside it — keeps the tap target at card size
- * while the accessible name stays just the product name, rather than the image,
- * price and every badge read out as one run-on link label.
- */
+function formatSoldCount(count: number): string {
+  if (count < 1) return '';
+  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(count >= 10_000_000 ? 0 : 1).replace(/\.0$/, '')}m sold`;
+  if (count >= 1_000) return `${(count / 1_000).toFixed(count >= 10_000 ? 0 : 1).replace(/\.0$/, '')}k sold`;
+  return `${count} sold`;
+}
+
+function hasTag(product: ProductSummary, value: string): boolean {
+  return product.tags.some((tag) => tag.trim().toLowerCase() === value);
+}
+
 export function ProductCard({
   product,
   priority = false,
@@ -24,6 +28,15 @@ export function ProductCard({
   sizes?: string;
 }) {
   const soldOut = !product.inStock && !product.requiresQuote;
+  const fewLeft =
+    !soldOut &&
+    product.availableQuantity !== null &&
+    product.availableQuantity > 0 &&
+    product.availableQuantity <= 5;
+  const sold = formatSoldCount(product.soldCount);
+  const canQuickAdd = !soldOut && !product.requiresQuote && product.variantCount <= 1;
+  const showFreeDelivery = hasTag(product, 'free-delivery');
+  const showLowestPrice = hasTag(product, 'lowest-price');
 
   return (
     <article className={styles.card} data-testid="product-card">
@@ -37,13 +50,32 @@ export function ProductCard({
         />
         <div className={styles.flags}>
           {product.isNewArrival ? <span data-tone="new">New</span> : null}
-          {/* `is_bestseller` is a flag the showroom sets by hand, not a sales
-              figure — there is no paid-order history behind it. "Bestseller"
-              would assert sales the data cannot support, so the badge says
-              what the flag actually means. See DECISIONS D9. */}
-          {product.isBestseller ? <span data-tone="best">Showroom pick</span> : null}
+          {showFreeDelivery ? <span data-tone="delivery">Free delivery</span> : null}
+          {showLowestPrice ? <span data-tone="price">Lowest price</span> : null}
+          {fewLeft ? <span data-tone="stock">Few left</span> : null}
+          {product.isBestseller && product.soldCount > 0 ? (
+            <span data-tone="best">Showroom pick</span>
+          ) : null}
           {soldOut ? <span data-tone="out">Sold out</span> : null}
         </div>
+
+        {!soldOut && !product.requiresQuote ? (
+          canQuickAdd ? (
+            <QuickAddToCart
+              productId={product.id}
+              variantId={product.quickAddVariantId}
+            />
+          ) : (
+            <Link
+              className={styles.quickOptions}
+              href={`/p/${product.slug}`}
+              aria-label={`Choose options for ${product.name}`}
+              title="Choose options"
+            >
+              +
+            </Link>
+          )
+        ) : null}
       </div>
 
       <div className={styles.body}>
@@ -65,15 +97,17 @@ export function ProductCard({
           />
         )}
 
-        {product.ratingCount > 0 ? (
-          <p className={styles.rating}>
-            <span aria-hidden="true">★</span> {product.ratingAvg.toFixed(1)}
-            <span className={styles.ratingCount}>
-              ({product.ratingCount}
-              <span className="uk-visually-hidden"> reviews</span>)
+        <div className={styles.meta}>
+          {product.ratingCount > 0 ? (
+            <span className={styles.rating}>
+              <span aria-hidden="true">★</span> {product.ratingAvg.toFixed(1)}
+              <span className={styles.ratingCount}>
+                ({product.ratingCount})
+              </span>
             </span>
-          </p>
-        ) : null}
+          ) : null}
+          {sold ? <span className={styles.sold}>{sold}</span> : null}
+        </div>
       </div>
     </article>
   );

@@ -68,6 +68,10 @@ export interface ProductSummary {
   tags: string[];
   ratingAvg: number;
   ratingCount: number;
+  soldCount: number;
+  availableQuantity: number | null;
+  variantCount: number;
+  quickAddVariantId: string | null;
   primaryImageCid: string | null;
   primaryImageAlt: string | null;
   inStock: boolean;
@@ -129,6 +133,10 @@ interface ProductRow {
   tags: string[];
   rating_avg: string;
   rating_count: number;
+  sold_count: string;
+  available_quantity: string | null;
+  variant_count: string;
+  quick_add_variant_id: string | null;
   primary_image_cid: string | null;
   primary_image_alt: string | null;
   in_stock: boolean;
@@ -147,6 +155,36 @@ const PRODUCT_SELECT = `
   p.price_kobo, p.compare_at_kobo,
   p.is_featured, p.is_bestseller, p.is_new_arrival, p.requires_quote,
   p.tags, p.rating_avg, p.rating_count, p.published_at,
+  (
+    SELECT COALESCE(SUM(oi.quantity), 0)
+      FROM order_items oi
+      JOIN orders o ON o.id = oi.order_id
+     WHERE oi.product_id = p.id
+       AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
+  ) AS sold_count,
+  (
+    SELECT CASE
+      WHEN EXISTS (
+        SELECT 1 FROM inventory i
+         WHERE i.product_id = p.id AND i.track_inventory
+      )
+      THEN COALESCE((
+        SELECT SUM(GREATEST(i.quantity - i.reserved, 0))
+          FROM inventory i
+         WHERE i.product_id = p.id AND i.track_inventory
+      ), 0)
+      ELSE NULL
+    END
+  ) AS available_quantity,
+  (
+    SELECT count(*) FROM product_variants pv
+     WHERE pv.product_id = p.id AND pv.is_active
+  ) AS variant_count,
+  (
+    SELECT CASE WHEN count(*) = 1 THEN (array_agg(pv.id))[1] ELSE NULL END
+      FROM product_variants pv
+     WHERE pv.product_id = p.id AND pv.is_active
+  ) AS quick_add_variant_id,
   (
     SELECT m.cid FROM product_media pm
       JOIN media_assets m ON m.id = pm.media_id
@@ -196,6 +234,10 @@ function toSummary(row: ProductRow): ProductSummary {
     tags: row.tags ?? [],
     ratingAvg: Number(row.rating_avg),
     ratingCount: row.rating_count,
+    soldCount: Number(row.sold_count),
+    availableQuantity: row.available_quantity === null ? null : Number(row.available_quantity),
+    variantCount: Number(row.variant_count),
+    quickAddVariantId: row.quick_add_variant_id,
     primaryImageCid: row.primary_image_cid,
     primaryImageAlt: row.primary_image_alt,
     inStock: row.in_stock,
