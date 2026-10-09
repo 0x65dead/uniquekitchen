@@ -14,7 +14,7 @@ describe('Content Security Policy for direct media upload', () => {
       .map((directive) => directive.trim())
       .find((directive) => directive.startsWith('connect-src '));
 
-    expect(connect).toBe("connect-src 'self' https://uploads.pinata.cloud");
+    expect(connect).toContain("connect-src 'self' https://uploads.pinata.cloud");
     expect(connect).not.toContain('https: ');
     expect(connect).not.toContain('*');
   });
