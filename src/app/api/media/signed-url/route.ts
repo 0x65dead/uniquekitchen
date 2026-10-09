@@ -98,12 +98,19 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (entityType !== 'kitchen_request' || !canonicalEntityId || !UUID_PATTERN.test(canonicalEntityId)) {
       return errorResponse(400, 'Private media must belong to a kitchen request.');
     }
-    if (!isStaff(user)) {
-      const owned = await queryMaybe<{ id: string }>(
-        'SELECT id FROM kitchen_requests WHERE id = $1 AND user_id = $2',
-        [canonicalEntityId, user.id],
-      );
-      if (!owned) return errorResponse(403, 'Not allowed to upload to that request.');
+    const owned = isStaff(user)
+      ? await queryMaybe<{ id: string }>(
+          'SELECT id FROM kitchen_requests WHERE id = $1',
+          [canonicalEntityId],
+        )
+      : await queryMaybe<{ id: string }>(
+          'SELECT id FROM kitchen_requests WHERE id = $1 AND user_id = $2',
+          [canonicalEntityId, user.id],
+        );
+    if (!owned) {
+      return errorResponse(isStaff(user) ? 404 : 403, isStaff(user)
+        ? 'Kitchen request not found.'
+        : 'Not allowed to upload to that request.');
     }
   }
 
