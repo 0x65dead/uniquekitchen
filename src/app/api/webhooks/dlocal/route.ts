@@ -20,6 +20,11 @@
 import { NextResponse } from 'next/server';
 
 import { drainEmailsAfterResponse } from '@/server/email-drain';
+import {
+  InvalidContentLengthError,
+  RequestBodyTooLargeError,
+  readBodyAtMost,
+} from '@/server/request-body';
 import { handleNotification } from '@/server/payments';
 
 // Notifications must never be cached, prerendered, or served from a static
@@ -27,8 +32,25 @@ import { handleNotification } from '@/server/payments';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
+const MAX_NOTIFICATION_BODY_BYTES = 1024 * 1024;
+
 export async function POST(request: Request): Promise<NextResponse> {
-  const rawBody = await request.text();
+  // Verify signatures against the original decoded body, but do not buffer an
+  // unbounded request from this public endpoint. Valid dLocal payment/refund
+  // notifications are small JSON objects; one MiB leaves a generous margin.
+  let rawBytes: Uint8Array;
+  try {
+    rawBytes = await readBodyAtMost(request, MAX_NOTIFICATION_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return NextResponse.json({ received: false }, { status: 413 });
+    }
+    if (error instanceof InvalidContentLengthError) {
+      return NextResponse.json({ received: false }, { status: 400 });
+    }
+    return NextResponse.json({ received: false }, { status: 400 });
+  }
+  const rawBody = new TextDecoder().decode(rawBytes);
 
   const outcome = await handleNotification({
     rawBody,
