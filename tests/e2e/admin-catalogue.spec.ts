@@ -267,12 +267,15 @@ test.describe('Admin → Catalogue', () => {
     });
 
     await test.step('4. choose a Furniture category', async () => {
-      const furniture = page
-        .locator('select[name="categoryId"] optgroup[label="Furniture"] option')
-        .first();
-      await expect(furniture).toHaveCount(1);
-      const value = await furniture.getAttribute('value');
-      await page.selectOption('select[name="categoryId"]', value ?? '');
+      // The current PremiumSelect exposes category grouping through option
+      // metadata, not native <optgroup> elements. Select the department by its
+      // actual option label instead of depending on obsolete markup.
+      const category = page.locator('select[name="categoryId"] option').filter({
+        hasText: /^Furniture$/,
+      });
+      await expect(category).toHaveCount(1);
+      await page.selectOption('select[name="categoryId"]', { label: 'Furniture' });
+      await expect(page.locator('select[name="categoryId"]')).not.toHaveValue('');
     });
 
     await test.step('5. the SKU is generated, shown read-only, and carries the department', async () => {
@@ -497,13 +500,13 @@ test.describe('Admin → Catalogue', () => {
       // stock, no images, no adjustments, nothing sold.
       await page.goto('/admin/catalogue/new');
       await page.getByLabel('Product name').fill(SCRATCH_NAME);
-      const furniture = page
-        .locator('select[name="categoryId"] optgroup[label="Furniture"] option')
-        .first();
-      await page.selectOption(
-        'select[name="categoryId"]',
-        (await furniture.getAttribute('value')) ?? '',
-      );
+      // PremiumSelect keeps a native select for form submission and
+      // accessibility; its categories are flat options with metadata rather
+      // than legacy HTML optgroups.
+      await expect(
+        page.locator('select[name="categoryId"] option').filter({ hasText: /^Furniture$/ }),
+      ).toHaveCount(1);
+      await page.selectOption('select[name="categoryId"]', { label: 'Furniture' });
       await page.getByLabel('Price (₦)').fill('1000');
       await page.getByLabel('Opening stock').fill('0');
       await page.getByRole('button', { name: 'Save draft' }).click();
