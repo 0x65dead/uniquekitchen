@@ -46,8 +46,8 @@ importers:
         specifier: ^6.4.16
         version: 6.4.24
       '@types/pdfkit':
-        specifier: ^0.13.4
-        version: 0.13.9
+        specifier: ^0.17.6
+        version: 0.17.6
       '@types/pg':
         specifier: ^8.11.10
         version: 8.23.1
@@ -622,8 +622,8 @@ packages:
   '@types/nodemailer@6.4.24':
     resolution: {integrity: sha512-Ww4u0rT9wQNXh4JiQaIwx3QWdcOFXzOjQA2zc+jtFYNmQiT4mIUqcDin51bDFdkzKubFnQCZNK7FIHlPKQ/q9w==}
 
-  '@types/pdfkit@0.13.9':
-    resolution: {integrity: sha512-RDG8Yb1zT7I01FfpwK7nMSA433XWpblMqSCtA5vJlSyavWZb303HUYPCel6JTiDDFqwGLvtAnYbH8N/e0Cb89g==}
+  '@types/pdfkit@0.17.6':
+    resolution: {integrity: sha512-tIwzxk2uWKp0Cq9JIluQXJid77lYhF52EsIOwhsMF4iWLA6YneoBR1xVKYYdAysHuepUB0OX4tdwMiUDdGKmig==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -2881,7 +2881,7 @@ snapshots:
     dependencies:
       '@types/node': 26.6.4
 
-  '@types/pdfkit@0.13.9':
+  '@types/pdfkit@0.17.6':
     dependencies:
       '@types/node': 26.6.4
 
