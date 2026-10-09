@@ -164,7 +164,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     });
 
     return NextResponse.json(
-      { intentId, uploadUrl, network: visibility.toLowerCase() },
+      { intentId, uploadUrl, network: visibility.toLowerCase(), filename },
       { status: 201, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {
