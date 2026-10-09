@@ -93,12 +93,27 @@ export async function createPasswordReset(emailInput: unknown): Promise<{ ok: tr
 export async function consumePasswordReset(token: string, password: string): Promise<boolean> {
   const parsed = resetPasswordSchema.safeParse({ token, password });
   if (!parsed.success) return false;
+
+  // Do not run scrypt for an invalid, expired or already-consumed token. The
+  // reset form is public, and hashing before checking the bearer token allowed
+  // arbitrary requests to consume substantial CPU and memory.
+  const tokenHash = hashToken(parsed.data.token);
+  const candidate = await queryMaybe<{ id: string }>(
+    `SELECT id FROM auth_tokens
+     WHERE token_hash = $1 AND purpose = 'PASSWORD_RESET' AND used_at IS NULL AND expires_at > now()`,
+    [tokenHash],
+  );
+  if (!candidate) return false;
+
   const passwordHash = await hashPassword(parsed.data.password);
+  // Re-check under row lock: another request may have consumed the token while
+  // the expensive hash was running. Only one concurrent submission may win.
   return withTransaction(async (tx) => {
     const row = await tx.queryMaybe<{ id: string; user_id: string }>(
       `SELECT id, user_id FROM auth_tokens
        WHERE token_hash = $1 AND purpose = 'PASSWORD_RESET' AND used_at IS NULL AND expires_at > now()
-       FOR UPDATE`, [hashToken(parsed.data.token)],
+       FOR UPDATE`,
+      [tokenHash],
     );
     if (!row) return false;
     await tx.query('UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2', [passwordHash, row.user_id]);
