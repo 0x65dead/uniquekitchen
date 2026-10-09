@@ -10,7 +10,7 @@ import {
   GOOGLE_OAUTH_STATE_COOKIE,
   safeGoogleReturnPath,
   verifyGoogleOAuthState,
-} from '../start/route';
+} from '@/lib/google-oauth-state';
 
 function failure(request: Request): NextResponse {
   const response = NextResponse.redirect(new URL('/signin?google=failed', request.url));
