@@ -34,12 +34,11 @@ const GIVE_UP_MS = 12_000;
 
 export function RouteProgress() {
   const pathname = usePathname();
-  const [active, setActive] = useState(false);
+  const [startedFromPath, setStartedFromPath] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 
-  // Arriving somewhere new is the completion signal.
+  // Arrival changes the path key; this effect only cleans up the abandoned timer.
   useEffect(() => {
-    setActive(false);
     if (timer.current !== null) {
       window.clearTimeout(timer.current);
       timer.current = null;
@@ -73,9 +72,9 @@ export function RouteProgress() {
         return;
       }
 
-      setActive(true);
+      setStartedFromPath(window.location.pathname);
       if (timer.current !== null) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setActive(false), GIVE_UP_MS);
+      timer.current = window.setTimeout(() => setStartedFromPath(null), GIVE_UP_MS);
     };
 
     // Capture, so a link whose own handler stops propagation is still seen.
@@ -91,5 +90,11 @@ export function RouteProgress() {
    * the first frame of the bar its own layout and paint, which is the one frame
    * it most needs to be cheap.
    */
-  return <div className={styles.bar} data-active={active || undefined} aria-hidden="true" />;
+  return (
+    <div
+      className={styles.bar}
+      data-active={startedFromPath === pathname || undefined}
+      aria-hidden="true"
+    />
+  );
 }

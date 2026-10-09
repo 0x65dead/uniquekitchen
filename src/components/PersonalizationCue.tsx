@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 const KEY = 'uk-personalization-v1';
 
@@ -12,17 +12,64 @@ type Memory = {
   seenAt?: number;
 };
 
-export function PersonalizationCue() {
-  const [memory, setMemory] = useState<Memory | null>(null);
+let cachedMemory: Memory | null = null;
+let memoryWasRead = false;
+const memoryListeners = new Set<() => void>();
 
-  useEffect(() => {
+function notifyMemoryListeners(): void {
+  for (const listener of memoryListeners) listener();
+}
+
+function readMemorySnapshot(): Memory | null {
+  if (typeof window === 'undefined') return null;
+  if (!memoryWasRead) {
+    memoryWasRead = true;
     try {
       const raw = window.localStorage.getItem(KEY);
-      if (raw) setMemory(JSON.parse(raw) as Memory);
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      cachedMemory =
+        parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+          ? (parsed as Memory)
+          : null;
     } catch {
-      // Personalization is an enhancement; never let storage policy block the page.
+      cachedMemory = null;
     }
+  }
+  return cachedMemory;
+}
 
+function subscribeToMemory(listener: () => void): () => void {
+  memoryListeners.add(listener);
+  if (typeof window !== 'undefined') window.addEventListener('storage', handleStorageChange);
+  return () => {
+    memoryListeners.delete(listener);
+    if (typeof window !== 'undefined' && memoryListeners.size === 0) {
+      window.removeEventListener('storage', handleStorageChange);
+    }
+  };
+}
+
+function handleStorageChange(event: StorageEvent): void {
+  if (event.key !== KEY && event.key !== null) return;
+  memoryWasRead = false;
+  notifyMemoryListeners();
+}
+
+function saveMemory(next: Memory): void {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+    cachedMemory = next;
+    memoryWasRead = true;
+    notifyMemoryListeners();
+  } catch {
+    // Best effort only; storage may be disabled by the user's browser policy.
+  }
+}
+
+export function PersonalizationCue() {
+  const memory = useSyncExternalStore(subscribeToMemory, readMemorySnapshot, () => null);
+
+  useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
       if (!anchor) return;
@@ -31,13 +78,7 @@ export function PersonalizationCue() {
       if (!match) return;
       const name = anchor.textContent?.trim();
       if (!name) return;
-      const next: Memory = { category: match[1], categoryName: name, seenAt: Date.now() };
-      try {
-        window.localStorage.setItem(KEY, JSON.stringify(next));
-        setMemory(next);
-      } catch {
-        // Best effort only.
-      }
+      saveMemory({ category: match[1], categoryName: name, seenAt: Date.now() });
     };
 
     document.addEventListener('click', onClick);

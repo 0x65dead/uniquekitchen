@@ -1,10 +1,21 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type InvalidEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type InvalidEvent } from 'react';
 
 import { Sheet } from '@/components/Sheet';
 
 import styles from './PremiumSelect.module.css';
+
+// Server rendering uses false; hydration switches to the client-only enhanced control.
+const subscribeToHydration = () => () => {};
+const getClientHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
+
+/** Keep the native control and its form-reset default in sync with the enhanced control. */
+function updateNativeSelect(select: HTMLSelectElement, next: string): void {
+  select.value = next;
+  for (const option of select.options) option.defaultSelected = option.value === next;
+}
 
 export interface PremiumSelectOption {
   value: string;
@@ -50,7 +61,11 @@ export function PremiumSelect({
 }: PremiumSelectProps) {
   const generatedId = useId();
   const id = providedId ?? `premium-select-${generatedId}`;
-  const [enhanced, setEnhanced] = useState(false);
+  const enhanced = useSyncExternalStore(
+    subscribeToHydration,
+    getClientHydrationSnapshot,
+    getServerHydrationSnapshot,
+  );
   const [open, setOpen] = useState(false);
   const [internalValue, setInternalValue] = useState(controlledValue ?? defaultValue);
   const [query, setQuery] = useState('');
@@ -69,7 +84,6 @@ export function PremiumSelect({
     );
   }, [options, query]);
 
-  useEffect(() => setEnhanced(true), []);
 
   // Keep the latest callback without making it an effect dependency: some
   // parents pass an inline handler that changes identity every render.
@@ -100,10 +114,7 @@ export function PremiumSelect({
     // with the controlled value as well as setting the form-reset default.
     setInternalValue(controlledValue);
     if (select && select.value !== controlledValue) {
-      select.value = controlledValue;
-      for (const option of select.options) {
-        option.defaultSelected = option.value === controlledValue;
-      }
+      updateNativeSelect(select, controlledValue);
     }
   }, [controlledValue]);
 
@@ -116,10 +127,7 @@ export function PremiumSelect({
   const selectValue = (next: string) => {
     setInternalValue(next);
     const select = selectRef.current;
-    if (select) {
-      select.value = next;
-      for (const option of select.options) option.defaultSelected = option.value === next;
-    }
+    if (select) updateNativeSelect(select, next);
     onChange?.(next);
     setQuery('');
     setOpen(false);

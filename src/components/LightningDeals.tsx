@@ -10,8 +10,9 @@ import { QuickAddToCart } from './QuickAddToCart';
 
 import styles from './LightningDeals.module.css';
 
-function remaining(end: string): string {
-  const ms = Math.max(0, new Date(end).getTime() - Date.now());
+function remaining(end: string, now: number): string {
+  const endTime = new Date(end).getTime();
+  const ms = Number.isFinite(endTime) ? Math.max(0, endTime - now) : 0;
   const total = Math.floor(ms / 1000);
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
@@ -22,15 +23,22 @@ function remaining(end: string): string {
 }
 
 export function LightningDeals({ products }: { products: ProductSummary[] }) {
-  const [tick, setTick] = useState(Date.now());
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    const id = window.setInterval(() => setTick(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    const update = () => setTick(Date.now());
+    const frame = window.requestAnimationFrame(update);
+    const interval = window.setInterval(update, 1000);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearInterval(interval);
+    };
   }, []);
 
+  // Do not render time-sensitive deals until the browser clock is available.
+  // This keeps the server HTML and the first hydrated render identical.
   const live = products.filter((product) => product.dealEndsAt && new Date(product.dealEndsAt).getTime() > tick);
-  if (!live.length) return null;
+  if (tick === 0 || !live.length) return null;
 
   return (
     <section className={styles.section} aria-labelledby="lightning-title">
@@ -54,7 +62,7 @@ export function LightningDeals({ products }: { products: ProductSummary[] }) {
               {product.discountPercent ? <b>−{product.discountPercent}%</b> : null}
             </Link>
             <div className={styles.body}>
-              <p className={styles.countdown}>{remaining(product.dealEndsAt!)}</p>
+              <p className={styles.countdown}>{remaining(product.dealEndsAt!, tick)}</p>
               <Link href={'/p/' + product.slug} className={styles.name}>{product.name}</Link>
               <strong>{formatNaira(product.priceKobo)}</strong>
               {product.compareAtKobo ? <s>{formatNaira(product.compareAtKobo)}</s> : null}
