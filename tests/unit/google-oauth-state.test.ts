@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   safeGoogleReturnPath,
   verifyGoogleOAuthState,
-} from '@/app/api/auth/google/start/route';
+} from '@/lib/google-oauth-state';
 
 beforeEach(() => {
   vi.stubEnv('SESSION_SECRET', 'oauth-state-test-secret-long-enough-for-hmac');
