@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 
 import { actionFailed, type ActionState } from '@/lib/action-state';
 import { ninSchema } from '@/lib/validation';
+import { hitRateLimit } from '@/server/rate-limit';
+import { clientContext } from '@/server/session';
 import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
 import { startPayment } from '@/server/payments';
@@ -37,6 +39,22 @@ export async function beginPayment(
   // be used to discover which order numbers exist.
   if (!order || !canViewOrder(viewer, order)) {
     return actionFailed('We could not find that order.');
+  }
+
+  // Starting a provider payment can create a new dLocal attempt after a
+  // previous one failed. Bound both dimensions after order authorization so
+  // one order cannot drive unlimited provider calls and one source cannot
+  // spread attempts across a large set of orders.
+  const context = await clientContext();
+  const [byOrder, byIp] = await Promise.all([
+    hitRateLimit('payment-start-order', order.id, { limit: 10, windowSeconds: 3600 }),
+    hitRateLimit('payment-start-ip', context.ipAddress ?? 'unknown', {
+      limit: 30,
+      windowSeconds: 3600,
+    }),
+  ]);
+  if (!byOrder.allowed || !byIp.allowed) {
+    return actionFailed('Too many payment attempts. Wait a little and try again, or contact support.');
   }
 
   const result = await startPayment({
