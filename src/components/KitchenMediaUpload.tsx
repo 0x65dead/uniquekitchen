@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { uploadMediaDirect } from '@/lib/media-upload-client';
+
 export function KitchenMediaUpload({
   requestId,
 }: {
@@ -21,27 +23,12 @@ export function KitchenMediaUpload({
 
     try {
       for (const file of files) {
-        const formData = new FormData();
-
-        formData.append('file', file);
-        formData.append('visibility', 'PRIVATE');
-        formData.append('entityType', 'kitchen_request');
-        formData.append('entityId', requestId);
-
-        const response = await fetch('/api/media', {
-          method: 'POST',
-          body: formData,
+        await uploadMediaDirect(file, {
+          visibility: 'PRIVATE',
+          entityType: 'kitchen_request',
+          entityId: requestId,
+          altText: file.name,
         });
-
-        if (!response.ok) {
-          const data = await response.json().catch(() => null);
-
-          throw new Error(
-            data?.error ||
-              data?.message ||
-              `Upload failed (${response.status})`,
-          );
-        }
       }
 
       setMessage(

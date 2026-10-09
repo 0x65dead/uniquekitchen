@@ -3,11 +3,12 @@
 /**
  * Arranging the images on a product.
  *
- * Uploading is not here — that is `POST /api/media`, because a file upload
- * needs a streaming request and a progress event, neither of which a server
- * action gives you. What is here is everything after the bytes have landed:
- * which image leads, what order the rest are in, which ones come off, and what
- * a screen reader is told about each.
+ * File bytes upload directly from the browser to a short-lived Pinata URL.
+ * The server signs the destination, size and MIME, then verifies the provider
+ * object at `POST /api/media/complete` before it becomes catalogue media.
+ * What is here is editorial management after registration: which image leads,
+ * what order the rest are in, which ones come off, and what a screen reader is
+ * told about each.
  *
  * Every export re-checks staff membership. The edit page is guarded, but an
  * action id is a URL and a guard on the page it was rendered from is not on the

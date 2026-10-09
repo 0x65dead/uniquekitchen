@@ -9,15 +9,11 @@
  * eight had landed. Per-file state means a retry re-sends one file rather than
  * all of them.
  *
- * `XMLHttpRequest` rather than `fetch`, for the one thing XHR still does better:
- * `upload.onprogress`. A 6 MB photograph over a Nigerian mobile connection is
- * fifteen seconds of apparent nothing without it.
- *
- * The JWT is not here and cannot be. The request goes to `POST /api/media`,
- * which holds the Pinata credential server-side, checks that the caller is
- * staff, rate-limits them, validates the declared type against the actual bytes
- * and only then pins anything. This component knows a URL and a file; it does
- * not know an account.
+ * `XMLHttpRequest` is used for per-file upload progress. The browser first
+ * asks the server for a short-lived, size/MIME-restricted Pinata URL, sends the
+ * bytes straight to Pinata (so Vercel's function payload limit does not apply),
+ * then asks the server to verify and register the completed upload. The
+ * `PINATA_JWT` remains server-only; the browser receives only the signed URL.
  *
  * Two modes:
  *   - attached (`productId` given) — the endpoint links each asset to the
@@ -28,6 +24,8 @@
  */
 
 import { useCallback, useRef, useState } from 'react';
+
+import { uploadMediaDirect } from '@/lib/media-upload-client';
 
 import styles from './page.module.css';
 
@@ -52,37 +50,12 @@ function send(
   productId: string | null,
   onProgress: (fraction: number) => void,
 ): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const body = new FormData();
-    body.append('file', file);
-    body.append('visibility', 'PUBLIC');
-    body.append('entityType', 'product');
-    if (productId) body.append('entityId', productId);
-
-    const request = new XMLHttpRequest();
-    request.open('POST', '/api/media');
-    request.upload.addEventListener('progress', (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total);
-    });
-    request.addEventListener('load', () => {
-      let payload: { id?: string; error?: string } | null = null;
-      try {
-        payload = JSON.parse(request.responseText) as { id?: string; error?: string };
-      } catch {
-        payload = null;
-      }
-      if (request.status === 201 && payload?.id) {
-        resolve(payload.id);
-      } else {
-        // The endpoint's own sentence, which names the actual problem. Only the
-        // generic fallback is written here.
-        reject(new Error(payload?.error ?? 'The upload did not complete.'));
-      }
-    });
-    request.addEventListener('error', () => reject(new Error('The connection dropped mid-upload.')));
-    request.addEventListener('abort', () => reject(new Error('Upload cancelled.')));
-    request.send(body);
-  });
+  return uploadMediaDirect(file, {
+    visibility: 'PUBLIC',
+    entityType: 'product',
+    entityId: productId,
+    onProgress,
+  }).then((media) => media.id);
 }
 
 export function MediaUploadField({ productId = null, onUploaded }: Props) {

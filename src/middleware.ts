@@ -46,7 +46,11 @@ function buildPolicy(
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', gateway].filter(Boolean),
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'"],
+    // The browser uploads file bytes directly to Pinata using a short-lived
+    // server-signed URL. Keep this exact host allow-listed rather than widening
+    // connect-src to https:, which would let a compromised client beacon data
+    // to arbitrary origins.
+    'connect-src': ["'self'", 'https://uploads.pinata.cloud'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     // Checkout posts to this origin only. The payment provider is reached by a

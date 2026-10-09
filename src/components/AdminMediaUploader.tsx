@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { uploadMediaDirect } from '@/lib/media-upload-client';
+
 export function AdminMediaUploader({
   productId,
 }: {
@@ -21,27 +23,12 @@ export function AdminMediaUploader({
 
     try {
       for (const file of files) {
-        const formData = new FormData();
-
-        formData.append('file', file);
-        formData.append('visibility', 'PUBLIC');
-        formData.append('entityType', 'product');
-        formData.append('entityId', productId);
-        formData.append('altText', file.name);
-
-        const response = await fetch('/api/media', {
-          method: 'POST',
-          body: formData,
+        await uploadMediaDirect(file, {
+          visibility: 'PUBLIC',
+          entityType: 'product',
+          entityId: productId,
+          altText: file.name,
         });
-
-        if (!response.ok) {
-          const data = await response.json().catch(() => null);
-          throw new Error(
-            data?.error ||
-              data?.message ||
-              `Upload failed (${response.status})`,
-          );
-        }
       }
 
       setMsg(
