@@ -26,3 +26,13 @@
 @media (max-width: 639px) { .leadRow { align-items: start; flex-direction: column; gap: .35rem; } .leadRow h1 { max-width: 14ch; } .leadActions { align-items: flex-start; flex-direction: column; gap: .25rem; }
 .leadLink { margin-top: -.2rem; } .sectionHead { align-items: start; flex-direction: column; gap: .25rem; } .sectionHead > a, .sectionHead > span { align-self: start; } }
 @media (prefers-reduced-motion: reduce) { .department { transition: none; } }
+
+
+.logoutNotice {
+  padding: .85rem 1rem;
+  border-bottom: 1px solid var(--uk-line);
+  background: var(--uk-success-soft);
+  color: var(--uk-forest-ink);
+  text-align: center;
+  font-size: .9rem;
+}
