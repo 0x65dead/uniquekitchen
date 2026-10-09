@@ -59,7 +59,7 @@ export async function requestResetAction(_prev: ActionState, formData: FormData)
     }),
   ]);
   if (!byIp.allowed || !byEmail.allowed) {
-    return actionOk('If an account exists, a reset email will be sent shortly.');
+    return actionOk('If an account exists, a password reset email will be sent shortly.');
   }
   const result = await createPasswordReset(parsed.data);
   if (result.token) {
