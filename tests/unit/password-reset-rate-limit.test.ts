@@ -28,7 +28,7 @@ const { clientContext } = await import('@/server/session');
 const { hitRateLimit } = await import('@/server/rate-limit');
 const { createPasswordReset } = await import('@/server/account');
 
-const GENERIC_MESSAGE = 'If an account exists, a reset email will be sent shortly.';
+const GENERIC_MESSAGE = 'If an account exists, a password reset email will be sent shortly.';
 const IP = '203.0.113.25';
 const EMAIL = 'customer@example.com';
 
