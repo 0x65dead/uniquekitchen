@@ -62,6 +62,15 @@ async function cartCount(page: Page): Promise<number> {
   return digits ? Number(digits[0]) : 0;
 }
 
+/** The main product form, excluding quick-add forms in related product rails. */
+function purchaseForm(page: Page) {
+  return page.locator('form:has(input[name="quantity"][type="number"])').first();
+}
+
+function addButton(page: Page) {
+  return purchaseForm(page).getByRole('button', { name: /add to cart/i });
+}
+
 /** Wait for the count to settle on a value: the badge arrives on an RSC round-trip. */
 async function expectCartCount(page: Page, expected: number) {
   await expect
@@ -134,10 +143,7 @@ test.beforeAll(async ({ browser }, testInfo) => {
     const hasSelect = (await page.locator('select[name="variantId"]').count()) > 0;
     // Only products that can actually be bought are useful here: a sold-out one
     // has a disabled button, and the test would be asserting the wrong refusal.
-    const buyable = await page
-      .getByRole('button', { name: /add to cart/i })
-      .isEnabled()
-      .catch(() => false);
+    const buyable = await addButton(page).isEnabled().catch(() => false);
     if (!buyable) continue;
     if (hasSelect && !withVariants) withVariants = href;
     if (!hasSelect && !withoutVariants) withoutVariants = href;
@@ -174,9 +180,10 @@ test.afterAll(async () => {
  * while that protection is missing.
  */
 async function chooseVariant(page: Page): Promise<string> {
-  const select = page.locator('select[name="variantId"]');
+  const form = purchaseForm(page);
+  const select = form.locator('select[name="variantId"]');
   const value = await select
-    .locator('option:not([disabled])')
+    .locator('option:not([disabled])[value]:not([value=""])')
     .first()
     .evaluate((option) => (option as HTMLOptionElement).value);
   expect(value, 'a variant product should have at least one sellable option').toBeTruthy();
@@ -224,10 +231,10 @@ test.describe('a customer on a bad day', () => {
     await page.goto(withVariants, { waitUntil: 'load' });
     // The button must work once hydrated *or* before it — the form posts
     // natively either way — so this waits for the control, not for hydration.
-    await expect(page.getByRole('button', { name: /add to cart/i })).toBeEnabled();
+    await expect(addButton(page)).toBeEnabled();
 
     await chooseVariant(page);
-    await page.getByRole('button', { name: /add to cart/i }).click();
+    await addButton(page).click();
 
     await expect(page.getByRole('status')).toContainText(/added/i, { timeout: 90_000 });
     await expectCartCount(page, 1);
@@ -256,7 +263,7 @@ test.describe('a customer on a bad day', () => {
 
     await page.goto(withVariants, { waitUntil: 'load' });
     const chosen = await chooseVariant(page);
-    const add = page.getByRole('button', { name: /add to cart/i });
+    const add = addButton(page);
 
     await add.click();
     await expectCartCount(page, 1);
@@ -300,11 +307,11 @@ test.describe('a customer on a bad day', () => {
     const select = page.locator('select[name="variantId"]');
     await select.waitFor({ state: 'attached', timeout: 90_000 });
     const value = await select
-      .locator('option:not([disabled])')
+      .locator('option:not([disabled])[value]:not([value=""])')
       .first()
       .evaluate((option) => (option as HTMLOptionElement).value);
     await select.selectOption(value);
-    await page.getByRole('button', { name: /add to cart/i }).click();
+    await addButton(page).click();
 
     await expectCartCount(page, 1);
   });
@@ -316,7 +323,7 @@ test.describe('a customer on a bad day', () => {
     await beBadDay(context, page);
 
     await page.goto(withoutVariants, { waitUntil: 'load' });
-    await page.getByRole('button', { name: /add to cart/i }).click();
+    await addButton(page).click();
     await expectCartCount(page, 1);
 
     await page.goto('/cart', { waitUntil: 'load' });
@@ -328,7 +335,7 @@ test.describe('a customer on a bad day', () => {
     // the page bfcache and the back button is a full round trip. It must still
     // arrive as a working page rather than a shell: the control has to be
     // usable again, and the cart must not have been lost on the way.
-    await expect(page.getByRole('button', { name: /add to cart/i })).toBeEnabled({
+    await expect(addButton(page)).toBeEnabled({
       timeout: 90_000,
     });
     await expectCartCount(page, 1);
