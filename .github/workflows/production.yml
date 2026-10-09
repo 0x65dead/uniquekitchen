@@ -10,6 +10,11 @@ concurrency:
   group: production-checks-${{ github.ref }}
   cancel-in-progress: true
 
+# This workflow only checks out code, installs dependencies and runs tests.
+# It has no reason to push tags, edit pull requests or write repository content.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
