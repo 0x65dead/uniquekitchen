@@ -71,33 +71,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   /**
-   * React's `<ViewTransition>`, which is what will let a product card keep its
-   * image while becoming a product page.
-   *
-   * **Off, and the reason is a measurement.** Turning this flag on swaps in a
-   * React DOM build that carries ViewTransition support, and that costs
-   * **12 kB gzipped in the shared framework chunk of every route** — measured
-   * on the same tree, same commit, flag the only difference:
-   *
-   *     viewTransition: true   -> 115 kB shared (66.2 + 46.3 + 2.1)
-   *     viewTransition: false  -> 103 kB shared (45.8 + 54.2 + 2.6)
-   *
-   * That 12 kB was the whole of Phase 1's first-load regression. Every component
-   * the phase added — the sheet, the drag arithmetic, the toast, the optimistic
-   * cart, the progress bar, the collapsing header, the skeletons — comes to
-   * about 1 kB between them.
-   *
-   * What the flag currently buys is a cross-fade between routes. The thing worth
-   * 12 kB is the shared-element morph, and that is Phase 4 work which does not
-   * exist yet. So the plumbing stays — the `::view-transition-*` rules in
-   * globals.css are inert without it, exactly as they are in a browser that
-   * lacks the API — and the flag goes back on in Phase 4, where the morph can be
-   * put on a real phone and judged against 12 kB on a metered connection.
-   *
-   * Flipping this one boolean is the entire change in either direction.
+   * Route-level shared-element transitions are intentionally not enabled.
+   * The installed Next.js 16 config API does not expose a supported flag for
+   * this app's current transition experiment, so keep the related CSS inert
+   * instead of setting an unsupported config key.
    */
-  // In Next.js 16, viewTransition is a top-level config option.
-  viewTransition: false,
 
   // The version banner is free reconnaissance for anyone scanning for known
   // framework vulnerabilities.
