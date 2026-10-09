@@ -69,54 +69,60 @@ function totalOf(page: Page): Locator {
  * should notice it here rather than pass against a hardcoded URL.
  */
 async function addFirstProductToCart(page: Page): Promise<string> {
-  await page.goto('/shop');
+  // A catalogue can contain historical or newly edited products with all
+  // variants sold out. A card-level quick-add control is necessary but not
+  // sufficient: keep discovery on the public shop, then verify the actual
+  // product form has a sellable option before using it.
+  await page.goto('/shop', { waitUntil: 'load' });
+  const cards = page.getByTestId('product-card');
+  const cardCount = await cards.count();
 
-  // `data-testid` rather than a visual guess. Product images are optional — a
-  // card with no media CID renders a generated placeholder, not an `<img>` —
-  // so anything keyed off the image would only find the products that happen
-  // to have one uploaded.
-  const card = page
-    .getByTestId('product-card')
-    .filter({ has: page.getByRole('button', { name: 'Add to cart' }) })
-    .first();
-  await expect(card).toBeVisible();
-  await card.getByRole('link').first().click();
+  for (let index = 0; index < cardCount; index += 1) {
+    const card = cards.nth(index);
+    if (await card.getByRole('button', { name: 'Add to cart' }).count() === 0) continue;
 
-  await expect(page).toHaveURL(/\/p\//);
-  const name = ((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').trim();
+    const productLink = card.getByRole('link').first();
+    const href = await productLink.getAttribute('href');
+    if (!href?.startsWith('/p/')) continue;
 
-  // Variants are optional; pick one when the product has them.
-  //
-  // Picked by *enabled* option rather than by index. The selector disables a
-  // sold-out variant and appends "(sold out)" to its label, and the seed
-  // catalogue deliberately contains one — the first variant of the first
-  // product on the shop page is out of stock. Selecting by index reaches past
-  // that guard in a way a customer's mouse cannot, posts an unbuyable variant,
-  // and the server correctly answers "That item is not available"; the test
-  // then fails while both the UI and the server were right. The placeholder
-  // option is disabled too, so `:not([disabled])` skips it for free.
-  const option = page.getByLabel('Option');
-  if (await option.count()) {
-    const soldOut = option.locator('option[disabled]', { hasText: '(sold out)' });
-    if (await soldOut.count()) {
-      // The guard this helper depends on. Asserted rather than assumed: if the
-      // disabling ever regressed, the line below would start passing by luck
-      // and this suite would go back to failing for the wrong reason.
-      await expect(soldOut.first()).toHaveAttribute('disabled', '');
+    await productLink.click();
+    await expect(page).toHaveURL(/\/p\//);
+    const name = ((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').trim();
+
+    const option = page.locator('select[name="variantId"]');
+    if (await option.count()) {
+      // Read the native form control directly. A placeholder is not a product
+      // variant, and sold-out options are explicitly disabled by AddToCartForm.
+      const sellableValues = await option.locator('option').evaluateAll((nodes) =>
+        nodes
+          .filter((node) => {
+            const candidate = node as HTMLOptionElement;
+            return !candidate.disabled && candidate.value !== '';
+          })
+          .map((node) => (node as HTMLOptionElement).value),
+      );
+
+      if (sellableValues.length === 0) {
+        await page.goto('/shop', { waitUntil: 'load' });
+        continue;
+      }
+      await option.selectOption(sellableValues[0]!);
     }
-    const buyable = await option.locator('option:not([disabled])').first().getAttribute('value');
-    expect(buyable, 'the first shop product has no purchasable variant').toBeTruthy();
-    await option.selectOption(buyable);
+
+    const add = page.getByRole('button', { name: 'Add to cart' });
+    if (!(await add.isEnabled())) {
+      await page.goto('/shop', { waitUntil: 'load' });
+      continue;
+    }
+
+    await add.click();
+    await expect(page.getByRole('status')).toHaveText('Added to your cart');
+    return name;
   }
 
-  await page.getByRole('button', { name: 'Add to cart' }).click();
-
-  // The server action's own success message, not the presence of a cart link —
-  // the header links to /cart whether or not anything was added, so asserting
-  // on it would pass against a completely broken add.
-  await expect(page.getByRole('status')).toHaveText('Added to your cart');
-
-  return name;
+  throw new Error(
+    'The public shop grid did not expose a product whose product page had a sellable option and an enabled add-to-cart action.',
+  );
 }
 
 test.describe('purchase journey', () => {

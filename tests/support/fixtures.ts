@@ -197,17 +197,18 @@ export async function createRailFixture(
       await client.query('DELETE FROM products WHERE sku = $1 OR slug = $2', [sku, slug]);
       const created = await client.query<{ id: string }>(
         `INSERT INTO products
-           (sku, name, slug, category_id, description, price_kobo, status, published_at,
+           (sku, name, slug, category_id, description, price_kobo, tags, status, published_at,
             requires_quote, is_featured, is_bestseller, is_new_arrival)
-         VALUES ($1, $2, $3, $4, $5, $6, 'PUBLISHED', now(), false, true, false, true)
+         VALUES ($1, $2, $3, $4, $5, $6, $7::text[], 'PUBLISHED', now(), false, false, false, false)
          RETURNING id`,
         [
           sku,
           `E2E rail fixture ${index + 1} (${token})`,
           slug,
           row.id,
-          'Created by the end-to-end suite to fill a home rail, and removed again afterwards.',
+          'Created by the end-to-end suite to verify the storefront free-delivery collection, and removed afterwards.',
           FIXTURE_PRICE_KOBO,
+          ['free-delivery'],
         ],
       );
       const productId = created.rows[0]?.id;
