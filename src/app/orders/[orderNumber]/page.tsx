@@ -184,8 +184,8 @@ function OrderHeader({ order }: { order: OrderView }) {
  * progress takes the top of the page instead.
  */
 /** A dynamic server-rendered order page needs one current-clock comparison for the expiry hint. */
-function isPaymentDeadlineFuture(deadline: Date | null): boolean {
-  return deadline !== null && deadline.getTime() > Date.now();
+function isPaymentDeadlineFuture(deadline: Date): boolean {
+  return deadline.getTime() > Date.now();
 }
 
 function PaymentPanel({ order }: { order: OrderView }) {
@@ -193,7 +193,7 @@ function PaymentPanel({ order }: { order: OrderView }) {
   const canRetry = customerCanActOnPayment(order.paymentState);
   const dlocal = dlocalConfig();
   const deadline = order.paymentExpiresAt;
-  const expiring = canRetry && isPaymentDeadlineFuture(deadline);
+  const expiring = canRetry && deadline !== null && isPaymentDeadlineFuture(deadline);
 
   return (
     <section className={`uk-card ${styles.panel}`} aria-labelledby="payment-heading">
