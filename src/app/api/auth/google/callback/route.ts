@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
-import { appConfig, googleOAuthConfig, isProduction, sessionSecret } from '@/lib/config';
+import { appConfig, googleOAuthConfig, isProduction } from '@/lib/config';
 import { queryMaybe } from '@/lib/db';
 import { clientContext, startSession } from '@/server/session';
 import type { Role } from '@/server/session';
