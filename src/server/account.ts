@@ -78,19 +78,37 @@ export async function registerCustomer(input: unknown): Promise<
 export async function createPasswordReset(emailInput: unknown): Promise<{ ok: true; token: string | null }> {
   const parsed = emailSchema.safeParse(emailInput);
   if (!parsed.success) return { ok: true, token: null };
-  const user = await queryMaybe<{ id: string; is_active: boolean }>(
-    'SELECT id, is_active FROM users WHERE email = $1', [parsed.data],
-  );
-  if (!user || !user.is_active) return { ok: true, token: null };
 
   const token = randomBytes(32).toString('base64url');
-  await query(`UPDATE auth_tokens SET used_at = now() WHERE user_id = $1 AND purpose = 'PASSWORD_RESET' AND used_at IS NULL`, [user.id]);
-  await query(
-    `INSERT INTO auth_tokens (user_id, purpose, token_hash, expires_at)
-     VALUES ($1, 'PASSWORD_RESET', $2, now() + interval '60 minutes')`,
-    [user.id, hashToken(token)],
-  );
-  return { ok: true, token };
+  const tokenHash = hashToken(token);
+
+  // Serialize reset issuance per account. Without the user-row lock, two
+  // requests can both invalidate old tokens and then each insert a new one,
+  // leaving two live reset links. The lock plus one transaction ensures the
+  // last committed issuance is the only usable token.
+  return withTransaction(async (tx) => {
+    const user = await tx.queryMaybe<{ id: string; is_active: boolean }>(
+      'SELECT id, is_active FROM users WHERE email = $1 FOR UPDATE',
+      [parsed.data],
+    );
+    if (!user || !user.is_active) return { ok: true as const, token: null };
+
+    await tx.query(
+      `UPDATE auth_tokens
+          SET used_at = now()
+        WHERE user_id = $1
+          AND purpose = 'PASSWORD_RESET'
+          AND used_at IS NULL`,
+      [user.id],
+    );
+    await tx.query(
+      `INSERT INTO auth_tokens (user_id, purpose, token_hash, expires_at)
+       VALUES ($1, 'PASSWORD_RESET', $2, now() + interval '60 minutes')`,
+      [user.id, tokenHash],
+    );
+
+    return { ok: true as const, token };
+  });
 }
 
 export async function consumePasswordReset(token: string, password: string): Promise<boolean> {
