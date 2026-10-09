@@ -44,8 +44,23 @@ export async function requestResetAction(_prev: ActionState, formData: FormData)
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) return actionFailed('Enter a valid email address.');
   const context = await clientContext();
-  const rate = await hitRateLimit('password-reset', `${context.ipAddress ?? 'unknown'}:${parsed.data}`, { limit: 5, windowSeconds: 3600 });
-  if (!rate.allowed) return actionOk('If an account exists, a reset email will be sent shortly.');
+  // Separate dimensions are important. A combined IP+email bucket lets one
+  // source target unlimited different addresses, while rotating source IPs
+  // lets an attacker hammer one account. Cap both axes independently and keep
+  // the same public response so the throttle never reveals account existence.
+  const [byIp, byEmail] = await Promise.all([
+    hitRateLimit('password-reset-ip', context.ipAddress ?? 'unknown', {
+      limit: 20,
+      windowSeconds: 3600,
+    }),
+    hitRateLimit('password-reset-email', parsed.data, {
+      limit: 5,
+      windowSeconds: 3600,
+    }),
+  ]);
+  if (!byIp.allowed || !byEmail.allowed) {
+    return actionOk('If an account exists, a reset email will be sent shortly.');
+  }
   const result = await createPasswordReset(parsed.data);
   if (result.token) {
     const user = await query<{ id: string; email: string }>('SELECT id, email::text AS email FROM users WHERE email = $1', [parsed.data]);
