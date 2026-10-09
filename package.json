@@ -4,7 +4,7 @@
   "private": true,
   "description": "Unique Kitchen \u2014 Home, Living, Fashion & More. Nigerian commerce platform.",
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.9.0"
   },
   "scripts": {
     "dev": "next dev",
