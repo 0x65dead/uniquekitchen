@@ -18,6 +18,8 @@ Production-oriented Nigerian commerce platform for **Home • Living • Fashion
 
 ## Development
 
+Use **Node.js 22.9.0 or newer** and pnpm 10. The database, reset and maintenance scripts use Node's `--env-file-if-exists` flag, which is not available in older Node 22 releases or Node 20.
+
 ```bash
 cp .env.example .env.local
 pnpm install --frozen-lockfile
