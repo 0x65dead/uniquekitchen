@@ -36,7 +36,7 @@ export const optionalText = z
 
 /** The same tolerance for the object-shaped optional fields. */
 export const optionalRecord = z
-  .record(z.unknown())
+  .record(z.string(), z.unknown())
   .nullish()
   .transform((value) => value ?? undefined);
 
