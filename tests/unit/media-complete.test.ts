@@ -206,7 +206,7 @@ describe('POST /api/media/complete', () => {
     );
     expect(txMock.query).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO product_media'),
-      [PRODUCT_ID, 'media-id', 'Front', 0],
+      [PRODUCT_ID, 'media-id', 'Front'],
     );
     expect(tx.query).toHaveBeenCalledWith(
       expect.stringContaining('UPDATE media_upload_intents'),
