@@ -70,8 +70,30 @@ export function PremiumSelect({
 
   useEffect(() => setEnhanced(true), []);
 
+  // Keep the latest callback without making it an effect dependency: some
+  // parents pass an inline handler that changes identity every render.
+  const onChangeRef = useRef(onChange);
   useEffect(() => {
-    if (controlledValue !== undefined) setInternalValue(controlledValue);
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    if (controlledValue === undefined) return;
+
+    const select = selectRef.current;
+    const nativeValue = select?.value ?? '';
+
+    // A visitor can use the server-rendered native select before hydration.
+    // If that early choice differs from the server's (usually empty) value,
+    // preserve it and tell the controlled parent about it instead of writing
+    // the stale server value back over the user's selection.
+    if (nativeValue && nativeValue !== controlledValue) {
+      setInternalValue(nativeValue);
+      onChangeRef.current?.(nativeValue);
+      return;
+    }
+
+    setInternalValue(controlledValue);
   }, [controlledValue]);
 
   useEffect(() => {
@@ -106,7 +128,10 @@ export function PremiumSelect({
         className={styles.native}
         id={id}
         name={name}
-        value={selectedValue}
+        // Keep the native control progressive-enhancement friendly. The custom
+        // sheet writes both .value and defaultSelected; defaultValue updates do
+        // not erase a choice made before React hydrates this page.
+        defaultValue={selectedValue}
         autoComplete={autoComplete}
         required={required}
         disabled={disabled}
