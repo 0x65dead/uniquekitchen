@@ -39,7 +39,7 @@ describe('direct upload metadata', () => {
 
   it('sanitizes filenames before they are stored or signed', () => {
     expect(safeMediaFilename('../../front photo.jpg')).toBe('.._.._front_photo.jpg');
-    expect(safeMediaFilename('\\u0000')).toBe('_');
+    expect(safeMediaFilename(String.fromCharCode(0))).toBe('_');
     expect(safeMediaFilename('')).toBe('upload');
     expect(safeMediaFilename('A'.repeat(200))).toHaveLength(160);
   });
