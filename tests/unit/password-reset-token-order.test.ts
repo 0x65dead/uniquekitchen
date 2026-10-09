@@ -48,7 +48,7 @@ describe('consumePasswordReset', () => {
     await expect(consumePasswordReset(TOKEN, PASSWORD)).resolves.toBe(true);
 
     expect(hashPassword).toHaveBeenCalledWith(PASSWORD);
-    expect(hashPassword.mock.invocationCallOrder[0]).toBeGreaterThan(
+    expect(vi.mocked(hashPassword).mock.invocationCallOrder[0]).toBeGreaterThan(
       vi.mocked(queryMaybe).mock.invocationCallOrder[0] ?? 0,
     );
     expect(withTransaction).toHaveBeenCalledTimes(1);
