@@ -123,14 +123,14 @@ export function PremiumSelect({
 
   return (
     <div className={`${styles.root} ${enhanced ? styles.enhanced : ''}${className ? ` ${className}` : ''}`}>
+      {/* Keep the native control progressive-enhancement friendly. The custom
+          sheet writes both .value and defaultSelected; defaultValue updates do
+          not erase a choice made before React hydrates this page. */}
       <select
         ref={selectRef}
         className={styles.native}
         id={id}
         name={name}
-        // Keep the native control progressive-enhancement friendly. The custom
-        // sheet writes both .value and defaultSelected; defaultValue updates do
-        // not erase a choice made before React hydrates this page.
         defaultValue={selectedValue}
         autoComplete={autoComplete}
         required={required}
