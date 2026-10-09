@@ -34,7 +34,22 @@ jobs:
           languages: ${{ matrix.language }}
           queries: security-extended
 
+      # This repo currently does not have GitHub Code Security enabled,
+      # so uploading SARIF directly fails the entire workflow. Run the queries
+      # and archive the SARIF report instead; enabling Code Security later can
+      # switch this back to "upload: always".
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:${{ matrix.language }}"
+          output: codeql-results
+          upload: never
+
+      - name: Archive CodeQL SARIF results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codeql-sarif-${{ matrix.language }}
+          path: codeql-results
+          if-no-files-found: warn
+          retention-days: 30
