@@ -94,6 +94,9 @@ const tx = txMock as unknown as Tx;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // clearAllMocks keeps mockResolvedValueOnce queues; reset this shared DB stub
+  // so an early-return case cannot leak its unused one-shot value into another test.
+  vi.mocked(queryMaybe).mockReset();
   vi.mocked(currentUser).mockResolvedValue(STAFF);
   vi.mocked(hitRateLimit).mockResolvedValue({ allowed: true, count: 1, remaining: 39 });
   vi.mocked(queryMaybe).mockResolvedValue(null);
@@ -145,7 +148,7 @@ describe('POST /api/media/complete', () => {
   });
 
   it('rejects provider metadata that does not bind back to the upload intent', async () => {
-    vi.mocked(queryMaybe).mockResolvedValueOnce(intent()).mockResolvedValueOnce({ id: PRODUCT_ID });
+    vi.mocked(queryMaybe).mockResolvedValueOnce(intent());
     vi.mocked(getPinataFileInfo).mockResolvedValue({
       id: PROVIDER_FILE_ID,
       cid: CID,
