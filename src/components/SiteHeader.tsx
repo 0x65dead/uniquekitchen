@@ -33,14 +33,23 @@ async function AccountLink() {
   const firstName = user?.fullName.trim().split(/\s+/)[0];
 
   return (
-    <Link
-      className={styles.action}
-      href={user ? '/account' : '/signin'}
-      data-testid="header-account"
-    >
-      <UserIcon />
-      <span className={styles.actionLabel}>{user ? firstName || 'Account' : 'Sign in'}</span>
-    </Link>
+    <div className={styles.accountActions}>
+      <Link
+        className={styles.action}
+        href={user ? '/account' : '/signin'}
+        data-testid="header-account"
+      >
+        <UserIcon />
+        <span className={styles.actionLabel}>{user ? firstName || 'Account' : 'Sign in'}</span>
+      </Link>
+      {user ? (
+        <form action="/api/auth/logout" method="POST">
+          <button className={styles.logoutButton} type="submit">
+            Log out
+          </button>
+        </form>
+      ) : null}
+    </div>
   );
 }
 
