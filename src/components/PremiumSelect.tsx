@@ -57,6 +57,7 @@ export function PremiumSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
+  const checkedInitialNativeValue = useRef(false);
 
   const selectedValue = controlledValue ?? internalValue;
   const selectedOption = options.find((option) => option.value === selectedValue);
@@ -70,8 +71,40 @@ export function PremiumSelect({
 
   useEffect(() => setEnhanced(true), []);
 
+  // Keep the latest callback without making it an effect dependency: some
+  // parents pass an inline handler that changes identity every render.
+  const onChangeRef = useRef(onChange);
   useEffect(() => {
-    if (controlledValue !== undefined) setInternalValue(controlledValue);
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    if (controlledValue === undefined) return;
+
+    const select = selectRef.current;
+
+    // Inspect the native value exactly once, after initial hydration. A user
+    // may have changed the server-rendered select before the JS arrived; adopt
+    // that choice rather than restoring the stale server value over it.
+    if (!checkedInitialNativeValue.current) {
+      checkedInitialNativeValue.current = true;
+      const nativeValue = select?.value ?? '';
+      if (nativeValue && nativeValue !== controlledValue) {
+        setInternalValue(nativeValue);
+        onChangeRef.current?.(nativeValue);
+        return;
+      }
+    }
+
+    // Later parent updates are authoritative. Keep the real control in sync
+    // with the controlled value as well as setting the form-reset default.
+    setInternalValue(controlledValue);
+    if (select && select.value !== controlledValue) {
+      select.value = controlledValue;
+      for (const option of select.options) {
+        option.defaultSelected = option.value === controlledValue;
+      }
+    }
   }, [controlledValue]);
 
   useEffect(() => {
@@ -101,12 +134,15 @@ export function PremiumSelect({
 
   return (
     <div className={`${styles.root} ${enhanced ? styles.enhanced : ''}${className ? ` ${className}` : ''}`}>
+      {/* Keep the native control progressive-enhancement friendly. The custom
+          sheet writes both .value and defaultSelected; defaultValue updates do
+          not erase a choice made before React hydrates this page. */}
       <select
         ref={selectRef}
         className={styles.native}
         id={id}
         name={name}
-        value={selectedValue}
+        defaultValue={selectedValue}
         autoComplete={autoComplete}
         required={required}
         disabled={disabled}
