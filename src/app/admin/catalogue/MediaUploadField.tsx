@@ -25,6 +25,8 @@
 
 import { useCallback, useRef, useState } from 'react';
 
+import { uploadMediaDirect } from '@/lib/media-upload-client';
+
 import styles from './page.module.css';
 
 type Upload = {
@@ -48,84 +50,12 @@ function send(
   productId: string | null,
   onProgress: (fraction: number) => void,
 ): Promise<string> {
-  return new Promise((resolve, reject) => {
-    void (async () => {
-      try {
-        const signedResponse = await fetch('/api/media/signed-url', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          cache: 'no-store',
-          body: JSON.stringify({
-            filename: file.name,
-            mimeType: file.type,
-            sizeBytes: file.size,
-            visibility: 'PUBLIC',
-            entityType: 'product',
-            entityId: productId,
-          }),
-        });
-        const signed = await signedResponse.json().catch(() => null) as {
-          intentId?: string;
-          uploadUrl?: string;
-          network?: 'public' | 'private';
-          error?: string;
-        } | null;
-        if (!signedResponse.ok || !signed?.intentId || !signed.uploadUrl || signed.network !== 'public') {
-          throw new Error(signed?.error ?? 'Could not start that upload.');
-        }
-
-        const body = new FormData();
-        body.append('file', file);
-        body.append('network', signed.network);
-
-        const request = new XMLHttpRequest();
-        request.open('POST', signed.uploadUrl);
-        request.upload.addEventListener('progress', (event) => {
-          if (event.lengthComputable) onProgress(event.loaded / event.total);
-        });
-        request.addEventListener('error', () => reject(new Error('The connection dropped mid-upload.')));
-        request.addEventListener('abort', () => reject(new Error('Upload cancelled.')));
-        request.addEventListener('load', () => {
-          void (async () => {
-            let providerPayload: { data?: { id?: string }; error?: string } | null = null;
-            try {
-              providerPayload = JSON.parse(request.responseText) as { data?: { id?: string }; error?: string };
-            } catch {
-              providerPayload = null;
-            }
-            const providerFileId = providerPayload?.data?.id;
-            if (request.status < 200 || request.status >= 300 || !providerFileId) {
-              reject(new Error('The media service rejected the upload. Try again in a moment.'));
-              return;
-            }
-
-            try {
-              const completedResponse = await fetch('/api/media/complete', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                cache: 'no-store',
-                body: JSON.stringify({ intentId: signed.intentId, providerFileId }),
-              });
-              const completed = await completedResponse.json().catch(() => null) as {
-                id?: string;
-                error?: string;
-              } | null;
-              if (!completedResponse.ok || !completed?.id) {
-                reject(new Error(completed?.error ?? 'The uploaded file could not be verified.'));
-                return;
-              }
-              resolve(completed.id);
-            } catch {
-              reject(new Error('The file uploaded, but confirmation failed. Retry the upload.'));
-            }
-          })();
-        });
-        request.send(body);
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error('The upload did not complete.'));
-      }
-    })();
-  });
+  return uploadMediaDirect(file, {
+    visibility: 'PUBLIC',
+    entityType: 'product',
+    entityId: productId,
+    onProgress,
+  }).then((media) => media.id);
 }
 
 export function MediaUploadField({ productId = null, onUploaded }: Props) {
