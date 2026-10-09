@@ -111,7 +111,7 @@ export async function GET(request: Request): Promise<NextResponse> {
            VALUES($1,$2,now(),NULL)
            ON CONFLICT (email) DO NOTHING
            RETURNING id,email::text AS email,full_name,phone,role,email_verified_at`,
-          [email, (profile.name ?? email.split('@')[0]).slice(0, 180)],
+          [email, (profile.name ?? email.split('@')[0] ?? 'Customer').slice(0, 180)],
         );
       } catch {
         throw new Error('user');
