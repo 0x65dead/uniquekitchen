@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { query, queryMaybe, withTransaction } from '@/lib/db';
+import { queryMaybe, withTransaction } from '@/lib/db';
 import { currentUser } from '@/server/session';
 import { hitRateLimit } from '@/server/rate-limit';
 import {
