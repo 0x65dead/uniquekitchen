@@ -18,6 +18,8 @@ Production-oriented Nigerian commerce platform for **Home • Living • Fashion
 
 ## Development
 
+Use **Node.js 22.12.0 or newer** and pnpm 10. Node 22.12 is the minimum supported by the current Vitest 5 toolchain; the database and maintenance scripts also use Node's `--env-file-if-exists` option.
+
 ```bash
 cp .env.example .env.local
 pnpm install --frozen-lockfile
