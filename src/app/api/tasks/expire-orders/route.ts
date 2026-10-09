@@ -58,3 +58,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   return NextResponse.json({ ok: true, ...result, cartsPruned }, { status: 200 });
 }
+
+/** Vercel Cron invokes scheduled routes with GET; keep auth and behavior identical. */
+export async function GET(request: Request): Promise<NextResponse> {
+  return POST(request);
+}
