@@ -51,7 +51,7 @@ beforeEach(() => {
     checked: 1, settled: 1, stillPending: 0, unresolved: 0,
   });
   vi.mocked(deliverPending).mockResolvedValue({
-    configured: true, sent: 1, failed: 0, abandoned: 0,
+    configured: true, claimed: 1, sent: 1, failed: 0, abandoned: 0,
   });
 });
 
