@@ -96,9 +96,8 @@ const nextConfig: NextConfig = {
    *
    * Flipping this one boolean is the entire change in either direction.
    */
-  experimental: {
-    viewTransition: false,
-  },
+  // In Next.js 16, viewTransition is a top-level config option.
+  viewTransition: false,
 
   // The version banner is free reconnaissance for anyone scanning for known
   // framework vulnerabilities.
