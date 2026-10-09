@@ -57,6 +57,7 @@ export function PremiumSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
+  const checkedInitialNativeValue = useRef(false);
 
   const selectedValue = controlledValue ?? internalValue;
   const selectedOption = options.find((option) => option.value === selectedValue);
@@ -81,19 +82,29 @@ export function PremiumSelect({
     if (controlledValue === undefined) return;
 
     const select = selectRef.current;
-    const nativeValue = select?.value ?? '';
 
-    // A visitor can use the server-rendered native select before hydration.
-    // If that early choice differs from the server's (usually empty) value,
-    // preserve it and tell the controlled parent about it instead of writing
-    // the stale server value back over the user's selection.
-    if (nativeValue && nativeValue !== controlledValue) {
-      setInternalValue(nativeValue);
-      onChangeRef.current?.(nativeValue);
-      return;
+    // Inspect the native value exactly once, after initial hydration. A user
+    // may have changed the server-rendered select before the JS arrived; adopt
+    // that choice rather than restoring the stale server value over it.
+    if (!checkedInitialNativeValue.current) {
+      checkedInitialNativeValue.current = true;
+      const nativeValue = select?.value ?? '';
+      if (nativeValue && nativeValue !== controlledValue) {
+        setInternalValue(nativeValue);
+        onChangeRef.current?.(nativeValue);
+        return;
+      }
     }
 
+    // Later parent updates are authoritative. Keep the real control in sync
+    // with the controlled value as well as setting the form-reset default.
     setInternalValue(controlledValue);
+    if (select && select.value !== controlledValue) {
+      select.value = controlledValue;
+      for (const option of select.options) {
+        option.defaultSelected = option.value === controlledValue;
+      }
+    }
   }, [controlledValue]);
 
   useEffect(() => {
