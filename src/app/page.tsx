@@ -29,7 +29,12 @@ const NO_PRODUCTS: ProductSummary[] = [];
 const NO_CATEGORIES: CategorySummary[] = [];
 const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ loggedOut?: string }>;
+}) {
+  const { loggedOut } = await searchParams;
   const [categories, lightning, bestSellers, freeDelivery, topPicks, recommendations] = await Promise.all([
     readCatalogue(NO_CATEGORIES, () => listCategories()),
     readCatalogue(NO_PRODUCTS, () => listLightningDeals(12)),
@@ -48,6 +53,11 @@ export default async function HomePage() {
 
   return (
     <>
+      {loggedOut === '1' ? (
+        <div className={styles.logoutNotice} role="status">
+          You have been logged out successfully.
+        </div>
+      ) : null}
       <section className={styles.marketplaceLead}>
         <div className="uk-container">
           <div className={styles.leadRow}>
