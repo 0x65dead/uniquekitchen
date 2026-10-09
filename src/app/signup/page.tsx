@@ -11,7 +11,7 @@ export default function SignUpPage() {
     <label>Email<input name="email" type="email" autoComplete="email" required /></label>
     <label>Phone<input name="phone" type="tel" autoComplete="tel" placeholder="0803 123 4567" /></label>
     <label>Password<input name="password" type="password" autoComplete="new-password" minLength={10} required /><small>At least 10 characters.</small></label>
-    {!state.ok ? <p className={styles.error} role="alert">{state.message}</p> : null}
+    {state.at !== null ? <p className={state.ok ? styles.success : styles.error} role={state.ok ? 'status' : 'alert'}>{state.message}</p> : null}
     <button className="uk-button uk-button--brass uk-button--lg" type="submit">Create account</button>
   </form><p className={styles.foot}>Already have an account? <Link href="/signin">Sign in</Link></p></section></div>;
 }
