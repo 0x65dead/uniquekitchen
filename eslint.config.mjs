@@ -1,24 +1,17 @@
 /**
- * ESLint configuration (flat config, ESLint 9).
+ * ESLint flat configuration for Next.js 16 and ESLint 9.
  *
- * `next lint` is deprecated and removed in Next.js 16, so linting runs through
- * the ESLint CLI. `eslint-config-next` still ships in eslintrc format, so it is
- * brought in through FlatCompat rather than rewritten by hand — that keeps the
- * React, hooks, a11y and Core Web Vitals rules Next maintains, instead of a
- * partial copy of them that silently drifts.
+ * Next.js 16 exposes native flat-config presets. Importing those presets
+ * directly avoids routing circular plugin objects through FlatCompat, which
+ * can crash ESLint before it checks the project's source.
  *
- * Beyond those, the rules here exist to enforce this codebase's own
- * architectural invariants — the ones a reviewer would otherwise have to
- * remember on every pull request.
+ * The additional rules below enforce this codebase's own architectural
+ * invariants — the ones a reviewer would otherwise have to remember on every
+ * pull request.
  */
 
-import { FlatCompat } from '@eslint/eslintrc';
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const compat = new FlatCompat({
-  baseDirectory: dirname(fileURLToPath(import.meta.url)),
-});
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
 
 const config = [
   {
@@ -43,7 +36,8 @@ const config = [
     ],
   },
 
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...nextVitals,
+  ...nextTs,
 
   {
     /**
