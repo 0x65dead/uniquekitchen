@@ -117,6 +117,35 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!belongsToIntent || pinataFile.id !== providerFileId) {
     return jsonError(403, 'That uploaded file does not belong to this request.');
   }
+  if (
+    (pinataFile.network && pinataFile.network.toLowerCase() !== intent.visibility.toLowerCase()) ||
+    (pinataFile.name && pinataFile.name !== intent.filename)
+  ) {
+    await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+    return jsonError(400, 'The uploaded file metadata does not match the requested upload.');
+  }
+
+  // A product or kitchen request can be removed while the browser is uploading.
+  // Do not pin a media row to a stale loose entity reference.
+  if (intent.entity_type === 'product' && intent.entity_id) {
+    const product = await queryMaybe<{ id: string }>(
+      'SELECT id FROM products WHERE id = $1',
+      [intent.entity_id],
+    );
+    if (!product) {
+      await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+      return jsonError(404, 'Product not found. Start the upload again.');
+    }
+  } else if (intent.entity_type === 'kitchen_request' && intent.entity_id) {
+    const kitchenRequest = await queryMaybe<{ id: string }>(
+      'SELECT id FROM kitchen_requests WHERE id = $1',
+      [intent.entity_id],
+    );
+    if (!kitchenRequest) {
+      await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+      return jsonError(404, 'Kitchen request not found. Start the upload again.');
+    }
+  }
 
   const expectedSize = Number(intent.size_bytes);
   if (
