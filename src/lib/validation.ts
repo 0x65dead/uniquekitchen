@@ -98,7 +98,7 @@ export const promoCodeSchema = z
 
 const nigerianStateSchema = z.enum(
   NIGERIAN_STATES as unknown as [string, ...string[]],
-  { errorMap: () => ({ message: 'Choose a Nigerian state' }) },
+  { error: 'Choose a Nigerian state' },
 );
 
 /* -------------------------------------------------------------- address -- */
@@ -214,7 +214,7 @@ export const checkoutQuoteSchema = z.object({
  */
 export const kitchenEnquirySchema = z.object({
   // 1 — layout
-  layout: z.enum(KITCHEN_LAYOUTS, { errorMap: () => ({ message: 'Choose a layout' }) }),
+  layout: z.enum(KITCHEN_LAYOUTS, { error: 'Choose a layout' }),
   // 2 — dimensions, in millimetres
   lengthMm: z.number().int().min(500, 'That looks too small').max(30_000).optional(),
   widthMm: z.number().int().min(500, 'That looks too small').max(30_000).optional(),
@@ -516,7 +516,7 @@ const unitCountSchema = z.preprocess(
         ? value.trim()
         : Number.NaN,
   z.coerce
-    .number({ invalid_type_error: 'Enter a whole number of units' })
+    .number({ error: 'Enter a whole number of units' })
     .int('Enter a whole number of units')
     .min(0, 'Stock cannot be negative')
     .max(1_000_000, 'That is more stock than we can hold'),
