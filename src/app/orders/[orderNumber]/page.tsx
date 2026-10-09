@@ -183,12 +183,17 @@ function OrderHeader({ order }: { order: OrderView }) {
  * Once payment has landed it becomes a one-line receipt and the order's
  * progress takes the top of the page instead.
  */
+/** A dynamic server-rendered order page needs one current-clock comparison for the expiry hint. */
+function isPaymentDeadlineFuture(deadline: Date | null): boolean {
+  return deadline !== null && deadline.getTime() > Date.now();
+}
+
 function PaymentPanel({ order }: { order: OrderView }) {
   const tone = PAYMENT_STATE_TONES[order.paymentState];
   const canRetry = customerCanActOnPayment(order.paymentState);
   const dlocal = dlocalConfig();
   const deadline = order.paymentExpiresAt;
-  const expiring = canRetry && deadline !== null && deadline.getTime() > Date.now();
+  const expiring = canRetry && isPaymentDeadlineFuture(deadline);
 
   return (
     <section className={`uk-card ${styles.panel}`} aria-labelledby="payment-heading">

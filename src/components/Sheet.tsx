@@ -78,8 +78,16 @@ export function Sheet({
    * closing sheet still renders its children — unmounting them on the first
    * render would animate an empty panel away.
    */
+  const [previousOpen, setPreviousOpen] = useState(open);
   const [present, setPresent] = useState(open);
   const [state, setState] = useState<'open' | 'closed'>(open ? 'open' : 'closed');
+
+  // Retain the panel as soon as the controlled prop changes, before effects run.
+  // This guarded render adjustment avoids an intermediate empty dialog frame.
+  if (open !== previousOpen) {
+    setPreviousOpen(open);
+    if (open) setPresent(true);
+  }
 
   /** Pointer bookkeeping. Refs, not state: none of it should cause a render. */
   const drag = useRef<{
@@ -107,7 +115,6 @@ export function Sheet({
 
   useEffect(() => {
     if (!open) return;
-    setPresent(true);
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
