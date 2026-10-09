@@ -68,6 +68,13 @@ function totalOf(page: Page): Locator {
  * grid stops linking to products, that is a broken storefront, and this test
  * should notice it here rather than pass against a hardcoded URL.
  */
+function purchaseForm(page: Page): Locator {
+  // The product detail form has a real numeric quantity field; quick-add
+  // forms in related-product rails only contain hidden inputs. This selector
+  // keeps browser journeys attached to the product being viewed.
+  return page.locator('form:has(input[name="quantity"][type="number"])').first();
+}
+
 async function addFirstProductToCart(page: Page): Promise<string> {
   // A catalogue can contain historical or newly edited products with all
   // variants sold out. A card-level quick-add control is necessary but not
@@ -89,7 +96,9 @@ async function addFirstProductToCart(page: Page): Promise<string> {
     await expect(page).toHaveURL(/\/p\//);
     const name = ((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').trim();
 
-    const option = page.locator('select[name="variantId"]');
+    const form = purchaseForm(page);
+    await expect(form, 'the product detail page has one purchase form').toHaveCount(1);
+    const option = form.locator('select[name="variantId"]');
     if (await option.count()) {
       // Read the native form control directly. A placeholder is not a product
       // variant, and sold-out options are explicitly disabled by AddToCartForm.
@@ -109,14 +118,14 @@ async function addFirstProductToCart(page: Page): Promise<string> {
       await option.selectOption(sellableValues[0]!);
     }
 
-    const add = page.getByRole('button', { name: 'Add to cart' });
+    const add = form.getByRole('button', { name: 'Add to cart' });
     if (!(await add.isEnabled())) {
       await page.goto('/shop', { waitUntil: 'load' });
       continue;
     }
 
     await add.click();
-    await expect(page.getByRole('status')).toHaveText('Added to your cart');
+    await expect(form.getByRole('status')).toHaveText('Added to your cart');
     return name;
   }
 
