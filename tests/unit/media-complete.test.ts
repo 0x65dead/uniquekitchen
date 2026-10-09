@@ -93,7 +93,7 @@ const txMock = {
 const tx = txMock as unknown as Tx;
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   vi.mocked(currentUser).mockResolvedValue(STAFF);
   vi.mocked(hitRateLimit).mockResolvedValue({ allowed: true, count: 1, remaining: 39 });
   vi.mocked(queryMaybe).mockResolvedValue(null);
