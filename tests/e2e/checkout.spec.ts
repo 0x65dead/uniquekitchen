@@ -86,7 +86,7 @@ async function addFirstProductToCart(page: Page): Promise<string> {
     if (!href?.startsWith('/p/')) continue;
 
     await productLink.click();
-    await expect(page).toHaveURL(/\\/p\\//);
+    await expect(page).toHaveURL(/\/p\//);
     const name = ((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').trim();
 
     const option = page.locator('select[name="variantId"]');
