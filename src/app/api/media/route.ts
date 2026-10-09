@@ -111,12 +111,18 @@ export async function POST(request: Request) {
   formHeaders.delete('content-length');
   formHeaders.delete('transfer-encoding');
 
+  // Make an explicitly ArrayBuffer-backed copy for Fetch's BodyInit type.
+  // The bytes are already bounded above; this does not increase the allowed
+  // request size and avoids passing a generic Uint8Array buffer.
+  const multipartBuffer = new ArrayBuffer(rawBody.byteLength);
+  new Uint8Array(multipartBuffer).set(rawBody);
+
   let form: FormData;
   try {
     form = await new Request(request.url, {
       method: 'POST',
       headers: formHeaders,
-      body: rawBody,
+      body: multipartBuffer,
     }).formData();
   } catch {
     return NextResponse.json({ error: 'Invalid multipart upload.' }, { status: 400 });
