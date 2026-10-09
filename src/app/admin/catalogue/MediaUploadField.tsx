@@ -53,35 +53,82 @@ function send(
   onProgress: (fraction: number) => void,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    const body = new FormData();
-    body.append('file', file);
-    body.append('visibility', 'PUBLIC');
-    body.append('entityType', 'product');
-    if (productId) body.append('entityId', productId);
-
-    const request = new XMLHttpRequest();
-    request.open('POST', '/api/media');
-    request.upload.addEventListener('progress', (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total);
-    });
-    request.addEventListener('load', () => {
-      let payload: { id?: string; error?: string } | null = null;
+    void (async () => {
       try {
-        payload = JSON.parse(request.responseText) as { id?: string; error?: string };
-      } catch {
-        payload = null;
+        const signedResponse = await fetch('/api/media/signed-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify({
+            filename: file.name,
+            mimeType: file.type,
+            sizeBytes: file.size,
+            visibility: 'PUBLIC',
+            entityType: 'product',
+            entityId: productId,
+          }),
+        });
+        const signed = await signedResponse.json().catch(() => null) as {
+          intentId?: string;
+          uploadUrl?: string;
+          network?: 'public' | 'private';
+          error?: string;
+        } | null;
+        if (!signedResponse.ok || !signed?.intentId || !signed.uploadUrl || signed.network !== 'public') {
+          throw new Error(signed?.error ?? 'Could not start that upload.');
+        }
+
+        const body = new FormData();
+        body.append('file', file);
+        body.append('network', signed.network);
+
+        const request = new XMLHttpRequest();
+        request.open('POST', signed.uploadUrl);
+        request.upload.addEventListener('progress', (event) => {
+          if (event.lengthComputable) onProgress(event.loaded / event.total);
+        });
+        request.addEventListener('error', () => reject(new Error('The connection dropped mid-upload.')));
+        request.addEventListener('abort', () => reject(new Error('Upload cancelled.')));
+        request.addEventListener('load', () => {
+          void (async () => {
+            let providerPayload: { data?: { id?: string }; error?: string } | null = null;
+            try {
+              providerPayload = JSON.parse(request.responseText) as { data?: { id?: string }; error?: string };
+            } catch {
+              providerPayload = null;
+            }
+            const providerFileId = providerPayload?.data?.id;
+            if (request.status < 200 || request.status >= 300 || !providerFileId) {
+              reject(new Error('The media service rejected the upload. Try again in a moment.'));
+              return;
+            }
+
+            try {
+              const completedResponse = await fetch('/api/media/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                cache: 'no-store',
+                body: JSON.stringify({ intentId: signed.intentId, providerFileId }),
+              });
+              const completed = await completedResponse.json().catch(() => null) as {
+                id?: string;
+                error?: string;
+              } | null;
+              if (!completedResponse.ok || !completed?.id) {
+                reject(new Error(completed?.error ?? 'The uploaded file could not be verified.'));
+                return;
+              }
+              resolve(completed.id);
+            } catch {
+              reject(new Error('The file uploaded, but confirmation failed. Retry the upload.'));
+            }
+          })();
+        });
+        request.send(body);
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error('The upload did not complete.'));
       }
-      if (request.status === 201 && payload?.id) {
-        resolve(payload.id);
-      } else {
-        // The endpoint's own sentence, which names the actual problem. Only the
-        // generic fallback is written here.
-        reject(new Error(payload?.error ?? 'The upload did not complete.'));
-      }
-    });
-    request.addEventListener('error', () => reject(new Error('The connection dropped mid-upload.')));
-    request.addEventListener('abort', () => reject(new Error('Upload cancelled.')));
-    request.send(body);
+    })();
   });
 }
 
