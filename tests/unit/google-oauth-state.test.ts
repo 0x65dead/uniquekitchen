@@ -1,25 +1,37 @@
-import { describe, expect, it } from 'vitest';
+import { createHmac } from 'node:crypto';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   safeGoogleReturnPath,
   verifyGoogleOAuthState,
 } from '@/app/api/auth/google/start/route';
 
+beforeEach(() => {
+  vi.stubEnv('SESSION_SECRET', 'oauth-state-test-secret-long-enough-for-hmac');
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe('Google OAuth state validation', () => {
   it('accepts only the matching signed state value', () => {
-    process.env.SESSION_SECRET = 'oauth-state-test-secret-long-enough-for-hmac';
     const value = 'random-nonce';
-    const { createHmac } = require('node:crypto');
-    const signature = createHmac('sha256', process.env.SESSION_SECRET).update(value).digest('base64url');
+    const signature = createHmac('sha256', process.env.SESSION_SECRET!)
+      .update(value)
+      .digest('base64url');
+
     expect(verifyGoogleOAuthState(`${value}.${signature}`, `${value}.${signature}`)).toBe(true);
   });
 
   it('rejects tampered, truncated and extra-segment state values', () => {
-    process.env.SESSION_SECRET = 'oauth-state-test-secret-long-enough-for-hmac';
-    const { createHmac } = require('node:crypto');
     const value = 'random-nonce';
-    const signature = createHmac('sha256', process.env.SESSION_SECRET).update(value).digest('base64url');
+    const signature = createHmac('sha256', process.env.SESSION_SECRET!)
+      .update(value)
+      .digest('base64url');
     const valid = `${value}.${signature}`;
+
     expect(verifyGoogleOAuthState(`${value}.tampered`, valid)).toBe(false);
     expect(verifyGoogleOAuthState(value, valid)).toBe(false);
     expect(verifyGoogleOAuthState(`${valid}.extra`, valid)).toBe(false);
