@@ -1,6 +1,8 @@
 import { pinataConfig } from '@/lib/config';
 import { isLikelyCid } from '@/lib/media';
-import { createPrivateDownloadUrl, sniffMediaType, type MediaVisibility } from '@/server/media-storage';
+import { createPrivateDownloadUrl, sniffMediaType } from '@/server/media-storage';
+
+export type MediaVisibility = 'PUBLIC' | 'PRIVATE';
 
 const MAX_HEADER_BYTES = 1024 * 1024;
 
