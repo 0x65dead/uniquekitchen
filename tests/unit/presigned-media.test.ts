@@ -105,7 +105,7 @@ describe('directly uploaded content inspection', () => {
     }));
 
     await expect(validatePinnedMediaBytes(
-      'bafkreiexamplecidaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'bafkreicnu2aqjkoglrlrd65giwo4l64pdajxffk6jtq2vb7yaiopc3yu7m',
       'PUBLIC',
       'image/jpeg',
     )).resolves.toBeUndefined();
@@ -116,7 +116,7 @@ describe('directly uploaded content inspection', () => {
     png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response(png, { status: 206 }));
     await expect(validatePinnedMediaBytes(
-      'bafkreiexamplecidaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'bafkreicnu2aqjkoglrlrd65giwo4l64pdajxffk6jtq2vb7yaiopc3yu7m',
       'PUBLIC',
       'image/jpeg',
     )).rejects.toThrow('UNSUPPORTED_MEDIA_MISMATCH');
@@ -126,7 +126,7 @@ describe('directly uploaded content inspection', () => {
     mp4.set(new TextEncoder().encode('hvc1'), 24);
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response(mp4, { status: 206 }));
     await expect(validatePinnedMediaBytes(
-      'bafkreiexamplecidaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'bafkreicnu2aqjkoglrlrd65giwo4l64pdajxffk6jtq2vb7yaiopc3yu7m',
       'PUBLIC',
       'video/mp4',
     )).rejects.toThrow('UNSUPPORTED_VIDEO_CODEC');
