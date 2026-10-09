@@ -1,6 +1,5 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { actionFailed, actionOk, type ActionState } from '@/lib/action-state';
 import { appConfig, brandConfig } from '@/lib/config';
 import { emailSchema, registerSchema, resetPasswordSchema } from '@/lib/validation';
@@ -25,18 +24,34 @@ async function queueAuthEmail(userId: string | null, recipient: string, kind: 'v
 
 export async function registerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const input = {
-    fullName: str(formData, 'fullName'), email: str(formData, 'email'), phone: str(formData, 'phone') || undefined,
+    fullName: str(formData, 'fullName'),
+    email: str(formData, 'email'),
+    phone: str(formData, 'phone') || undefined,
     password: str(formData, 'password'),
   };
   const parsed = registerSchema.safeParse(input);
   if (!parsed.success) return actionFailed(parsed.error.issues[0]?.message ?? 'Check your details.');
+
   const context = await clientContext();
-  const rate = await hitRateLimit('register-ip', context.ipAddress ?? 'unknown', { limit: 10, windowSeconds: 3600 });
+  const rate = await hitRateLimit('register-ip', context.ipAddress ?? 'unknown', {
+    limit: 10,
+    windowSeconds: 3600,
+  });
   if (!rate.allowed) return actionFailed('Too many sign-up attempts. Please try again later.');
+
+  const message = 'If an account can be created with this email, verification instructions will be sent shortly.';
   const result = await registerCustomer(parsed.data);
-  if (!result.ok) return actionFailed(result.message);
-  try { await queueAuthEmail(result.user.id, result.user.email, 'verification', result.verificationToken); } catch (error) { console.error('[auth] verification email queue failed', error instanceof Error ? error.message : 'unknown'); }
-  redirect('/account?registered=1');
+  // Duplicate addresses and successful registration intentionally share the
+  // same public response. Do not surface registerCustomer's internal
+  // ACCOUNT_EXISTS distinction to a remote caller.
+  if (!result.ok) return actionOk(message);
+
+  try {
+    await queueAuthEmail(result.user.id, result.user.email, 'verification', result.verificationToken);
+  } catch (error) {
+    console.error('[auth] verification email queue failed', error instanceof Error ? error.message : 'unknown');
+  }
+  return actionOk(message);
 }
 
 export async function requestResetAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
