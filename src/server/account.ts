@@ -196,3 +196,28 @@ export async function customerOrders(userId: string) {
        FROM orders WHERE user_id = $1 ORDER BY placed_at DESC`, [userId],
   );
 }
+
+/**
+ * Delete consumed or expired one-time auth tokens after a short retention
+ * window. The raw token is never stored, and no password-reset or verification
+ * token older than its expiry can be used; retaining those hashes forever
+ * provides no authentication value while growing this table indefinitely.
+ */
+export async function pruneExpiredAuthTokens(): Promise<number> {
+  const rows = await query<{ id: string }>(
+    `WITH expired AS (
+       SELECT id
+         FROM auth_tokens
+        WHERE expires_at < now() - interval '7 days'
+           OR used_at < now() - interval '7 days'
+        ORDER BY created_at ASC
+        LIMIT 5000
+        FOR UPDATE SKIP LOCKED
+     )
+     DELETE FROM auth_tokens AS token
+      USING expired
+      WHERE token.id = expired.id
+     RETURNING token.id`,
+  );
+  return rows.length;
+}
