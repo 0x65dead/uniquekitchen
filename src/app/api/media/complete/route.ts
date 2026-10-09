@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { queryMaybe, withTransaction } from '@/lib/db';
-import { currentUser } from '@/server/session';
+import { currentUser, isStaff } from '@/server/session';
 import { hitRateLimit } from '@/server/rate-limit';
 import {
   deletePinataUpload,
@@ -208,6 +208,26 @@ export async function POST(request: Request): Promise<NextResponse> {
         return { media: prior, reused: true };
       }
       if (new Date(locked.expires_at).getTime() <= Date.now()) throw new Error('UPLOAD_INTENT_EXPIRED');
+      if (locked.visibility === 'PUBLIC' && locked.entity_type === 'product' && locked.entity_id) {
+        // Serialize concurrent uploads to the same product so the first
+        // image remains first and subsequent images append in deterministic order.
+        const product = await tx.queryMaybe<{ id: string }>(
+          'SELECT id FROM products WHERE id = $1 FOR UPDATE',
+          [locked.entity_id],
+        );
+        if (!product) throw new Error('UPLOAD_TARGET_NOT_FOUND');
+      } else if (locked.visibility === 'PRIVATE' && locked.entity_type === 'kitchen_request' && locked.entity_id) {
+        const target = isStaff(user)
+          ? await tx.queryMaybe<{ id: string }>(
+              'SELECT id FROM kitchen_requests WHERE id = $1 FOR UPDATE',
+              [locked.entity_id],
+            )
+          : await tx.queryMaybe<{ id: string }>(
+              'SELECT id FROM kitchen_requests WHERE id = $1 AND user_id = $2 FOR UPDATE',
+              [locked.entity_id, user.id],
+            );
+        if (!target) throw new Error('UPLOAD_TARGET_NOT_FOUND');
+      }
       if (
         locked.visibility !== intent.visibility ||
         locked.user_id !== user.id ||
@@ -251,9 +271,9 @@ export async function POST(request: Request): Promise<NextResponse> {
       if (locked.visibility === 'PUBLIC' && locked.entity_type === 'product' && locked.entity_id) {
         await tx.query(
           `INSERT INTO product_media(product_id,media_id,alt_text,position)
-           VALUES($1,$2,$3,$4)
+           VALUES($1,$2,$3,(SELECT COALESCE(max(position) + 1, 0) FROM product_media WHERE product_id = $1))
            ON CONFLICT DO NOTHING`,
-          [locked.entity_id, media.id, locked.alt_text, locked.sort_order],
+          [locked.entity_id, media.id, locked.alt_text],
         );
       }
 
@@ -274,6 +294,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (reason === 'UPLOAD_INTENT_NOT_FOUND') return jsonError(404, 'Upload not found. Start the upload again.');
     if (reason === 'UPLOAD_INTENT_ALREADY_USED') return jsonError(409, 'That upload has already been completed.');
     if (reason === 'UPLOAD_MEDIA_NOT_FOUND') return jsonError(410, 'The completed media is no longer available.');
+    if (reason === 'UPLOAD_TARGET_NOT_FOUND') {
+      await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+      return jsonError(404, 'The target record was removed. Start the upload again.');
+    }
     console.error('[media-upload-complete]', reason);
     return jsonError(500, 'The upload could not be saved. Retry in a moment.');
   }
