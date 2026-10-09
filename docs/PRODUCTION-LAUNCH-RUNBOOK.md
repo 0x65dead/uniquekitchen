@@ -136,11 +136,13 @@ Run:
 - PostgreSQL backup daily;
 - restore verification on a regular disaster-recovery cadence.
 
-For HTTP schedulers, set `CRON_SECRET` and send:
+For Vercel, `vercel.json` defines the expiry sweep every 5 minutes, email drain every 5 minutes and refund reconciliation every 10 minutes. Vercel Cron invokes the routes with `GET`; the handlers also retain `POST` for external schedulers. Both methods require:
 
 `Authorization: Bearer <CRON_SECRET>`
 
-The endpoints return 503 when scheduling is not configured.
+Set a random `CRON_SECRET` of at least 32 characters in Vercel's **Production** Environment Variables. Never commit the value.
+
+**Plan gate:** the configured 5–10 minute cadence requires Vercel Pro or Enterprise. Vercel Hobby supports daily cron schedules only; use an external scheduler or explicitly change the cadence before deploying from a Hobby project. Vercel Cron Jobs run on production deployments, not preview deployments. The endpoints return 503 when scheduling is not configured.
 
 ## 9. Smoke test after deployment
 
