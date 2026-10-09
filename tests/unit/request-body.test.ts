@@ -35,12 +35,13 @@ describe('readBodyAtMost', () => {
         controller.close();
       },
     });
-    const request = new Request('https://shop.test/upload', {
+    const init = {
       method: 'POST',
       headers: { 'content-type': 'application/octet-stream' },
       body: stream,
       duplex: 'half',
-    } as RequestInit);
+    } as RequestInit & { duplex: 'half' };
+    const request = new Request('https://shop.test/upload', init);
 
     await expect(readBodyAtMost(request, 7)).rejects.toBeInstanceOf(RequestBodyTooLargeError);
   });
