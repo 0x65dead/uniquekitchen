@@ -1,45 +1,20 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
-import { appConfig, googleOAuthConfig, isProduction } from '@/lib/config';
+import { appConfig, googleOAuthConfig, isProduction, sessionSecret } from '@/lib/config';
 import { queryMaybe } from '@/lib/db';
 import { clientContext, startSession } from '@/server/session';
 import type { Role } from '@/server/session';
 import { mergeGuestCart } from '@/server/cart';
-
-const STATE_COOKIE = 'uk_google_state';
-
-function safeReturnPath(value: string): string {
-  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/account';
-  try {
-    const resolved = new URL(value, 'https://local.invalid');
-    return resolved.origin === 'https://local.invalid'
-      ? `${resolved.pathname}${resolved.search}${resolved.hash}`
-      : '/account';
-  } catch {
-    return '/account';
-  }
-}
-
-function validState(raw: string, expected: string): boolean {
-  const [value, sig, extra] = raw.split('.');
-  const [expectedValue, expectedSig, expectedExtra] = expected.split('.');
-  if (!value || !sig || extra !== undefined || expectedExtra !== undefined || value !== expectedValue) return false;
-  const actual = Buffer.from(sig);
-  const supplied = Buffer.from(expectedSig ?? '');
-  const calculated = Buffer.from(createHmac('sha256', process.env.SESSION_SECRET ?? '').update(value).digest('base64url'));
-  return (
-    actual.length === supplied.length &&
-    actual.length === calculated.length &&
-    timingSafeEqual(actual, supplied) &&
-    timingSafeEqual(actual, calculated)
-  );
-}
+import {
+  GOOGLE_OAUTH_STATE_COOKIE,
+  safeGoogleReturnPath,
+  verifyGoogleOAuthState,
+} from '../start/route';
 
 function failure(request: Request): NextResponse {
   const response = NextResponse.redirect(new URL('/signin?google=failed', request.url));
-  response.cookies.delete(STATE_COOKIE);
+  response.cookies.delete(GOOGLE_OAUTH_STATE_COOKIE);
   return response;
 }
 
@@ -49,16 +24,30 @@ export async function GET(request: Request): Promise<NextResponse> {
   const raw = url.searchParams.get('state') ?? '';
   const [statePart, next64, extra] = raw.split('|');
   const store = await cookies();
-  const cookie = store.get(STATE_COOKIE)?.value ?? '';
+  const cookie = store.get(GOOGLE_OAUTH_STATE_COOKIE)?.value ?? '';
 
-  // State is one-time. Clear it on every callback path (success or failure)
-  // so a captured callback URL cannot be replayed to mint another session.
-  if (!cfg.configured || !statePart || !cookie || extra !== undefined || !validState(statePart, cookie)) {
+  // State must match the browser cookie and be consumed once so a captured
+  // callback cannot be replayed to mint another session.
+  if (
+    !cfg.configured ||
+    !statePart ||
+    !cookie ||
+    extra !== undefined ||
+    !verifyGoogleOAuthState(statePart, cookie)
+  ) {
     return failure(request);
   }
-  store.delete(STATE_COOKIE);
+  store.delete(GOOGLE_OAUTH_STATE_COOKIE);
 
-  const next = safeReturnPath(next64 ? Buffer.from(next64, 'base64url').toString('utf8') : '/account');
+  let next = '/account';
+  try {
+    next = safeGoogleReturnPath(
+      next64 ? Buffer.from(next64, 'base64url').toString('utf8') : '/account',
+    );
+  } catch {
+    next = '/account';
+  }
+
   const code = url.searchParams.get('code');
   if (!code) return failure(request);
 
@@ -106,9 +95,9 @@ export async function GET(request: Request): Promise<NextResponse> {
     );
 
     if (!user) {
-      // The unique email constraint arbitrates concurrent first sign-ins.
-      // If another callback won the INSERT, re-read that established account
-      // instead of turning a harmless race into a failed login.
+      // Email's unique constraint arbitrates concurrent first sign-ins. On a
+      // conflict, read the existing user instead of updating their profile or
+      // role as a side effect of OAuth.
       try {
         user = await queryMaybe<{
           id: string;
@@ -120,14 +109,25 @@ export async function GET(request: Request): Promise<NextResponse> {
         }>(
           `INSERT INTO users(email,full_name,email_verified_at,password_hash)
            VALUES($1,$2,now(),NULL)
-           ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email
+           ON CONFLICT (email) DO NOTHING
            RETURNING id,email::text AS email,full_name,phone,role,email_verified_at`,
           [email, (profile.name ?? email.split('@')[0]).slice(0, 180)],
         );
       } catch {
-        // Avoid returning database details to the browser; the generic failure
-        // below remains the only externally visible response.
         throw new Error('user');
+      }
+      if (!user) {
+        user = await queryMaybe<{
+          id: string;
+          email: string;
+          full_name: string;
+          phone: string | null;
+          role: Role;
+          email_verified_at: Date | null;
+        }>(
+          'SELECT id,email::text AS email,full_name,phone,role,email_verified_at FROM users WHERE email=$1',
+          [email],
+        );
       }
     }
 
