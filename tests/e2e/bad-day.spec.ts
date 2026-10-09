@@ -280,7 +280,7 @@ test.describe('a customer on a bad day', () => {
     await beBadDay(context, page);
 
     await page.goto(withoutVariants, { waitUntil: 'load' });
-    const add = page.getByRole('button', { name: /add to cart/i });
+    const add = addButton(page);
 
     await add.click();
     await expectCartCount(page, 1);
@@ -346,7 +346,7 @@ test.describe('a customer on a bad day', () => {
 
     await page.goto(withVariants, { waitUntil: 'load' });
     await chooseVariant(page);
-    await page.getByRole('button', { name: /add to cart/i }).click();
+    await addButton(page).click();
     await expectCartCount(page, 1);
 
     await page.reload({ waitUntil: 'load' });
@@ -355,7 +355,7 @@ test.describe('a customer on a bad day', () => {
     // it. The selection is client state and is expected to be gone — that is the
     // difference between the two, and it is why the cart count is what is checked.
     await expectCartCount(page, 1);
-    await expect(page.getByRole('button', { name: /add to cart/i })).toBeEnabled();
+    await expect(addButton(page)).toBeEnabled();
   });
 
   /**
@@ -384,7 +384,7 @@ test.describe('a customer on a bad day', () => {
 
     // `/checkout` redirects away from an empty cart, so buy something first.
     await page.goto(withoutVariants, { waitUntil: 'load' });
-    await page.getByRole('button', { name: /add to cart/i }).click();
+    await addButton(page).click();
     await expectCartCount(page, 1);
 
     await page.goto('/checkout', { waitUntil: 'commit' });
@@ -449,13 +449,13 @@ test.describe('a customer on a bad day', () => {
     const cdp = await beBadDay(context, page);
 
     await page.goto(withoutVariants, { waitUntil: 'load' });
-    await expect(page.getByRole('button', { name: /add to cart/i })).toBeEnabled();
+    await expect(addButton(page)).toBeEnabled();
     await expectCartCount(page, 0);
 
     // The connection drops once the page is loaded and hydrated, which is when a
     // real one usually does: the customer is looking at a working page.
     await cdp.send('Network.emulateNetworkConditions', { ...SLOW_4G, offline: true });
-    await page.getByRole('button', { name: /add to cart/i }).click();
+    await addButton(page).click();
     await page.waitForTimeout(8_000);
 
     // Nothing anywhere may claim the item was added. Matched across the whole
@@ -475,10 +475,10 @@ test.describe('a customer on a bad day', () => {
     // Once the connection returns, the shop must work again.
     await cdp.send('Network.emulateNetworkConditions', SLOW_4G);
     await page.goto(withoutVariants, { waitUntil: 'load' });
-    await expect(page.getByRole('button', { name: /add to cart/i })).toBeEnabled({
+    await expect(addButton(page)).toBeEnabled({
       timeout: 90_000,
     });
-    await page.getByRole('button', { name: /add to cart/i }).click();
+    await addButton(page).click();
     await expectCartCount(page, 1);
   });
 });
