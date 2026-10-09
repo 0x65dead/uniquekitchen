@@ -1,52 +1,14 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
-import { appConfig, googleOAuthConfig, isProduction, sessionSecret } from '@/lib/config';
-
-const STATE_COOKIE = 'uk_google_state';
-const STATE_TTL_SECONDS = 600;
-
-function sign(value: string): string {
-  return createHmac('sha256', sessionSecret()).update(value).digest('base64url');
-}
-
-function safeReturnPath(value: string | null): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) {
-    return '/account';
-  }
-
-  // Resolve against a fixed local origin so browser URL normalisation cannot
-  // turn a path-looking string into an external redirect.
-  try {
-    const resolved = new URL(value, 'https://local.invalid');
-    if (resolved.origin !== 'https://local.invalid') return '/account';
-    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
-  } catch {
-    return '/account';
-  }
-}
-
-function verifyState(raw: string, signedCookie: string): boolean {
-  const [nonce, signature, extra] = raw.split('.');
-  const [cookieNonce, cookieSignature, cookieExtra] = signedCookie.split('.');
-  if (!nonce || !signature || extra !== undefined || cookieExtra !== undefined) return false;
-  if (!cookieNonce || !cookieSignature || nonce !== cookieNonce) return false;
-
-  const expected = Buffer.from(sign(nonce));
-  const actual = Buffer.from(signature);
-  const cookieSig = Buffer.from(cookieSignature);
-  if (
-    actual.length !== expected.length ||
-    cookieSig.length !== expected.length ||
-    !timingSafeEqual(actual, expected) ||
-    !timingSafeEqual(cookieSig, expected)
-  ) {
-    return false;
-  }
-
-  return true;
-}
+import { appConfig, googleOAuthConfig, isProduction } from '@/lib/config';
+import {
+  GOOGLE_OAUTH_STATE_COOKIE,
+  GOOGLE_OAUTH_STATE_TTL_SECONDS,
+  safeGoogleReturnPath,
+  signGoogleOAuthState,
+} from '@/lib/google-oauth-state';
 
 export async function GET(request: Request): Promise<NextResponse> {
   const cfg = googleOAuthConfig();
@@ -55,18 +17,18 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 
   const url = new URL(request.url);
-  const next = safeReturnPath(url.searchParams.get('next'));
+  const next = safeGoogleReturnPath(url.searchParams.get('next'));
   const nonce = randomBytes(32).toString('base64url');
-  const signature = sign(nonce);
+  const signature = signGoogleOAuthState(nonce);
   const state = `${nonce}.${signature}`;
 
   const store = await cookies();
-  store.set(STATE_COOKIE, state, {
+  store.set(GOOGLE_OAUTH_STATE_COOKIE, state, {
     httpOnly: true,
     secure: isProduction(),
     sameSite: 'lax',
     path: '/api/auth/google',
-    maxAge: STATE_TTL_SECONDS,
+    maxAge: GOOGLE_OAUTH_STATE_TTL_SECONDS,
   });
 
   const redirectUri = `${appConfig().url}/api/auth/google/callback`;
@@ -79,7 +41,3 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   return NextResponse.redirect(oauthUrl);
 }
-
-export { STATE_COOKIE as GOOGLE_OAUTH_STATE_COOKIE };
-export { safeReturnPath as safeGoogleReturnPath };
-export { verifyState as verifyGoogleOAuthState };
