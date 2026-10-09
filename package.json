@@ -20,7 +20,7 @@
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/seed.ts",
     "db:reset": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/reset.ts",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "verify": "tsc --noEmit && eslint . && vitest run && next build",
     "lint:fix": "eslint . --fix",
     "task:expire-orders": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/expire-orders.ts",
     "task:reconcile-refunds": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/reconcile-refunds.ts",
