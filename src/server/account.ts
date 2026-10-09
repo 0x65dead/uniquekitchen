@@ -1,10 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { isProduction } from '@/lib/config';
 import { query, queryMaybe, withTransaction } from '@/lib/db';
 import { emailSchema, resetPasswordSchema, registerSchema } from '@/lib/validation';
 import { hashPassword } from './auth';
-import { clientContext, startSession, type SessionUser } from './session';
+import type { SessionUser } from './session';
 import type { FulfilmentState, PaymentState } from '@/lib/order-state';
 
 function hashToken(token: string): string {
@@ -22,7 +21,6 @@ export async function registerCustomer(input: unknown): Promise<
   const passwordHash = await hashPassword(parsed.data.password);
   const token = randomBytes(32).toString('base64url');
   const tokenHash = hashToken(token);
-  const context = await clientContext();
 
   try {
     const result = await withTransaction(async (tx) => {
@@ -51,7 +49,11 @@ export async function registerCustomer(input: unknown): Promise<
       return user;
     });
 
-    await startSession(result.id, result.role, context, isProduction());
+    // Do not create a browser session here. Registration returns the same
+    // public confirmation as an existing address, so an attacker cannot
+    // distinguish account existence from the redirect/session side effects.
+    // Customers can sign in after registration; email verification remains a
+    // separate, single-use token flow.
     return {
       ok: true,
       verificationToken: token,
@@ -66,7 +68,8 @@ export async function registerCustomer(input: unknown): Promise<
     };
   } catch (error) {
     if (error instanceof Error && error.message === 'ACCOUNT_EXISTS') {
-      return { ok: false, message: 'An account with that email already exists.' };
+      // The public action deliberately suppresses this internal distinction.
+      return { ok: false, message: 'REGISTRATION_NOT_COMPLETED' };
     }
     throw error;
   }
