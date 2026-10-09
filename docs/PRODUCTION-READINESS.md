@@ -4,7 +4,7 @@ This repository now contains the production application paths for catalogue, che
 
 ## Mandatory before live launch
 
-1. Install the currently supported patched Next.js maintenance release before the live build. The supplied lockfile currently resolves Next.js 15.5.25; at the time of this audit the official Next.js security guidance requires upgrading to 15.5.26 or later, so do this on a networked build host and commit the refreshed lockfile.
+1. Keep Next.js and `eslint-config-next` on a currently supported patched maintenance release. The manifest and lockfiles currently specify `^15.5.27`; verify the resolved version with `pnpm list next eslint-config-next` before each production release and upgrade again when the official security advisories require it.
 2. Provision PostgreSQL and run every migration in `db/migrations` in order.
 3. Set real `APP_URL` and `NEXT_PUBLIC_APP_URL` to the same HTTPS origin.
 4. Set strong unique `SESSION_SECRET`, `RECEIPT_TOKEN_SECRET`, and `MEDIA_SIGNING_SECRET`.
