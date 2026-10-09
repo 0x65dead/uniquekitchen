@@ -26,6 +26,15 @@ vi.mock('@/server/session', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/server/session')>()),
   currentUser: vi.fn(),
 }));
+vi.mock('@/lib/config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/config')>()),
+  pinataConfig: vi.fn(() => ({
+    configured: true,
+    jwt: 'test-pinata-token',
+    gateway: 'gateway.test',
+    maxUploadBytes: 25 * 1024 * 1024,
+  })),
+}));
 vi.mock('@/server/rate-limit', () => ({ hitRateLimit: vi.fn() }));
 vi.mock('@/server/media-storage', () => ({
   uploadToPinata: vi.fn(),
@@ -80,6 +89,43 @@ beforeEach(() => {
   vi.mocked(checksum).mockResolvedValue('0'.repeat(64));
   vi.mocked(queryMaybe).mockResolvedValue(null);
   vi.mocked(query).mockResolvedValue([]);
+});
+
+/* --------------------------------------------------------- request body -- */
+
+describe('request body limits', () => {
+  it('rejects an oversized declared multipart body before parsing or pinning', async () => {
+    const requestLimit = 25 * 1024 * 1024 + 256 * 1024;
+    const request = new Request('https://shop.test/api/media', {
+      method: 'POST',
+      headers: {
+        'content-type': 'multipart/form-data; boundary=limit-check',
+        'content-length': String(requestLimit + 1),
+      },
+      body: '--limit-check--\\r\\n',
+    });
+
+    const response = await POST(request);
+
+    expect(response.status).toBe(413);
+    expect((await response.json()).error).toContain('too large');
+    expect(uploadToPinata).not.toHaveBeenCalled();
+    expect(insertMedia).not.toHaveBeenCalled();
+  });
+
+  it('returns a client error for malformed multipart instead of a server error', async () => {
+    const request = new Request('https://shop.test/api/media', {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=broken' },
+      body: 'this is not multipart data',
+    });
+
+    const response = await POST(request);
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toBe('Invalid multipart upload.');
+    expect(uploadToPinata).not.toHaveBeenCalled();
+  });
 });
 
 /* ---------------------------------------------------------- who is asking -- */
