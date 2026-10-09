@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { IDLE_ACTION_STATE } from '@/lib/action-state';
-import type { SessionUser } from '@/server/session';
-
 vi.mock('@/server/order-access', () => ({
   canViewOrder: vi.fn(),
   orderViewer: vi.fn(),
@@ -35,14 +33,7 @@ const { clientContext } = await import('@/server/session');
 const ORDER_ID = 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e';
 const ORDER_NUMBER = 'UK-09102026-1';
 const IP = '203.0.113.7';
-const USER: SessionUser = {
-  id: 'user-id',
-  email: 'customer@example.com',
-  fullName: 'Test Customer',
-  phone: null,
-  role: 'CUSTOMER',
-  emailVerifiedAt: null,
-};
+
 
 function paymentForm(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
