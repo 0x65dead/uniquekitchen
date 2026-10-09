@@ -9,15 +9,11 @@
  * eight had landed. Per-file state means a retry re-sends one file rather than
  * all of them.
  *
- * `XMLHttpRequest` rather than `fetch`, for the one thing XHR still does better:
- * `upload.onprogress`. A 6 MB photograph over a Nigerian mobile connection is
- * fifteen seconds of apparent nothing without it.
- *
- * The JWT is not here and cannot be. The request goes to `POST /api/media`,
- * which holds the Pinata credential server-side, checks that the caller is
- * staff, rate-limits them, validates the declared type against the actual bytes
- * and only then pins anything. This component knows a URL and a file; it does
- * not know an account.
+ * `XMLHttpRequest` is used for per-file upload progress. The browser first
+ * asks the server for a short-lived, size/MIME-restricted Pinata URL, sends the
+ * bytes straight to Pinata (so Vercel's function payload limit does not apply),
+ * then asks the server to verify and register the completed upload. The
+ * `PINATA_JWT` remains server-only; the browser receives only the signed URL.
  *
  * Two modes:
  *   - attached (`productId` given) — the endpoint links each asset to the
