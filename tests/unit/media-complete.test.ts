@@ -84,12 +84,13 @@ function media(overrides: Record<string, unknown> = {}) {
   };
 }
 
-const tx = {
+const txMock = {
   client: {} as never,
   query: vi.fn(),
   queryOne: vi.fn(),
   queryMaybe: vi.fn(),
-} as unknown as Tx;
+};
+const tx = txMock as unknown as Tx;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -110,9 +111,9 @@ beforeEach(() => {
     },
   });
   vi.mocked(validatePinnedMediaBytes).mockResolvedValue(undefined);
-  tx.query.mockReset().mockResolvedValue([]);
-  tx.queryMaybe.mockReset().mockResolvedValue(intent());
-  tx.queryOne.mockReset().mockResolvedValue(media());
+  txMock.query.mockReset().mockResolvedValue([]);
+  txMock.queryMaybe.mockReset().mockResolvedValue(intent());
+  txMock.queryOne.mockReset().mockResolvedValue(media());
   vi.mocked(withTransaction).mockImplementation(async (callback) => callback(tx));
 });
 
@@ -199,11 +200,11 @@ describe('POST /api/media/complete', () => {
       mimeType: 'image/jpeg',
     });
     expect(validatePinnedMediaBytes).toHaveBeenCalledWith(CID, 'PUBLIC', 'image/jpeg');
-    expect(tx.queryOne).toHaveBeenCalledWith(
+    expect(txMock.queryOne).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO media_assets'),
       expect.arrayContaining([CID, 'front.jpg', 'image/jpeg', 2048, 'PUBLIC', USER_ID, PROVIDER_FILE_ID]),
     );
-    expect(tx.query).toHaveBeenCalledWith(
+    expect(txMock.query).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO product_media'),
       [PRODUCT_ID, 'media-id', 'Front', 0],
     );
