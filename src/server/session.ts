@@ -11,6 +11,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 
 import { query, queryMaybe } from '@/lib/db';
 import { SESSION_COOKIE, hashSessionToken, issueSessionToken, sessionTtlMs } from './auth';
@@ -157,7 +158,20 @@ export interface ClientContext {
 export async function clientContext(): Promise<ClientContext> {
   const store = await headers();
   const forwarded = store.get('x-forwarded-for');
-  const candidate = forwarded?.split(',')[0]?.trim() ?? store.get('x-real-ip')?.trim() ?? null;
+  // Proxies commonly append their observed peer address to X-Forwarded-For.
+  // A client-supplied prefix must not be treated as the caller address: doing
+  // so lets an attacker choose a new valid-looking IP for each request and
+  // bypass IP-based limits. Walk from the nearest hop back toward the caller,
+  // selecting the rightmost syntactically valid address. Deployments must keep
+  // the Node origin private and configure the edge proxy to overwrite or append
+  // the real peer address; arbitrary forwarding headers are not authoritative
+  // when the application is directly exposed to the internet.
+  const forwardedAddresses = forwarded?.split(',').map((value) => value.trim()) ?? [];
+  const candidate =
+    [...forwardedAddresses].reverse().find(isIpAddress) ??
+    store.get('x-real-ip')?.trim() ??
+    null;
+
   return {
     ipAddress: candidate && isIpAddress(candidate) ? candidate : null,
     userAgent: store.get('user-agent')?.slice(0, 400) ?? null,
@@ -165,12 +179,7 @@ export async function clientContext(): Promise<ClientContext> {
 }
 
 function isIpAddress(value: string): boolean {
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(value)) {
-    return value.split('.').every((part) => Number(part) <= 255);
-  }
-  // Loose IPv6 check: hex groups and colons only. The inet column does the
-  // authoritative validation; this only keeps junk out of the query.
-  return /^[0-9a-fA-F:]{2,45}$/.test(value) && value.includes(':');
+  return isIP(value) !== 0;
 }
 
 /** Create a session row and set the cookie. Returns the raw token's expiry. */
