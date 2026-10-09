@@ -4,6 +4,9 @@ import { tasksConfig } from '@/lib/config';
 import { isDatabaseConfigured } from '@/server/health';
 import { expireStalePayments } from '@/server/payments';
 import { pruneExpiredCarts } from '@/server/cart';
+import { pruneExpiredRateLimits } from '@/server/rate-limit';
+import { pruneExpiredAuthTokens } from '@/server/account';
+import { pruneExpiredSessions } from '@/server/session';
 
 /**
  * The expiry sweep, over HTTP, for platform schedulers that have no shell.
@@ -50,13 +53,16 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const result = await expireStalePayments();
   const cartsPruned = await pruneExpiredCarts();
+  const rateLimitsPruned = await pruneExpiredRateLimits();
+  const authTokensPruned = await pruneExpiredAuthTokens();
+  const sessionsPruned = await pruneExpiredSessions();
   if (result.expired > 0 || result.rescued > 0 || result.failed > 0) {
     console.warn(
       `[tasks] expiry sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
         `rescued ${result.rescued}, skipped ${result.skipped}, failed ${result.failed}`,
     );
   }
-  return NextResponse.json({ ok: true, ...result, cartsPruned }, { status: 200 });
+  return NextResponse.json({ ok: true, ...result, cartsPruned, rateLimitsPruned, authTokensPruned, sessionsPruned }, { status: 200 });
 }
 
 /** Vercel Cron invokes scheduled routes with GET; keep auth and behavior identical. */

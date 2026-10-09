@@ -17,6 +17,9 @@
 import { closePool } from '../src/lib/db.ts';
 import { expireStalePayments } from '../src/server/payments.ts';
 import { pruneExpiredCarts } from '../src/server/cart.ts';
+import { pruneExpiredRateLimits } from '../src/server/rate-limit.ts';
+import { pruneExpiredAuthTokens } from '../src/server/account.ts';
+import { pruneExpiredSessions } from '../src/server/session.ts';
 
 async function main(): Promise<void> {
   if (!process.env.DATABASE_URL) {
@@ -28,12 +31,16 @@ async function main(): Promise<void> {
   const started = Date.now();
   const result = await expireStalePayments();
   const cartsPruned = await pruneExpiredCarts();
+  const rateLimitsPruned = await pruneExpiredRateLimits();
+  const authTokensPruned = await pruneExpiredAuthTokens();
+  const sessionsPruned = await pruneExpiredSessions();
   const ms = Date.now() - started;
 
   console.log(
     `maintenance sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
       `rescued ${result.rescued}, skipped ${result.skipped}, failed ${result.failed}, ` +
-      `carts pruned ${cartsPruned} (${ms}ms)`,
+      `carts pruned ${cartsPruned}, rate-limit rows pruned ${rateLimitsPruned}, ` +
+      `auth-token rows pruned ${authTokensPruned}, session rows pruned ${sessionsPruned} (${ms}ms)`,
   );
 
   if (result.rescued > 0) {

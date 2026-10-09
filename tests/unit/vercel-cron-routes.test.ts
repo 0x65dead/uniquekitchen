@@ -12,6 +12,15 @@ vi.mock('@/server/payments', () => ({
 vi.mock('@/server/cart', () => ({
   pruneExpiredCarts: vi.fn(),
 }));
+vi.mock('@/server/rate-limit', () => ({
+  pruneExpiredRateLimits: vi.fn(),
+}));
+vi.mock('@/server/account', () => ({
+  pruneExpiredAuthTokens: vi.fn(),
+}));
+vi.mock('@/server/session', () => ({
+  pruneExpiredSessions: vi.fn(),
+}));
 vi.mock('@/server/refunds', () => ({
   reconcilePendingRefunds: vi.fn(),
 }));
@@ -23,6 +32,9 @@ const { tasksConfig } = await import('@/lib/config');
 const { isDatabaseConfigured } = await import('@/server/health');
 const { expireStalePayments } = await import('@/server/payments');
 const { pruneExpiredCarts } = await import('@/server/cart');
+const { pruneExpiredRateLimits } = await import('@/server/rate-limit');
+const { pruneExpiredAuthTokens } = await import('@/server/account');
+const { pruneExpiredSessions } = await import('@/server/session');
 const { reconcilePendingRefunds } = await import('@/server/refunds');
 const { deliverPending } = await import('@/server/notifications');
 
@@ -47,6 +59,9 @@ beforeEach(() => {
     scanned: 2, expired: 1, rescued: 0, skipped: 1, failed: 0,
   });
   vi.mocked(pruneExpiredCarts).mockResolvedValue(0);
+  vi.mocked(pruneExpiredRateLimits).mockResolvedValue(12);
+  vi.mocked(pruneExpiredAuthTokens).mockResolvedValue(3);
+  vi.mocked(pruneExpiredSessions).mockResolvedValue(4);
   vi.mocked(reconcilePendingRefunds).mockResolvedValue({
     checked: 1, settled: 1, stillPending: 0, unresolved: 0,
   });
@@ -95,6 +110,9 @@ describe('Vercel Cron route method and authorization', () => {
     expect(responses.map((response) => response.status)).toEqual([200, 200, 200]);
     expect(expireStalePayments).toHaveBeenCalledTimes(1);
     expect(pruneExpiredCarts).toHaveBeenCalledTimes(1);
+    expect(pruneExpiredRateLimits).toHaveBeenCalledTimes(1);
+    expect(pruneExpiredAuthTokens).toHaveBeenCalledTimes(1);
+    expect(pruneExpiredSessions).toHaveBeenCalledTimes(1);
     expect(reconcilePendingRefunds).toHaveBeenCalledTimes(1);
     expect(deliverPending).toHaveBeenCalledWith(50);
   });

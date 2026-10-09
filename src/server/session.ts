@@ -301,3 +301,30 @@ function isUuid(value: string | null): value is string {
 export function ownerKey(owner: CartOwner): string {
   return owner.kind === 'user' ? `user:${owner.userId}` : `guest:${owner.cartToken ?? 'none'}`;
 }
+
+/**
+ * Purge historical session rows in bounded batches.
+ *
+ * Session cookies are opaque, and current-session resolution already rejects
+ * expired or revoked rows. Keep 90 days of history for incident review, then
+ * remove inactive rows so repeated logins and device revocations cannot grow
+ * the session table indefinitely.
+ */
+export async function pruneExpiredSessions(): Promise<number> {
+  const rows = await query<{ id: string }>(
+    `WITH expired AS (
+       SELECT id
+         FROM sessions
+        WHERE (revoked_at IS NOT NULL AND revoked_at < now() - interval '90 days')
+           OR expires_at < now() - interval '90 days'
+        ORDER BY created_at ASC
+        LIMIT 5000
+        FOR UPDATE SKIP LOCKED
+     )
+     DELETE FROM sessions AS session
+      USING expired
+      WHERE session.id = expired.id
+     RETURNING session.id`,
+  );
+  return rows.length;
+}
