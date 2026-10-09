@@ -107,6 +107,14 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
   }
 
+  // Opportunistically prune old intent rows. Upload URLs expire after ten
+  // minutes and this intent is no longer useful a day after its deadline.
+  await query(
+    `DELETE FROM media_upload_intents
+      WHERE completed_at IS NULL
+        AND expires_at < now() - interval '24 hours'`,
+  ).catch(() => undefined);
+
   const filename = safeMediaFilename(body.filename.trim());
   const altText = typeof body.altText === 'string' ? body.altText.trim().slice(0, MAX_ALT_TEXT) || null : null;
   const rawSortOrder = typeof body.sortOrder === 'number' ? body.sortOrder : Number(body.sortOrder ?? 0);
