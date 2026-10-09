@@ -57,6 +57,15 @@ export async function requestResetAction(_prev: ActionState, formData: FormData)
 export async function resetPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = resetPasswordSchema.safeParse({ token: str(formData, 'token'), password: str(formData, 'password') });
   if (!parsed.success) return actionFailed(parsed.error.issues[0]?.message ?? 'Check your password.');
+  const context = await clientContext();
+  const attemptRate = await hitRateLimit(
+    'password-reset-attempt-ip',
+    context.ipAddress ?? 'unknown',
+    { limit: 20, windowSeconds: 3600 },
+  );
+  if (!attemptRate.allowed) {
+    return actionFailed('Too many reset attempts. Request a new reset link later.');
+  }
   const ok = await consumePasswordReset(parsed.data.token, parsed.data.password);
   return ok ? actionOk('Password updated. You can now sign in.') : actionFailed('That reset link is invalid or expired.');
 }
