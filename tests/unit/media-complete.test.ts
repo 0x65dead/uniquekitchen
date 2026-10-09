@@ -148,7 +148,7 @@ describe('POST /api/media/complete', () => {
   });
 
   it('rejects provider metadata that does not bind back to the upload intent', async () => {
-    vi.mocked(queryMaybe).mockResolvedValueOnce(intent()).mockResolvedValueOnce({ id: PRODUCT_ID });
+    vi.mocked(queryMaybe).mockResolvedValueOnce(intent());
     vi.mocked(getPinataFileInfo).mockResolvedValue({
       id: PROVIDER_FILE_ID,
       cid: CID,
@@ -173,7 +173,7 @@ describe('POST /api/media/complete', () => {
   });
 
   it('rejects mismatched bytes and removes the invalid provider object', async () => {
-    vi.mocked(queryMaybe).mockResolvedValueOnce(intent());
+    vi.mocked(queryMaybe).mockResolvedValueOnce(intent()).mockResolvedValueOnce({ id: PRODUCT_ID });
     vi.mocked(validatePinnedMediaBytes).mockRejectedValue(new Error('UNSUPPORTED_MEDIA_MISMATCH'));
 
     const response = await POST(request({
