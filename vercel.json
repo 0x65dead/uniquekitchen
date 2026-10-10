@@ -1,17 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    {
-      "path": "/api/tasks/expire-orders",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/tasks/reconcile-refunds",
-      "schedule": "*/10 * * * *"
-    },
-    {
-      "path": "/api/tasks/send-emails",
-      "schedule": "*/5 * * * *"
-    }
-  ]
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "regions": ["fra1"]
 }

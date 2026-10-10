@@ -1,0 +1,21 @@
+# Expire unpaid orders and release reserved stock
+#
+# The backend owns scheduling. vercel.json deliberately declares no crons: two
+# schedulers driving the same sweep would race over the same rows.
+[Unit]
+Description=Unique Kitchen task: expire-orders
+After=network-online.target uniquekitchen.service
+Requires=uniquekitchen.service
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/root/unique/uniquekitchen-merged
+Environment=NODE_ENV=production
+# Called over HTTP against the local backend rather than as a direct script, so
+# the task runs inside the same process pool, config and connection limits as
+# the rest of the backend. Only CRON_SECRET is read out of .env.local:
+# sourcing the whole file would choke on unquoted values that contain
+# spaces, such as APP_NAME.
+ExecStart=/bin/bash -c 'secret=$(sed -n "s/^CRON_SECRET=//p" /root/unique/uniquekitchen-merged/.env.local | head -1); test -n "$secret" || { echo "CRON_SECRET is not set" >&2; exit 1; }; curl -fsS --max-time 300 -X POST -H "Authorization: Bearer $secret" http://127.0.0.1:3401/api/tasks/expire-orders'
+SyslogIdentifier=uniquekitchen-expire-orders

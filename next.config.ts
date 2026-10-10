@@ -42,6 +42,43 @@ function mediaGatewayPattern(): { protocol: 'https'; hostname: string; pathname:
 }
 
 /**
+ * The backend origin, when this deployment does not own the data plane.
+ *
+ * The same checkout is deployed twice: once on the VPS, which owns PostgreSQL,
+ * the dLocal webhook, the Pinata credentials, the mail queue and the scheduled
+ * sweeps; and once on Vercel, which owns the browser-facing frontend. Setting
+ * `BACKEND_ORIGIN` is what tells a deployment it is the second kind, and every
+ * `/api/*` request it receives is then forwarded to the first.
+ *
+ * Forwarding rather than calling across origins is the whole point. A rewrite
+ * is server-side, so the browser only ever sees its own origin: session
+ * cookies stay first-party with no SameSite relaxation, no CORS preflight is
+ * involved, and the CSP in `src/middleware.ts` keeps `connect-src 'self'`
+ * instead of having to name a second host. None of the application code knows
+ * or cares which deployment it is running in.
+ *
+ * Unset — the VPS, and every local checkout — returns no rewrites at all, so
+ * the single-origin deployment behaves exactly as it did before.
+ */
+function backendOrigin(): string | null {
+  const raw = process.env.BACKEND_ORIGIN?.trim();
+  if (!raw) return null;
+
+  try {
+    // Accept a bare hostname as well as a full origin; a paste from the Vercel
+    // dashboard is as likely to be one as the other.
+    const url = new URL(raw.includes('://') ? raw : `https://${raw}`);
+    // Path, query and trailing slash are dropped: this is an origin, and a
+    // stray one would be concatenated into every forwarded URL.
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    // A malformed value must not take the build down. The frontend then serves
+    // its own API routes, which is the pre-split behaviour.
+    return null;
+  }
+}
+
+/**
  * Headers that are safe to set unconditionally.
  *
  * HSTS is included even though it does nothing over plain HTTP — browsers
@@ -118,6 +155,31 @@ const nextConfig: NextConfig = {
    */
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
+  },
+
+  /**
+   * Data plane forwarding for the frontend deployment. See `backendOrigin()`.
+   *
+   * `beforeFiles` matters: the frontend is built from this same repository, so
+   * it carries its own compiled copy of every route under `src/app/api`. A
+   * rewrite in `afterFiles` would never fire, because the local route would
+   * match first — and the frontend would answer with a handler that has no
+   * database, no payment credentials and no mail transport behind it.
+   * `beforeFiles` runs ahead of that filesystem check, so the backend wins.
+   *
+   * Only `/api/*` moves. Pages, server actions and static assets are rendered
+   * and served by whichever deployment received the request, which is what
+   * makes Vercel a frontend host rather than a reverse proxy.
+   */
+  async rewrites() {
+    const backend = backendOrigin();
+    if (!backend) return [];
+
+    return {
+      beforeFiles: [{ source: '/api/:path*', destination: `${backend}/api/:path*` }],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 
   async headers() {

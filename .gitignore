@@ -11,6 +11,9 @@ next-env.d.ts
 .env
 .env.*
 !.env.example
+# Deployment checklists carry no values and belong in the repository.
+!.env.vercel.example
+!.env.vps.example
 *.swp
 *.swo
 *~

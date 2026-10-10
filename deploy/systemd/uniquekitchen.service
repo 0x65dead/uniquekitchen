@@ -1,0 +1,35 @@
+# The backend: the Next.js server that owns the data plane.
+#
+# Install with deploy/vps-backend-up.sh, which also builds the release this
+# unit starts. Caddy terminates TLS in front of it and proxies to 127.0.0.1.
+[Unit]
+Description=Unique Kitchen backend (Next.js, data plane)
+Documentation=file:///root/unique/uniquekitchen-merged/docs/DEPLOYMENT-SPLIT.md
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/unique/uniquekitchen-merged
+Environment=NODE_ENV=production
+Environment=PORT=3401
+# The build directory is pinned so that a `next build` or `next dev` elsewhere
+# in this checkout cannot replace the chunks this running server already holds
+# in memory. See the distDir comment in next.config.ts.
+Environment=NEXT_DIST_DIR=.next-prod
+# No EnvironmentFile: Next.js reads .env.local and .env from WorkingDirectory
+# itself, so there is one place secrets live rather than two that can drift.
+ExecStart=/usr/bin/pnpm exec next start -H 127.0.0.1 -p 3401
+Restart=always
+RestartSec=5
+# A crash loop against a missing build should be visible, not infinite.
+StartLimitIntervalSec=300
+StartLimitBurst=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=uniquekitchen
+
+[Install]
+WantedBy=multi-user.target

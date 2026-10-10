@@ -1,0 +1,13 @@
+[Unit]
+Description=Unique Kitchen task timer: send-emails
+
+[Timer]
+OnCalendar=*:0/5
+# A missed window — a reboot, a long upgrade — runs once on the way back up
+# rather than being skipped until the next slot.
+Persistent=true
+AccuracySec=30s
+Unit=uniquekitchen-send-emails.service
+
+[Install]
+WantedBy=timers.target
