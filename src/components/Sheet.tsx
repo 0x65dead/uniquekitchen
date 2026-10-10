@@ -77,17 +77,27 @@ export function Sheet({
    * differ for exactly as long as the exit transition takes, which is why a
    * closing sheet still renders its children — unmounting them on the first
    * render would animate an empty panel away.
+   *
+   * `present` is derived rather than stored, and that is not a style choice.
+   * This was previously a `present` state set from a guarded render-phase
+   * update (`if (open !== previousOpen) setPresent(true)`), and in a production
+   * build that update did not reach the commit that opened the dialog: the
+   * first open of every sheet in the application rendered an empty panel —
+   * handle, heading, close button and nothing else — and only the second open
+   * had content. Reading `open` directly cannot have that failure mode, because
+   * there is no update to lose: the render in which the caller sets `open` is
+   * the render in which the children exist.
+   *
+   * `mounted` then only has to answer the other half of the question — "were
+   * these children on screen a moment ago?" — so they survive the exit
+   * transition. It is set in the opening effect and cleared when the exit
+   * finishes, and a frame's delay on either is invisible because `open` is
+   * already carrying the opening case.
    */
-  const [previousOpen, setPreviousOpen] = useState(open);
-  const [present, setPresent] = useState(open);
+  const [mounted, setMounted] = useState(open);
   const [state, setState] = useState<'open' | 'closed'>(open ? 'open' : 'closed');
 
-  // Retain the panel as soon as the controlled prop changes, before effects run.
-  // This guarded render adjustment avoids an intermediate empty dialog frame.
-  if (open !== previousOpen) {
-    setPreviousOpen(open);
-    if (open) setPresent(true);
-  }
+  const present = open || mounted;
 
   /** Pointer bookkeeping. Refs, not state: none of it should cause a render. */
   const drag = useRef<{
@@ -118,6 +128,9 @@ export function Sheet({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
+    // Remember that these children have been on screen, so the exit transition
+    // below has something to animate away. `present` does not wait for this.
+    setMounted(true);
     resetTransform();
     /*
      * One frame between `showModal()` and the open state, so the browser has a
@@ -136,7 +149,7 @@ export function Sheet({
     const dialog = dialogRef.current;
     const panel = panelRef.current;
     if (!dialog?.open) {
-      setPresent(false);
+      setMounted(false);
       return;
     }
 
@@ -147,7 +160,7 @@ export function Sheet({
       if (done) return;
       done = true;
       dialog.close();
-      setPresent(false);
+      setMounted(false);
       resetTransform();
     };
 

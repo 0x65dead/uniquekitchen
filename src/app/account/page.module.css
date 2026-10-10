@@ -1,1 +1,434 @@
-.header{display:flex;justify-content:space-between;gap:2rem;align-items:flex-end;padding:3rem 0 2rem}.header h1{margin:.25rem 0}.header p{color:var(--uk-ink-muted)}.links{display:flex;gap:1rem;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.grid section{padding:1.5rem}.list{list-style:none;margin:1rem 0;padding:0;display:grid}.list li{border-top:1px solid var(--uk-line)}.list a{display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;padding:.9rem 0;color:inherit}.list span{font-size:.85rem;color:var(--uk-ink-muted)}.notice{margin-bottom:1rem;padding:1rem;background:var(--uk-success-soft);border:1px solid var(--uk-line);border-radius:.7rem}@media(max-width:760px){.header{display:block}.links{margin-top:1rem}.grid{grid-template-columns:1fr}}
+/*
+ * The customer account hub.
+ *
+ * Mobile-first, and the order of the blocks below is the order a thumb meets
+ * them: the profile card and its shortcut row fill the first screen, the cards
+ * stack underneath, and the grid only becomes a grid once there is width for
+ * two columns to each hold a readable line.
+ *
+ * Every colour is a token. The profile card is a forest-green ground in both
+ * themes, so everything painted on it takes its foreground from the
+ * `--uk-on-dark` trio rather than from `--uk-ink` — see the note at the top of
+ * tokens.css for why that distinction is not optional.
+ */
+
+.page {
+  display: grid;
+  gap: var(--uk-space-4);
+  padding-block: var(--uk-space-5) var(--uk-space-12);
+}
+
+/* ------------------------------------------------------------ profile -- */
+
+.profile {
+  display: grid;
+  gap: var(--uk-space-5);
+  padding: var(--uk-space-5);
+  color: var(--uk-on-dark);
+  background:
+    radial-gradient(
+      120% 140% at 100% 0%,
+      color-mix(in srgb, var(--uk-brass) 30%, transparent) 0%,
+      transparent 58%
+    ),
+    linear-gradient(160deg, var(--uk-forest-600) 0%, var(--uk-forest-800) 100%);
+  border-radius: var(--uk-radius-xl);
+  box-shadow: var(--uk-shadow-lg);
+}
+
+.profileTop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--uk-space-4);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0;
+  color: var(--uk-on-brass);
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-xl);
+  letter-spacing: var(--uk-tracking-normal);
+  background: linear-gradient(150deg, var(--uk-brass-soft) 0%, var(--uk-brass) 100%);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: var(--uk-radius-pill);
+}
+
+.profileText {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--uk-on-dark-accent);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: var(--uk-space-1) 0 0;
+  color: var(--uk-on-dark);
+  font-size: var(--uk-text-2xl);
+  overflow-wrap: anywhere;
+}
+
+.email {
+  margin: var(--uk-space-2) 0 0;
+  color: var(--uk-on-dark-muted);
+  font-size: var(--uk-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.verified {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-2);
+  margin: var(--uk-space-1) 0 0;
+  color: var(--uk-on-dark-muted);
+  font-size: var(--uk-text-xs);
+}
+
+/*
+ * The dot is decoration, never the message: the sentence beside it already
+ * says whether the address is verified, so a colour-blind reader loses nothing.
+ */
+.dotOk,
+.dotPending {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--uk-radius-pill);
+}
+
+.dotOk {
+  background: var(--uk-success);
+}
+
+.dotPending {
+  background: var(--uk-warning);
+}
+
+/*
+ * The menu button drops below the name on a phone, where the profile row is
+ * already an avatar plus two lines of text and a third column would squeeze
+ * the name to nothing. It returns to the end of the row at 40rem.
+ */
+.profileMenu {
+  grid-column: 1 / -1;
+}
+
+/* ---------------------------------------------------------- shortcuts -- */
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--uk-space-2);
+}
+
+.shortcut {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 86px;
+  padding: var(--uk-space-3) var(--uk-space-1);
+  color: var(--uk-on-dark);
+  text-align: center;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: var(--uk-radius-lg);
+  transition:
+    background var(--uk-duration-fast) var(--uk-ease-out),
+    transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.shortcut:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.shortcut:active {
+  transform: scale(var(--uk-press-scale));
+}
+
+.shortcut:focus-visible {
+  box-shadow: var(--uk-focus-ring-inverse);
+}
+
+.shortcutIcon {
+  display: inline-flex;
+  color: var(--uk-on-dark-accent);
+}
+
+.shortcutValue {
+  font-size: var(--uk-text-lg);
+  font-weight: var(--uk-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.shortcutLabel {
+  color: var(--uk-on-dark-muted);
+  font-size: var(--uk-text-xs);
+}
+
+/* ------------------------------------------------------------- notice -- */
+
+.notice {
+  margin: 0;
+  padding: var(--uk-space-4);
+  background: var(--uk-success-soft);
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  font-size: var(--uk-text-sm);
+}
+
+/* -------------------------------------------------------------- cards -- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--uk-space-4);
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--uk-space-3);
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--uk-space-3);
+}
+
+.cardHead h2 {
+  margin: 0;
+  font-size: var(--uk-text-xl);
+}
+
+.cardLink {
+  flex: none;
+  color: var(--uk-forest-ink);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--uk-space-3);
+  padding-block: var(--uk-space-2);
+}
+
+.empty p {
+  margin: 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+}
+
+/* ------------------------------------------------------------- orders -- */
+
+.orders,
+.saved {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orders li + li,
+.saved li + li {
+  border-block-start: 1px solid color-mix(in srgb, var(--uk-line) 80%, transparent);
+}
+
+/*
+ * Two columns: the reference and date on the left, the money and status on the
+ * right. The order number is the thing a customer is scanning for, so it leads;
+ * the total is right-aligned so a column of them compares at a glance.
+ */
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--uk-space-1) var(--uk-space-3);
+  padding-block: var(--uk-space-3);
+  color: inherit;
+  border-radius: var(--uk-radius-md);
+  transition: background var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.order:hover {
+  background: var(--uk-surface-sunken);
+}
+
+.orderNumber {
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orderTotal {
+  text-align: end;
+  font-weight: var(--uk-weight-semibold);
+}
+
+.orderMeta {
+  color: var(--uk-ink-subtle);
+  font-size: var(--uk-text-xs);
+}
+
+.orderStates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--uk-space-2);
+  grid-column: 2;
+}
+
+.orderPayment {
+  color: var(--uk-ink-subtle);
+  font-size: var(--uk-text-xs);
+}
+
+/* ----------------------------------------------------------- wishlist -- */
+
+.savedRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--uk-space-3);
+  padding-block: var(--uk-space-3);
+  color: inherit;
+  font-size: var(--uk-text-sm);
+  border-radius: var(--uk-radius-md);
+  transition: background var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.savedRow:hover {
+  background: var(--uk-surface-sunken);
+}
+
+.savedRow > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------- address -- */
+
+.address {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  font-style: normal;
+  font-size: var(--uk-text-sm);
+  color: var(--uk-ink-muted);
+}
+
+.address strong {
+  color: var(--uk-ink);
+  font-size: var(--uk-text-base);
+}
+
+.addressPhone,
+.addressMore {
+  color: var(--uk-ink-subtle);
+  font-size: var(--uk-text-xs);
+}
+
+.addressMore {
+  margin-block-start: var(--uk-space-2);
+}
+
+/* --------------------------------------------------- profile details -- */
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--uk-space-3);
+  margin: 0;
+  padding-block-end: var(--uk-space-2);
+  border-block-end: 1px solid var(--uk-line);
+}
+
+.details dt {
+  color: var(--uk-ink-subtle);
+  font-size: var(--uk-text-xs);
+  letter-spacing: var(--uk-tracking-wide);
+  text-transform: uppercase;
+}
+
+.details dd {
+  margin: 2px 0 0;
+  font-size: var(--uk-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.navCard {
+  margin-inline: calc(-1 * var(--uk-space-1));
+}
+
+/* ------------------------------------------------------- wider screens -- */
+
+@media (min-width: 40rem) {
+  .profile {
+    padding: var(--uk-space-6);
+  }
+
+  .profileTop {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .profileMenu {
+    grid-column: auto;
+  }
+
+  .avatar {
+    width: 66px;
+    height: 66px;
+  }
+}
+
+@media (min-width: 60rem) {
+  .page {
+    gap: var(--uk-space-5);
+    padding-block-start: var(--uk-space-8);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--uk-space-5);
+  }
+
+  /* The two lists that carry the most rows get the full width. */
+  .cardWide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut,
+  .order,
+  .savedRow {
+    transition: none;
+  }
+
+  .shortcut:active {
+    transform: none;
+  }
+}

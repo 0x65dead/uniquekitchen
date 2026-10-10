@@ -1,0 +1,74 @@
+/*
+ * The account-menu trigger, and the identity block at the top of the sheet.
+ *
+ * The trigger lives on the forest-green profile card, so its colours come from
+ * the `--uk-on-dark` trio rather than from `--uk-ink`: forest stays a dark
+ * ground in both themes, and anything painted on it that flips with the theme
+ * disappears for half the visitors. See the note at the top of tokens.css.
+ */
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--uk-space-2);
+  min-height: 44px;
+  padding-inline: var(--uk-space-4);
+  color: var(--uk-on-dark);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: var(--uk-radius-pill);
+  cursor: pointer;
+  transition:
+    background var(--uk-duration-fast) var(--uk-ease-out),
+    transform var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.trigger:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.trigger:active {
+  transform: scale(var(--uk-press-scale));
+}
+
+.trigger:focus-visible {
+  box-shadow: var(--uk-focus-ring-inverse);
+}
+
+/* ------------------------------------------------- inside the sheet -- */
+
+.identity {
+  display: grid;
+  gap: 2px;
+  padding-block-end: var(--uk-space-4);
+  margin-block-end: var(--uk-space-2);
+  border-block-end: 1px solid var(--uk-line);
+}
+
+.identityName {
+  margin: 0;
+  font-weight: var(--uk-weight-semibold);
+  /* Anywhere is better than overflowing: a name or an address with no spaces
+     in it is common enough that a phone layout has to survive one. */
+  overflow-wrap: anywhere;
+}
+
+.identityEmail {
+  margin: 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
+
+  .trigger:active {
+    transform: none;
+  }
+}
