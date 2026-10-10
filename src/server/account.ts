@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { query, queryMaybe, withTransaction } from '@/lib/db';
+import { query, queryMaybe, queryOne, withTransaction } from '@/lib/db';
 import { emailSchema, resetPasswordSchema, registerSchema } from '@/lib/validation';
 import { hashPassword } from './auth';
 import type { SessionUser } from './session';
@@ -206,7 +206,7 @@ export type CustomerOrderRow = {
 };
 
 export async function accountOverview(userId: string) {
-  const [user, orders, wishlist] = await Promise.all([
+  const [user, orders, wishlist, totals] = await Promise.all([
     queryMaybe<{ id: string; email: string; full_name: string; phone: string | null; email_verified_at: Date | null }>(
       'SELECT id, email::text AS email, full_name, phone, email_verified_at FROM users WHERE id = $1', [userId],
     ),
@@ -221,8 +221,16 @@ export async function accountOverview(userId: string) {
        FROM wishlist_items w JOIN products p ON p.id = w.product_id
        WHERE w.user_id = $1 ORDER BY w.created_at DESC`, [userId],
     ),
+    // `orders` above is capped at 20, so its length is not the number of
+    // orders this customer has placed. The account hub prints that number, and
+    // printing 20 to somebody on their thirty-fifth order is a lie about their
+    // own history. `count(*)` is bigint, which `src/lib/db.ts` hands back as a
+    // string — cast and convert at the edge rather than trusting a float.
+    queryOne<{ total: string }>(
+      'SELECT count(*)::text AS total FROM orders WHERE user_id = $1', [userId],
+    ),
   ]);
-  return { user, orders, wishlist };
+  return { user, orders, wishlist, orderCount: Number(totals.total) };
 }
 
 export async function customerOrders(userId: string) {
@@ -230,6 +238,34 @@ export async function customerOrders(userId: string) {
     `SELECT order_number, payment_state, fulfilment_state, total_kobo, currency, placed_at,
             estimated_delivery_from, estimated_delivery_to, tracking_number
        FROM orders WHERE user_id = $1 ORDER BY placed_at DESC`, [userId],
+  );
+}
+
+export type CustomerAddressRow = {
+  id: string;
+  full_name: string;
+  phone: string;
+  street: string;
+  area: string | null;
+  city: string;
+  state: string;
+  postal_code: string | null;
+  is_default: boolean;
+};
+
+/**
+ * A customer's saved delivery addresses, default first.
+ *
+ * Read by both the account hub — which shows the default one and a count — and
+ * the address page itself, which lists them all. One query rather than two
+ * copies of the same SQL: the ordering is part of the meaning here, because
+ * "the default address" is defined as the first row.
+ */
+export async function customerAddresses(userId: string) {
+  return query<CustomerAddressRow>(
+    `SELECT id, full_name, phone, street, area, city, state, postal_code, is_default
+       FROM addresses WHERE user_id = $1 ORDER BY is_default DESC, created_at DESC`,
+    [userId],
   );
 }
 

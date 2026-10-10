@@ -1,0 +1,141 @@
+/*
+ * Account menu rows.
+ *
+ * One list style, used in the card on the account page and inside the sheet
+ * the profile header opens. A row is a 44px-minimum target with an icon, a
+ * label, a line of explanation and a chevron — the shape every commerce
+ * application on a phone has converged on, because the icon is what the eye
+ * finds and the second line is what stops the label having to be a sentence.
+ *
+ * Dividers are drawn with `border-block-start` on every row but the first,
+ * rather than `border-block-end` on all of them, so the list never ends on a
+ * rule hanging above the card's own padding.
+ */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row,
+.signOut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--uk-space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--uk-space-3) var(--uk-space-1);
+  color: var(--uk-ink);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--uk-radius-md);
+  cursor: pointer;
+  transition:
+    background var(--uk-duration-fast) var(--uk-ease-out),
+    padding-inline-start var(--uk-duration-fast) var(--uk-ease-out);
+}
+
+.rows li + li .row {
+  border-block-start: 1px solid color-mix(in srgb, var(--uk-line) 80%, transparent);
+}
+
+.row:hover,
+.signOut:hover {
+  background: var(--uk-surface-sunken);
+  padding-inline-start: var(--uk-space-3);
+}
+
+.row:active,
+.signOut:active {
+  transform: scale(var(--uk-press-scale));
+}
+
+.rowIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--uk-radius-pill);
+  background: color-mix(in srgb, var(--uk-forest-soft) 70%, transparent);
+  color: var(--uk-forest-ink);
+}
+
+.rowText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowText strong {
+  font-weight: var(--uk-weight-semibold);
+  font-size: var(--uk-text-base);
+  /* A long label truncates rather than pushing the chevron off a 320px screen. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowText span {
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowChevron {
+  display: inline-flex;
+  color: var(--uk-ink-subtle);
+}
+
+/* ------------------------------------------------------------ sign out -- */
+
+/*
+ * Set apart from the destinations above it, because it is the one row that
+ * does something rather than going somewhere. Clay rather than the danger
+ * token: signing out is reversible and deliberate, and painting it like a
+ * delete button overstates it.
+ */
+.signOutForm {
+  margin-block-start: var(--uk-space-3);
+  padding-block-start: var(--uk-space-3);
+  border-block-start: 1px solid var(--uk-line);
+}
+
+.signOut {
+  color: var(--uk-clay-ink);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.signOut .rowIcon {
+  background: color-mix(in srgb, var(--uk-clay-soft) 80%, transparent);
+  color: var(--uk-clay-ink);
+}
+
+.signOut:hover {
+  background: color-mix(in srgb, var(--uk-clay-soft) 55%, transparent);
+}
+
+.signOut .rowText span {
+  color: color-mix(in srgb, var(--uk-clay-ink) 78%, var(--uk-ink-muted));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .signOut {
+    transition: none;
+  }
+
+  .row:active,
+  .signOut:active {
+    transform: none;
+  }
+
+  .row:hover,
+  .signOut:hover {
+    padding-inline-start: var(--uk-space-1);
+  }
+}

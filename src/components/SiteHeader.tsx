@@ -26,6 +26,16 @@ async function CartCount() {
   return <CartDrawerTrigger serverCount={count} className={styles.action} testId="header-cart" showLabel />;
 }
 
+/**
+ * The account entry point: one control, which opens the account page.
+ *
+ * There is deliberately no sign-out control here. The header is brand, search,
+ * account and cart at every width, and at 360px those four already compete for
+ * the row — a fifth item that only half the visitors can see pushes the cart
+ * button off the screen. Sign out lives in the account menu instead, which is
+ * where somebody looking for it goes, and where it can be labelled and spaced
+ * like the deliberate action it is. See `src/components/AccountNav.tsx`.
+ */
 async function AccountLink() {
   const user = await shellUser();
   // Just the given name in the header — "Adebayo" fits where "Adebayo
