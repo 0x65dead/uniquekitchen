@@ -33,6 +33,8 @@ const config = [
       // edits that do not parse — so linting them reports errors against
       // code that is not part of the build.
       '*-backup-*/**',
+      '.*-backup-*/**',
+      '.*-fix-*/**',
       // Vendored primary-source evidence, not project source. These are
       // dLocal's own published samples, kept byte-for-byte so the record of
       // what the provider actually documents stays checkable. Linting them

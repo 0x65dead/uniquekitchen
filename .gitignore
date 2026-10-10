@@ -35,3 +35,9 @@ Thumbs.db
 .next-dev*/
 # any per-session build dir (audit, e2e, dev)
 .next-*/
+
+# Timestamped snapshots left by automated fix sessions. They hold copies of
+# source files — including half-applied edits that do not parse — and are
+# disposable: the authoritative copy is the working tree, and history is git's.
+.*-backup-*/
+.*-fix-*/
