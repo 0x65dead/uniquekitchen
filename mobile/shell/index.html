@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unique</title>
+<!--
+  The shell page.
+
+  Capacitor requires a local webDir even when the app's content is remote, and
+  this is it: what the WebView shows before the storefront's first byte
+  arrives, and what MainActivity falls back to when the network is gone. It has
+  to render with no connection and no external request, so the colours are
+  inline, the mark is a path rather than an <img>, and the only script is the
+  retry button.
+
+  Which of the two states shows is decided by the URL fragment, not by script.
+  MainActivity loads this with "#offline" on a page failure, and `#offline:target`
+  does the rest — a page we may have failed to reach is the wrong place to
+  depend on JavaScript having run. The offline block is first in the document so
+  that a general sibling selector can hide the other one; `:has()` would read
+  better but is not guaranteed on an old, un-updated WebView.
+
+  Colours are the brand tokens from public/manifest.webmanifest, repeated here
+  because this file must render with zero fetches.
+-->
+<style>
+  :root { --forest:#16362c; --cream:#faf7f2; --brass:#b08d4f; --ink:#20231f; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body {
+    display:grid; place-items:center;
+    padding:max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+    background:var(--cream); color:var(--ink);
+    font:400 1rem/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    text-align:center; -webkit-font-smoothing:antialiased;
+  }
+  main { max-width:22rem; }
+  .mark { width:68px; height:68px; margin:0 auto 1.5rem; display:block; }
+  h1 {
+    margin:0 0 .5rem; font-size:1.5rem; line-height:1.2; font-weight:600;
+    letter-spacing:-.01em; color:var(--forest);
+    font-family:ui-serif, Georgia, "Times New Roman", serif;
+  }
+  p { margin:0 0 1.75rem; color:color-mix(in srgb, var(--ink) 72%, transparent); font-size:.95rem; }
+  button {
+    appearance:none; border:0; cursor:pointer;
+    /* 48dp: Android's minimum comfortable touch target. */
+    min-height:48px; padding:0 1.75rem; border-radius:999px;
+    background:var(--forest); color:var(--cream);
+    font:inherit; font-weight:600; letter-spacing:.01em;
+  }
+  button:active { background:color-mix(in srgb, var(--forest) 88%, #000); }
+  .spinner {
+    width:34px; height:34px; margin:0 auto; border-radius:50%;
+    border:2.5px solid color-mix(in srgb, var(--forest) 18%, transparent);
+    border-top-color:var(--brass); animation:spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* Connecting by default; offline only when the fragment selects it. */
+  #offline { display:none; }
+  #offline:target { display:block; }
+  #offline:target ~ #connecting { display:none; }
+
+  @media (prefers-reduced-motion: reduce) { .spinner { animation:none; } }
+  @media (prefers-color-scheme: dark) {
+    :root { --cream:#13150f; --ink:#f3efe6; }
+    h1 { color:#8fc0ab; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="0 0 48 48" role="img" aria-label="Unique">
+    <circle cx="24" cy="24" r="23" fill="none" stroke="#16362c" stroke-width="2"/>
+    <path d="M16 15v13a8 8 0 0 0 16 0V15" fill="none" stroke="#b08d4f"
+          stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <div id="offline">
+    <h1>You&rsquo;re offline</h1>
+    <p>We can&rsquo;t reach the shop right now. Check your connection and try again &mdash; your cart is safe.</p>
+    <button type="button" id="retry">Try again</button>
+  </div>
+
+  <div id="connecting">
+    <h1>Unique</h1>
+    <p>Home &bull; Living &bull; Fashion &bull; More</p>
+    <div class="spinner" role="status" aria-label="Loading"></div>
+  </div>
+</main>
+<script>
+  // Two lines, no dependencies: the native layer owns the reload, because only
+  // it knows the storefront origin.
+  document.getElementById('retry').addEventListener('click', function () {
+    if (window.UniqueNative && window.UniqueNative.reload) window.UniqueNative.reload();
+    else window.location.reload();
+  });
+</script>
+</body>
+</html>

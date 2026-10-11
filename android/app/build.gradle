@@ -1,0 +1,147 @@
+apply plugin: 'com.android.application'
+
+/**
+ * The storefront origin this APK will talk to.
+ *
+ * Required, and required to be https. A build that quietly defaulted to
+ * localhost would produce an APK that works on the machine that built it and
+ * nowhere else; one that defaulted to cleartext would ship a wiretap on every
+ * customer's session. `MOBILE_APP_ORIGIN` is the same variable
+ * capacitor.config.ts reads, so the WebView's start URL and the App Links host
+ * cannot drift apart.
+ */
+def storefrontOrigin = (System.getenv("MOBILE_APP_ORIGIN") ?: "https://vmi3483659.contaboserver.net")
+        .trim().replaceAll("/+\$", "")
+if (!storefrontOrigin.startsWith("https://")) {
+    throw new GradleException("MOBILE_APP_ORIGIN must be an https:// origin, got: ${storefrontOrigin}")
+}
+def storefrontHost = new URI(storefrontOrigin).getHost()
+
+android {
+    namespace = "com.uniquekitchen.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.uniquekitchen.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode project.hasProperty('versionCode') ? project.versionCode.toInteger() : 1
+        versionName project.hasProperty('versionName') ? project.versionName : "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // The storefront origin, resolved once at build time.
+        //
+        // Read from MOBILE_APP_ORIGIN so that a release build cannot carry a
+        // developer's machine, and exposed to Java as a build constant rather
+        // than a string resource: BuildConfig is compiled in, so MainActivity
+        // can compare an incoming deep link against it without any chance of
+        // the value having been swapped at runtime.
+        buildConfigField "String", "STOREFRONT_ORIGIN", "\"${storefrontOrigin}\""
+
+        // The App Links host in AndroidManifest.xml. Same source, so the
+        // manifest and the code cannot disagree about which origin is ours.
+        manifestPlaceholders = [appLinkHost: storefrontHost]
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+
+    /**
+     * Release signing, from the environment.
+     *
+     * No keystore and no password is committed. When the four variables are
+     * absent — on a fresh clone, in CI without secrets — the release build
+     * stays unsigned rather than silently falling back to the debug key, which
+     * would produce an APK that installs, looks finished, and can never be
+     * updated on Play.
+     */
+    signingConfigs {
+        release {
+            def storePath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (storePath && file(storePath).exists()) {
+                storeFile file(storePath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                enableV1Signing false
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8, with the shrinker on. The shell is small, but the Firebase
+            // and AndroidX dependencies are not.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig System.getenv("ANDROID_KEYSTORE_PATH") ? signingConfigs.release : null
+            // No debugging in a shipped build: WebView contents debuggable
+            // over adb would expose a signed-in customer's session to any
+            // machine the phone is plugged into.
+            debuggable false
+        }
+        debug {
+            // A separate id so a debug build can sit beside a Play install
+            // without uninstalling it.
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+            minifyEnabled false
+        }
+    }
+
+    lint {
+        // A lint error must fail the build, not scroll past in a log.
+        abortOnError true
+        warningsAsErrors false
+        disable 'GradleDependency', 'OldTargetApi'
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.kotlin_module']
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    // Custom Tabs: the payment page and Google's OAuth screen must leave the
+    // WebView, and this keeps them inside the app's task rather than throwing
+    // the customer into a separate browser app mid-checkout.
+    implementation "androidx.browser:browser:$androidxBrowserVersion"
+    // Firebase messaging compiles without google-services.json; it simply
+    // never initialises. See UniqueMessagingService.
+    implementation "com.google.firebase:firebase-messaging:$firebaseMessagingVersion"
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

@@ -14,6 +14,7 @@ next-env.d.ts
 # Deployment checklists carry no values and belong in the repository.
 !.env.vercel.example
 !.env.vps.example
+!.env.android.example
 *.swp
 *.swo
 *~
@@ -41,3 +42,10 @@ Thumbs.db
 # disposable: the authoritative copy is the working tree, and history is git's.
 .*-backup-*/
 .*-fix-*/
+
+# Android signing and Firebase identity. Losing the keystore means never being
+# able to update the app on Play; committing it means anyone can publish as us.
+*.jks
+*.keystore
+android/app/google-services.json
+android/local.properties

@@ -17,6 +17,11 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "e2e": "NEXT_DIST_DIR=.next-e2e next build && NEXT_DIST_DIR=.next-e2e playwright test",
+    "android:sync": "./deploy/android-build.sh sync",
+    "android:build": "./deploy/android-build.sh debug",
+    "android:release": "./deploy/android-build.sh release",
+    "android:test": "./deploy/android-build.sh test",
+    "android:lint": "./deploy/android-build.sh lint",
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/seed.ts",
     "db:reset": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/reset.ts",
@@ -29,6 +34,8 @@
     "preflight:production": "NODE_ENV=production node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/preflight-production.ts"
   },
   "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
     "next": "^16.3.8",
     "nodemailer": "^10.0.15",
     "pdfkit": "^0.20.2",
@@ -39,6 +46,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.5.3",
     "@eslint/eslintrc": "^3.1.0",
     "@playwright/test": "^1.48.0",
     "@types/node": "^26.6.4",

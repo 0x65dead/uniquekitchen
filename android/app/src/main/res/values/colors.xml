@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Brand colours, taken from public/manifest.webmanifest and the storefront's
+  design tokens so that the native chrome and the web content cannot drift
+  apart. A status bar one shade off the page header is the clearest possible
+  signal that an app is a wrapper.
+-->
+<resources>
+    <!-- Deep forest green: headers, status bar, primary actions. -->
+    <color name="colorPrimary">#16362C</color>
+    <color name="colorPrimaryDark">#0F261F</color>
+    <!-- Brass: the accent the storefront uses for emphasis and focus rings. -->
+    <color name="colorAccent">#B08D4F</color>
+    <!-- Warm cream: the page background, and therefore the splash and the
+         window background, so that no white flash appears between them. -->
+    <color name="brandCanvas">#FAF7F2</color>
+</resources>

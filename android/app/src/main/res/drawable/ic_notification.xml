@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The status-bar icon.
+
+  Android renders this as a silhouette: every non-transparent pixel becomes
+  white (or the notification colour) regardless of what is drawn, so the mark
+  is a single filled shape with no outline and no second colour. A detailed
+  logo here turns into an unreadable blob.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6,4 h3 v9 a3,3 0 0,0 6,0 V4 h3 v9 a6,6 0 0,1 -12,0 Z" />
+</vector>

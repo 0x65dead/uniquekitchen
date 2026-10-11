@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The storefront honours prefers-color-scheme, so the native chrome has to
+     follow it or the status bar glows white over a dark page. -->
+<resources>
+    <color name="brandCanvas">#13150F</color>
+</resources>
