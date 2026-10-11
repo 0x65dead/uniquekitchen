@@ -17,8 +17,11 @@ export interface PayMethod {
 interface PayFormProps {
   orderNumber: string;
   amountLabel: string;
+  /** Empty when the provider takes no method hint — see the page's comment. */
   methods: PayMethod[];
   environment: 'sandbox' | 'production';
+  /** "dLocal" or "dLocal Go". Named in the copy so the customer sees the truth. */
+  providerLabel: string;
 }
 
 /**
@@ -29,8 +32,19 @@ interface PayFormProps {
  * restores a select to its *attribute* default after every action round-trip.
  * Radios carry `defaultChecked` on the element React re-renders, so they
  * survive.
+ *
+ * The fieldset disappears entirely when `methods` is empty. A provider that
+ * takes no `payment_method_id` must not be given a chooser whose value is
+ * dropped on the floor — the customer would pick "bank transfer" and land on a
+ * page offering cards.
  */
-export function PayForm({ orderNumber, amountLabel, methods, environment }: PayFormProps) {
+export function PayForm({
+  orderNumber,
+  amountLabel,
+  methods,
+  environment,
+  providerLabel,
+}: PayFormProps) {
   const [state, action] = useActionState(beginPayment, IDLE_ACTION_STATE);
 
   return (
@@ -40,32 +54,42 @@ export function PayForm({ orderNumber, amountLabel, methods, environment }: PayF
       <div className={styles.ninField}>
         <label htmlFor="nin">NIN</label>
         <input id="nin" name="nin" inputMode="numeric" autoComplete="off" maxLength={11} pattern="[0-9]{11}" required aria-describedby="nin-help" />
-        <small id="nin-help">Your 11-digit National Identification Number is sent securely to dLocal for this payment and is not stored by Unique Kitchen.</small>
+        <small id="nin-help">
+          Your 11-digit National Identification Number is sent securely to {providerLabel} for this
+          payment and is not stored by Unique Kitchen.
+        </small>
       </div>
 
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.panelTitle}>How would you like to pay?</legend>
+      {methods.length > 0 ? (
+        <fieldset className={styles.fieldset}>
+          <legend className={styles.panelTitle}>How would you like to pay?</legend>
 
-        <ul className={styles.methods}>
-          {methods.map((method, index) => (
-            <li key={method.id || 'any'}>
-              <label className={styles.method}>
-                <input
-                  type="radio"
-                  name="paymentMethodId"
-                  value={method.id}
-                  defaultChecked={index === 0}
-                  className={styles.radio}
-                />
-                <span className={styles.methodBody}>
-                  <span className={styles.methodName}>{method.name}</span>
-                  <span className={styles.methodDetail}>{method.detail}</span>
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
+          <ul className={styles.methods}>
+            {methods.map((method, index) => (
+              <li key={method.id || 'any'}>
+                <label className={styles.method}>
+                  <input
+                    type="radio"
+                    name="paymentMethodId"
+                    value={method.id}
+                    defaultChecked={index === 0}
+                    className={styles.radio}
+                  />
+                  <span className={styles.methodBody}>
+                    <span className={styles.methodName}>{method.name}</span>
+                    <span className={styles.methodDetail}>{method.detail}</span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ) : (
+        <p className={styles.methodDetail}>
+          {providerLabel} will show you every way to pay that is available for this order — card,
+          bank transfer or wallet — on the next page.
+        </p>
+      )}
 
       {state.at !== null && !state.ok ? (
         <p className={styles.error} role="alert">
@@ -75,15 +99,15 @@ export function PayForm({ orderNumber, amountLabel, methods, environment }: PayF
 
       {environment === 'sandbox' ? (
         <p className={styles.sandbox}>
-          Test mode. No money moves, and the card form on the next page accepts dLocal’s sandbox
-          test cards only.
+          Test mode. No money moves, and the card form on the next page accepts {providerLabel}’s
+          sandbox test cards only.
         </p>
       ) : null}
 
       <SubmitButton amountLabel={amountLabel} />
 
       <p className={styles.leaving}>
-        The next page is dLocal’s. You will come back here automatically once you are done.
+        The next page is {providerLabel}’s. You will come back here automatically once you are done.
       </p>
     </form>
   );
@@ -102,7 +126,7 @@ function SubmitButton({ amountLabel }: { amountLabel: string }) {
       className="uk-button uk-button--brass uk-button--lg uk-button--block"
       disabled={pending}
     >
-      {pending ? 'Taking you to dLocal…' : `Pay ${amountLabel}`}
+      {pending ? 'Taking you to the payment page…' : `Pay ${amountLabel}`}
     </button>
   );
 }

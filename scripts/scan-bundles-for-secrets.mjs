@@ -20,6 +20,10 @@ const SERVER_ONLY = [
   'DATABASE_URL', 'SESSION_SECRET', 'RECEIPT_TOKEN_SECRET', 'MEDIA_SIGNING_SECRET',
   'PINATA_JWT', 'SMTP_PASSWORD', 'SMTP_USER',
   'DLOCAL_X_LOGIN', 'DLOCAL_TRANS_KEY', 'DLOCAL_SECRET_KEY',
+  // dLocal Go. The secret key signs inbound notifications as well as
+  // authenticating outbound calls, so a copy in a client chunk would let
+  // anyone mark any order paid.
+  'DLOCAL_GO_API_KEY', 'DLOCAL_GO_SECRET_KEY',
 ];
 /** The only two the browser is allowed to see. */
 const PUBLIC_OK = ['NEXT_PUBLIC_APP_URL', 'NEXT_PUBLIC_MEDIA_GATEWAY'];

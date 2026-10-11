@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
-import { dlocalConfig } from '@/lib/config';
+import { paymentProviderConfig, paymentProviderLabel } from '@/lib/config';
 import { formatNaira } from '@/lib/money';
 import { customerCanActOnPayment, paymentMoneyArrived } from '@/lib/order-state';
 import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
-import { latestPayment } from '@/server/payments';
+import { latestPayment, paymentRedirectTarget } from '@/server/payments';
 import { isDatabaseConfigured } from '@/server/health';
 
 import { PayForm } from './PayForm';
@@ -26,12 +26,17 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 /**
- * The methods dLocal has enabled for Nigeria, as verified in
+ * The methods dLocal payins has enabled for Nigeria, as verified in
  * `docs/DLOCAL-VERIFIED.md`. Offering a method dLocal has not enabled for the
  * merchant produces a rejected payment, not a helpful error, so this list is
  * short on purpose — "Every method" lets dLocal show whatever is actually live.
+ *
+ * payins only. dLocal Go takes no `payment_method_id`: its hosted checkout
+ * lists whatever the merchant account has live, and a chooser here would be a
+ * promise this integration cannot keep. The form drops the fieldset when the
+ * list is empty rather than offering a choice that is not sent.
  */
-const METHODS = [
+const PAYINS_METHODS = [
   {
     id: '',
     name: 'Show me every option',
@@ -67,12 +72,14 @@ export default async function PayPage({ params }: PageProps) {
     redirect(orderHref);
   }
 
-  const dlocal = dlocalConfig();
-  const existing = dlocal.configured ? await latestPayment(order.orderNumber) : null;
+  const payments = paymentProviderConfig();
+  const providerLabel = paymentProviderLabel(payments.provider);
+  const existing = payments.configured ? await latestPayment(order.orderNumber) : null;
+  // A resumable attempt needs somewhere to resume *to*, and that target is
+  // re-validated here rather than taken from the row on trust.
+  const resumeUrl = existing ? paymentRedirectTarget(existing) : null;
   const resumable =
-    existing && existing.redirectUrl && ['PENDING', 'PROCESSING'].includes(existing.state)
-      ? existing
-      : null;
+    existing && resumeUrl && ['PENDING', 'PROCESSING'].includes(existing.state) ? existing : null;
 
   return (
     <div className="uk-container uk-container--narrow">
@@ -88,7 +95,7 @@ export default async function PayPage({ params }: PageProps) {
         </p>
       </header>
 
-      {!dlocal.configured ? (
+      {!payments.configured ? (
         <section className={`uk-card ${styles.panel}`}>
           <h2 className={styles.panelTitle}>Online payment is not available yet</h2>
           <p className={styles.body}>
@@ -110,7 +117,7 @@ export default async function PayPage({ params }: PageProps) {
                 We already opened a payment for this order. Continuing it is safer than starting a
                 second one — you can only ever be charged once.
               </p>
-              <a className="uk-button uk-button--brass" href={resumable.redirectUrl ?? orderHref}>
+              <a className="uk-button uk-button--brass" href={resumeUrl ?? orderHref}>
                 Continue payment
               </a>
             </section>
@@ -119,15 +126,17 @@ export default async function PayPage({ params }: PageProps) {
           <PayForm
             orderNumber={order.orderNumber}
             amountLabel={formatNaira(order.totalKobo)}
-            methods={[...METHODS]}
-            environment={dlocal.environment}
+            methods={payments.provider === 'dlocal' ? [...PAYINS_METHODS] : []}
+            environment={payments.environment}
+            providerLabel={providerLabel}
           />
         </>
       )}
 
       <p className={styles.assurance}>
-        Card details are entered on dLocal’s secure page and never reach Unique Kitchen. We record
-        your payment only when dLocal confirms it to our server — not when your browser returns.
+        Card details are entered on {providerLabel}’s secure page and never reach Unique Kitchen. We
+        record your payment only when {providerLabel} confirms it to our server — not when your
+        browser returns.
       </p>
     </div>
   );

@@ -5,6 +5,14 @@ Primary-source evidence for every dLocal detail used in this codebase. Nothing i
 does not appear in one of these files. `docs/DLOCAL-VERIFIED.md` is the ledger that
 maps each implementation decision back to a file here.
 
+**This folder is dLocal payins only.** It says nothing about dLocal **Go**,
+which is a separate product with its own host, authentication, response shape
+and notification signature — none of it derivable from the material here. The Go
+ledger is `docs/DLOCAL-GO-VERIFIED.md`, which holds the supplied Go contract
+alongside the sandbox responses it was verified against, and
+`docs/DLOCAL-GO.md` is the operator guide. Applying a payins fact to Go by
+analogy is exactly the mistake both files exist to prevent.
+
 This folder exists because **`docs.dlocal.com` returns HTTP 403 to automated
 clients**, including `curl` and this tool's fetcher. The live documentation cannot
 be re-read on demand, so it is captured here rather than cited by URL alone.

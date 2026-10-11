@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ProductImage } from '@/components/ProductImage';
-import { dlocalConfig } from '@/lib/config';
+import { paymentProviderConfig, paymentProviderLabel } from '@/lib/config';
 import { formatDate, formatDateTime, formatRemaining } from '@/lib/dates';
 import { formatNaira } from '@/lib/money';
 import {
@@ -191,7 +191,7 @@ function isPaymentDeadlineFuture(deadline: Date): boolean {
 function PaymentPanel({ order }: { order: OrderView }) {
   const tone = PAYMENT_STATE_TONES[order.paymentState];
   const canRetry = customerCanActOnPayment(order.paymentState);
-  const dlocal = dlocalConfig();
+  const payments = paymentProviderConfig();
   const deadline = order.paymentExpiresAt;
   const expiring = canRetry && deadline !== null && isPaymentDeadlineFuture(deadline);
 
@@ -213,7 +213,7 @@ function PaymentPanel({ order }: { order: OrderView }) {
       ) : null}
 
       {canRetry ? (
-        dlocal.configured ? (
+        payments.configured ? (
           <div className={styles.actions}>
             <Link
               className="uk-button uk-button--lg uk-button--block"
@@ -222,8 +222,8 @@ function PaymentPanel({ order }: { order: OrderView }) {
               {PAY_LABEL[order.paymentState] ?? 'Try payment again'}
             </Link>
             <p className="uk-hint">
-              You pay {formatNaira(order.totalKobo)} through dLocal. Card details are entered on
-              their secure page and never reach Unique Kitchen.
+              You pay {formatNaira(order.totalKobo)} through {paymentProviderLabel(payments.provider)}.
+              Card details are entered on their secure page and never reach Unique Kitchen.
             </p>
           </div>
         ) : (

@@ -24,12 +24,15 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 /**
- * Where dLocal sends the customer back to.
+ * Where the payment provider sends the customer back to.
  *
- * The arrival itself is not evidence — anyone can type this URL, and dLocal's
- * own documentation is explicit that the redirect is not a payment result. So
- * the first thing this page does is ask dLocal, server to server, what
- * actually happened, and the answer it renders is the row that call wrote.
+ * `success_url` for dLocal Go, `callback_url` for payins, and the same page for
+ * both because the arrival means the same thing in both cases: nothing. Anyone
+ * can type this URL, and both providers' documentation is explicit that the
+ * redirect is not a payment result. So the first thing this page does is ask
+ * the provider that opened the payment, server to server, what actually
+ * happened — routed from `payments.provider` by `refreshPaymentFromProvider` —
+ * and the answer it renders is the row that call wrote.
  *
  * The notification webhook usually wins the race and this call finds the work
  * already done. That is the intended outcome, not a wasted call: it means a
@@ -74,8 +77,8 @@ export default async function PaymentReturnPage({ params }: PageProps) {
             </>
           ) : (
             <>
-              dLocal has your payment of {formatNaira(order.totalKobo)} and has not finished
-              confirming it. This page updates itself — there is no need to reload.
+              The payment provider has your payment of {formatNaira(order.totalKobo)} and has not
+              finished confirming it. This page updates itself — there is no need to reload.
             </>
           )}
         </p>

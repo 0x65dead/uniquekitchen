@@ -40,11 +40,19 @@
  * What this module does *not* do: restock. A refund is a money event. Goods
  * come back through the fulfilment path (`RETURNED` → `return_stock`), which
  * may happen before a refund, after one, or not at all.
+ *
+ * And what it does not do *yet*: refund a dLocal **Go** payment. Everything
+ * here is written against the payins refund API — `POST /refunds`,
+ * `GET /refunds/{id}`, `GET /orders/refunds/{our key}` — and no Go refund
+ * endpoint appears in any documentation this repository holds. Rather than
+ * guess at one, `reserveRefund` refuses a Go payment outright with a message
+ * the order desk can act on, and the reconciler below only ever polls payins
+ * refunds. `docs/DLOCAL-GO.md` records the limitation and the manual procedure.
  */
 
 import { randomUUID } from 'node:crypto';
 
-import { appConfig, dlocalConfig } from '@/lib/config';
+import { appConfig, dlocalConfig, paymentProviderLabel } from '@/lib/config';
 import { isPgError, PG_ERROR, query, queryMaybe, withTransaction, type Tx } from '@/lib/db';
 import { EMAIL_TEMPLATE } from '@/lib/email';
 import { koboFromDb, providerAmountToKobo } from '@/lib/money';
@@ -120,6 +128,13 @@ export type RefundFailureReason =
   | 'AMOUNT_TOO_LARGE'
   | 'REFUND_IN_FLIGHT'
   | 'METHOD_UNSUPPORTED'
+  /**
+   * The payment was taken through a provider whose refund API this integration
+   * does not implement — dLocal Go. Deliberately distinct from
+   * `METHOD_UNSUPPORTED`: that is about a payment method within payins, this is
+   * about the provider itself, and the order desk's next step differs.
+   */
+  | 'PROVIDER_UNSUPPORTED'
   | 'PROVIDER_ERROR'
   | 'FORBIDDEN';
 
@@ -264,6 +279,7 @@ interface OrderRefundRow {
 
 interface PaidPaymentRow {
   id: string;
+  provider: string;
   provider_payment_id: string;
   payment_method_id: string | null;
   currency: string;
@@ -281,15 +297,10 @@ type Reservation =
  * the evidence that we asked must exist before we can lose the answer.
  */
 export async function startRefund(input: StartRefundInput): Promise<RefundResult> {
-  const config = dlocalConfig();
-  if (!config.configured) {
-    return {
-      ok: false,
-      reason: 'NOT_CONFIGURED',
-      message: 'dLocal is not configured on this server, so no refund can be sent.',
-    };
-  }
-
+  // Note what is *not* checked here: whether payins is configured. That check
+  // belongs after the payment row has been read, inside `reserveRefund`, so
+  // that a dLocal Go payment is refused for being a Go payment rather than for
+  // a missing payins credential it would never have used.
   const reserved = await reserveRefund(input);
   if (!reserved.ok) return reserved;
 
@@ -399,7 +410,7 @@ async function reserveRefund(input: StartRefundInput): Promise<Reservation> {
     // the attempt that still holds its full amount is the one dLocal is most
     // likely to accept.
     const payment = await tx.queryMaybe<PaidPaymentRow>(
-      `SELECT id, provider_payment_id, payment_method_id, currency
+      `SELECT id, provider, provider_payment_id, payment_method_id, currency
          FROM payments
         WHERE order_id = $1
           AND state IN ('PAID', 'PARTIALLY_REFUNDED')
@@ -414,6 +425,35 @@ async function reserveRefund(input: StartRefundInput): Promise<Reservation> {
         ok: false as const,
         reason: 'NOT_REFUNDABLE' as const,
         message: 'No settled dLocal payment is recorded against this order.',
+      };
+    }
+
+    // The provider gate, before every other refund check and before any row is
+    // written. Everything below is written against the payins refund API,
+    // whose `POST /refunds` keys on a payins payment id; handing it a `DP-…`
+    // id from dLocal Go would at best 404 and at worst, if the id spaces ever
+    // overlapped, refund somebody else's payment. No Go refund endpoint exists
+    // in any documentation this repository holds, so nothing is guessed — the
+    // order desk is told, and `docs/DLOCAL-GO.md` has the manual procedure.
+    if (payment.provider !== 'dlocal') {
+      return {
+        ok: false as const,
+        reason: 'PROVIDER_UNSUPPORTED' as const,
+        message:
+          `This payment was taken through ${paymentProviderLabel(
+            payment.provider === 'dlocal_go' ? 'dlocal_go' : null,
+          )}, so it cannot be refunded from here. Refund it in the provider's own dashboard, ` +
+          'then record the refund against this order manually.',
+      };
+    }
+
+    // payins credentials are what actually send a refund. Checked here, after
+    // the provider gate, so the reasons are reported in the order they matter.
+    if (!dlocalConfig().configured) {
+      return {
+        ok: false as const,
+        reason: 'NOT_CONFIGURED' as const,
+        message: 'dLocal is not configured on this server, so no refund can be sent.',
       };
     }
 
@@ -941,11 +981,18 @@ export async function reconcilePendingRefunds(options: { olderThanMinutes?: numb
   if (!config.configured) return result;
 
   const rows = await query<{ id: string; provider_refund_id: string | null; order_refund_id: string }>(
-    `SELECT id, provider_refund_id, order_refund_id
-       FROM refunds
-      WHERE status = 'PENDING'
-        AND created_at < now() - ($1 || ' minutes')::interval
-      ORDER BY created_at ASC
+    `SELECT r.id, r.provider_refund_id, r.order_refund_id
+       FROM refunds r
+       JOIN payments p ON p.id = r.payment_id
+      WHERE r.status = 'PENDING'
+        -- payins refunds only. A refund row against another provider cannot be
+        -- read back through these endpoints, and polling payins for it would
+        -- be asking the wrong company about an id it has never issued. No such
+        -- row can exist today (reserveRefund refuses to create one) and this
+        -- join is what keeps that true if Go ever gains refund support.
+        AND p.provider = 'dlocal'
+        AND r.created_at < now() - ($1 || ' minutes')::interval
+      ORDER BY r.created_at ASC
       LIMIT 100`,
     [String(olderThan)],
   );
