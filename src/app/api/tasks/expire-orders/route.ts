@@ -7,6 +7,7 @@ import { pruneExpiredCarts } from '@/server/cart';
 import { pruneExpiredRateLimits } from '@/server/rate-limit';
 import { pruneExpiredAuthTokens } from '@/server/account';
 import { pruneExpiredSessions } from '@/server/session';
+import { pruneExpiredHandoffs } from '@/server/mobile-auth';
 
 /**
  * The expiry sweep, over HTTP, for platform schedulers that have no shell.
@@ -56,13 +57,20 @@ export async function POST(request: Request): Promise<NextResponse> {
   const rateLimitsPruned = await pruneExpiredRateLimits();
   const authTokensPruned = await pruneExpiredAuthTokens();
   const sessionsPruned = await pruneExpiredSessions();
+  // Spent and expired mobile sign-in handoffs. Each row is single-use and
+  // lives ninety seconds; without a sweep the table grows by one row for every
+  // Google sign-in from the Android app, forever.
+  const handoffsPruned = await pruneExpiredHandoffs();
   if (result.expired > 0 || result.rescued > 0 || result.failed > 0) {
     console.warn(
       `[tasks] expiry sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
         `rescued ${result.rescued}, skipped ${result.skipped}, failed ${result.failed}`,
     );
   }
-  return NextResponse.json({ ok: true, ...result, cartsPruned, rateLimitsPruned, authTokensPruned, sessionsPruned }, { status: 200 });
+  return NextResponse.json(
+    { ok: true, ...result, cartsPruned, rateLimitsPruned, authTokensPruned, sessionsPruned, handoffsPruned },
+    { status: 200 },
+  );
 }
 
 /** Vercel Cron invokes scheduled routes with GET; keep auth and behavior identical. */

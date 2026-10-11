@@ -8,21 +8,28 @@
   The shell page.
 
   Capacitor requires a local webDir even when the app's content is remote, and
-  this is it. It is what the WebView shows before the storefront's first byte
-  arrives, and what MainActivity falls back to when the network is gone, so it
-  has to be readable with no connection and no external request: the colours
-  are inline, the mark is a path rather than an <img>, and there is no script
-  beyond the retry button.
+  this is it: what the WebView shows before the storefront's first byte
+  arrives, and what MainActivity falls back to when the network is gone. It has
+  to render with no connection and no external request, so the colours are
+  inline, the mark is a path rather than an <img>, and the only script is the
+  retry button.
+
+  Which of the two states shows is decided by the URL fragment, not by script.
+  MainActivity loads this with "#offline" on a page failure, and `#offline:target`
+  does the rest — a page we may have failed to reach is the wrong place to
+  depend on JavaScript having run. The offline block is first in the document so
+  that a general sibling selector can hide the other one; `:has()` would read
+  better but is not guaranteed on an old, un-updated WebView.
 
   Colours are the brand tokens from public/manifest.webmanifest, repeated here
-  rather than imported because this file must render with zero fetches.
+  because this file must render with zero fetches.
 -->
 <style>
   :root { --forest:#16362c; --cream:#faf7f2; --brass:#b08d4f; --ink:#20231f; }
   * { box-sizing:border-box; }
   html,body { height:100%; margin:0; }
   body {
-    display:grid; place-items:center; gap:0;
+    display:grid; place-items:center;
     padding:max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
     background:var(--cream); color:var(--ink);
     font:400 1rem/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -50,11 +57,13 @@
     border-top-color:var(--brass); animation:spin .9s linear infinite;
   }
   @keyframes spin { to { transform:rotate(360deg); } }
-  /* The offline copy replaces the connecting copy; MainActivity picks which by
-     appending #offline, so no script is needed to decide. */
+
+  /* Connecting by default; offline only when the fragment selects it. */
   #offline { display:none; }
-  :root:has(:target#offline) #connecting, body.offline #connecting { display:none; }
-  body.offline #offline { display:block; }
+  #offline:target { display:block; }
+  #offline:target ~ #connecting { display:none; }
+
+  @media (prefers-reduced-motion: reduce) { .spinner { animation:none; } }
   @media (prefers-color-scheme: dark) {
     :root { --cream:#13150f; --ink:#f3efe6; }
     h1 { color:#8fc0ab; }
@@ -69,20 +78,20 @@
           stroke-width="2.5" stroke-linecap="round"/>
   </svg>
 
-  <div id="connecting">
-    <h1>Unique</h1>
-    <p>Home &bull; Living &bull; Fashion &bull; More</p>
-    <div class="spinner" role="status" aria-label="Loading"></div>
-  </div>
-
   <div id="offline">
     <h1>You&rsquo;re offline</h1>
     <p>We can&rsquo;t reach the shop right now. Check your connection and try again &mdash; your cart is safe.</p>
     <button type="button" id="retry">Try again</button>
   </div>
+
+  <div id="connecting">
+    <h1>Unique</h1>
+    <p>Home &bull; Living &bull; Fashion &bull; More</p>
+    <div class="spinner" role="status" aria-label="Loading"></div>
+  </div>
 </main>
 <script>
-  // Two lines, no dependencies: the native layer owns the reload because only
+  // Two lines, no dependencies: the native layer owns the reload, because only
   // it knows the storefront origin.
   document.getElementById('retry').addEventListener('click', function () {
     if (window.UniqueNative && window.UniqueNative.reload) window.UniqueNative.reload();

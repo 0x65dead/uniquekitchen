@@ -45,11 +45,12 @@ Everything a WebView does not do on its own, in
 
 | | |
 |---|---|
-| `MainActivity` | back navigation through page history, deep links, offline fallback, Custom Tabs for external flows, window insets, `navigator.share` |
+| `MainActivity` | back navigation through page history, deep links, offline fallback, Custom Tabs for external flows, the Google sign-in handoff, receipt downloads, renderer-crash recovery, window insets, `navigator.share` |
 | `DeepLinks` | reducing any incoming link to a path on *our* origin — the security boundary, unit-tested |
 | `UniqueApplication` | the notification channel, created before any notification can be dropped for want of one |
 | `UniqueMessagingService` | inbound push and token rotation. Inert until Firebase is configured |
-| `DeviceRegistration` | the seam where a token would be registered. **Not implemented** — see below |
+| `MobileAuth` | the PKCE binding for Google sign-in — pure Java, so it is unit-tested |
+| `DeviceRegistration` | hands the FCM token to `POST /api/mobile/devices`, authenticated with the WebView's session cookie |
 
 The storefront is not modified for Android. Where the app needs the page to
 cooperate — `navigator.share`, which Android's WebView does not implement —
@@ -146,52 +147,88 @@ With Play App Signing on, which is the default, the fingerprint a device sees is
 Google's, not your keystore's. Take `PLAY_SHA256` from
 **Play Console → Release → Setup → App signing**.
 
-## Push notifications — awaiting configuration
+## Google sign-in: why it needs a handoff
 
-Implemented on the device, and deliberately inert:
+Google answers `disallowed_useragent` to OAuth attempted in an embedded
+WebView, so consent has to run in a Custom Tab. That is the system browser,
+with its own cookie jar — which means the session the flow establishes belongs
+to the browser, not to the app. Left there, a customer completes Google
+sign-in and returns to an app that is still signed out. The existing callback
+cannot help: it validates an OAuth state cookie that was set in whichever jar
+started the flow.
+
+The fix is a one-time, verifier-bound handoff, and it is PKCE in shape for
+PKCE's reason:
+
+1. The app intercepts navigation to `/api/auth/google/start`, generates a
+   256-bit `verifier`, stores it in app-private preferences, and opens a Custom
+   Tab at `/api/auth/mobile/google?challenge=SHA-256(verifier)`.
+2. That route signs the challenge and the return path into an `HttpOnly`
+   cookie, then redirects to the **unchanged** `/api/auth/google/start`. The
+   entire real OAuth exchange — state validation, account linking, session
+   creation — runs exactly as it does for a web visitor.
+3. The flow lands on `/api/auth/mobile/return`, in the browser, now signed in.
+   It mints a single-use handoff token bound to that challenge, 90-second
+   expiry, stored only as a SHA-256 hash, and offers it back through
+   `unique://auth/claim?token=…`.
+4. The app spends the token by loading
+   `/api/auth/mobile/claim?token=…&verifier=…` **inside its own WebView**, so
+   the `Set-Cookie` lands where the app can use it. A guest cart built before
+   signing in is merged, as the web flows do.
+
+The verifier is what makes the private URI scheme safe. Any installed app can
+register `unique://` and read the token, but it cannot produce the verifier
+that token is bound to, so interception buys nothing. Every failure — unknown
+token, expired, already spent, wrong verifier — returns the same answer, so the
+endpoint is not an oracle for guessing the other half. Single use is enforced by
+a conditional `UPDATE` on `used_at`, not by this process, so two simultaneous
+claims cannot both win.
+
+**No existing route was modified.** `/api/auth/google/start` and
+`/api/auth/google/callback` are untouched; the three new routes wrap them.
+
+Spent and expired rows are deleted by the existing expiry sweep
+(`/api/tasks/expire-orders`), which now reports `handoffsPruned`.
+
+## Push notifications — awaiting a Firebase project
+
+The device half and the server half are both implemented:
 
 - `UniqueMessagingService` receives messages and posts them to the `orders`
   channel. It drops a payload with no title or body rather than inventing copy,
-  and accepts only a **path** for the tap target, never a full URL — a push that
-  could name its own origin would be a way to send a customer to an attacker's
-  page from inside our own notification.
-- `POST_NOTIFICATIONS` is requested only after sign-in, not at first launch.
-  Android gives no third chance after two refusals.
+  and accepts only a **path** for the tap target, never a full URL — a push
+  that could name its own origin would be a way to send a customer to an
+  attacker's page from inside our own notification.
+- `DeviceRegistration` POSTs the token to `/api/mobile/devices` with the
+  WebView's session cookie, off the main thread, when the app reaches a
+  signed-in page. It logs the response status and never the token: a push token
+  is a capability, and logcat is readable by anyone with the handset plugged in.
+- `POST /api/mobile/devices` requires a session, validates with zod, rate-limits
+  to 20/hour per customer, and upserts on the token so a handset that changes
+  hands moves the registration instead of adding a second one. `DELETE`
+  unregisters, scoped to the caller's own rows.
+- `POST_NOTIFICATIONS` is requested once, after sign-in — not at first launch.
+  Android grants no third attempt after two refusals.
 
-Two things are missing, and neither can be invented:
+**What is still missing is the Firebase project itself.** Download
+`google-services.json` into `android/app/`. Without it the Google Services
+Gradle plugin is not applied, `FirebaseApp.getApps()` is empty,
+`DeviceRegistration` returns quietly, and the messaging service is never
+constructed. Nothing crashes and nothing pretends to work.
 
-1. **A Firebase project.** Download `google-services.json` into `android/app/`.
-   Without it the Google Services Gradle plugin is not applied, Firebase never
-   initialises, and the service is never constructed. Nothing crashes and
-   nothing pretends to work.
-2. **`POST /api/mobile/devices` on the backend**, which does not exist. The
-   contract it needs:
-
-   | | |
-   |---|---|
-   | Auth | the session cookie the WebView already holds; reject anonymous |
-   | Body | `{ "token": string, "platform": "android" }` |
-   | Store | `mobile_devices(id, customer_id, token UNIQUE, platform, created_at, last_seen_at)` |
-   | Idempotent | upsert on `token`; a reinstall loop must not grow the table |
-   | Rate limit | reuse `src/server/rate-limit.ts` |
-   | On logout | delete the row, or the next owner of the handset gets the previous customer's order updates |
-   | Sending | only from a real state change — the existing order-event ledger in `src/server/order-events.ts` is the correct trigger, not a cron sweep |
-
-   `DeviceRegistration.onTokenRefreshed` is the seam that will call it. It
-   currently logs that registration is unimplemented, and logs the token's
-   *length* rather than the token: a push token is a capability, and logcat is
-   readable by anyone with the handset plugged in.
-
-This half was specified rather than written because the web application was
-being actively edited by another contributor while this branch was built, and
-adding a route and a migration into that would have collided. See
-"Known limitations".
+One piece of server work remains and is a business decision, not a gap in this
+branch: **deciding which order events send a push.** The existing event ledger
+in `src/server/order-events.ts` is the correct trigger — a notification must
+follow a real state change, never a sweep.
 
 ## Offline and poor networks
 
 - A main-frame load failure shows the branded offline screen from
   `mobile/shell/index.html`, which renders with no network and no external
-  request: colours inline, the mark drawn as a path, one retry button.
+  request: colours inline, the mark drawn as a path, one retry button. Which
+  state it shows is decided by the URL fragment and `#offline:target`, not by
+  script — a page we may have failed to reach is the wrong place to depend on
+  JavaScript having run.
 - A failed **subresource** — a product image on a weak connection — does not
   replace a page the customer is already reading.
 - The storefront's own service worker (`public/sw.js`) keeps working, because
@@ -201,6 +238,16 @@ adding a route and a migration into that would have collided. See
 - The WebView's cookie jar and cache are excluded from cloud backup and
   device-to-device transfer: a restored session cookie is a restored login, on
   hardware the account holder may no longer own.
+- A renderer crash is recovered rather than fatal. Capacitor's default returns
+  `false` from `onRenderProcessGone`, and `false` means Android kills the
+  process — the app vanishes mid-checkout with no message. The activity is
+  recreated instead.
+- Receipt PDFs download. `/orders/<number>/receipt` answers `application/pdf`,
+  which a WebView will not render and, with no `DownloadListener`, discards in
+  silence: the customer taps "download receipt" and nothing happens at all. The
+  request now goes to the system `DownloadManager` with the WebView's cookies
+  attached, restricted to our own origin over TLS, into app-scoped storage that
+  needs no permission.
 
 ## Security
 

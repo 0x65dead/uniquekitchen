@@ -10,4 +10,10 @@
     <string name="fcm_channel_orders">orders</string>
     <string name="fcm_channel_orders_name">Order updates</string>
     <string name="fcm_channel_orders_description">Payment confirmation and delivery progress for your orders.</string>
+    <!-- Receipt downloads. A WebView discards a PDF response silently
+         without a DownloadListener, so these are the only feedback a customer
+         gets that the tap did anything. -->
+    <string name="download_description">Saving to your downloads</string>
+    <string name="download_started">Downloading…</string>
+    <string name="download_failed">That download could not be started.</string>
 </resources>
