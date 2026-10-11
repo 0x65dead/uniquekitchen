@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  No cleartext, in any build type.
+
+  This app carries session cookies for accounts that hold delivery addresses
+  and order history, and it hands customers off to a payment provider. There is
+  no development exception here on purpose: `npm run android:dev` uses
+  `adb reverse` so a local server is reached over https on the same origin,
+  which keeps even development traffic encrypted and same-origin.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
