@@ -170,6 +170,14 @@ async function stock(): Promise<{ quantity: number; reserved: number }> {
 }
 
 beforeAll(async () => {
+  // The provider is named explicitly. A developer's .env.local may hold dLocal
+  // Go credentials, and credentials for both products with no explicit choice
+  // is — correctly — refused as ambiguous by `paymentProviderConfig`. Naming
+  // payins here is what keeps this a payins test wherever it runs; the Go keys
+  // are removed so nothing in this file can reach them either.
+  process.env.PAYMENT_PROVIDER = 'dlocal';
+  delete process.env.DLOCAL_GO_API_KEY;
+  delete process.env.DLOCAL_GO_SECRET_KEY;
   process.env.DLOCAL_X_LOGIN = LOGIN;
   process.env.DLOCAL_TRANS_KEY = 'zztest_trans_key';
   process.env.DLOCAL_SECRET_KEY = SECRET;
@@ -222,6 +230,7 @@ async function cleanup(): Promise<void> {
 
 afterAll(async () => {
   await cleanup();
+  delete process.env.PAYMENT_PROVIDER;
   delete process.env.DLOCAL_X_LOGIN;
   delete process.env.DLOCAL_TRANS_KEY;
   delete process.env.DLOCAL_SECRET_KEY;

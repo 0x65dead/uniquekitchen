@@ -8,15 +8,17 @@ import { hitRateLimit } from '@/server/rate-limit';
 import { clientContext } from '@/server/session';
 import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
-import { startPayment } from '@/server/payments';
+import { paymentRedirectTarget, startPayment } from '@/server/payments';
 
 /**
- * Hand the customer over to dLocal.
+ * Hand the customer over to the payment provider.
  *
  * The form posts an order number and, optionally, a preferred method. It posts
  * no amount — the amount comes from the order row, which was priced by the
  * server at checkout. There is deliberately no field a browser could use to
- * influence what is charged.
+ * influence what is charged, and no field that could influence where the
+ * customer is sent: the redirect target comes from the provider's own
+ * authenticated response and is validated before it is used.
  *
  * Access is re-checked here, not merely on the page that rendered the form.
  * Order numbers are sequential, so a form action that trusted the number alone
@@ -65,13 +67,19 @@ export async function beginPayment(
 
   if (!result.ok) return actionFailed(result.message);
 
-  const { redirectUrl } = result.payment;
+  // Re-validated here rather than trusted from the row: this is the line that
+  // turns a provider field into an instruction to the customer's browser, and
+  // it is the last place a bad one can be stopped. `paymentRedirectTarget`
+  // requires HTTPS for either provider and the dLocal Go checkout domain for a
+  // Go payment. It returns null rather than throwing, and null is handled
+  // exactly like a missing redirect — honestly, with the order intact.
+  const redirectUrl = paymentRedirectTarget(result.payment);
   if (!redirectUrl) {
-    // Every method we offer runs through dLocal's hosted page, so a missing
-    // redirect means the provider answered in a shape we do not handle rather
-    // than that the customer has nothing to do.
+    // Every method we offer runs through the provider's hosted page, so a
+    // missing or unusable redirect means the provider answered in a shape we do
+    // not handle rather than that the customer has nothing to do.
     return actionFailed(
-      'The payment provider did not return a payment page. Please try again, or contact us with your order number.',
+      'The payment provider did not return a usable payment page. Please try again, or contact us with your order number.',
     );
   }
 

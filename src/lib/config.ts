@@ -345,6 +345,241 @@ export function dlocalConfig(): DlocalConfig {
   };
 }
 
+/* ----------------------------------------------------------- dLocal Go -- */
+
+export interface DlocalGoConfig {
+  configured: boolean;
+  environment: DlocalEnvironment;
+  /** Base URL for every Go call. Derived from `environment`, never set directly. */
+  baseUrl: string;
+  apiKey: string | null;
+  secretKey: string | null;
+  /**
+   * Hosts a provider-returned `redirect_url` may point at.
+   *
+   * Always includes `dlocalgo.com` and its subdomains; `DLOCAL_GO_CHECKOUT_HOSTS`
+   * appends to that list rather than replacing it. See `isGoCheckoutUrl`.
+   */
+  checkoutHosts: readonly string[];
+  country: string;
+  currency: string;
+}
+
+/**
+ * dLocal **Go** credentials — a different product from the payins API above,
+ * with a different host, a different authentication scheme and a different
+ * notification signature. The two are deliberately kept apart: mixing their
+ * credentials produces a 403 at best and a silently unsigned webhook at worst.
+ *
+ * Go authenticates with a single header, `Authorization: Bearer <key>:<secret>`,
+ * and signs its notifications over `apiKey + rawBody`. Neither value is sent to
+ * the browser, and the same eslint boundary that protects the payins secret
+ * protects these.
+ *
+ * The base URL is derived from `environment` for the same reason it is for
+ * payins: Go sandbox keys do not authenticate against the production host, so a
+ * separately configurable URL would only create a way to point live credentials
+ * at the sandbox. `DLOCAL_GO_ENVIRONMENT` defaults the same way
+ * `DLOCAL_ENVIRONMENT` does — sandbox unless NODE_ENV is production — so a
+ * production deployment that forgets it fails loudly against the production
+ * host rather than quietly collecting nothing in the sandbox.
+ */
+export function dlocalGoConfig(): DlocalGoConfig {
+  const apiKey = optional('DLOCAL_GO_API_KEY');
+  const secretKey = optional('DLOCAL_GO_SECRET_KEY');
+
+  const raw = optional('DLOCAL_GO_ENVIRONMENT') ?? (isProduction() ? 'production' : 'sandbox');
+  if (raw !== 'sandbox' && raw !== 'production') {
+    throw new ConfigError(
+      `DLOCAL_GO_ENVIRONMENT must be "sandbox" or "production", received "${raw}"`,
+    );
+  }
+
+  const extraHosts = (optional('DLOCAL_GO_CHECKOUT_HOSTS') ?? '')
+    .split(',')
+    .map((host) => host.trim().toLowerCase())
+    .filter((host) => host.length > 0);
+
+  return {
+    configured: apiKey !== null && secretKey !== null,
+    environment: raw,
+    baseUrl:
+      raw === 'production' ? 'https://api.dlocalgo.com' : 'https://api-sbx.dlocalgo.com',
+    apiKey,
+    secretKey,
+    checkoutHosts: extraHosts,
+    country: 'NG',
+    currency: 'NGN',
+  };
+}
+
+/* ------------------------------------------------------ provider choice -- */
+
+export const PAYMENT_PROVIDERS = ['dlocal', 'dlocal_go'] as const;
+
+export type PaymentProviderId = (typeof PAYMENT_PROVIDERS)[number];
+
+export const PAYMENT_PROVIDER_LABELS: Record<PaymentProviderId, string> = {
+  dlocal: 'dLocal',
+  dlocal_go: 'dLocal Go',
+};
+
+/** A label safe to render when the provider is unknown or unresolved. */
+export function paymentProviderLabel(provider: PaymentProviderId | null): string {
+  return provider === null ? 'the payment provider' : PAYMENT_PROVIDER_LABELS[provider];
+}
+
+/** How the provider was chosen, for the admin panel and for diagnostics. */
+export type PaymentProviderSource = 'explicit' | 'inferred' | 'default';
+
+interface PaymentProviderShared {
+  source: PaymentProviderSource;
+  environment: DlocalEnvironment;
+  country: string;
+  currency: string;
+}
+
+/**
+ * Which provider this deployment pays through.
+ *
+ * A discriminated union so that a call site which has checked `configured`
+ * gets a non-null `provider` from the typechecker rather than from a comment.
+ */
+export type PaymentProviderSelection =
+  | (PaymentProviderShared & {
+      configured: true;
+      provider: PaymentProviderId;
+      issue: null;
+    })
+  | (PaymentProviderShared & {
+      configured: false;
+      /** Null only when the configuration is ambiguous — see below. */
+      provider: PaymentProviderId | null;
+      issue: ConfigIssue;
+    });
+
+/**
+ * Resolve the payment provider, explicitly and predictably.
+ *
+ * `PAYMENT_PROVIDER` is the control. It is read first and it is final: a
+ * deployment that names a provider gets that provider, and if its credentials
+ * are incomplete the answer is "not configured", never a quiet fall back to
+ * the other one. Falling back would be the worst possible behaviour here —
+ * credentials are environment- and product-paired, so a fallback either fails
+ * authentication or, if both sets happen to be present, charges the customer
+ * through a provider the operator did not choose and cannot reconcile.
+ *
+ * With `PAYMENT_PROVIDER` unset the selection is inferred, but only from an
+ * unambiguous signal: credentials present for exactly one of the two products.
+ * Note what is being inferred — *which product the operator was configuring*,
+ * not whether it is usable. A deployment with `DLOCAL_GO_API_KEY` and no secret
+ * key selects Go and then reports Go as misconfigured, naming the missing
+ * variable. It does not silently become a standard-dLocal deployment.
+ *
+ * Credentials for both products with no explicit choice is the one case with no
+ * safe answer, so it gets none: `provider` is null, `configured` is false, and
+ * the issue says which variable to set. Guessing would mean money moving
+ * through a provider nobody selected.
+ */
+export function paymentProviderConfig(): PaymentProviderSelection {
+  const standard = dlocalConfig();
+  const go = dlocalGoConfig();
+
+  const standardPresent =
+    standard.xLogin !== null || standard.transKey !== null || standard.secretKey !== null;
+  const goPresent = go.apiKey !== null || go.secretKey !== null;
+
+  const requested = optional('PAYMENT_PROVIDER')?.toLowerCase() ?? null;
+  if (requested !== null && !PAYMENT_PROVIDERS.includes(requested as PaymentProviderId)) {
+    throw new ConfigError(
+      `PAYMENT_PROVIDER must be one of ${PAYMENT_PROVIDERS.join(' | ')}, received "${requested}"`,
+    );
+  }
+
+  let provider: PaymentProviderId | null;
+  let source: PaymentProviderSource;
+
+  if (requested !== null) {
+    provider = requested as PaymentProviderId;
+    source = 'explicit';
+  } else if (goPresent && !standardPresent) {
+    provider = 'dlocal_go';
+    source = 'inferred';
+  } else if (standardPresent && !goPresent) {
+    provider = 'dlocal';
+    source = 'inferred';
+  } else if (goPresent && standardPresent) {
+    provider = null;
+    source = 'default';
+  } else {
+    // Nothing is configured at all. The nominal provider keeps the "payments
+    // are not configured" messaging concrete rather than abstract.
+    provider = 'dlocal';
+    source = 'default';
+  }
+
+  if (provider === null) {
+    return {
+      configured: false,
+      provider: null,
+      source,
+      environment: go.environment,
+      country: go.country,
+      currency: go.currency,
+      issue: {
+        variable: 'PAYMENT_PROVIDER',
+        message:
+          'Credentials are present for both dLocal and dLocal Go, and no provider is selected. ' +
+          'Set PAYMENT_PROVIDER=dlocal or PAYMENT_PROVIDER=dlocal_go — a payment will not be ' +
+          'created through a provider that was not chosen.',
+        severity: 'error',
+      },
+    };
+  }
+
+  const shared: PaymentProviderShared = {
+    source,
+    environment: provider === 'dlocal_go' ? go.environment : standard.environment,
+    country: provider === 'dlocal_go' ? go.country : standard.country,
+    currency: provider === 'dlocal_go' ? go.currency : standard.currency,
+  };
+
+  if (provider === 'dlocal_go') {
+    if (go.configured) return { ...shared, configured: true, provider, issue: null };
+    return {
+      ...shared,
+      configured: false,
+      provider,
+      issue: {
+        variable: go.apiKey === null ? 'DLOCAL_GO_API_KEY' : 'DLOCAL_GO_SECRET_KEY',
+        message:
+          'dLocal Go is the selected payment provider but its credentials are incomplete. ' +
+          'Set DLOCAL_GO_API_KEY and DLOCAL_GO_SECRET_KEY. Online payment is unavailable at ' +
+          'checkout until they are set; nothing falls back to standard dLocal.',
+        severity: isProduction() ? 'error' : 'warning',
+      },
+    };
+  }
+
+  if (standard.configured) return { ...shared, configured: true, provider, issue: null };
+  return {
+    ...shared,
+    configured: false,
+    provider,
+    issue: {
+      variable:
+        standard.xLogin === null
+          ? 'DLOCAL_X_LOGIN'
+          : standard.transKey === null
+            ? 'DLOCAL_TRANS_KEY'
+            : 'DLOCAL_SECRET_KEY',
+      message:
+        'dLocal is not configured. Online payment is unavailable at checkout.',
+      severity: isProduction() ? 'error' : 'warning',
+    },
+  };
+}
+
 
 /* -------------------------------------------------------------- Google auth -- */
 export function googleOAuthConfig() {
@@ -454,28 +689,43 @@ export function inspectConfig(): ConfigIssue[] {
     });
   }
 
-  let dlocal: DlocalConfig | null = null;
+  // Payments are reported against the *selected* provider. Naming
+  // DLOCAL_X_LOGIN on a deployment that pays through dLocal Go would send an
+  // operator to set a variable this server never reads, while the real problem
+  // — an unset PAYMENT_PROVIDER, or a missing Go secret — went unmentioned.
+  let payments: PaymentProviderSelection | null = null;
   try {
-    dlocal = dlocalConfig();
+    payments = paymentProviderConfig();
   } catch (error) {
+    // Resolving the provider reads both products' configuration, so this throw
+    // may be about `DLOCAL_GO_ENVIRONMENT` or `DLOCAL_ENVIRONMENT` rather than
+    // about the selection itself. Every `ConfigError` in this module opens with
+    // the name of the variable at fault ("NAME must be ..."), so the first word
+    // is the right thing to file it under — sending an operator to the variable
+    // that is actually wrong, rather than to the one that merely asked.
+    const message = (error as Error).message;
     issues.push({
-      variable: 'DLOCAL_ENVIRONMENT',
-      message: (error as Error).message,
+      variable: /^([A-Z][A-Z0-9_]+)\b/.exec(message)?.[1] ?? 'PAYMENT_PROVIDER',
+      message,
       severity: 'error',
     });
   }
 
-  if (dlocal && !dlocal.configured) {
+  if (payments !== null && !payments.configured) {
+    issues.push(payments.issue);
+  } else if (payments !== null && payments.environment === 'sandbox' && isProduction()) {
     issues.push({
-      variable: 'DLOCAL_X_LOGIN',
-      message: 'dLocal is not configured. Online payment is unavailable at checkout.',
-      severity: isProduction() ? 'error' : 'warning',
-    });
-  } else if (dlocal?.environment === 'sandbox' && isProduction()) {
-    issues.push({
-      variable: 'DLOCAL_ENVIRONMENT',
-      message: 'Running in production against the dLocal sandbox. No real payment will settle.',
+      variable: payments.provider === 'dlocal_go' ? 'DLOCAL_GO_ENVIRONMENT' : 'DLOCAL_ENVIRONMENT',
+      message: `Running in production against the ${paymentProviderLabel(payments.provider)} sandbox. No real payment will settle.`,
       severity: 'error',
+    });
+  }
+
+  if (payments !== null && payments.configured && payments.source !== 'explicit') {
+    issues.push({
+      variable: 'PAYMENT_PROVIDER',
+      message: `No provider is named, so ${paymentProviderLabel(payments.provider)} was inferred from the credentials present. Set PAYMENT_PROVIDER=${payments.provider} to make the choice explicit.`,
+      severity: isProduction() ? 'error' : 'warning',
     });
   }
 

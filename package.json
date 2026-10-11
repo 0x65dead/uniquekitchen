@@ -29,6 +29,7 @@
     "lint:fix": "eslint . --fix",
     "task:expire-orders": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/expire-orders.ts",
     "task:reconcile-refunds": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/reconcile-refunds.ts",
+    "task:reconcile-go-payment": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/reconcile-go-payment.ts",
     "task:send-emails": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/send-emails.ts",
     "create-admin": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/create-admin.ts",
     "preflight:production": "NODE_ENV=production node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/preflight-production.ts"

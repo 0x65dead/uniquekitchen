@@ -1,16 +1,23 @@
 /**
- * dLocal payment notifications.
+ * dLocal payment notifications — both dLocal payins and dLocal Go.
+ *
+ * One route for both providers, because `notification_url` is sent per payment
+ * and the handler can tell them apart properly: `handleNotification` forks on
+ * *which configured secret verifies the raw bytes*, never on a field in the
+ * body. Adding a second route would mean a second URL to configure, a second
+ * place to get the signature check wrong, and no benefit.
  *
  * This is the only endpoint in the application that may move an order to PAID.
- * The browser coming back from dLocal's page proves nothing — a customer can
- * type that URL — so money is recognised here, on a signed server-to-server
+ * The browser coming back from the provider's page proves nothing — a customer
+ * can type that URL — so money is recognised here, on a signed server-to-server
  * call, or by an outbound status call we make ourselves.
  *
  * Two details are load-bearing:
  *
  * - The body is read as text and verified *before* it is parsed. `JSON.parse`
  *   followed by `JSON.stringify` does not round-trip byte-for-byte (key order,
- *   `168000.00` becoming `168000`), and the HMAC is over the bytes dLocal sent.
+ *   `168000.00` becoming `168000`), and both providers' HMACs are over the
+ *   exact bytes they sent.
  *
  * - A 200 is returned only after the work is committed. dLocal retries a
  *   non-2xx up to 12 times over 4 days, which is a feature: anything we fail
@@ -52,6 +59,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   const rawBody = new TextDecoder().decode(rawBytes);
 
+  // `x-date` is a payins signature input and is absent from a Go notification.
+  // It is passed through as received either way; the handler decides what its
+  // absence means rather than this route guessing.
   const outcome = await handleNotification({
     rawBody,
     authorization: request.headers.get('authorization'),
@@ -78,7 +88,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 }
 
 /**
- * dLocal's dashboard pings a notification URL to check it is reachable before
+ * A provider dashboard pings a notification URL to check it is reachable before
  * saving it. Answering GET with a 200 makes that check pass without implying
  * the endpoint does anything on GET.
  */
