@@ -77,14 +77,17 @@ export default async function AccountPage({
   const defaultAddress = addresses[0] ?? null;
 
   /**
-   * The shortcut row. Each tile is a page that exists and a number that comes
-   * from the database — there is no tile here whose count is decorative.
+   * The shortcut row. Each tile goes to a page that exists, and each count
+   * comes from the database — there is no tile here whose number is
+   * decorative. The last one is an action rather than a count, so its large
+   * line is the verb and its small line is the object, which keeps all four
+   * tiles reading top-to-bottom the same way.
    */
   const shortcuts = [
     { href: '/account/orders', label: 'Orders', value: String(orderCount), Icon: BagIcon },
     { href: '/account/wishlist', label: 'Wishlist', value: String(wishlist.length), Icon: HeartIcon },
     { href: '/account/addresses', label: 'Addresses', value: String(addresses.length), Icon: PinIcon },
-    { href: '/track', label: 'Track', value: 'Order', Icon: TruckIcon },
+    { href: '/track', label: 'Order status', value: 'Track', Icon: TruckIcon },
   ];
 
   return (
