@@ -13,7 +13,7 @@ import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
 import {
   latestPayment,
-  refreshPaymentFromProvider,
+  refreshPaymentStatusFromProvider,
   type PaymentView,
 } from '@/server/payments';
 import { isDatabaseConfigured } from '@/server/health';
@@ -58,11 +58,23 @@ function UnverifiedReturnState() {
 }
 
 /** A scoped return link can reveal payment status, never the private order view. */
-function ScopedPaymentStatus({ payment }: { payment: PaymentView }) {
+function ScopedPaymentStatus({
+  payment,
+  verificationAvailable,
+  orderHref,
+}: {
+  payment: PaymentView;
+  verificationAvailable: boolean;
+  orderHref?: string;
+}) {
   let title: string;
   let body: string;
 
-  switch (payment.state) {
+  if (!verificationAvailable) {
+    title = 'Payment verification temporarily unavailable';
+    body = `We couldn’t reach the payment provider. The last recorded state is ${PAYMENT_STATE_LABELS[payment.state].toLowerCase()}. No new payment was started; please don’t pay again while we check.`;
+  } else {
+    switch (payment.state) {
     case 'PAID':
       title = 'Payment confirmed';
       body = 'The payment provider has confirmed this payment and the result has been saved.';
@@ -93,12 +105,14 @@ function ScopedPaymentStatus({ payment }: { payment: PaymentView }) {
       body =
         'We’re checking your payment with the provider. Please don’t pay again while this check is in progress.';
       break;
+    }
   }
 
   return (
     <div className="uk-container uk-container--narrow">
       <div className={styles.wrap} role="status" aria-live="polite">
-        {payment.state === 'PENDING' ||
+        {!verificationAvailable ||
+        payment.state === 'PENDING' ||
         payment.state === 'PROCESSING' ||
         payment.state === 'AWAITING_TRANSFER' ? (
           <span className={styles.spinner} aria-hidden="true" />
@@ -109,8 +123,8 @@ function ScopedPaymentStatus({ payment }: { payment: PaymentView }) {
           Order <span className="uk-reference">{payment.orderNumber}</span>
         </p>
         <p className={styles.reference}>{formatNaira(payment.amountKobo)}</p>
-        <Link className="uk-button uk-button--secondary" href="/">
-          Return to the shop
+        <Link className="uk-button uk-button--secondary" href={orderHref ?? '/'}>
+          {orderHref ? 'View your order' : 'Return to the shop'}
         </Link>
       </div>
       {payment.state === 'PENDING' ||
@@ -170,7 +184,8 @@ export default async function PaymentReturnPage({ params, searchParams }: PagePr
 
       // Refresh the specific attempt that was signed into the capability, not
       // whichever payment may have been opened later in another browser tab.
-      const payment = await refreshPaymentFromProvider(order.orderNumber, attempt.id);
+      const refresh = await refreshPaymentStatusFromProvider(order.orderNumber, attempt.id);
+      const payment = refresh.payment;
       if (
         payment === null ||
         payment.id !== attempt.id ||
@@ -178,26 +193,41 @@ export default async function PaymentReturnPage({ params, searchParams }: PagePr
       ) {
         return <UnverifiedReturnState />;
       }
-      return <ScopedPaymentStatus payment={payment} />;
+      return (
+        <ScopedPaymentStatus payment={payment} verificationAvailable={refresh.answered} />
+      );
     } catch {
       return <UnverifiedReturnState />;
     }
   }
 
   const orderHref = `/orders/${encodeURIComponent(order.orderNumber)}`;
-  let payment: PaymentView | null;
+  let refresh;
   try {
-    payment = await refreshPaymentFromProvider(order.orderNumber);
+    refresh = await refreshPaymentStatusFromProvider(order.orderNumber);
   } catch {
     return <UnverifiedReturnState />;
   }
+  const payment = refresh.payment;
 
   // Only an already-authorised viewer is sent to the full order page.
   if (
     payment === null ||
-    (isPaymentSettled(payment.state) && payment.state !== 'AWAITING_TRANSFER')
+    (refresh.answered &&
+      isPaymentSettled(payment.state) &&
+      payment.state !== 'AWAITING_TRANSFER')
   ) {
     redirect(orderHref);
+  }
+  if (!refresh.answered) {
+    if (payment === null) return <UnverifiedReturnState />;
+    return (
+      <ScopedPaymentStatus
+        payment={payment}
+        verificationAvailable={false}
+        orderHref={orderHref}
+      />
+    );
   }
 
   const transfer = payment.state === 'AWAITING_TRANSFER';
