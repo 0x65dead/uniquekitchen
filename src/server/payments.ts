@@ -64,6 +64,7 @@ import {
   createPayment,
   findPaymentByOrderId,
   getPayment,
+  getPaymentStatus,
   parseNotification,
   type DlocalPayer,
   type DlocalPayment,
@@ -1830,7 +1831,7 @@ async function refreshPayment(
       // A provider string this code does not know. Never an answer, so the
       // expiry sweep leaves the order alone rather than inferring failure.
       console.warn(
-        `[payments] payment ${row.id} names an unsupported provider "${row.provider}"; not refreshed`,
+        '[payments] provider response did not match the stored payment attempt; not refreshed',
       );
       return { answered: false, payment: toView(row, orderNumber) };
     }
@@ -1880,13 +1881,33 @@ async function refreshFromProvider(
   }
 
   if (row.provider === 'dlocal') {
-    const payment = await getPayment(providerPaymentId);
+    // The status endpoint is the authority for the current state. Read the
+    // full payment as well so amount, currency, merchant order id and payment
+    // identity are still checked before any state transition is applied.
+    const [status, payment] = await Promise.all([
+      getPaymentStatus(providerPaymentId),
+      getPayment(providerPaymentId),
+    ]);
+    if (
+      status.id !== providerPaymentId ||
+      payment.id !== providerPaymentId ||
+      status.id !== payment.id
+    ) {
+      return null;
+    }
+
+    const authoritativePayment: DlocalPayment = {
+      ...payment,
+      status: status.status,
+      status_code: status.status_code ?? payment.status_code,
+      status_detail: status.status_detail ?? payment.status_detail,
+    };
     return recordProviderPayment(
       row,
       order,
-      normaliseStandardPayment(payment),
+      normaliseStandardPayment(authoritativePayment),
       PAYMENT_EVENT.POLLED,
-      `${payment.id}:poll:${payment.status}:${payment.status_code ?? '-'}`,
+      `${status.id}:poll:${status.status}:${status.status_code ?? '-'}`,
     );
   }
 
