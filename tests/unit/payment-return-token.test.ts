@@ -32,7 +32,11 @@ describe('payment return capability', () => {
 
   it('rejects missing, malformed, tampered, and repeated query tokens', () => {
     const token = createPaymentReturnToken(ORDER_ID, PAYMENT_ID, SECRET, NOW);
-    const [expiry, signature] = token.split('.');
+    const parts = token.split('.');
+    const expiry = parts[0];
+    const signature = parts[1];
+    if (!expiry || !signature) throw new Error('Expected the generated token to have two parts');
+
     const replacement = signature[0] === 'A' ? 'B' : 'A';
     const tampered = `${expiry}.${replacement}${signature.slice(1)}`;
 
