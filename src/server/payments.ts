@@ -40,6 +40,7 @@ import {
   isTest,
   paymentProviderConfig,
   paymentProviderLabel,
+  sessionSecret,
   type PaymentProviderId,
 } from '@/lib/config';
 import { isPgError, PG_ERROR, query, queryMaybe, queryOne, withTransaction, type Tx } from '@/lib/db';
@@ -86,6 +87,7 @@ import {
 import { verifyGoNotificationSignature } from './dlocal/go-signature';
 import { normaliseStandardPayment, type ProviderPayment } from './dlocal/provider-payment';
 import { isRefundNotification } from './dlocal/refunds';
+import { paymentReturnCallbackUrl } from '@/lib/payment-return-token';
 import { verifyNotificationSignature } from './dlocal/signature';
 import { recordOrderEvent } from './order-events';
 import { recordPaymentEvent } from './payment-events';
@@ -585,7 +587,13 @@ async function completeStandardAttempt(
           ...(input.paymentMethodId ? { paymentMethodId: input.paymentMethodId } : {}),
           payer: payerFor(order, input.nin ?? '00000000000'),
           notificationUrl: `${base}/api/webhooks/dlocal`,
-          callbackUrl: `${base}/orders/${encodeURIComponent(order.order_number)}/pay/return`,
+          callbackUrl: paymentReturnCallbackUrl(
+            base,
+            order.order_number,
+            order.id,
+            reservation.id,
+            sessionSecret(),
+          ),
           description: `Unique Kitchen order ${order.order_number}`,
           ...(input.sandboxStatusCode ? { sandboxStatusCode: input.sandboxStatusCode } : {}),
         },
@@ -852,7 +860,13 @@ async function completeGoAttempt(
         amountKobo: koboFromDb(reservation.amount_kobo),
         payer: goPayerFor(order, input.nin),
         notificationUrl: `${base}/api/webhooks/dlocal`,
-        successUrl: `${base}/orders/${encodeURIComponent(order.order_number)}/pay/return`,
+        successUrl: paymentReturnCallbackUrl(
+          base,
+          order.order_number,
+          order.id,
+          reservation.id,
+          sessionSecret(),
+        ),
         backUrl: `${base}/orders/${encodeURIComponent(order.order_number)}/pay`,
         description: `Unique Kitchen order ${order.order_number}`,
       },
@@ -1777,13 +1791,26 @@ interface RefreshOutcome {
   payment: PaymentView | null;
 }
 
-async function refreshPayment(orderNumber: string): Promise<RefreshOutcome> {
-  const row = await queryMaybe<PaymentRow>(
-    `SELECT ${PAYMENT_COLUMNS} FROM payments
-      WHERE order_id = (SELECT id FROM orders WHERE order_number = $1)
-      ORDER BY attempt DESC LIMIT 1`,
-    [orderNumber],
-  );
+async function refreshPayment(
+  orderNumber: string,
+  expectedPaymentId?: string,
+): Promise<RefreshOutcome> {
+  // A return capability is tied to one reservation. Never silently follow it
+  // to a newer attempt if the customer has since retried payment.
+  const row = expectedPaymentId
+    ? await queryMaybe<PaymentRow>(
+        `SELECT ${PAYMENT_COLUMNS} FROM payments
+          WHERE order_id = (SELECT id FROM orders WHERE order_number = $1)
+            AND id = $2
+          LIMIT 1`,
+        [orderNumber, expectedPaymentId],
+      )
+    : await queryMaybe<PaymentRow>(
+        `SELECT ${PAYMENT_COLUMNS} FROM payments
+          WHERE order_id = (SELECT id FROM orders WHERE order_number = $1)
+          ORDER BY attempt DESC LIMIT 1`,
+        [orderNumber],
+      );
   if (!row) return { answered: true, payment: null };
   // Nothing to ask about: no provider id means the POST never landed.
   if (!row.provider_payment_id) return { answered: false, payment: toView(row, orderNumber) };
@@ -1902,8 +1929,11 @@ export function paymentRedirectTarget(payment: PaymentView): string | null {
  * error page, so a failed lookup falls back to the state we last recorded,
  * which is honest about what we know.
  */
-export async function refreshPaymentFromProvider(orderNumber: string): Promise<PaymentView | null> {
-  return (await refreshPayment(orderNumber)).payment;
+export async function refreshPaymentFromProvider(
+  orderNumber: string,
+  expectedPaymentId?: string,
+): Promise<PaymentView | null> {
+  return (await refreshPayment(orderNumber, expectedPaymentId)).payment;
 }
 
 /**
