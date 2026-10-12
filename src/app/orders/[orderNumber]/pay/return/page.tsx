@@ -72,39 +72,39 @@ function ScopedPaymentStatus({
 
   if (!verificationAvailable) {
     title = 'Payment verification temporarily unavailable';
-    body = `We couldn’t reach the payment provider. The last recorded state is ${PAYMENT_STATE_LABELS[payment.state].toLowerCase()}. No new payment was started; please don’t pay again while we check.`;
+    body = `We couldn’t verify your payment with the provider. The last recorded state is ${PAYMENT_STATE_LABELS[payment.state].toLowerCase()}. No new payment was started; please don’t pay again while we check.`;
   } else {
     switch (payment.state) {
-    case 'PAID':
-      title = 'Payment confirmed';
-      body = 'The payment provider has confirmed this payment and the result has been saved.';
-      break;
-    case 'AWAITING_TRANSFER':
-      title = 'Waiting for your transfer';
-      body =
-        'The bank transfer is still awaiting confirmation. Please do not pay again while this check is in progress.';
-      break;
-    case 'FAILED':
-    case 'CANCELLED':
-    case 'EXPIRED':
-      title = 'Payment not confirmed';
-      body =
-        `The latest recorded status is ${PAYMENT_STATE_LABELS[payment.state].toLowerCase()}. If you completed a transfer, contact support before trying to pay again.`;
-      break;
-    case 'REFUNDED':
-      title = 'Payment refunded';
-      body = 'The recorded payment status is refunded. Contact support if you need help with this order.';
-      break;
-    case 'PARTIALLY_REFUNDED':
-      title = 'Payment status updated';
-      body = 'A partial refund is recorded for this payment. Contact support if you need help with this order.';
-      break;
-    case 'PENDING':
-    case 'PROCESSING':
-      title = 'Confirming your payment';
-      body =
-        'We’re checking your payment with the provider. Please don’t pay again while this check is in progress.';
-      break;
+      case 'PAID':
+        title = 'Payment confirmed';
+        body = 'The payment provider has confirmed this payment and the result has been saved.';
+        break;
+      case 'AWAITING_TRANSFER':
+        title = 'Waiting for your transfer';
+        body =
+          'The bank transfer is still awaiting confirmation. Please do not pay again while this check is in progress.';
+        break;
+      case 'FAILED':
+      case 'CANCELLED':
+      case 'EXPIRED':
+        title = 'Payment not confirmed';
+        body =
+          `The latest recorded status is ${PAYMENT_STATE_LABELS[payment.state].toLowerCase()}. If you completed a transfer, contact support before trying to pay again.`;
+        break;
+      case 'REFUNDED':
+        title = 'Payment refunded';
+        body = 'The recorded payment status is refunded. Contact support if you need help with this order.';
+        break;
+      case 'PARTIALLY_REFUNDED':
+        title = 'Payment status updated';
+        body = 'A partial refund is recorded for this payment. Contact support if you need help with this order.';
+        break;
+      case 'PENDING':
+      case 'PROCESSING':
+        title = 'Confirming your payment';
+        body =
+          'We’re checking your payment with the provider. Please don’t pay again while this check is in progress.';
+        break;
     }
   }
 
@@ -202,7 +202,7 @@ export default async function PaymentReturnPage({ params, searchParams }: PagePr
   }
 
   const orderHref = `/orders/${encodeURIComponent(order.orderNumber)}`;
-  let refresh;
+  let refresh: Awaited<ReturnType<typeof refreshPaymentStatusFromProvider>>;
   try {
     refresh = await refreshPaymentStatusFromProvider(order.orderNumber);
   } catch {
