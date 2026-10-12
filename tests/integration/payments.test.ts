@@ -351,6 +351,40 @@ describe('startPayment', () => {
     });
   });
 
+  it('records a late provider PAID notification after the same attempt was marked FAILED', async () => {
+    const before = await stock();
+    const { orderNumber, orderId, totalNaira } = await makeOrder();
+    const provider = providerPayment(totalNaira);
+    mockProvider(provider);
+    const started = await startPayment({ orderNumber });
+    expect(started.ok).toBe(true);
+
+    const rejected = await handleNotification(
+      signedNotification({ ...provider, status: 'REJECTED', status_code: '300', redirect_url: null }),
+    );
+    expect(rejected.ok).toBe(true);
+    expect((await orderState(orderNumber)).payment_state).toBe('FAILED');
+
+    // dLocal's later authenticated notification is authoritative evidence that
+    // the same payment did settle. It must repair both payment and order state.
+    const paid = await handleNotification(
+      signedNotification({ ...provider, status: 'PAID', status_code: '200', redirect_url: null }),
+    );
+    expect(paid.ok).toBe(true);
+    expect(paid.status).toBe(200);
+    expect((await orderState(orderNumber)).payment_state).toBe('PAID');
+    expect((await orderState(orderNumber)).fulfilment_state).toBe('CONFIRMED');
+
+    const payment = await queryOne<{ state: string }>(
+      `SELECT state FROM payments WHERE order_id = $1 ORDER BY attempt DESC LIMIT 1`,
+      [orderId],
+    );
+    expect(payment.state).toBe('PAID');
+    const after = await stock();
+    expect(after.quantity).toBe(before.quantity - 1);
+    expect(after.reserved).toBe(before.reserved);
+  });
+
   it('suffixes the key on a retry so dLocal does not reject it as a duplicate', async () => {
     const { orderNumber, orderId, totalNaira } = await makeOrder();
     const first = providerPayment(totalNaira);
