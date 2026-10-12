@@ -44,6 +44,7 @@ import {
   type PaymentProviderId,
 } from '@/lib/config';
 import { isPgError, PG_ERROR, query, queryMaybe, queryOne, withTransaction, type Tx } from '@/lib/db';
+import { paymentReturnCallbackUrl } from '@/lib/payment-return-token';
 import { koboFromDb, MoneyError } from '@/lib/money';
 import { ninSchema } from '@/lib/validation';
 import {
@@ -87,7 +88,6 @@ import {
 import { verifyGoNotificationSignature } from './dlocal/go-signature';
 import { normaliseStandardPayment, type ProviderPayment } from './dlocal/provider-payment';
 import { isRefundNotification } from './dlocal/refunds';
-import { paymentReturnCallbackUrl } from '@/lib/payment-return-token';
 import { verifyNotificationSignature } from './dlocal/signature';
 import { recordOrderEvent } from './order-events';
 import { recordPaymentEvent } from './payment-events';
@@ -1784,7 +1784,7 @@ export async function latestPayment(orderNumber: string): Promise<PaymentView | 
  * the strength of an answer it never received is the guess the ask was meant
  * to replace.
  */
-interface RefreshOutcome {
+export interface PaymentRefreshOutcome {
   /** False when dLocal could not be reached or is not configured. */
   answered: boolean;
   /** The best state known, provider-confirmed or last-recorded. Null: no payment. */
@@ -1794,7 +1794,7 @@ interface RefreshOutcome {
 async function refreshPayment(
   orderNumber: string,
   expectedPaymentId?: string,
-): Promise<RefreshOutcome> {
+): Promise<PaymentRefreshOutcome> {
   // A return capability is tied to one reservation. Never silently follow it
   // to a newer attempt if the customer has since retried payment.
   const row = expectedPaymentId
@@ -1929,11 +1929,19 @@ export function paymentRedirectTarget(payment: PaymentView): string | null {
  * error page, so a failed lookup falls back to the state we last recorded,
  * which is honest about what we know.
  */
+export async function refreshPaymentStatusFromProvider(
+  orderNumber: string,
+  expectedPaymentId?: string,
+): Promise<PaymentRefreshOutcome> {
+  return refreshPayment(orderNumber, expectedPaymentId);
+}
+
+/** Compatibility wrapper for callers that only need the last recorded view. */
 export async function refreshPaymentFromProvider(
   orderNumber: string,
   expectedPaymentId?: string,
 ): Promise<PaymentView | null> {
-  return (await refreshPayment(orderNumber, expectedPaymentId)).payment;
+  return (await refreshPaymentStatusFromProvider(orderNumber, expectedPaymentId)).payment;
 }
 
 /**
