@@ -15,7 +15,9 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sessionSecret } from '@/lib/config';
 import { query, queryMaybe, queryOne } from '@/lib/db';
+import { verifyPaymentReturnToken } from '@/lib/payment-return-token';
 import { addToCart, getOrCreateCartId } from '@/server/cart';
 import { createOrder, type CreateOrderInput } from '@/server/orders';
 import type { CartOwner } from '@/server/session';
@@ -250,6 +252,23 @@ describe('startPayment', () => {
     expect(result.payment.providerOrderId).toBe(orderNumber);
     expect(result.payment.redirectUrl).toBe('https://sandbox.dlocal.com/collect/pay/abc123');
     expect(result.payment.state).toBe('PROCESSING');
+
+    // The provider must return to a scoped capability, not rely on a guest
+    // session cookie or treat the redirect itself as payment confirmation.
+    const callbackBody = call.mock.calls[0]?.[0]?.body as Record<string, unknown> | undefined;
+    const callbackUrl = new URL(String(callbackBody?.callback_url ?? ''));
+    const returnToken = callbackUrl.searchParams.get('rt');
+    expect(callbackUrl.pathname).toBe(`/orders/${encodeURIComponent(orderNumber)}/pay/return`);
+    expect(callbackUrl.searchParams.size).toBe(1);
+    expect(returnToken).toBeTruthy();
+    expect(
+      verifyPaymentReturnToken(
+        returnToken ?? '',
+        result.payment.orderId,
+        result.payment.id,
+        sessionSecret(),
+      ),
+    ).toBe(true);
 
     // The amount sent is the order's own total, in major units.
     const [sent] = call.mock.calls[0] ?? [];
