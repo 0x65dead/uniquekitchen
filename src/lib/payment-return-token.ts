@@ -66,7 +66,11 @@ export function verifyPaymentReturnToken(
   const match = TOKEN_PATTERN.exec(token);
   if (!match) return false;
 
-  const expiresAt = Number(match[1]);
+  const expiresAtText = match[1];
+  const supplied = match[2];
+  if (!expiresAtText || !supplied) return false;
+
+  const expiresAt = Number(expiresAtText);
   const nowSeconds = Math.floor(now.getTime() / 1000);
   if (
     !Number.isSafeInteger(expiresAt) ||
@@ -76,7 +80,6 @@ export function verifyPaymentReturnToken(
     return false;
   }
 
-  const supplied = match[2];
   if (!SIGNATURE_PATTERN.test(supplied)) return false;
 
   const expected = signatureFor(orderId, paymentId, expiresAt, secret);
