@@ -21,7 +21,9 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sessionSecret } from '@/lib/config';
 import { query, queryMaybe, queryOne } from '@/lib/db';
+import { verifyPaymentReturnToken } from '@/lib/payment-return-token';
 import { EMAIL_TEMPLATE } from '@/lib/email';
 import { addToCart, getOrCreateCartId } from '@/server/cart';
 import { createOrder, type CreateOrderInput } from '@/server/orders';
@@ -424,6 +426,21 @@ describe('startPayment through dLocal Go', () => {
       success_url: expect.stringContaining(`/orders/${orderNumber}/pay/return`),
       back_url: expect.stringContaining(`/orders/${orderNumber}/pay`),
     });
+    const sentBody = sent?.body as Record<string, unknown> | undefined;
+    const successUrl = new URL(String(sentBody?.success_url ?? ''));
+    const returnToken = successUrl.searchParams.get('rt');
+    expect(successUrl.pathname).toBe(`/orders/${encodeURIComponent(orderNumber)}/pay/return`);
+    expect(successUrl.searchParams.size).toBe(1);
+    expect(returnToken).toBeTruthy();
+    expect(
+      verifyPaymentReturnToken(
+        returnToken ?? '',
+        result.payment.orderId,
+        result.payment.id,
+        sessionSecret(),
+      ),
+    ).toBe(true);
+
     // Nigeria's documented payer document type, and no payins-only fields.
     expect(sent?.body).toMatchObject({ payer: { document: NIN, document_type: 'NIN' } });
     expect(sent?.body).not.toHaveProperty('payment_method_flow');
