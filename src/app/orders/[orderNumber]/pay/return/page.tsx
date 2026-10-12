@@ -98,7 +98,9 @@ function ScopedPaymentStatus({ payment }: { payment: PaymentView }) {
   return (
     <div className="uk-container uk-container--narrow">
       <div className={styles.wrap} role="status" aria-live="polite">
-        {payment.state === 'PENDING' || payment.state === 'PROCESSING' ? (
+        {payment.state === 'PENDING' ||
+        payment.state === 'PROCESSING' ||
+        payment.state === 'AWAITING_TRANSFER' ? (
           <span className={styles.spinner} aria-hidden="true" />
         ) : null}
         <h1 className={styles.title}>{title}</h1>
@@ -111,7 +113,11 @@ function ScopedPaymentStatus({ payment }: { payment: PaymentView }) {
           Return to the shop
         </Link>
       </div>
-      {!isPaymentSettled(payment.state) ? <AutoRefresh intervalMs={6000} maxChecks={20} /> : null}
+      {payment.state === 'PENDING' ||
+      payment.state === 'PROCESSING' ||
+      payment.state === 'AWAITING_TRANSFER' ? (
+        <AutoRefresh intervalMs={6000} maxChecks={20} />
+      ) : null}
     </div>
   );
 }
@@ -132,7 +138,7 @@ export default async function PaymentReturnPage({ params, searchParams }: PagePr
 
   if (!isDatabaseConfigured() || !orderNumber) return <UnverifiedReturnState />;
 
-  let order;
+  let order: Awaited<ReturnType<typeof findOrder>>;
   try {
     order = await findOrder(orderNumber);
   } catch {
@@ -187,7 +193,12 @@ export default async function PaymentReturnPage({ params, searchParams }: PagePr
   }
 
   // Only an already-authorised viewer is sent to the full order page.
-  if (payment === null || isPaymentSettled(payment.state)) redirect(orderHref);
+  if (
+    payment === null ||
+    (isPaymentSettled(payment.state) && payment.state !== 'AWAITING_TRANSFER')
+  ) {
+    redirect(orderHref);
+  }
 
   const transfer = payment.state === 'AWAITING_TRANSFER';
 
