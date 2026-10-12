@@ -1,12 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 
+import { sessionSecret } from '@/lib/config';
 import { formatNaira } from '@/lib/money';
-import { isPaymentSettled } from '@/lib/order-state';
+import { isPaymentSettled, PAYMENT_STATE_LABELS } from '@/lib/order-state';
+import {
+  singlePaymentReturnToken,
+  verifyPaymentReturnToken,
+} from '@/lib/payment-return-token';
 import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
-import { refreshPaymentFromProvider } from '@/server/payments';
+import {
+  latestPayment,
+  refreshPaymentFromProvider,
+  type PaymentView,
+} from '@/server/payments';
 import { isDatabaseConfigured } from '@/server/health';
 
 import { AutoRefresh } from './AutoRefresh';
@@ -14,49 +23,171 @@ import styles from './page.module.css';
 
 interface PageProps {
   params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export const metadata: Metadata = {
   title: 'Confirming your payment',
   robots: { index: false, follow: false },
+  referrer: 'no-referrer',
 };
 
 export const dynamic = 'force-dynamic';
 
 /**
+ * A return request is not proof that an order exists or belongs to this
+ * browser. Missing/invalid access, unavailable storage, and unknown orders
+ * deliberately share one response so the page neither 404s on a provider
+ * redirect nor becomes an order-number enumeration oracle.
+ */
+function UnverifiedReturnState() {
+  return (
+    <div className="uk-container uk-container--narrow">
+      <div className={styles.wrap} role="status" aria-live="polite">
+        <h1 className={styles.title}>We couldn’t verify this payment return</h1>
+        <p className={styles.body}>
+          This page has not confirmed your payment status. Please reopen the order link from your
+          confirmation, or contact support before trying to pay again.
+        </p>
+        <Link className="uk-button uk-button--secondary" href="/">
+          Return to the shop
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/** A scoped return link can reveal payment status, never the private order view. */
+function ScopedPaymentStatus({ payment }: { payment: PaymentView }) {
+  let title: string;
+  let body: string;
+
+  switch (payment.state) {
+    case 'PAID':
+      title = 'Payment confirmed';
+      body = 'The payment provider has confirmed this payment and the result has been saved.';
+      break;
+    case 'AWAITING_TRANSFER':
+      title = 'Waiting for your transfer';
+      body =
+        'The bank transfer is still awaiting confirmation. Please do not pay again while this check is in progress.';
+      break;
+    case 'FAILED':
+    case 'CANCELLED':
+    case 'EXPIRED':
+      title = 'Payment not confirmed';
+      body =
+        `The latest recorded status is ${PAYMENT_STATE_LABELS[payment.state].toLowerCase()}. If you completed a transfer, contact support before trying to pay again.`;
+      break;
+    case 'REFUNDED':
+      title = 'Payment refunded';
+      body = 'The recorded payment status is refunded. Contact support if you need help with this order.';
+      break;
+    case 'PARTIALLY_REFUNDED':
+      title = 'Payment status updated';
+      body = 'A partial refund is recorded for this payment. Contact support if you need help with this order.';
+      break;
+    case 'PENDING':
+    case 'PROCESSING':
+      title = 'Confirming your payment';
+      body =
+        'We’re checking your payment with the provider. Please don’t pay again while this check is in progress.';
+      break;
+  }
+
+  return (
+    <div className="uk-container uk-container--narrow">
+      <div className={styles.wrap} role="status" aria-live="polite">
+        {payment.state === 'PENDING' || payment.state === 'PROCESSING' ? (
+          <span className={styles.spinner} aria-hidden="true" />
+        ) : null}
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.body}>{body}</p>
+        <p className={styles.reference}>
+          Order <span className="uk-reference">{payment.orderNumber}</span>
+        </p>
+        <p className={styles.reference}>{formatNaira(payment.amountKobo)}</p>
+        <Link className="uk-button uk-button--secondary" href="/">
+          Return to the shop
+        </Link>
+      </div>
+      {!isPaymentSettled(payment.state) ? <AutoRefresh intervalMs={6000} maxChecks={20} /> : null}
+    </div>
+  );
+}
+
+/**
  * Where the payment provider sends the customer back to.
  *
- * `success_url` for dLocal Go, `callback_url` for payins, and the same page for
- * both because the arrival means the same thing in both cases: nothing. Anyone
- * can type this URL, and both providers' documentation is explicit that the
- * redirect is not a payment result. So the first thing this page does is ask
- * the provider that opened the payment, server to server, what actually
- * happened — routed from `payments.provider` by `refreshPaymentFromProvider` —
- * and the answer it renders is the row that call wrote.
- *
- * The notification webhook usually wins the race and this call finds the work
- * already done. That is the intended outcome, not a wasted call: it means a
- * customer whose browser was closed mid-payment and a customer staring at this
- * page both end up with the same truthful record.
+ * Redirect parameters never decide payment state. A signed, expiring return
+ * capability may authorize only the status of its exact stored payment attempt;
+ * the normal session/order grant is still required for full order details. Both
+ * paths ask the stored payment's provider server-to-server and render persisted
+ * state. The token is purpose-separated from receipt verification credentials
+ * and is excluded from referrers by the page's Referrer-Policy.
  */
-export default async function PaymentReturnPage({ params }: PageProps) {
-  if (!isDatabaseConfigured()) notFound();
-
+export default async function PaymentReturnPage({ params, searchParams }: PageProps) {
   const { orderNumber } = await params;
-  const order = await findOrder(orderNumber);
-  if (order === null) notFound();
+  const query = await searchParams;
 
-  const viewer = await orderViewer();
-  if (!canViewOrder(viewer, order)) notFound();
+  if (!isDatabaseConfigured() || !orderNumber) return <UnverifiedReturnState />;
+
+  let order;
+  try {
+    order = await findOrder(orderNumber);
+  } catch {
+    return <UnverifiedReturnState />;
+  }
+  if (order === null) return <UnverifiedReturnState />;
+
+  let fullOrderAccess = false;
+  try {
+    fullOrderAccess = canViewOrder(await orderViewer(), order);
+  } catch {
+    // A broken/absent session must not become permission to read an order.
+    fullOrderAccess = false;
+  }
+
+  if (!fullOrderAccess) {
+    const token = singlePaymentReturnToken(query.rt);
+    if (token === null) return <UnverifiedReturnState />;
+
+    try {
+      const attempt = await latestPayment(order.orderNumber);
+      if (
+        attempt === null ||
+        attempt.orderId !== order.id ||
+        !verifyPaymentReturnToken(token, order.id, attempt.id, sessionSecret())
+      ) {
+        return <UnverifiedReturnState />;
+      }
+
+      // Refresh the specific attempt that was signed into the capability, not
+      // whichever payment may have been opened later in another browser tab.
+      const payment = await refreshPaymentFromProvider(order.orderNumber, attempt.id);
+      if (
+        payment === null ||
+        payment.id !== attempt.id ||
+        payment.orderId !== order.id
+      ) {
+        return <UnverifiedReturnState />;
+      }
+      return <ScopedPaymentStatus payment={payment} />;
+    } catch {
+      return <UnverifiedReturnState />;
+    }
+  }
 
   const orderHref = `/orders/${encodeURIComponent(order.orderNumber)}`;
-  const payment = await refreshPaymentFromProvider(order.orderNumber);
-
-  // Settled either way: the order page is the better place to be. It carries
-  // the receipt, the delivery estimate and the retry button.
-  if (payment === null || isPaymentSettled(payment.state)) {
-    redirect(orderHref);
+  let payment: PaymentView | null;
+  try {
+    payment = await refreshPaymentFromProvider(order.orderNumber);
+  } catch {
+    return <UnverifiedReturnState />;
   }
+
+  // Only an already-authorised viewer is sent to the full order page.
+  if (payment === null || isPaymentSettled(payment.state)) redirect(orderHref);
 
   const transfer = payment.state === 'AWAITING_TRANSFER';
 
@@ -77,8 +208,8 @@ export default async function PaymentReturnPage({ params }: PageProps) {
             </>
           ) : (
             <>
-              The payment provider has your payment of {formatNaira(order.totalKobo)} and has not
-              finished confirming it. This page updates itself — there is no need to reload.
+              We’re checking your payment with the provider. Please don’t pay again while this check
+              is in progress.
             </>
           )}
         </p>
@@ -97,7 +228,6 @@ export default async function PaymentReturnPage({ params }: PageProps) {
         </Link>
       </div>
 
-      {/* Polls the server, which re-runs the provider call above. */}
       <AutoRefresh intervalMs={6000} maxChecks={20} />
     </div>
   );
