@@ -1830,9 +1830,7 @@ async function refreshPayment(
     if (recorded === null) {
       // A provider string this code does not know. Never an answer, so the
       // expiry sweep leaves the order alone rather than inferring failure.
-      console.warn(
-        '[payments] provider response did not match the stored payment attempt; not refreshed',
-      );
+      console.warn('[payments] an unsupported payment provider could not be refreshed');
       return { answered: false, payment: toView(row, orderNumber) };
     }
     // A payload we refused to apply is not an answer either. Something is
