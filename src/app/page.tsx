@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { CategoryChips } from '@/components/CategoryChips';
 import { TrustStrip } from '@/components/MarketplaceChrome';
 import { MarketplaceBanner } from '@/components/MarketplaceBanner';
 import { LightningDeals } from '@/components/LightningDeals';
@@ -58,7 +57,6 @@ export default async function HomePage() {
             </div>
             <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/shop" className={styles.leadLink}>Browse all products <span aria-hidden="true">→</span></Link></div>
           </div>
-          <CategoryChips />
         </div>
       </section>
 

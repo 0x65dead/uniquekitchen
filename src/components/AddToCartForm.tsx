@@ -24,7 +24,7 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button className={`uk-button ${styles.submit}`} type="submit" disabled={disabled || pending}>
-      {pending ? 'Adding…' : 'Add to cart'}
+      {pending ? 'Adding…' : disabled ? 'Out of stock' : 'Add to cart'}
     </button>
   );
 }
