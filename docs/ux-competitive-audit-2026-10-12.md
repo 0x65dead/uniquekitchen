@@ -258,4 +258,4 @@ Unique Kitchen can realistically outperform Temu for its target customers in cal
 
 Measure search → product → add → cart → checkout completion/time, add-to-cart success, checkout error/retry rate, payment-confirmation correctness, accessibility and field performance. Compare before/after on the same device/network and use controlled experiments when traffic allows.
 
-**Status:** videos inspected; current repository architecture and relevant source inspected; this initial comparative audit is documented. No application code was changed in this audit pass. No local build, live-browser test, payment test or deployment verification was performed.
+**Status:** videos inspected; current repository architecture and relevant source inspected; this audit is documented. The PR also removes the redundant homepage department-chip rail because the shared header already exposes department links and the homepage retains its department grid. This is a limited mobile information-hierarchy change, not a full redesign. No local build, live-browser test, payment test or deployment verification was performed.
