@@ -652,6 +652,16 @@ describe('expireStalePayments', () => {
 
     expect(result.rescued).toBe(1);
     expect(result.expired).toBe(0);
+    // Refresh uses the provider's read-only status endpoint and never creates
+    // a replacement charge just to learn whether the original one settled.
+    expect(
+      call.mock.calls.filter(([options]) => options.method === 'POST' && options.path === '/payments'),
+    ).toHaveLength(1);
+    expect(
+      call.mock.calls.some(
+        ([options]) => options.method === 'GET' && options.path.endsWith('/status'),
+      ),
+    ).toBe(true);
     const order = await orderState(orderNumber);
     expect(order.payment_state).toBe('PAID');
     expect(order.paid_at).not.toBeNull();
