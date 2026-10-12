@@ -68,7 +68,9 @@ const PAYMENT_TRANSITIONS: Record<PaymentState, readonly PaymentState[]> = {
   PROCESSING: ['PAID', 'FAILED', 'AWAITING_TRANSFER', 'CANCELLED', 'EXPIRED'],
   AWAITING_TRANSFER: ['PAID', 'FAILED', 'CANCELLED', 'EXPIRED'],
   PAID: ['REFUNDED', 'PARTIALLY_REFUNDED'],
-  FAILED: ['PROCESSING', 'AWAITING_TRANSFER', 'PENDING', 'CANCELLED'],
+  // A provider-confirmed PAID result may arrive after an earlier rejection was recorded.
+  // Provider identity, amount, currency and order id are validated before this transition.
+  FAILED: ['PROCESSING', 'AWAITING_TRANSFER', 'PENDING', 'PAID', 'CANCELLED'],
   // PAID is reachable from EXPIRED on purpose. Expiry is *our* inference that
   // a customer walked away; a provider confirmation is *fact* that money
   // arrived. A bank transfer raised on Monday can settle on Thursday, long

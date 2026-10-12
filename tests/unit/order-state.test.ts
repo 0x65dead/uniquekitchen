@@ -34,6 +34,14 @@ describe('payment transitions', () => {
     expect(canTransitionPayment('EXPIRED', 'AWAITING_TRANSFER')).toBe(true);
   });
 
+  it('accepts authoritative provider confirmation after a failure was recorded', () => {
+    // The provider result is identity/amount/currency validated before the
+    // recorder invokes this state transition. A prior FAILED result must not
+    // strand a later confirmed payment in an unpaid order.
+    expect(canTransitionPayment('FAILED', 'PAID')).toBe(true);
+    expect(canTransitionPayment('PAID', 'FAILED')).toBe(false);
+  });
+
   it('never un-pays an order', () => {
     expect(canTransitionPayment('PAID', 'PENDING')).toBe(false);
     expect(canTransitionPayment('PAID', 'FAILED')).toBe(false);

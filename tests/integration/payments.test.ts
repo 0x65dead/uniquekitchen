@@ -15,7 +15,9 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sessionSecret } from '@/lib/config';
 import { query, queryMaybe, queryOne } from '@/lib/db';
+import { verifyPaymentReturnToken } from '@/lib/payment-return-token';
 import { addToCart, getOrCreateCartId } from '@/server/cart';
 import { createOrder, type CreateOrderInput } from '@/server/orders';
 import type { CartOwner } from '@/server/session';
@@ -251,6 +253,23 @@ describe('startPayment', () => {
     expect(result.payment.redirectUrl).toBe('https://sandbox.dlocal.com/collect/pay/abc123');
     expect(result.payment.state).toBe('PROCESSING');
 
+    // The provider must return to a scoped capability, not rely on a guest
+    // session cookie or treat the redirect itself as payment confirmation.
+    const callbackBody = call.mock.calls[0]?.[0]?.body as Record<string, unknown> | undefined;
+    const callbackUrl = new URL(String(callbackBody?.callback_url ?? ''));
+    const returnToken = callbackUrl.searchParams.get('rt');
+    expect(callbackUrl.pathname).toBe(`/orders/${encodeURIComponent(orderNumber)}/pay/return`);
+    expect(callbackUrl.searchParams.size).toBe(1);
+    expect(returnToken).toBeTruthy();
+    expect(
+      verifyPaymentReturnToken(
+        returnToken ?? '',
+        result.payment.orderId,
+        result.payment.id,
+        sessionSecret(),
+      ),
+    ).toBe(true);
+
     // The amount sent is the order's own total, in major units.
     const [sent] = call.mock.calls[0] ?? [];
     expect(sent?.method).toBe('POST');
@@ -330,6 +349,40 @@ describe('startPayment', () => {
       reason: 'NOT_FOUND',
       message: 'We could not find that order.',
     });
+  });
+
+  it('records a late provider PAID notification after the same attempt was marked FAILED', async () => {
+    const before = await stock();
+    const { orderNumber, orderId, totalNaira } = await makeOrder();
+    const provider = providerPayment(totalNaira);
+    mockProvider(provider);
+    const started = await startPayment({ orderNumber });
+    expect(started.ok).toBe(true);
+
+    const rejected = await handleNotification(
+      signedNotification({ ...provider, status: 'REJECTED', status_code: '300', redirect_url: null }),
+    );
+    expect(rejected.ok).toBe(true);
+    expect((await orderState(orderNumber)).payment_state).toBe('FAILED');
+
+    // dLocal's later authenticated notification is authoritative evidence that
+    // the same payment did settle. It must repair both payment and order state.
+    const paid = await handleNotification(
+      signedNotification({ ...provider, status: 'PAID', status_code: '200', redirect_url: null }),
+    );
+    expect(paid.ok).toBe(true);
+    expect(paid.status).toBe(200);
+    expect((await orderState(orderNumber)).payment_state).toBe('PAID');
+    expect((await orderState(orderNumber)).fulfilment_state).toBe('CONFIRMED');
+
+    const payment = await queryOne<{ state: string }>(
+      `SELECT state FROM payments WHERE order_id = $1 ORDER BY attempt DESC LIMIT 1`,
+      [orderId],
+    );
+    expect(payment.state).toBe('PAID');
+    const after = await stock();
+    expect(after.quantity).toBe(before.quantity - 1);
+    expect(after.reserved).toBe(before.reserved);
   });
 
   it('suffixes the key on a retry so dLocal does not reject it as a duplicate', async () => {
@@ -633,6 +686,16 @@ describe('expireStalePayments', () => {
 
     expect(result.rescued).toBe(1);
     expect(result.expired).toBe(0);
+    // Refresh uses the provider's read-only status endpoint and never creates
+    // a replacement charge just to learn whether the original one settled.
+    expect(
+      call.mock.calls.filter(([options]) => options.method === 'POST' && options.path === '/payments'),
+    ).toHaveLength(1);
+    expect(
+      call.mock.calls.some(
+        ([options]) => options.method === 'GET' && options.path.endsWith('/status'),
+      ),
+    ).toBe(true);
     const order = await orderState(orderNumber);
     expect(order.payment_state).toBe('PAID');
     expect(order.paid_at).not.toBeNull();
