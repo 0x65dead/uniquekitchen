@@ -86,8 +86,14 @@ public class MainActivity extends BridgeActivity {
         installShareBridge();
         applySystemBarInsets();
 
-        pendingPath = pathFromIntent(getIntent());
-        if (pendingPath != null) loadPath(pendingPath);
+        // A claim first, and only then a path. Android may well have reclaimed
+        // this process while the Custom Tab held the flow, in which case the
+        // returning token arrives at a cold start rather than onNewIntent —
+        // and treating it as a path would load /claim?token=… and 404.
+        if (!consumeAuthClaim(getIntent())) {
+            pendingPath = pathFromIntent(getIntent());
+            if (pendingPath != null) loadPath(pendingPath);
+        }
     }
 
     /* ------------------------------------------------------------- deep links */
@@ -492,6 +498,21 @@ public class MainActivity extends BridgeActivity {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
+    }
+
+    /**
+     * Commit the cookie store before this process can be killed.
+     *
+     * The session cookie is persistent, but the WebView holds it in memory and
+     * writes it out lazily. An app backgrounded into a Custom Tab — which is
+     * exactly what Google sign-in and the payment flow both do — is a strong
+     * candidate for being reclaimed, and without this the customer can come
+     * back signed out of a session the server still considers live.
+     */
+    @Override
+    public void onPause() {
+        super.onPause();
+        CookieManager.getInstance().flush();
     }
 
     private WebView webView() {
