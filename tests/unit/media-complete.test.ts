@@ -35,6 +35,7 @@ const PRODUCT_ID = 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e';
 const INTENT_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const PROVIDER_FILE_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CID = 'bafkreicnu2aqjkoglrlrd65giwo4l64pdajxffk6jtq2vb7yaiopc3yu7m';
+const KITCHEN_ID = 'd3e4f5a6-b7c8-4d9e-8f0a-1b2c3d4e5f6a';
 
 const STAFF: SessionUser = {
   id: USER_ID,
@@ -147,12 +148,27 @@ describe('POST /api/media/complete', () => {
     expect(withTransaction).not.toHaveBeenCalled();
   });
 
-  it('rejects provider metadata that does not bind back to the upload intent', async () => {
-    vi.mocked(queryMaybe).mockResolvedValueOnce(intent());
+  /*
+   * Duplicates.
+   *
+   * Pinata is content-addressed: uploading bytes it already holds returns the
+   * ORIGINAL object, carrying the first upload's id, name and keyvalues. A
+   * check reading "these keyvalues must name this request" therefore rejects
+   * every re-upload of an image the shop already has, permanently — which is
+   * exactly what it did, until no image on the account could be uploaded
+   * again. These cases pin the rule that replaced it: public content may be
+   * re-used, private content only by the customer it already belongs to, and
+   * a rejected duplicate never takes the first upload's object with it.
+   */
+
+  it('accepts a public duplicate that Pinata resolved to an earlier upload', async () => {
+    vi.mocked(queryMaybe).mockResolvedValueOnce(intent()).mockResolvedValueOnce({ id: PRODUCT_ID });
     vi.mocked(getPinataFileInfo).mockResolvedValue({
       id: PROVIDER_FILE_ID,
       cid: CID,
-      name: 'front.jpg',
+      // The stored name is whichever name reached Pinata first, so it
+      // legitimately differs from the one this caller chose.
+      name: 'an-earlier-name.jpg',
       size: 2048,
       mime_type: 'image/jpeg',
       network: 'public',
@@ -167,9 +183,119 @@ describe('POST /api/media/complete', () => {
       providerFileId: PROVIDER_FILE_ID,
     }));
 
+    expect(response.status).toBe(201);
+    expect(deletePinataUpload).not.toHaveBeenCalled();
+  });
+
+  it('accepts a public duplicate of a file stored before the intent system existed', async () => {
+    vi.mocked(queryMaybe).mockResolvedValueOnce(intent()).mockResolvedValueOnce({ id: PRODUCT_ID });
+    vi.mocked(getPinataFileInfo).mockResolvedValue({
+      id: PROVIDER_FILE_ID,
+      cid: CID,
+      name: 'front.jpg',
+      size: 2048,
+      mime_type: 'image/jpeg',
+      network: 'public',
+      // An earlier generation of this code wrote a different keyvalue shape,
+      // and the generation before that wrote none at all. Those images are
+      // still on the account and must not be unusable forever.
+      keyvalues: { entity_type: 'product', entity_id: '', uploaded_by: USER_ID },
+    });
+
+    const response = await POST(request({
+      intentId: INTENT_ID,
+      providerFileId: PROVIDER_FILE_ID,
+    }));
+
+    expect(response.status).toBe(201);
+    expect(deletePinataUpload).not.toHaveBeenCalled();
+  });
+
+  it('accepts a private duplicate the same customer uploaded before', async () => {
+    const own = intent({ visibility: 'PRIVATE', entity_type: 'kitchen_request', entity_id: KITCHEN_ID });
+    vi.mocked(queryMaybe).mockResolvedValueOnce(own).mockResolvedValueOnce({ id: KITCHEN_ID });
+    txMock.queryMaybe.mockReset()
+      .mockResolvedValueOnce(own)
+      .mockResolvedValueOnce({ id: KITCHEN_ID });
+    txMock.queryOne.mockResolvedValue(media({ visibility: 'PRIVATE' }));
+    vi.mocked(getPinataFileInfo).mockResolvedValue({
+      id: PROVIDER_FILE_ID,
+      cid: CID,
+      name: 'front.jpg',
+      size: 2048,
+      mime_type: 'image/jpeg',
+      network: 'private',
+      keyvalues: {
+        uk_upload_intent: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+        uk_uploaded_by: USER_ID,
+      },
+    });
+
+    const response = await POST(request({
+      intentId: INTENT_ID,
+      providerFileId: PROVIDER_FILE_ID,
+    }));
+
+    expect(response.status).toBe(201);
+    expect(deletePinataUpload).not.toHaveBeenCalled();
+  });
+
+  it('refuses a private duplicate that belongs to another customer, and keeps their file', async () => {
+    vi.mocked(queryMaybe).mockResolvedValueOnce(
+      intent({ visibility: 'PRIVATE', entity_type: 'kitchen_request', entity_id: KITCHEN_ID }),
+    );
+    vi.mocked(getPinataFileInfo).mockResolvedValue({
+      id: PROVIDER_FILE_ID,
+      cid: CID,
+      name: 'front.jpg',
+      size: 2048,
+      mime_type: 'image/jpeg',
+      network: 'private',
+      keyvalues: {
+        uk_upload_intent: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+        uk_uploaded_by: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      },
+    });
+
+    const response = await POST(request({
+      intentId: INTENT_ID,
+      providerFileId: PROVIDER_FILE_ID,
+    }));
+
+    // This is the case the ownership check exists for: presenting somebody
+    // else's private file id must not attach their photograph to your request.
     expect(response.status).toBe(403);
     expect(validatePinnedMediaBytes).not.toHaveBeenCalled();
     expect(withTransaction).not.toHaveBeenCalled();
+    // And refusing must not delete it — it is still their file.
+    expect(deletePinataUpload).not.toHaveBeenCalled();
+  });
+
+  it('never deletes the shared object when a duplicate fails content verification', async () => {
+    vi.mocked(queryMaybe).mockResolvedValueOnce(intent()).mockResolvedValueOnce({ id: PRODUCT_ID });
+    vi.mocked(getPinataFileInfo).mockResolvedValue({
+      id: PROVIDER_FILE_ID,
+      cid: CID,
+      name: 'front.jpg',
+      size: 2048,
+      mime_type: 'image/jpeg',
+      network: 'public',
+      keyvalues: {
+        uk_upload_intent: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+        uk_uploaded_by: USER_ID,
+      },
+    });
+    vi.mocked(validatePinnedMediaBytes).mockRejectedValue(new Error('UNSUPPORTED_MEDIA_MISMATCH'));
+
+    const response = await POST(request({
+      intentId: INTENT_ID,
+      providerFileId: PROVIDER_FILE_ID,
+    }));
+
+    expect(response.status).toBe(400);
+    // There is only ever one object behind a duplicate, and the first upload —
+    // with its media_assets row and live product images — still depends on it.
+    expect(deletePinataUpload).not.toHaveBeenCalled();
   });
 
   it('rejects mismatched bytes and removes the invalid provider object', async () => {
