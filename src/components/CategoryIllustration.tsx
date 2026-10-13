@@ -13,9 +13,21 @@ const common = {
   focusable: false,
 } as const;
 
-export function CategoryIllustration({ slug, ...props }: Props) {
+/**
+ * A department's line illustration.
+ *
+ * `.illustration` positions itself absolutely, because the first consumer —
+ * `CategoryTile` — uses it as a background layer behind the tile's text. That
+ * makes the component dependent on its parent being a containing block, so a
+ * caller's `className` is merged rather than discarded: the previous version
+ * wrote `className={styles.illustration}` after `{...props}` and silently
+ * dropped anything passed in, which left a consumer no way to re-position the
+ * art without editing this file.
+ */
+export function CategoryIllustration({ slug, className, ...props }: Props) {
   const illustration = illustrations[slug] ?? illustrations['home-living'];
-  return <svg {...common} {...props} className={styles.illustration}>{illustration}</svg>;
+  const classes = className ? `${styles.illustration} ${className}` : styles.illustration;
+  return <svg {...common} {...props} className={classes}>{illustration}</svg>;
 }
 
 const illustrations: Record<string, ReactNode> = {
