@@ -4,7 +4,11 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  /* See ProductGrid's `.head`: wrapping keeps a grown heading from pushing the
+     row wider than the page at large browser text sizes. */
+  flex-wrap: wrap;
   gap: 1.5rem;
+  min-width: 0;
   padding-bottom: .9rem;
   border-bottom: 1px solid var(--uk-line);
 }
