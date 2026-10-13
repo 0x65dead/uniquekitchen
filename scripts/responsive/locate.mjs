@@ -29,6 +29,12 @@ const BASE = argValue('base', 'http://localhost:3100').replace(/\/+$/, '');
 const PATHS = argValue('path', '/').split(',');
 const WIDTHS = argValue('width', '390').split(',').map(Number);
 const THEME = argValue('theme', 'light');
+/**
+ * Root font size, as a percentage. `--fontScale 200` is the browser-level
+ * "very large text" setting, which is a layout test as much as a type one:
+ * rem-based boxes grow with it and a row that only just fitted stops fitting.
+ */
+const FONT_SCALE = argValue('fontScale', null);
 
 const WALK = () => {
   const root = document.documentElement;
@@ -131,9 +137,17 @@ for (const width of WIDTHS) {
     await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
     await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
     await page.waitForTimeout(200);
+    if (FONT_SCALE) {
+      await page.evaluate((scale) => {
+        document.documentElement.style.setProperty('font-size', `${scale}%`, 'important');
+      }, FONT_SCALE);
+      await page.waitForTimeout(300);
+    }
     const report = await page.evaluate(WALK);
 
-    process.stdout.write(`\n=== ${path} @ ${width}px (${THEME}) ===\n`);
+    process.stdout.write(
+      `\n=== ${path} @ ${width}px (${THEME}${FONT_SCALE ? `, text ${FONT_SCALE}%` : ''}) ===\n`,
+    );
     if (!report.overflows) {
       process.stdout.write('no horizontal overflow\n');
       continue;
