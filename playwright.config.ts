@@ -57,11 +57,18 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /responsive\.spec\.ts/ },
     // Nigeria is a mobile-first market and the brief says so. A layout that
     // only works at 1280px wide is not shippable, so the same journeys run at
     // phone width rather than being trusted to a manual check.
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /responsive\.spec\.ts/ },
+    /*
+     * The responsive suite sets its own viewport, colour scheme and mobile
+     * emulation for every width it checks, so it must not inherit a device
+     * from a project — and it would otherwise run twice, once per project
+     * above, measuring the same thing with a device override fighting it.
+     */
+    { name: 'responsive', testMatch: /responsive\.spec\.ts/ },
   ],
 
   // Reuses a server you already have running locally; starts one in CI.
