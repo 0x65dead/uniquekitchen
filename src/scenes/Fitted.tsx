@@ -22,7 +22,12 @@ export const Fitted: React.FC<{progress: number; scale: number}> = ({progress, s
           </Display>
         </MaskedRise>
         <div style={{opacity: a}}>
-          <Label color={color.inkMuted} scale={scale}>
+          {/*
+            * Sized up from the 24px `label` step. At 1080p that was ~17px of
+            * cap height, which collapses to about 6px on a phone held at
+            * 360dp — unreadable exactly where this film gets watched most.
+            */}
+          <Label color={color.inkMuted} scale={scale} size="body">
             {COPY.fittedA.text}
           </Label>
         </div>

@@ -32,7 +32,7 @@ export const BrassRule: React.FC<{
         height: thickness,
         marginLeft: -drawn / 2,
         background: `linear-gradient(90deg, rgba(176,130,64,0) 0%, ${color.brass} 16%, ${color.brass} 84%, rgba(176,130,64,0) 100%)`,
-        boxShadow: `0 0 22px rgba(176,130,64,0.35)`,
+        boxShadow: `0 0 26px rgba(176,130,64,0.45)`,
       }}
     />
   );
