@@ -1,0 +1,19 @@
+{
+  "name": "uniquekitchen-intro",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Remotion project for Unique Kitchen brand films. Deliberately isolated from the Next.js app so video tooling never enters the web app's dependency graph.",
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "sync-tokens": "node scripts/sync-tokens.mjs",
+    "captions": "node scripts/build-captions.mjs",
+    "render": "nice -n 10 remotion render Master16x9 out/intro-master-16x9-1080p60.mp4 --concurrency=2",
+    "render:vertical": "nice -n 10 remotion render Vertical9x16 out/intro-9x16-1080x1920.mp4 --concurrency=2",
+    "render:square": "nice -n 10 remotion render Square1x1 out/intro-1x1-1080.mp4 --concurrency=2",
+    "render:cut30": "nice -n 10 remotion render Cut30 out/intro-30s-16x9.mp4 --concurrency=2",
+    "render:bumper": "nice -n 10 remotion render Bumper6 out/intro-6s-1x1.mp4 --concurrency=2",
+    "stills": "nice -n 10 remotion still Master16x9 out/poster-mark.png --frame=330 && nice -n 10 remotion still Master16x9 out/poster-room.png --frame=1080 && nice -n 10 remotion still Master16x9 out/poster-lockup.png --frame=2880",
+    "master:audio": "node scripts/master-audio.mjs"
+  }
+}

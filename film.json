@@ -1,0 +1,135 @@
+{
+  "_note": "Single source of truth for timing. Imported by src/brand/beats.ts and read by every script in scripts/, so the picture, the captions, the ducking envelope and the cutdowns cannot disagree.",
+  "fps": 60,
+  "masterSeconds": 50,
+  "beats": [
+    {
+      "id": "rule",
+      "label": "Brass rule draws on chalk",
+      "from": 0,
+      "to": 4
+    },
+    {
+      "id": "mark",
+      "label": "The mark settles",
+      "from": 4,
+      "to": 9
+    },
+    {
+      "id": "push",
+      "label": "Camera pushes into the letter",
+      "from": 9,
+      "to": 14
+    },
+    {
+      "id": "room",
+      "label": "Inside: the kitchen",
+      "from": 14,
+      "to": 20
+    },
+    {
+      "id": "headline",
+      "label": "Built for your room, not a catalogue",
+      "from": 20,
+      "to": 27
+    },
+    {
+      "id": "breadth",
+      "label": "Category plates",
+      "from": 27,
+      "to": 36
+    },
+    {
+      "id": "naira",
+      "label": "Priced in naira",
+      "from": 36,
+      "to": 41
+    },
+    {
+      "id": "fitted",
+      "label": "Fitted kitchen prompt",
+      "from": 41,
+      "to": 46
+    },
+    {
+      "id": "lockup",
+      "label": "Wordmark",
+      "from": 46,
+      "to": 50
+    }
+  ],
+  "vo": [
+    {
+      "id": "headline",
+      "file": "audio/vo-1-headline.mp3",
+      "at": 20.6,
+      "estimatedSeconds": 3.4,
+      "text": "A kitchen built for your room, not for a catalogue."
+    },
+    {
+      "id": "naira",
+      "file": "audio/vo-2-naira.mp3",
+      "at": 36.8,
+      "estimatedSeconds": 2.6,
+      "text": "Priced in naira, delivered across Nigeria."
+    },
+    {
+      "id": "fitted",
+      "file": "audio/vo-3-fitted.mp3",
+      "at": 41.8,
+      "estimatedSeconds": 3.0,
+      "text": "Need a fitted kitchen? Start with eight short questions."
+    }
+  ],
+  "cutdowns": {
+    "cut30": {
+      "segments": [
+        [
+          4,
+          20
+        ],
+        [
+          35.5,
+          50
+        ]
+      ],
+      "seconds": 30,
+      "crossfade": 0.5
+    },
+    "cut15": {
+      "segments": [
+        [
+          9,
+          20
+        ],
+        [
+          45.5,
+          50
+        ]
+      ],
+      "seconds": 15,
+      "crossfade": 0.5
+    },
+    "bumper6": {
+      "segments": [
+        [
+          6.5,
+          9
+        ],
+        [
+          46,
+          50
+        ]
+      ],
+      "seconds": 6,
+      "crossfade": 0.5
+    }
+  },
+  "audio": {
+    "targetLufs": -14,
+    "truePeakDb": -1.5,
+    "musicBed": 0.9,
+    "duckedTo": 0.22,
+    "duckRampSeconds": 0.25
+  }
+}

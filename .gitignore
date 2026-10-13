@@ -1,0 +1,8 @@
+node_modules/
+out/
+.remotion/
+.env
+.env.local
+# Supplied audio is licensed material, not ours to redistribute.
+public/audio/*.mp3
+public/audio/*.wav
