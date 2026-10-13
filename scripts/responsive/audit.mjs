@@ -25,7 +25,7 @@
  *   node scripts/responsive/audit.mjs --base http://localhost:3100 --shots
  */
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -35,45 +35,24 @@ const argValue = (name, fallback) => {
 };
 const BASE = argValue('base', 'http://localhost:3100').replace(/\/+$/, '');
 const OUT = argValue('out', 'docs/responsive/evidence');
-const WIDTHS = argValue('widths', '320,360,390,430,768,1024,1280').split(',').map(Number);
 const THEMES = argValue('themes', 'light,dark').split(',');
 const ONLY = argValue('only', null);
 const SHOTS = args.includes('--shots');
 const LABEL = argValue('label', 'local');
 
-/** Widths at or below this are measured as a phone, above it as a desktop. */
-const PHONE_MAX = 430;
-
-/**
- * Every route a customer can reach, including the states that change layout.
- * Admin is excluded: staff-only, behind a login, outside this brief.
+/*
+ * Routes and widths come from the same file the Playwright suite reads, so a
+ * route added to one is checked by both. The audit is the exploratory tool and
+ * the suite is the gate; they are worth nothing if they disagree about what
+ * they cover.
  */
-const ROUTES = [
-  { id: 'home', path: '/' },
-  { id: 'shop', path: '/shop' },
-  { id: 'shop-query', path: '/shop?q=lace' },
-  { id: 'shop-filtered', path: '/shop?category=womens-fashion&sort=price-asc' },
-  { id: 'shop-no-results', path: '/shop?q=zzzzqqq' },
-  { id: 'department', path: '/c/womens-fashion' },
-  { id: 'department-empty', path: '/c/lighting' },
-  // Every seeded product is out of stock, so these are the sold-out PDP state —
-  // including the long-titled one from the reported screenshots.
-  { id: 'product-long-title', path: '/p/material-lace-beautiful-colour' },
-  { id: 'product', path: '/p/9l-electric-oven' },
-  { id: 'cart-empty', path: '/cart' },
-  { id: 'checkout', path: '/checkout' },
-  { id: 'kitchen-design', path: '/kitchen-design' },
-  { id: 'contact', path: '/contact' },
-  { id: 'track', path: '/track' },
-  { id: 'sign-in', path: '/sign-in' },
-  { id: 'signup', path: '/signup' },
-  { id: 'forgot-password', path: '/forgot-password' },
-  { id: 'account', path: '/account' },
-  { id: 'legal-terms', path: '/legal/terms' },
-  { id: 'legal-privacy', path: '/legal/privacy' },
-  { id: 'legal-returns', path: '/legal/returns' },
-  { id: 'not-found', path: '/this-route-does-not-exist' },
-];
+const shared = JSON.parse(await readFile('tests/support/responsive-routes.json', 'utf8'));
+const WIDTHS = argValue('widths', shared.widths.join(',')).split(',').map(Number);
+
+/** Widths at or below this are measured as a phone, above it as a desktop. */
+const PHONE_MAX = shared.phoneMaxWidth;
+
+const ROUTES = shared.routes;
 
 /** Evaluated in the page. */
 const PROBE = () => {
