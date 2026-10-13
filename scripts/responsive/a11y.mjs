@@ -60,20 +60,51 @@ const TARGETS = () => {
     return (parent.textContent ?? '').trim().length > (el.textContent ?? '').trim().length + 12;
   };
 
+  const visible = (el) => {
+    const style = getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+  };
+
+  /*
+   * Index every link destination that IS reachable through a target big enough
+   * to tap. WCAG 2.2's target-size criterion is met when an equivalent control
+   * on the same page is large enough, and a product card is the usual case: a
+   * 31px two-line title next to a 180px photograph that goes to the same
+   * place. Without this distinction the count is dominated by second links to
+   * destinations that are already comfortably tappable, and the handful that
+   * are genuinely unreachable by thumb are lost in it.
+   */
+  const bigEnoughHrefs = new Set();
+  for (const el of document.querySelectorAll('a[href]')) {
+    if (!visible(el)) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width >= MIN - 0.5 && rect.height >= MIN - 0.5) bigEnoughHrefs.add(el.getAttribute('href'));
+  }
+
   const small = [];
   const proseLinks = [];
+  const hasLargerEquivalent = [];
   for (const el of document.querySelectorAll(SELECTOR)) {
-    const style = getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden' || el.getClientRects().length === 0) continue;
+    if (!visible(el)) continue;
     if (el.type === 'hidden') continue;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) continue;
+    /*
+     * A control clipped to a pixel is visually hidden on purpose — the native
+     * <select> behind `PremiumSelect`'s enhanced control, for instance. The
+     * thing a finger lands on is its visible replacement, so this is not a
+     * target-size finding.
+     */
+    if (rect.width <= 1 || rect.height <= 1) continue;
     if (rect.width >= MIN - 0.5 && rect.height >= MIN - 0.5) continue;
     const entry = { selector: label(el), width: Math.round(rect.width), height: Math.round(rect.height),
                     text: (el.textContent ?? '').trim().slice(0, 30) };
-    (inProse(el) ? proseLinks : small).push(entry);
+    const href = el.tagName === 'A' ? el.getAttribute('href') : null;
+    if (inProse(el)) proseLinks.push(entry);
+    else if (href && bigEnoughHrefs.has(href)) hasLargerEquivalent.push({ ...entry, href });
+    else small.push(entry);
   }
-  return { small, proseLinks };
+  return { small, proseLinks, hasLargerEquivalent };
 };
 
 const CLIPPED_TEXT = () => {
@@ -90,7 +121,13 @@ const CLIPPED_TEXT = () => {
     const clamp = style.webkitLineClamp;
     const hidden = style.overflow === 'hidden' || style.overflowY === 'hidden' || style.overflowX === 'hidden';
     if (!hidden) continue;
+    // A clamped line count and an ellipsis are both deliberate truncations
+    // that stay deliberate at any text size; a box that simply cuts its text
+    // off is not.
     if (clamp && clamp !== 'none') continue;
+    if (style.textOverflow === 'ellipsis') continue;
+    // Visually-hidden text is a sentence inside a 1px box by design.
+    if (el.clientWidth <= 1 || el.clientHeight <= 1) continue;
     if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) {
       clipped.push({
         selector: `${el.tagName.toLowerCase()}.${String(el.className || '').split(/\s+/)[0]}`,
@@ -149,7 +186,9 @@ for (const width of WIDTHS) {
     const blockers = axe.filter((v) => v.impact === 'critical' || v.impact === 'serious');
     process.stdout.write(
       `${String(width).padStart(4)} ${flow.id.padEnd(9)} ` +
-        `targets<44: ${String(targets.small.length).padStart(2)} (prose links ${targets.proseLinks.length}) · ` +
+        `targets<44: ${String(targets.small.length).padStart(2)} ` +
+        `(+${targets.hasLargerEquivalent.length} with a larger equivalent, ` +
+        `${targets.proseLinks.length} in prose) · ` +
         `axe: ${axe.length} violations (${blockers.length} serious+) · ` +
         `200%: +${scaled.overflowPx}px, ${scaledClipped.length} clipped\n`,
     );
