@@ -192,16 +192,23 @@
     padding-bottom: calc(7rem + var(--uk-tapbar-height));
   }
   .title { max-width: 10ch; font-size: clamp(2.8rem, 15vw, 4.2rem); }
-  .actionsRow {
-    position: sticky;
-    bottom: calc(var(--uk-tapbar-height) + env(safe-area-inset-bottom, 0px));
-    z-index: var(--uk-z-sticky);
-    margin-inline: calc(var(--uk-gutter) * -1);
-    padding: .65rem var(--uk-gutter);
-    background: color-mix(in srgb, var(--uk-chalk) 88%, transparent);
-    border-top: 1px solid var(--uk-line);
-    backdrop-filter: blur(20px) saturate(140%);
-  }
+  /*
+   * `.actionsRow` is deliberately NOT styled here.
+   *
+   * A second `@media (max-width: 760px)` block further down this file — the
+   * marketplace redesign — restyles this bar as `position: fixed` with
+   * `inset-inline: 0`. Both blocks have the identical condition, so every
+   * property this rule used to set was already being overridden by that one.
+   * Every property except `margin-inline: calc(var(--uk-gutter) * -1)`, which
+   * nothing reset: a full-bleed trick that is correct for an in-flow bar and
+   * wrong for a fixed one, where `inset-inline: 0` has already made the box
+   * the width of the viewport. The negative margins then added a gutter at
+   * each end, so the sold-out action bar was 32px wider than the screen and
+   * the page scrolled sideways on every product page.
+   *
+   * The rule is removed rather than patched with `margin-inline: 0`, because
+   * the bar should have one definition, not two that have to agree.
+   */
   .reviewList { grid-template-columns: 1fr; }
 }
 

@@ -47,6 +47,22 @@
 
 .trustGrid li:last-child { border-inline-end: 0; }
 
+/*
+ * The text beside each tick has to be allowed to shrink and, at the extreme,
+ * to break a word.
+ *
+ * `.trustGrid li` already carries `min-width: 0`, but this inner block is
+ * itself a flex item, and its own automatic minimum size is its min-content —
+ * the longest word. At a 200% browser text size in a 160px column that word is
+ * wider than the column, so the strip pushed the home page 15px past the edge
+ * at 320px. Breaking a word is not pretty; a page that scrolls sideways
+ * because somebody enlarged their text is worse.
+ */
+.trustGrid li > div {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .trustMark {
   display: grid;
   place-items: center;

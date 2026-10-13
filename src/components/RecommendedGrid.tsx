@@ -19,14 +19,28 @@ function RecommendedCard({ product }: { product: ProductSummary }) {
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        {image ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- remote IPFS gateway already provides the optimized asset */}
-            <img src={image} alt={product.primaryImageAlt ?? product.name} loading="lazy" decoding="async" />
-          </>
-        ) : (
-          <div className={styles.placeholder} aria-hidden="true">{product.name.charAt(0).toUpperCase()}</div>
-        )}
+        {/*
+          The photograph is a link to the product, as it is in `ProductCard`
+          and `LightningDeals`. This card was the one that did not do it, which
+          made the two-line title the only way into the product and the only
+          touch target on the card — 150x31px, and nothing at all happened when
+          a thumb landed on the picture. `QuickAddToCart` stays a sibling of
+          this link rather than a child of it, so the two targets do not nest.
+        */}
+        <Link
+          className={styles.mediaLink}
+          href={'/p/' + product.slug}
+          aria-label={`View ${product.name}`}
+        >
+          {image ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- remote IPFS gateway already provides the optimized asset */}
+              <img src={image} alt={product.primaryImageAlt ?? product.name} loading="lazy" decoding="async" />
+            </>
+          ) : (
+            <div className={styles.placeholder} aria-hidden="true">{product.name.charAt(0).toUpperCase()}</div>
+          )}
+        </Link>
         {product.discountPercent ? <span className={styles.badge}>−{product.discountPercent}%</span> : null}
         {!soldOut && !product.requiresQuote && canQuickAdd ? (
           <QuickAddToCart productId={product.id} variantId={product.quickAddVariantId} />

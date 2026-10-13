@@ -40,7 +40,25 @@ html {
 
 body {
   min-height: 100dvh;
-  overflow-x: clip;
+  /*
+   * No `overflow-x: clip` here, deliberately.
+   *
+   * It was here, and it was hiding the bug rather than fixing it: clipping the
+   * body means the document has no horizontal scrollable overflow, so
+   * `documentElement.scrollWidth` reads as the viewport width however far a
+   * child sticks out. Every regression test for sideways scroll passes, and
+   * the customer still sees the right-hand edge of every section cut off —
+   * which is exactly what was reported on this site.
+   *
+   * It also could not clip the thing that was overflowing. The offender was an
+   * absolutely positioned illustration whose containing block was the viewport
+   * (see `marketplace-page.module.css`), and an absolutely positioned box
+   * escapes the overflow of any ancestor that is not its containing block.
+   *
+   * Overflow is now a visible test failure. `tests/e2e/responsive.spec.ts`
+   * asserts `scrollWidth <= clientWidth` on every route at every width, which
+   * only means something while this line stays out.
+   */
   background: var(--uk-chalk);
   color: var(--uk-ink);
   font-family: var(--uk-font-sans);

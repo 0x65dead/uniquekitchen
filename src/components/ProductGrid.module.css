@@ -1,5 +1,9 @@
 .section {
   display: grid;
+  /* An implicit auto track is sized to its widest child's max-content, which
+     is how the product gallery came to be 712px wide in a 288px box. Named
+     explicitly so this grid can never do the same. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
 }
@@ -8,6 +12,10 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  /* Wraps, so the heading and its "see all" link cannot overflow the row when
+     the heading grows: at a 200% browser text size this header needed 460px in
+     a 326px column, which scrolled the whole home page sideways. */
+  flex-wrap: wrap;
   gap: 1rem;
   min-width: 0;
 }

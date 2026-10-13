@@ -134,9 +134,26 @@
   margin-bottom: var(--uk-space-5);
 }
 
+/*
+ * Wrapping is the DEFAULT, and that is the fix for a 70px overflow at tablet
+ * width.
+ *
+ * The sort row used to be `nowrap` at every width, with a scrolling rail added
+ * only below 48rem. 48rem is also where `browse.module.css` switches the page
+ * to `15rem minmax(0, 1fr)` — so the breakpoint that took the scroll
+ * affordance away was the same breakpoint that cut the results column from the
+ * full width to about 440px, while the row itself needs 542px. The row stopped
+ * being able to scroll at exactly the width where it stopped fitting.
+ *
+ * So the safe behaviour is the unconditional one: a wrapping flex row cannot
+ * overflow at any width, and a future breakpoint cannot reintroduce this by
+ * forgetting to opt in. Phones opt OUT of wrapping below, where the reason to
+ * is real.
+ */
 .sorts ul {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--uk-space-2);
   list-style: none;
   margin: 0;
@@ -146,7 +163,8 @@
 .sort {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  /* 44px: a sort chip is a control, and this row is reached by thumb. */
+  min-height: 44px;
   padding: 0 var(--uk-space-3);
   border: 1px solid var(--uk-line);
   border-radius: var(--uk-radius-pill);
@@ -172,13 +190,18 @@
 
 @media (max-width: 47.9375rem) {
   /* The sort row scrolls sideways instead of wrapping to three lines and
-     pushing the first product below the fold. */
+     pushing the first product below the fold. On a phone the vertical space
+     is the scarce one; above this width it is not, so the row wraps there. */
   .sorts {
     width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
     margin-inline: calc(-1 * var(--uk-gutter));
     padding-inline: var(--uk-gutter);
+  }
+
+  .sorts ul {
+    flex-wrap: nowrap;
   }
 
   .sorts::-webkit-scrollbar {
@@ -197,7 +220,8 @@
 }
 
 .sort {
-  min-height: 42px;
+  /* 44px, like the base rule above — this later block was overriding it to 42. */
+  min-height: 44px;
   border-color: var(--uk-line-control);
   transition:
     border-color var(--uk-duration-fast) var(--uk-ease-out),

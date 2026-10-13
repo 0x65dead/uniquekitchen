@@ -13,8 +13,25 @@
 .departmentGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; list-style: none; margin: 0; padding: 0; }
 .department { min-width: 0; min-height: 148px; display: grid; grid-template-rows: 82px auto auto; align-content: start; overflow: hidden; padding: .65rem; border: 1px solid var(--uk-line); border-radius: var(--uk-radius-md); background: var(--uk-chalk); color: var(--uk-ink); text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-out), border-color var(--uk-duration-fast) var(--uk-ease-out); }
 .department:hover { transform: translateY(-2px); border-color: var(--uk-line-control); }
-.departmentArt { display: grid; place-items: center; min-width: 0; overflow: hidden; }
-.departmentArt :global(svg) { width: 100%; height: 82px; }
+/*
+ * `position: relative` is load-bearing, not decoration.
+ *
+ * `CategoryIllustration` draws itself with `position: absolute` and
+ * percentage geometry, because its first consumer — `CategoryTile` — uses it
+ * as a background layer behind the tile's text. An absolutely positioned box
+ * resolves its percentages against the nearest POSITIONED ancestor, and it
+ * also escapes the `overflow: hidden` of any ancestor that is not one. This
+ * tile had neither, so the illustration resolved `width` against the viewport:
+ * a 390px SVG inside a 160px tile, which showed as a cropped fragment on a
+ * cream square and pushed the whole document 40px wider than the screen.
+ *
+ * So the art box is made a containing block, and the illustration is pulled
+ * back into normal flow for this consumer below. Either change alone fixes it;
+ * both are kept because the next tile to reuse this component will inherit the
+ * guard rather than the bug.
+ */
+.departmentArt { position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.departmentArt :global(svg) { position: static; width: 100%; height: 82px; }
 .departmentName { margin-top: .35rem; font-size: .78rem; font-weight: 800; line-height: 1.15; }
 .departmentCount { margin-top: .2rem; color: var(--uk-ink-subtle); font-size: .64rem; }
 .catalogueSections { background: var(--uk-chalk); padding-block: 1.25rem 4rem; }

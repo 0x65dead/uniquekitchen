@@ -1,0 +1,29 @@
+{
+  "comment": "The routes the responsive overflow checks cover. Single source of truth, read by tests/e2e/responsive.spec.ts and scripts/responsive/audit.mjs so the two cannot drift. Admin is excluded: staff-only, behind a login, and outside the mobile brief. Product slugs come from the seed data.",
+  "widths": [320, 360, 390, 430, 768, 1024, 1280],
+  "phoneMaxWidth": 430,
+  "routes": [
+    { "id": "home", "path": "/" },
+    { "id": "shop", "path": "/shop" },
+    { "id": "shop-query", "path": "/shop?q=lace" },
+    { "id": "shop-filtered", "path": "/shop?category=womens-fashion&sort=price-asc" },
+    { "id": "shop-no-results", "path": "/shop?q=zzzzqqq" },
+    { "id": "department", "path": "/c/womens-fashion" },
+    { "id": "department-empty", "path": "/c/lighting" },
+    { "id": "product-long-title", "path": "/p/material-lace-beautiful-colour" },
+    { "id": "product", "path": "/p/9l-electric-oven" },
+    { "id": "cart-empty", "path": "/cart" },
+    { "id": "checkout", "path": "/checkout" },
+    { "id": "kitchen-design", "path": "/kitchen-design" },
+    { "id": "contact", "path": "/contact" },
+    { "id": "track", "path": "/track" },
+    { "id": "sign-in", "path": "/sign-in" },
+    { "id": "signup", "path": "/signup" },
+    { "id": "forgot-password", "path": "/forgot-password" },
+    { "id": "account", "path": "/account" },
+    { "id": "legal-terms", "path": "/legal/terms" },
+    { "id": "legal-privacy", "path": "/legal/privacy" },
+    { "id": "legal-returns", "path": "/legal/returns" },
+    { "id": "not-found", "path": "/this-route-does-not-exist" }
+  ]
+}

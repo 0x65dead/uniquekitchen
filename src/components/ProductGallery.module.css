@@ -1,5 +1,26 @@
 .gallery {
   display: grid;
+  /*
+   * The explicit `minmax(0, 1fr)` is the whole fix for a 432px overflow on a
+   * 320px phone, and it is worth saying why `min-width: 0` below was not
+   * enough.
+   *
+   * With no `grid-template-columns`, this grid gets one implicit AUTO column,
+   * and an auto track is sized to the max-content of its widest item. The
+   * widest item is the thumbnail strip: eleven 64px thumbs plus gaps, about
+   * 712px laid end to end. `overflow-x: auto` on that strip gives it a
+   * min-content of zero, but a track asks for max-content, so the column
+   * became 712px wide inside a 288px container.
+   *
+   * Everything after that was arithmetic on a wrong number: `.strip` sets
+   * `grid-auto-columns: 100%`, so each slide became 712px too, and the buy box
+   * laid itself out against a 712px row. One missing track definition, six
+   * overflowing elements.
+   *
+   * `min-width: 0` could not help: it constrains this grid as a flex/grid
+   * ITEM of its own parent, not the size of the tracks inside it.
+   */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--uk-space-3);
   min-width: 0;
 }
@@ -32,6 +53,12 @@
   /* The anchor target must not land under the sticky header when followed. */
   scroll-margin-top: calc(var(--uk-header-height) + var(--uk-space-4));
   min-width: 0;
+}
+
+/* The wrapper had no rule at all, so it defaulted to its content's width. */
+.thumbs {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .thumbs ul {

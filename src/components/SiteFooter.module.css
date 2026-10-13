@@ -128,7 +128,9 @@
 
 .column a {
   display: inline-flex;
-  min-height: 36px;
+  /* 44px, matching the rest of the site's touch targets. These are stacked in
+     a column, so the extra height costs nothing but footer length. */
+  min-height: 44px;
   align-items: center;
 }
 
