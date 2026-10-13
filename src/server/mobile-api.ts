@@ -85,10 +85,25 @@ export function apiOk<T>(data: T, cacheControl = PRIVATE_NO_STORE): NextResponse
  * `message` is written for a customer to read, because the app shows it rather
  * than inventing wording of its own — a refused add-to-cart says "Only 2
  * available", which only the server knows. `code` is what the app branches on.
+ *
+ * `fields` is present only where a form can highlight its own inputs: the
+ * checkout address, sign-up, the kitchen enquiry. Its keys are the schema's own
+ * paths (`deliveryAddress.state`), so the app looks up an error by the same
+ * name it sent the value under and needs no translation table.
  */
-export function apiError(code: ApiErrorCode, message: string): NextResponse {
+export function apiError(
+  code: ApiErrorCode,
+  message: string,
+  fields?: readonly FieldError[],
+): NextResponse {
+  const error: { code: ApiErrorCode; message: string; fields?: Record<string, string> } = {
+    code,
+    message,
+  };
+  if (fields !== undefined && fields.length > 0) error.fields = issuesByField(fields);
+
   return NextResponse.json(
-    { error: { code, message } },
+    { error },
     { status: STATUS_FOR[code], headers: { ...VERSION_HEADER, 'Cache-Control': PRIVATE_NO_STORE } },
   );
 }
