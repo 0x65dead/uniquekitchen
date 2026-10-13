@@ -110,18 +110,79 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const values = pinataFile.keyvalues ?? {};
-  const belongsToIntent =
+  const boundToThisIntent =
     values.uk_upload_intent === intent.id &&
     values.uk_uploaded_by === intent.user_id;
 
-  if (!belongsToIntent || pinataFile.id !== providerFileId) {
+  /*
+   * Metadata that names a different upload is the normal signature of a
+   * duplicate, not of a stolen file id.
+   *
+   * Pinata is content-addressed. Uploading bytes it already holds does not
+   * create a second object: it returns the ORIGINAL one, with the original
+   * id, the original name and the original keyvalues. So the moment an image
+   * has been uploaded once, every later upload of those same bytes comes back
+   * stamped with the *first* intent — and a check written as "these keyvalues
+   * must name this request" rejects it forever. That is not hypothetical; it
+   * is what put every image already on the account permanently out of reach,
+   * including files uploaded by earlier versions of this code that carry
+   * different keyvalues, or none at all.
+   *
+   * The question worth asking is not "did this exact request create the
+   * object" but "is this caller entitled to the content", and the answer
+   * differs by visibility:
+   *
+   *   PUBLIC  — product imagery. The intent could only be created by staff
+   *             (`/api/media/signed-url` enforces that), and the object is
+   *             already readable by anyone who has its CID, because that is
+   *             what a public IPFS object is. Re-using one leaks nothing that
+   *             the gateway does not already serve, and attaching an existing
+   *             catalogue photo to a second product is a thing an operator
+   *             legitimately wants to do.
+   *
+   *   PRIVATE — kitchen-request photographs, which belong to the customer who
+   *             sent them. Here the duplicate is only accepted when the stored
+   *             object traces back to this same user. A customer cannot attach
+   *             another customer's photograph by presenting its file id, which
+   *             is the protection this check exists for.
+   *
+   * The visibility boundary itself is enforced a step earlier and does not
+   * depend on any of this: `getPinataFileInfo` looks the id up inside the
+   * intent's own network, so a PUBLIC intent can never resolve a PRIVATE
+   * object however the metadata reads.
+   */
+  const previousUploader = values.uk_uploaded_by ?? values.uploaded_by;
+  const deduplicated = !boundToThisIntent;
+  const duplicateUsable =
+    intent.visibility === 'PUBLIC' || previousUploader === intent.user_id;
+
+  if ((deduplicated && !duplicateUsable) || pinataFile.id !== providerFileId) {
     return jsonError(403, 'That uploaded file does not belong to this request.');
   }
-  if (
-    (pinataFile.network && pinataFile.network.toLowerCase() !== intent.visibility.toLowerCase()) ||
-    (pinataFile.name && pinataFile.name !== intent.filename)
-  ) {
+
+  /**
+   * Remove the provider object, but only when this request is what created it.
+   *
+   * On a duplicate there is exactly one object and the earlier upload still
+   * owns it — along with the `media_assets` row and every product image
+   * pointing at it. Deleting it to reject *this* upload would take a live
+   * catalogue photograph down with it.
+   */
+  const discardUpload = async (): Promise<void> => {
+    if (deduplicated) return;
     await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+  };
+
+  if (pinataFile.network && pinataFile.network.toLowerCase() !== intent.visibility.toLowerCase()) {
+    await discardUpload();
+    return jsonError(400, 'The uploaded file metadata does not match the requested upload.');
+  }
+  // The stored name belongs to whichever upload stored the bytes first, so on a
+  // duplicate it legitimately differs from the name this caller chose. The
+  // filename is a label; `size`, `mime_type` and the content sniffing below are
+  // what actually establish that these are the bytes the intent described.
+  if (!deduplicated && pinataFile.name && pinataFile.name !== intent.filename) {
+    await discardUpload();
     return jsonError(400, 'The uploaded file metadata does not match the requested upload.');
   }
 
@@ -133,7 +194,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       [intent.entity_id],
     );
     if (!product) {
-      await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+      await discardUpload();
       return jsonError(404, 'Product not found. Start the upload again.');
     }
   } else if (intent.entity_type === 'kitchen_request' && intent.entity_id) {
@@ -142,7 +203,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       [intent.entity_id],
     );
     if (!kitchenRequest) {
-      await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+      await discardUpload();
       return jsonError(404, 'Kitchen request not found. Start the upload again.');
     }
   }
@@ -153,11 +214,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     pinataFile.size !== expectedSize ||
     pinataFile.size <= 0
   ) {
-    await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+    await discardUpload();
     return jsonError(400, 'The uploaded file size does not match the requested file.');
   }
   if (pinataFile.mime_type !== intent.mime_type) {
-    await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+    await discardUpload();
     return jsonError(400, 'The file type does not match the requested upload.');
   }
   if (!pinataFile.cid) {
@@ -173,7 +234,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       code === 'UNSUPPORTED_MEDIA_MISMATCH' ||
       code === 'UNSUPPORTED_VIDEO_CODEC'
     ) {
-      await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+      await discardUpload();
       const message = code === 'UNSUPPORTED_VIDEO_CODEC'
         ? 'That MP4 uses a video codec that is not reliable across browsers. Export it as H.264/AVC MP4 or VP8/VP9 WebM.'
         : code === 'UNSUPPORTED_MEDIA_MISMATCH'
@@ -295,7 +356,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (reason === 'UPLOAD_INTENT_ALREADY_USED') return jsonError(409, 'That upload has already been completed.');
     if (reason === 'UPLOAD_MEDIA_NOT_FOUND') return jsonError(410, 'The completed media is no longer available.');
     if (reason === 'UPLOAD_TARGET_NOT_FOUND') {
-      await deletePinataUpload(intent.visibility, providerFileId).catch(() => undefined);
+      await discardUpload();
       return jsonError(404, 'The target record was removed. Start the upload again.');
     }
     console.error('[media-upload-complete]', reason);
