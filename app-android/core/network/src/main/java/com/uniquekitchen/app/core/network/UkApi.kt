@@ -1,0 +1,165 @@
+package com.uniquekitchen.app.core.network
+
+import com.uniquekitchen.app.core.network.dto.AddToCartRequest
+import com.uniquekitchen.app.core.network.dto.AddressesResponse
+import com.uniquekitchen.app.core.network.dto.CartResponse
+import com.uniquekitchen.app.core.network.dto.CategoriesResponse
+import com.uniquekitchen.app.core.network.dto.CheckoutQuoteRequest
+import com.uniquekitchen.app.core.network.dto.CheckoutQuoteResponse
+import com.uniquekitchen.app.core.network.dto.ConfigResponse
+import com.uniquekitchen.app.core.network.dto.DeliveryZonesResponse
+import com.uniquekitchen.app.core.network.dto.HomeResponse
+import com.uniquekitchen.app.core.network.dto.MeResponse
+import com.uniquekitchen.app.core.network.dto.MessageResponse
+import com.uniquekitchen.app.core.network.dto.OrderDetailResponse
+import com.uniquekitchen.app.core.network.dto.OrdersResponse
+import com.uniquekitchen.app.core.network.dto.PaymentStatusResponse
+import com.uniquekitchen.app.core.network.dto.PlaceOrderRequest
+import com.uniquekitchen.app.core.network.dto.PlaceOrderResponse
+import com.uniquekitchen.app.core.network.dto.ProductDeliveryResponse
+import com.uniquekitchen.app.core.network.dto.ProductDetailResponse
+import com.uniquekitchen.app.core.network.dto.ProductPageResponse
+import com.uniquekitchen.app.core.network.dto.QuantityRequest
+import com.uniquekitchen.app.core.network.dto.SavedAddressDto
+import com.uniquekitchen.app.core.network.dto.SignInRequest
+import com.uniquekitchen.app.core.network.dto.SignInResponse
+import com.uniquekitchen.app.core.network.dto.SignUpRequest
+import com.uniquekitchen.app.core.network.dto.StartPaymentRequest
+import com.uniquekitchen.app.core.network.dto.StartPaymentResponse
+import com.uniquekitchen.app.core.network.dto.SuggestionsResponse
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+/**
+ * `/api/mobile/v1`, one method per route.
+ *
+ * Every method returns `Response<T>` rather than `T`. That is deliberate: the
+ * interesting answers in this API are the refusals — "Only 2 available" is a
+ * 409 with wording the customer needs to read — and a plain `T` would make
+ * them exceptions, which is the wrong shape for the most common outcome of an
+ * add-to-cart. `ApiCall.execute` turns a `Response` into a `UkResult`.
+ *
+ * Paths are relative to the storefront origin, which is a build constant.
+ */
+interface UkApi {
+
+    @GET("api/mobile/v1/config")
+    suspend fun config(): Response<ConfigResponse>
+
+    @GET("api/mobile/v1/home")
+    suspend fun home(): Response<HomeResponse>
+
+    @GET("api/mobile/v1/categories")
+    suspend fun categories(): Response<CategoriesResponse>
+
+    @GET("api/mobile/v1/products")
+    suspend fun products(
+        @Query("q") query: String? = null,
+        @Query("category") category: String? = null,
+        @Query("minPrice") minPriceKobo: Long? = null,
+        @Query("maxPrice") maxPriceKobo: Long? = null,
+        @Query("tags") tags: List<String>? = null,
+        @Query("inStock") inStockOnly: Boolean? = null,
+        @Query("sort") sort: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("perPage") perPage: Int = 24,
+    ): Response<ProductPageResponse>
+
+    @GET("api/mobile/v1/products/{slug}")
+    suspend fun product(@Path("slug") slug: String): Response<ProductDetailResponse>
+
+    @GET("api/mobile/v1/products/{slug}/delivery")
+    suspend fun productDelivery(
+        @Path("slug") slug: String,
+        @Query("state") state: String,
+    ): Response<ProductDeliveryResponse>
+
+    @GET("api/mobile/v1/search/suggestions")
+    suspend fun suggestions(@Query("q") term: String): Response<SuggestionsResponse>
+
+    @GET("api/mobile/v1/recommendations")
+    suspend fun recommendations(@Query("page") page: Int = 1): Response<ProductPageResponse>
+
+    /* ---------------------------------------------------------------- cart */
+
+    @GET("api/mobile/v1/cart")
+    suspend fun cart(): Response<CartResponse>
+
+    /** Can and does refuse. The badge follows the response, never the tap. */
+    @POST("api/mobile/v1/cart/items")
+    suspend fun addToCart(@Body body: AddToCartRequest): Response<CartResponse>
+
+    @PATCH("api/mobile/v1/cart/items/{itemId}")
+    suspend fun setCartQuantity(
+        @Path("itemId") itemId: String,
+        @Body body: QuantityRequest,
+    ): Response<CartResponse>
+
+    @DELETE("api/mobile/v1/cart/items/{itemId}")
+    suspend fun removeCartItem(@Path("itemId") itemId: String): Response<CartResponse>
+
+    /* ------------------------------------------------------------ checkout */
+
+    @GET("api/mobile/v1/delivery/zones")
+    suspend fun deliveryZones(): Response<DeliveryZonesResponse>
+
+    @POST("api/mobile/v1/checkout/quote")
+    suspend fun checkoutQuote(@Body body: CheckoutQuoteRequest): Response<CheckoutQuoteResponse>
+
+    @POST("api/mobile/v1/orders")
+    suspend fun placeOrder(@Body body: PlaceOrderRequest): Response<PlaceOrderResponse>
+
+    /* -------------------------------------------------------------- orders */
+
+    @GET("api/mobile/v1/orders")
+    suspend fun orders(): Response<OrdersResponse>
+
+    @GET("api/mobile/v1/orders/{orderNumber}")
+    suspend fun order(@Path("orderNumber") orderNumber: String): Response<OrderDetailResponse>
+
+    /**
+     * What the app polls on the payment return.
+     *
+     * `settled` here is the only thing that may be read as "paid". A return
+     * from the provider's page means the customer came back, nothing more.
+     */
+    @GET("api/mobile/v1/orders/{orderNumber}/payment")
+    suspend fun paymentStatus(
+        @Path("orderNumber") orderNumber: String,
+    ): Response<PaymentStatusResponse>
+
+    @POST("api/mobile/v1/orders/{orderNumber}/payment")
+    suspend fun startPayment(
+        @Path("orderNumber") orderNumber: String,
+        @Body body: StartPaymentRequest,
+    ): Response<StartPaymentResponse>
+
+    /* ------------------------------------------------------------- session */
+
+    @GET("api/mobile/v1/me")
+    suspend fun me(): Response<MeResponse>
+
+    @POST("api/mobile/v1/auth/sign-in")
+    suspend fun signIn(@Body body: SignInRequest): Response<SignInResponse>
+
+    @POST("api/mobile/v1/auth/sign-up")
+    suspend fun signUp(@Body body: SignUpRequest): Response<MessageResponse>
+
+    @POST("api/mobile/v1/auth/sign-out")
+    suspend fun signOut(): Response<MessageResponse>
+
+    @POST("api/mobile/v1/auth/password-reset")
+    suspend fun requestPasswordReset(@Body body: Map<String, String>): Response<MessageResponse>
+
+    @GET("api/mobile/v1/addresses")
+    suspend fun addresses(): Response<AddressesResponse>
+
+    @POST("api/mobile/v1/addresses")
+    suspend fun saveAddress(@Body body: SavedAddressDto): Response<AddressesResponse>
+}
