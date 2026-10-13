@@ -27,6 +27,14 @@
 }
 
 .breadcrumbs a {
+  /*
+   * The trail is small type by design, but a 13px-tall link is not a target a
+   * thumb can hit. The hit area is given height here without changing the type
+   * size, which makes the row taller and leaves it looking as it did.
+   */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: inherit;
   text-decoration: none;
 }

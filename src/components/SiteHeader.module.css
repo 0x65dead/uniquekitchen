@@ -80,7 +80,9 @@
 .searchInput {
   flex: 1;
   min-width: 0;
-  min-height: 42px;
+  /* 44px, not 42: this is the primary control in the header and the one most
+     often tapped with a thumb. */
+  min-height: 44px;
   border: 0;
   background: none;
   color: var(--uk-ink);
@@ -178,7 +180,7 @@
 .stripInner a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 .7rem;
   color: var(--uk-ink-muted);
   font-size: .72rem;
@@ -220,10 +222,22 @@
   .logoImage { width: 68px; height: 50px; }
   .search { width: 100%; padding-left: .7rem; }
   .searchButton { display: none; }
-  .actions .action { min-width: 42px; }
+  /*
+   * The 42px override that was here is gone. `.action` is declared 44x44
+   * above, and this reduced the header's icon buttons to 42px on phones only
+   * — shrinking a touch target on the one device where it is touched. The
+   * header's middle column is `minmax(0, 1fr)`, so the search field absorbs
+   * the two pixels at every width down to 320px.
+   */
 
   .stripInner a {
-    min-height: 36px;
+    /*
+     * 44px on a phone too. This was 36px, which is below the 44px the rest of
+     * this header holds to, on the one device where the strip is tapped rather
+     * than clicked. The type and horizontal padding stay as they were, so the
+     * strip is 8px taller and otherwise unchanged.
+     */
+    min-height: 44px;
     padding-inline: .6rem;
     font-size: .68rem;
   }
@@ -299,13 +313,25 @@
   .logoImage { width: clamp(56px, 18vw, 72px); height: clamp(44px, 13vw, 52px); }
   .search { min-width: 0; }
   .actions { gap: 0; }
-  .actions .action { min-width: clamp(38px, 11vw, 44px); padding-inline: .2rem; }
+  /*
+   * 44px, flat.
+   *
+   * This was `clamp(38px, 11vw, 44px)`, with a further `min-width: 36px` below
+   * 360px, to keep the header from feeling cramped between 320 and 390px. The
+   * effect was that the cart and account buttons only reached 44px on a phone
+   * wider than 400px: 42.9px on a 390px handset, 38px at 320px, 36px below
+   * that. Shrinking the tap target is the wrong thing to give up, because the
+   * header's middle column is `minmax(0, 1fr)` and the search field can give
+   * up width instead — at 320px that leaves it about 130px, which still shows
+   * its placeholder.
+   */
+  .actions .action { min-width: 44px; padding-inline: .2rem; }
 }
 @media (max-width: 360px) {
   .barInner { grid-template-columns: auto minmax(0, 1fr) auto; }
   .search { padding-left: .5rem; }
+  /* 16px stops iOS zooming the page when the field takes focus. */
   .searchInput { font-size: 16px; }
-  .actions .action { min-width: 36px; }
 }
 @media (min-width: 64rem) {
   .barInner { min-height: clamp(68px, 5vw, 82px); }

@@ -163,7 +163,8 @@
 .sort {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  /* 44px: a sort chip is a control, and this row is reached by thumb. */
+  min-height: 44px;
   padding: 0 var(--uk-space-3);
   border: 1px solid var(--uk-line);
   border-radius: var(--uk-radius-pill);
@@ -219,7 +220,8 @@
 }
 
 .sort {
-  min-height: 42px;
+  /* 44px, like the base rule above — this later block was overriding it to 42. */
+  min-height: 44px;
   border-color: var(--uk-line-control);
   transition:
     border-color var(--uk-duration-fast) var(--uk-ease-out),
