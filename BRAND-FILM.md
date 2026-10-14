@@ -52,12 +52,20 @@ is not already on screen.
 | Dining · Bakeware · Cookware · Home & Living · Women's Fashion · Ready-to-wear | `categories` table, live database | verbatim |
 | Unique Kitchen | logo + site title | verbatim |
 
-**Why the real category names and not the homepage's line.** The homepage says
-"Kitchen, bedroom, décor, fashion, electronics and everyday pieces." The
-published catalogue currently carries no bedroom and no electronics. It is the
-brand's own published claim, so it is defensible — but a film outlives a
-catalogue, so this one says only what the database says. Reversible in one line
-of `src/brand/copy.ts` if you want the homepage wording instead.
+**Why these six names and not the homepage's line.** The homepage says
+"Kitchen, bedroom, décor, fashion, electronics and everyday pieces."
+
+Correcting an earlier version of this note, which claimed the catalogue carries
+no bedroom and no electronics: it does. The `categories` table holds **61**
+categories including `Beds & Bedroom`, `Home Electronics`, `Televisions`,
+`Wardrobes` and `Fitted Kitchens`, so the homepage line is an accurate
+description of the taxonomy. What is true is narrower: only **5** of those 61
+categories currently hold a published product, and the six names this film
+shows are the ones with products attached.
+
+So the homepage wording describes the shop that has been built, and the film's
+list describes the shelves that are currently stocked. Either is defensible.
+Swapping to the homepage wording is one line of `src/brand/copy.ts`.
 
 **End card.** Wordmark only. No URL was supplied, and ending a brand film on a
 `*.vercel.app` preview host would be worse than closing on the name.
