@@ -1,0 +1,75 @@
+/*
+ * GENERATED from the live `categories` table — 61 names, ordered by name.
+ * Regenerate with:
+ *   psql -At -d uniquekitchen -c "select name from categories order by name"
+ *
+ * This is the taxonomy the business has actually built, which is why the film
+ * can say the number out loud. Only five of these currently hold published
+ * products; the film states the count, not the stock.
+ */
+
+export const CATEGORY_NAMES = [
+  "Accessories",
+  "Appliances",
+  "Atamfa",
+  "Audio & Sound",
+  "Bakeware",
+  "Base Cabinets",
+  "Baskets & Boxes",
+  "Bath & Laundry",
+  "Bed Frames",
+  "Bedding & Linen",
+  "Beds & Bedroom",
+  "Bedsides & Dressers",
+  "Ceiling Lights",
+  "Cleaning",
+  "Cookers & Hobs",
+  "Cookware",
+  "Curtains & Blinds",
+  "Dining",
+  "Extractors & Hoods",
+  "Fabrics",
+  "Fitted Kitchens",
+  "Food Storage",
+  "Fridges & Freezers",
+  "Furniture",
+  "Home & Living",
+  "Home Electronics",
+  "Islands & Breakfast Bars",
+  "Kitchen Utensils",
+  "Kitchens & Cabinets",
+  "Knives & Boards",
+  "Lace",
+  "Lamps",
+  "Lighting",
+  "Mattresses",
+  "Microwaves & Ovens",
+  "Mirrors",
+  "Office Furniture",
+  "Outdoor & Garden",
+  "Pantry Organisers",
+  "Power & Backup",
+  "Ready-to-wear",
+  "Room Decorations",
+  "Rugs & Carpets",
+  "Shelving",
+  "Sinks & Taps",
+  "Small Electronics",
+  "Sofas & Seating",
+  "Storage & Organization",
+  "Tables & Desks",
+  "Tableware",
+  "Televisions",
+  "Under-cabinet & Strip",
+  "Vases & Ornaments",
+  "Wall Art",
+  "Wall Cabinets",
+  "Wall Lights",
+  "Wardrobe Storage",
+  "Wardrobes",
+  "Washing Machines",
+  "Women's Fashion",
+  "Worktops & Surfaces",
+] as const;
+
+export const CATEGORY_COUNT = CATEGORY_NAMES.length;

@@ -15,5 +15,21 @@
     "render:bumper": "nice -n 10 remotion render Bumper6 out/intro-6s-1x1.mp4 --concurrency=2",
     "stills": "nice -n 10 remotion still Master16x9 out/poster-mark.png --frame=330 && nice -n 10 remotion still Master16x9 out/poster-room.png --frame=1080 && nice -n 10 remotion still Master16x9 out/poster-lockup.png --frame=2880",
     "master:audio": "node scripts/master-audio.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.535",
+    "@remotion/cli": "4.0.535",
+    "@remotion/media": "4.0.535",
+    "@remotion/noise": "4.0.535",
+    "@remotion/renderer": "^4.0.535",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "remotion": "4.0.535"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
   }
 }

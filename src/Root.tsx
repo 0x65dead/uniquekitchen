@@ -2,6 +2,8 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {FPS, MASTER_SECONDS, sec} from './brand/beats';
 import {Film} from './compositions/Film';
+import {Punch} from './film2/Punch';
+import {FPS as FPS2, MASTER_SECONDS as SECONDS2, sec as sec2} from './film2/beats';
 
 /*
  * Three renders, because the layouts genuinely differ. The 30s / 15s / 6s
@@ -37,6 +39,20 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1080}
       defaultProps={{format: '1x1' as const, audio: false}}
+    />
+
+    {/*
+      * Film two. Same project, deliberately unrelated film: flat amber fields,
+      * hard cuts, Figtree at 900. It shares only the fonts and the four easing
+      * curves with the master above.
+      */}
+    <Composition
+      id="Punch16x9"
+      component={Punch}
+      durationInFrames={sec2(SECONDS2)}
+      fps={FPS2}
+      width={1920}
+      height={1080}
     />
   </>
 );
