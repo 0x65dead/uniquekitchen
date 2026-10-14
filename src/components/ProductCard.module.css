@@ -195,3 +195,18 @@
 @media (prefers-reduced-motion: reduce) {
   .media { transition: none; }
 }
+
+/*
+ * This link fills its `overflow: hidden` media box exactly, so the standard
+ * focus ring — painted 4px outside the border box — was clipped on all four
+ * sides and a keyboard user saw nothing at all when they reached the
+ * photograph. The inset variant reads the same and cannot be clipped.
+ */
+.mediaLink:focus-visible {
+  box-shadow: var(--uk-focus-ring-inset);
+}
+
+/* `.name` is line-clamped, so it clips too: same fix, same reason. */
+.link:focus-visible {
+  box-shadow: var(--uk-focus-ring-inset);
+}

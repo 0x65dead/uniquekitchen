@@ -239,6 +239,16 @@
   /* ---- Focus ring — visible on every surface, never removed ---- */
   --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-forest-ink);
   --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest-ink), 0 0 0 4px var(--uk-brass);
+  /*
+   * The same ring, drawn INSIDE the border box.
+   *
+   * `--uk-focus-ring` paints up to 4px outside the element, and a box-shadow
+   * is clipped by any ancestor with a clipping overflow. A control that fills
+   * such an ancestor exactly — a product card's photograph inside its
+   * `overflow: hidden` media box — therefore shows no focus ring at all. This
+   * variant is for those: identical to read, and nothing can clip it.
+   */
+  --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-forest-ink);
 }
 
 /*
@@ -297,6 +307,7 @@
 
     --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
     --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest-800), 0 0 0 4px var(--uk-brass);
+    --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
   }
 }
 
@@ -351,4 +362,5 @@
 
   --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
   --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest-800), 0 0 0 4px var(--uk-brass);
+  --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
 }

@@ -1,0 +1,428 @@
+[
+  {
+    "width": 390,
+    "flow": "home",
+    "path": "/",
+    "targets": {
+      "small": [],
+      "proseLinks": [],
+      "hasLargerEquivalent": [
+        {
+          "selector": "a.a1dezG_promoLink",
+          "width": 63,
+          "height": 17,
+          "text": "Shop now →",
+          "href": "/shop"
+        },
+        {
+          "selector": "a",
+          "width": 77,
+          "height": 18,
+          "text": "All products →",
+          "href": "/shop"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 116,
+          "height": 16,
+          "text": "Stainless Necklace",
+          "href": "/p/stainless-necklace"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 73,
+          "height": 16,
+          "text": "Babys Wear",
+          "href": "/p/babys-wear"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 137,
+          "height": 33,
+          "text": "Material lace Beautiful colour",
+          "href": "/p/material-lace-beautiful-colour"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 118,
+          "height": 16,
+          "text": "Wall Quranic frame",
+          "href": "/p/wall-quranic-frame"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 102,
+          "height": 16,
+          "text": "9L Electric Oven",
+          "href": "/p/9l-electric-oven"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 106,
+          "height": 16,
+          "text": "Big Dinner cooler",
+          "href": "/p/big-dinner-cooler"
+        },
+        {
+          "selector": "a.nareHG_name",
+          "width": 150,
+          "height": 31,
+          "text": "Stainless Necklace",
+          "href": "/p/stainless-necklace"
+        },
+        {
+          "selector": "a.nareHG_name",
+          "width": 150,
+          "height": 31,
+          "text": "Babys Wear",
+          "href": "/p/babys-wear"
+        },
+        {
+          "selector": "a.nareHG_name",
+          "width": 150,
+          "height": 31,
+          "text": "Material lace Beautiful colour",
+          "href": "/p/material-lace-beautiful-colour"
+        },
+        {
+          "selector": "a.nareHG_name",
+          "width": 150,
+          "height": 31,
+          "text": "Wall Quranic frame",
+          "href": "/p/wall-quranic-frame"
+        },
+        {
+          "selector": "a.nareHG_name",
+          "width": 150,
+          "height": 31,
+          "text": "9L Electric Oven",
+          "href": "/p/9l-electric-oven"
+        },
+        {
+          "selector": "a.nareHG_name",
+          "width": 150,
+          "height": 31,
+          "text": "Big Dinner cooler",
+          "href": "/p/big-dinner-cooler"
+        }
+      ]
+    },
+    "rings": {
+      "checked": 76,
+      "clippedCount": 0,
+      "inScrollersCount": 0,
+      "noRingCount": 76,
+      "clipped": [],
+      "inScrollers": [],
+      "noRing": [
+        {
+          "selector": "a.uk-skip-link",
+          "text": "Skip to content"
+        },
+        {
+          "selector": "a.a1dezG_promoLink",
+          "text": "Shop now →"
+        },
+        {
+          "selector": "a.mdpVJq_brand",
+          "text": ""
+        },
+        {
+          "selector": "input.mdpVJq_searchInput",
+          "text": ""
+        },
+        {
+          "selector": "a.mdpVJq_action",
+          "text": "Sign in"
+        }
+      ]
+    },
+    "axe": [],
+    "scaled": {
+      "overflowPx": 0,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "flow": "shop",
+    "path": "/shop",
+    "targets": {
+      "small": [],
+      "proseLinks": [
+        {
+          "selector": "input",
+          "width": 20,
+          "height": 20,
+          "text": ""
+        }
+      ],
+      "hasLargerEquivalent": [
+        {
+          "selector": "a.a1dezG_promoLink",
+          "width": 63,
+          "height": 17,
+          "text": "Shop now →",
+          "href": "/shop"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 73,
+          "height": 16,
+          "text": "Babys Wear",
+          "href": "/p/babys-wear"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 137,
+          "height": 33,
+          "text": "Material lace Beautiful colour",
+          "href": "/p/material-lace-beautiful-colour"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 106,
+          "height": 16,
+          "text": "Big Dinner cooler",
+          "href": "/p/big-dinner-cooler"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 102,
+          "height": 16,
+          "text": "9L Electric Oven",
+          "href": "/p/9l-electric-oven"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 118,
+          "height": 16,
+          "text": "Wall Quranic frame",
+          "href": "/p/wall-quranic-frame"
+        },
+        {
+          "selector": "a.t53O_a_link",
+          "width": 116,
+          "height": 16,
+          "text": "Stainless Necklace",
+          "href": "/p/stainless-necklace"
+        }
+      ]
+    },
+    "rings": {
+      "checked": 46,
+      "clippedCount": 0,
+      "inScrollersCount": 0,
+      "noRingCount": 46,
+      "clipped": [],
+      "inScrollers": [],
+      "noRing": [
+        {
+          "selector": "a.uk-skip-link",
+          "text": "Skip to content"
+        },
+        {
+          "selector": "a.a1dezG_promoLink",
+          "text": "Shop now →"
+        },
+        {
+          "selector": "a.mdpVJq_brand",
+          "text": ""
+        },
+        {
+          "selector": "input.mdpVJq_searchInput",
+          "text": ""
+        },
+        {
+          "selector": "a.mdpVJq_action",
+          "text": "Sign in"
+        }
+      ]
+    },
+    "axe": [],
+    "scaled": {
+      "overflowPx": 0,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "flow": "product",
+    "path": "/p/material-lace-beautiful-colour",
+    "targets": {
+      "small": [],
+      "proseLinks": [
+        {
+          "selector": "a",
+          "width": 46,
+          "height": 18,
+          "text": "Sign in"
+        }
+      ],
+      "hasLargerEquivalent": [
+        {
+          "selector": "a.a1dezG_promoLink",
+          "width": 63,
+          "height": 17,
+          "text": "Shop now →",
+          "href": "/shop"
+        },
+        {
+          "selector": "a",
+          "width": 31,
+          "height": 44,
+          "text": "Shop",
+          "href": "/shop"
+        },
+        {
+          "selector": "a",
+          "width": 111,
+          "height": 13,
+          "text": "Ready-to-wear",
+          "href": "/c/ready-to-wear"
+        }
+      ]
+    },
+    "rings": {
+      "checked": 42,
+      "clippedCount": 0,
+      "inScrollersCount": 0,
+      "noRingCount": 42,
+      "clipped": [],
+      "inScrollers": [],
+      "noRing": [
+        {
+          "selector": "a.uk-skip-link",
+          "text": "Skip to content"
+        },
+        {
+          "selector": "a.a1dezG_promoLink",
+          "text": "Shop now →"
+        },
+        {
+          "selector": "a.mdpVJq_brand",
+          "text": ""
+        },
+        {
+          "selector": "input.mdpVJq_searchInput",
+          "text": ""
+        },
+        {
+          "selector": "a.mdpVJq_action",
+          "text": "Sign in"
+        }
+      ]
+    },
+    "axe": [],
+    "scaled": {
+      "overflowPx": 0,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "flow": "cart",
+    "path": "/cart",
+    "targets": {
+      "small": [],
+      "proseLinks": [],
+      "hasLargerEquivalent": [
+        {
+          "selector": "a.a1dezG_promoLink",
+          "width": 63,
+          "height": 17,
+          "text": "Shop now →",
+          "href": "/shop"
+        }
+      ]
+    },
+    "rings": {
+      "checked": 24,
+      "clippedCount": 0,
+      "inScrollersCount": 0,
+      "noRingCount": 24,
+      "clipped": [],
+      "inScrollers": [],
+      "noRing": [
+        {
+          "selector": "a.uk-skip-link",
+          "text": "Skip to content"
+        },
+        {
+          "selector": "a.a1dezG_promoLink",
+          "text": "Shop now →"
+        },
+        {
+          "selector": "a.mdpVJq_brand",
+          "text": ""
+        },
+        {
+          "selector": "input.mdpVJq_searchInput",
+          "text": ""
+        },
+        {
+          "selector": "a.mdpVJq_action",
+          "text": "Sign in"
+        }
+      ]
+    },
+    "axe": [],
+    "scaled": {
+      "overflowPx": 0,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "flow": "checkout",
+    "path": "/checkout",
+    "targets": {
+      "small": [],
+      "proseLinks": [],
+      "hasLargerEquivalent": [
+        {
+          "selector": "a.a1dezG_promoLink",
+          "width": 63,
+          "height": 17,
+          "text": "Shop now →",
+          "href": "/shop"
+        }
+      ]
+    },
+    "rings": {
+      "checked": 24,
+      "clippedCount": 0,
+      "inScrollersCount": 0,
+      "noRingCount": 24,
+      "clipped": [],
+      "inScrollers": [],
+      "noRing": [
+        {
+          "selector": "a.uk-skip-link",
+          "text": "Skip to content"
+        },
+        {
+          "selector": "a.a1dezG_promoLink",
+          "text": "Shop now →"
+        },
+        {
+          "selector": "a.mdpVJq_brand",
+          "text": ""
+        },
+        {
+          "selector": "input.mdpVJq_searchInput",
+          "text": ""
+        },
+        {
+          "selector": "a.mdpVJq_action",
+          "text": "Sign in"
+        }
+      ]
+    },
+    "axe": [],
+    "scaled": {
+      "overflowPx": 0,
+      "clipped": []
+    }
+  }
+]
