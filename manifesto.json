@@ -1,13 +1,23 @@
 {
-  "_note": "Home. Living. Fashion. More. — brand positioning film. Timing source of truth.",
+  "_note": "Home. Living. Fashion. More. — 3-minute positioning film. Timing source of truth. Sixteen beats; every line is quoted from the positioning document (see src/manifesto/copy.ts for provenance).",
   "fps": 30,
-  "masterSeconds": 45,
+  "masterSeconds": 180,
   "beats": [
-    {"id": "open",    "label": "Home. Living. Fashion. More.", "from": 0,    "to": 4.5},
-    {"id": "problem", "label": "Shopping is fragmented",        "from": 4.5,  "to": 9},
-    {"id": "pairs",   "label": "Six frustrations, six answers", "from": 9,    "to": 33},
-    {"id": "caveat",  "label": "Promises, not claims",          "from": 33,   "to": 38},
-    {"id": "promise", "label": "The promise",                   "from": 38,   "to": 41.5},
-    {"id": "lockup",  "label": "Wordmark",                      "from": 41.5, "to": 45}
+    {"id": "open",       "label": "Home. Living. Fashion. More.",   "from": 0,   "to": 5},
+    {"id": "ambition",   "label": "The ambition",                   "from": 5,   "to": 13},
+    {"id": "problem1",   "label": "Shopping is fragmented",         "from": 13,  "to": 24},
+    {"id": "problem2",   "label": "Unsure whom to trust",           "from": 24,  "to": 35},
+    {"id": "problem3",   "label": "The real cost",                  "from": 35,  "to": 46},
+    {"id": "problem4",   "label": "Delivery is unpredictable",      "from": 46,  "to": 57},
+    {"id": "problem5",   "label": "It can feel overwhelming",       "from": 57,  "to": 68},
+    {"id": "audiences",  "label": "Who it is for",                  "from": 68,  "to": 90},
+    {"id": "rangeline",  "label": "The range",                      "from": 90,  "to": 97},
+    {"id": "categories", "label": "61 categories",                  "from": 97,  "to": 109},
+    {"id": "products",   "label": "Real catalogue",                 "from": 109, "to": 127},
+    {"id": "pairs",      "label": "Six frustrations, six answers",  "from": 127, "to": 149},
+    {"id": "vision",     "label": "The bigger vision",              "from": 149, "to": 162},
+    {"id": "caveat",     "label": "Promises, not claims",           "from": 162, "to": 169},
+    {"id": "promise",    "label": "The promise",                    "from": 169, "to": 175},
+    {"id": "lockup",     "label": "Wordmark",                       "from": 175, "to": 180}
   ]
 }
