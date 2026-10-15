@@ -112,6 +112,21 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:data"))
 
+    /*
+     * Every feature, because `:app` is the only module that knows the whole
+     * graph. The features do not know about each other: each exposes
+     * composables with callbacks, and `UkNavGraph` is where those callbacks are
+     * given a destination.
+     */
+    implementation(project(":feature:home"))
+    implementation(project(":feature:shop"))
+    implementation(project(":feature:product"))
+    implementation(project(":feature:cart"))
+    implementation(project(":feature:checkout"))
+    implementation(project(":feature:orders"))
+    implementation(project(":feature:account"))
+    implementation(project(":feature:design"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
@@ -119,6 +134,12 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.navigation.compose)
+
+    // The image loader is configured in `UniqueApplication` so that Coil uses
+    // the app's own OkHttp client rather than building a second one.
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.okhttp)
 
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)

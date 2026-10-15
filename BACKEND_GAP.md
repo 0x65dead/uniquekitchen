@@ -170,3 +170,61 @@ storefront that cannot quote delivery cannot quote a total.
   method disabled merchant-side fails at the provider rather than being hidden.
   For dLocal Go the app shows no chooser at all, which is correct — Go takes no
   method id.
+
+---
+
+## 7. The kitchen questionnaire's option lists are duplicated in Kotlin
+
+**Added 2026-10-14, while building the native feature layer.**
+
+`kitchenEnquirySchema` validates `layout`, `style`, `material` and `timeline`
+against zod enums defined in `src/lib/kitchen.ts`. Nothing exposes those lists
+over HTTP: `GET /api/mobile/v1/config` carries capabilities, the Nigerian state
+list and the media ladder, but not these.
+
+So the app transcribes them, in
+`app-android/feature/design/src/main/java/com/uniquekitchen/app/feature/design/KitchenChoices.kt`,
+with the labels and hints copied verbatim so both clients ask the same question
+in the same words. That file is a second copy of a contract: a value added
+server-side without being added there is an option the app never offers, and a
+value *renamed* server-side becomes a 400 the customer cannot fix.
+
+**Contract, if implemented.** Add to `GET /config`:
+
+```json
+{
+  "kitchen": {
+    "layouts":    [{"value": "L_SHAPE", "label": "L-shaped", "hint": "Two walls meeting at a corner."}],
+    "styles":     [],
+    "materials":  [],
+    "timelines":  [],
+    "appliances": ["Oven", "Hob"]
+  }
+}
+```
+
+`LAYOUT_CHOICES`, `STYLE_CHOICES`, `MATERIAL_CHOICES`, `TIMELINE_CHOICES` and
+`APPLIANCE_CHOICES` already exist in `src/lib/kitchen.ts` in exactly that
+shape — the serialiser is one spread each. The app would then render whatever
+the server sends, and the Kotlin file could be deleted.
+
+Until then the server's refusal is the backstop, and the app shows the
+refusal's own wording rather than guessing.
+
+---
+
+## 8. `position` on a serialised category cannot express "absent"
+
+Minor, and recorded because it cost a real bug in the native browse cache.
+
+`listCategories` sorts (`ORDER BY c.position, c.name`) and `serialiseCategory`
+sends `position`, so the wire order *is* catalogue order. But the client-side
+DTO defaults the field to `0` when it is missing, which makes a genuine
+first-position `0` and an absent value the same number. The native cache
+initially stored `dto.position` directly with a fallback for "absent", two rows
+tied, and `ORDER BY position` then chose between them arbitrarily — the home
+screen's departments came back in a different order than the server sent.
+
+The app now stores the response's own array index, which is unambiguous
+precisely because the server already sorted. No server change is needed; it is
+written down so the next client does not repeat it.

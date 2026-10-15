@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Dark mode's ground: `UkColors.chalk` in `ukDarkColors`, #15120f. Dark
+      espresso rather than neutral black, which is the brand's own warmth —
+      see the note on `ukDarkColors`.
+
+      Without this override the window would flash #FAF7F2 before Compose
+      painted #15120F, which on a dark-mode phone at night is the kind of
+      detail people describe as the app "flashing white".
+    -->
+    <color name="uk_window_background">#15120F</color>
+</resources>

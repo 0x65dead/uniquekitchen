@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+      The launcher icon's background, from the existing branding work. Left
+      exactly as it was: the adaptive icon shows it only in the 21dp inset
+      around the artwork, and changing it would change the icon on every
+      installed device for no reason.
+    -->
     <color name="ic_launcher_background">#FB9600</color>
+
+    <!--
+      The window ground, before Compose paints anything. `uk-chalk` from
+      src/styles/tokens.css, which is what `UkColors.chalk` carries and what
+      every Scaffold in the app uses as its container colour. Kept in step with
+      that token by hand; it is one value and it only shows for a frame.
+    -->
+    <color name="uk_window_background">#FAF7F2</color>
 </resources>

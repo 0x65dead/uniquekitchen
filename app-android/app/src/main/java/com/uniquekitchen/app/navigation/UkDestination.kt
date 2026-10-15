@@ -1,0 +1,150 @@
+package com.uniquekitchen.app.navigation
+
+/**
+ * Every screen in the app, as one closed set.
+ *
+ * Declared in `:app` because `:app` is the only module that knows the whole
+ * graph — a feature must not be able to name another feature's screen, or the
+ * two stop being separable. A feature exposes composables with callbacks; this
+ * file is where those callbacks are given somewhere to go.
+ *
+ * The routes mirror the website's paths so that a link in an email and a tap in
+ * the app arrive at the same place, and so [DeepLinks.resolve] has something
+ * obvious to map onto.
+ *
+ * Arguments are encoded on the way in ([route]) because a slug is server data:
+ * a product called `50% oak` would otherwise truncate its own route at the `%`.
+ */
+sealed interface UkDestination {
+
+    /** The concrete route for this instance, arguments filled in and encoded. */
+    val route: String
+
+    data object Home : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "home"
+    }
+
+    data class Shop(val term: String? = null) : UkDestination {
+        override val route: String = "shop?term=${encode(term.orEmpty())}"
+
+        companion object {
+            const val PATTERN = "shop?term={term}"
+            const val ARG_TERM = "term"
+        }
+    }
+
+    data class Category(val slug: String) : UkDestination {
+        override val route: String = "category/${encode(slug)}"
+
+        companion object {
+            const val PATTERN = "category/{slug}"
+            const val ARG_SLUG = "slug"
+        }
+    }
+
+    data class Product(val slug: String) : UkDestination {
+        override val route: String = "product/${encode(slug)}"
+
+        companion object {
+            const val PATTERN = "product/{slug}"
+            const val ARG_SLUG = "slug"
+        }
+    }
+
+    data object Cart : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "cart"
+    }
+
+    data object Checkout : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "checkout"
+    }
+
+    /**
+     * One order.
+     *
+     * Also where a payment return lands. [fromPaymentReturn] is carried **in
+     * the route** rather than in a field, so it survives a configuration change
+     * and process death and cannot be re-triggered by a recomposition.
+     *
+     * It is a reason to *ask* the server about the payment, never an answer: a
+     * customer coming back from dLocal's page means they came back.
+     */
+    data class Order(
+        val orderNumber: String,
+        val fromPaymentReturn: Boolean = false,
+    ) : UkDestination {
+        override val route: String =
+            "order/${encode(orderNumber)}?$ARG_PAYMENT_RETURN=$fromPaymentReturn"
+
+        companion object {
+            const val PATTERN = "order/{orderNumber}?paymentReturn={paymentReturn}"
+            const val ARG_ORDER_NUMBER = "orderNumber"
+            const val ARG_PAYMENT_RETURN = "paymentReturn"
+        }
+    }
+
+    data object Orders : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "orders"
+    }
+
+    data object Account : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "account"
+    }
+
+    data object SignIn : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "signin"
+    }
+
+    data object Wishlist : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "wishlist"
+    }
+
+    data object KitchenDesign : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "kitchen-design"
+    }
+
+    companion object {
+        /** RFC 3986 unreserved: everything else is escaped. */
+        private const val UNRESERVED =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~"
+
+        /**
+         * Percent-encode a route argument.
+         *
+         * Hand-rolled rather than `android.net.Uri.encode`, for the same reason
+         * `DeepLinks` holds no `Uri`: this is route construction, and
+         * `android.net.Uri` is an unmocked stub in a JVM unit test, so using it
+         * would make every destination in this file untestable without an
+         * emulator. The set below is RFC 3986's unreserved set, which is
+         * stricter than `Uri.encode`'s and therefore safe where it is.
+         *
+         * The characters this exists for are `/`, `%` and `?`: a product slug
+         * is server data, and one containing any of them would otherwise add a
+         * path segment or truncate the route and land on a different screen.
+         */
+        internal fun encode(value: String): String {
+            if (value.all { it in UNRESERVED }) return value
+            val out = StringBuilder(value.length + 8)
+            for (byte in value.toByteArray(Charsets.UTF_8)) {
+                val char = byte.toInt().toChar()
+                if (byte >= 0 && char in UNRESERVED) {
+                    out.append(char)
+                } else {
+                    // Masked to a byte before formatting: a negative Byte from
+                    // a multi-byte UTF-8 sequence would otherwise print as
+                    // "%FFFFFFC3".
+                    out.append('%').append("%02X".format(byte.toInt() and 0xFF))
+                }
+            }
+            return out.toString()
+        }
+    }
+}

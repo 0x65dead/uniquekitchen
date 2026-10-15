@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Same theme, dark window chrome.
+
+      The parent changes so the platform's own pre-Compose widgets (a dialog
+      that appears before the first frame, the system's own autofill UI) are
+      dark rather than light. `windowBackground` resolves to the night colour
+      automatically.
+    -->
+    <style name="Theme.UniqueKitchen" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/uk_window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

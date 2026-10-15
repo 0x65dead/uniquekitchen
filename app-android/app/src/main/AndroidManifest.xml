@@ -1,7 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Permissions, and nothing beyond them.
+
+      INTERNET is the shop. ACCESS_NETWORK_STATE lets the app tell "offline"
+      from "slow", which are different sentences to show a customer.
+      POST_NOTIFICATIONS is required from Android 13 to show an order update at
+      all, and is declared but requested only after a customer signs in —
+      asking at first launch, before there is an order to notify anybody about,
+      is how an app gets the permission denied permanently.
+
+      Deliberately absent: location, contacts, camera, microphone and external
+      storage. Nothing in this app needs them. Product photography is uploaded
+      by staff through the web admin.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      Android 11+ package visibility: without this the app cannot tell that a
+      browser exists, and the Custom Tab used for payment silently fails to
+      resolve.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <application
+        android:name=".UniqueApplication"
         android:icon="@mipmap/ic_launcher"
         android:label="Unique"
-        android:roundIcon="@mipmap/ic_launcher_round" />
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.UniqueKitchen"
+        tools:targetApi="31"
+        xmlns:tools="http://schemas.android.com/tools"
+
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config">
+
+        <!--
+          allowBackup="false" and the extraction rules together keep the cookie
+          DataStore out of cloud backup and device-to-device transfer. A
+          restored session cookie is a restored login, on hardware the account
+          holder may no longer own.
+
+          usesCleartextTraffic="false" plus the network security config mean a
+          plain-HTTP request cannot be made at all, by this app or by any
+          library in it. The storefront origin is validated to be https at
+          build time; this is the second lock on the same door.
+        -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.UniqueKitchen.Splash"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+              Android App Links for the storefront's own origin.
+
+              autoVerify means the system checks
+              https://<host>/.well-known/assetlinks.json for this app's signing
+              certificate and, if it matches, opens these URLs in the app with
+              no disambiguation dialog. That is what makes the payment return
+              land back inside the app: dLocal's hosted page runs in a Custom
+              Tab, and its redirect to /orders/<number>/pay/return is caught
+              here.
+
+              The host is replaced at build time from MOBILE_APP_ORIGIN — see
+              manifestPlaceholders in app/build.gradle.kts — because the public
+              origin is deployment configuration, not a constant.
+
+              Until assetlinks.json is published with the release certificate's
+              SHA-256 fingerprint, verification fails *silently* and these URLs
+              open in the browser instead. deploy/android-assetlinks.sh
+              generates the file.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${appLinkHost}" />
+            </intent-filter>
+
+            <!--
+              A private scheme as well, for the one case App Links cannot cover:
+              a redirect chain that has to reach the app before any origin is
+              verified, such as the Google OAuth hand-back. The host carried by
+              such a link is discarded — see navigation/DeepLinks.kt — so it can
+              choose where in the shop to go and never which shop.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="unique" />
+            </intent-filter>
+        </activity>
+    </application>
+
 </manifest>

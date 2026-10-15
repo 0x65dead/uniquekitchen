@@ -1,0 +1,121 @@
+package com.uniquekitchen.app.feature.account
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.uniquekitchen.app.core.common.UkError
+import com.uniquekitchen.app.core.common.UkResult
+import com.uniquekitchen.app.core.data.AccountRepository
+import com.uniquekitchen.app.core.data.ConfigRepository
+import com.uniquekitchen.app.core.model.SavedAddress
+import com.uniquekitchen.app.core.model.Session
+import com.uniquekitchen.app.core.model.WishlistItem
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class AccountUiState(
+    val session: Session = Session.Unknown,
+    val addresses: List<SavedAddress> = emptyList(),
+    val wishlist: List<WishlistItem> = emptyList(),
+    val loadingExtras: Boolean = false,
+    val signingOut: Boolean = false,
+) {
+    val user get() = session.userOrNull
+}
+
+@HiltViewModel
+class AccountViewModel @Inject constructor(
+    private val account: AccountRepository,
+    private val config: ConfigRepository,
+) : ViewModel() {
+
+    private val uiState = MutableStateFlow(AccountUiState())
+    val state: StateFlow<AccountUiState> = uiState.asStateFlow()
+
+    private val messages = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = messages.asStateFlow()
+
+    /** Hidden entirely when the server says the feature is not there. */
+    val wishlistEnabled: Boolean get() = config.current().capabilities.wishlist
+    val kitchenDesignEnabled: Boolean get() = config.current().capabilities.kitchenDesign
+
+    init {
+        viewModelScope.launch {
+            account.session.collect { session ->
+                uiState.update { it.copy(session = session) }
+                if (session is Session.SignedIn) loadExtras()
+            }
+        }
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch { account.refresh() }
+    }
+
+    private fun loadExtras() {
+        viewModelScope.launch {
+            uiState.update { it.copy(loadingExtras = true) }
+            val addresses = account.addresses()
+            val wishlist = if (wishlistEnabled) account.wishlist() else null
+            uiState.update { state ->
+                state.copy(
+                    addresses = (addresses as? UkResult.Success)?.value ?: state.addresses,
+                    wishlist = (wishlist as? UkResult.Success)?.value ?: state.wishlist,
+                    loadingExtras = false,
+                )
+            }
+        }
+    }
+
+    /**
+     * Sign out.
+     *
+     * The repository clears the cookie jar whether or not the request
+     * succeeded, because a device being handed to somebody else must not keep a
+     * live session just because a network call timed out.
+     */
+    fun signOut() {
+        viewModelScope.launch {
+            uiState.update { it.copy(signingOut = true) }
+            account.signOut()
+            uiState.update {
+                it.copy(signingOut = false, addresses = emptyList(), wishlist = emptyList())
+            }
+            messages.value = "You are signed out."
+        }
+    }
+
+    fun removeFromWishlist(item: WishlistItem) {
+        viewModelScope.launch {
+            when (val result = account.removeFromWishlist(item.productId)) {
+                is UkResult.Success -> {
+                    uiState.update { state ->
+                        state.copy(wishlist = state.wishlist.filterNot { it.productId == item.productId })
+                    }
+                    messages.value = "${item.name} removed from saved items"
+                }
+
+                is UkResult.Failure -> messages.value = result.error.accountWording()
+            }
+        }
+    }
+
+    fun consumeMessage() {
+        messages.update { null }
+    }
+}
+
+internal fun UkError.accountWording(): String = when (this) {
+    is UkError.Refused -> message
+    is UkError.RateLimited -> message
+    UkError.Offline -> "You are offline."
+    is UkError.Timeout -> "That took too long. Try again."
+    UkError.Unauthenticated -> "Please sign in again."
+    UkError.NotFound -> "That is no longer there."
+    is UkError.Unexpected -> "We could not do that just now."
+}

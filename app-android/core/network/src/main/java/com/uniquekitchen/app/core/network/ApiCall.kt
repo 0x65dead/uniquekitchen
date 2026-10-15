@@ -30,8 +30,13 @@ import java.net.UnknownHostException
  * A 204 or an empty 200 is a success with no body, which the `unit` overload
  * handles; the typed path treats a missing body as unexpected rather than
  * quietly fabricating a default.
+ *
+ * Public because the repositories in `:core:data` are the only callers and they
+ * live in another module. Nothing outside a repository should call it: a
+ * feature that reached past `:core:data` to talk to Retrofit directly would
+ * bypass the cache policy and the session handling with it.
  */
-internal object ApiCall {
+object ApiCall {
 
     private val lenient = Json { ignoreUnknownKeys = true }
 
@@ -75,27 +80,39 @@ internal object ApiCall {
             }
         }.getOrNull()
 
+        /*
+         * Blank counts as absent.
+         *
+         * `ApiErrorBody.message` defaults to `""` so that a malformed envelope
+         * still parses — which means `envelope?.message` is empty rather than
+         * null when the server sent `{"error":{"code":"CONFLICT"}}` with no
+         * wording. Reading it with `?:` alone put an empty string on screen:
+         * an error state with a heading and no sentence under it. Every
+         * fallback below therefore goes through this.
+         */
+        val message: String? = envelope?.message?.takeIf { it.isNotBlank() }
+
         return when (code()) {
             401 -> UkError.Unauthenticated
             404 -> UkError.NotFound
             409 -> UkError.Refused(
-                message = envelope?.message ?: "That is no longer available.",
+                message = message ?: "That is no longer available.",
                 code = envelope?.code,
                 fields = envelope?.fields ?: emptyMap(),
             )
             400, 422 -> UkError.Refused(
-                message = envelope?.message ?: "Check the highlighted fields and try again.",
+                message = message ?: "Check the highlighted fields and try again.",
                 code = envelope?.code,
                 fields = envelope?.fields ?: emptyMap(),
             )
             429 -> UkError.RateLimited(
-                envelope?.message ?: "Too many tries. Wait a moment and try again.",
+                message ?: "Too many tries. Wait a moment and try again.",
             )
             // 503 is an honest configuration or provider state, and the server
             // words it for the customer ("the payment provider did not return a
             // usable payment page").
             503 -> UkError.Refused(
-                message = envelope?.message ?: "That service is unavailable right now.",
+                message = message ?: "That service is unavailable right now.",
                 code = envelope?.code,
             )
             else -> UkError.Unexpected(status = code())

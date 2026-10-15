@@ -2,6 +2,7 @@ package com.uniquekitchen.app.core.network
 
 import android.content.Context
 import com.uniquekitchen.app.core.network.session.PersistentCookieJar
+import com.uniquekitchen.app.core.network.session.SessionStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -70,6 +71,16 @@ object NetworkModule {
         @ApplicationContext context: Context,
         scope: CoroutineScope,
     ): PersistentCookieJar = PersistentCookieJar(context, scope)
+
+    /**
+     * The jar, as the narrow thing a repository should see.
+     *
+     * `:core:data` asks for a [SessionStore] rather than the jar itself, so it
+     * can end a session without being able to read a cookie.
+     */
+    @Provides
+    @Singleton
+    fun sessionStore(cookieJar: PersistentCookieJar): SessionStore = cookieJar
 
     @Provides
     @Singleton

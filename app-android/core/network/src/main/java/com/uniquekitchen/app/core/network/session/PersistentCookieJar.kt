@@ -50,7 +50,7 @@ import javax.inject.Singleton
 class PersistentCookieJar @Inject constructor(
     private val context: Context,
     private val scope: CoroutineScope,
-) : CookieJar {
+) : CookieJar, SessionStore {
 
     private val cache = mutableMapOf<String, Cookie>()
     private var loaded = false
@@ -90,17 +90,29 @@ class PersistentCookieJar @Inject constructor(
         if (changed) persist()
     }
 
-    /** Sign-out, and the "this device is not mine any more" case. */
+    /**
+     * Sign-out, and the "this device is not mine any more" case.
+     *
+     * The only write in this class that blocks until it has landed on disk.
+     * [persist] is fire-and-forget for ordinary saves, which is right — the
+     * in-memory cache is the source of truth for the next request, and a lost
+     * write costs one re-login at worst. Sign-out is the opposite: if the
+     * process dies between clearing the cache and the write completing, the
+     * next launch reads the session cookie back off disk and the customer is
+     * signed in again on a device they may have just handed to somebody else.
+     *
+     * The window is milliseconds. It is also exactly the window that matters.
+     */
     @Synchronized
-    fun clear() {
+    override fun clear() {
         ensureLoaded()
         cache.clear()
-        persist()
+        runBlocking { context.cookieStore.edit { it[SERIALISED] = "" } }
     }
 
     /** True when a session cookie is present and unexpired. */
     @Synchronized
-    fun hasSession(): Boolean {
+    override fun hasSession(): Boolean {
         ensureLoaded()
         val now = System.currentTimeMillis()
         return cache.values.any { it.name == SESSION_COOKIE && it.expiresAt > now }

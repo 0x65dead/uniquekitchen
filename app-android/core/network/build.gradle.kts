@@ -29,6 +29,8 @@ android {
         buildConfigField("String", "STOREFRONT_ORIGIN", "\"$origin\"")
     }
     buildFeatures { buildConfig = true }
+    // Robolectric resolves Android resources during the cookie-jar tests.
+    testOptions { unitTests { isIncludeAndroidResources = true } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -43,9 +45,25 @@ dependencies {
     api(project(":core:model"))
 
     api(libs.kotlinx.serialization.json)
-    implementation(libs.okhttp)
+
+    /*
+     * `api`, not `implementation`, because this module's public surface really
+     * does name these types: `UkApi` returns `retrofit2.Response<T>` so that a
+     * refusal stays a value rather than becoming an exception, and
+     * `PersistentCookieJar` implements `okhttp3.CookieJar`. A caller in
+     * `:core:data` cannot type-infer `ApiCall.execute { api.cart() }` without
+     * them on its compile classpath, so declaring them `implementation` was a
+     * claim this module does not keep.
+     *
+     * The alternative — wrapping every route so Retrofit never leaves here —
+     * would mean a second interface mirroring 31 methods for no behavioural
+     * gain. The boundary that matters is enforced by the module graph: only
+     * `:core:data` depends on this module, and no feature does.
+     */
+    api(libs.retrofit)
+    api(libs.okhttp)
+
     implementation(libs.okhttp.logging)
-    implementation(libs.retrofit)
     implementation(libs.retrofit.serialization)
     implementation(libs.datastore.preferences)
 
@@ -56,4 +74,12 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.turbine)
+    /*
+     * The cookie jar is backed by DataStore, which needs a real `Context` and a
+     * real file system. Robolectric gives both on the JVM, which matters here
+     * more than anywhere else in the project: this class *is* the session
+     * store, and "does a sign-out actually sign out" is not a question to
+     * answer by reading the code.
+     */
+    testImplementation(libs.robolectric)
 }
