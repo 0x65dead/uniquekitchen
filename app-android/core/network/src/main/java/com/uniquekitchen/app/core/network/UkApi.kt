@@ -7,6 +7,8 @@ import com.uniquekitchen.app.core.network.dto.CategoriesResponse
 import com.uniquekitchen.app.core.network.dto.CheckoutQuoteRequest
 import com.uniquekitchen.app.core.network.dto.CheckoutQuoteResponse
 import com.uniquekitchen.app.core.network.dto.ConfigResponse
+import com.uniquekitchen.app.core.network.dto.KitchenEnquiryRequest
+import com.uniquekitchen.app.core.network.dto.KitchenEnquiryResponse
 import com.uniquekitchen.app.core.network.dto.DeliveryZonesResponse
 import com.uniquekitchen.app.core.network.dto.HomeResponse
 import com.uniquekitchen.app.core.network.dto.MeResponse
@@ -19,7 +21,9 @@ import com.uniquekitchen.app.core.network.dto.PlaceOrderResponse
 import com.uniquekitchen.app.core.network.dto.ProductDeliveryResponse
 import com.uniquekitchen.app.core.network.dto.ProductDetailResponse
 import com.uniquekitchen.app.core.network.dto.ProductPageResponse
+import com.uniquekitchen.app.core.network.dto.ProductRefRequest
 import com.uniquekitchen.app.core.network.dto.QuantityRequest
+import com.uniquekitchen.app.core.network.dto.ReviewRequest
 import com.uniquekitchen.app.core.network.dto.SavedAddressDto
 import com.uniquekitchen.app.core.network.dto.SignInRequest
 import com.uniquekitchen.app.core.network.dto.SignInResponse
@@ -27,11 +31,13 @@ import com.uniquekitchen.app.core.network.dto.SignUpRequest
 import com.uniquekitchen.app.core.network.dto.StartPaymentRequest
 import com.uniquekitchen.app.core.network.dto.StartPaymentResponse
 import com.uniquekitchen.app.core.network.dto.SuggestionsResponse
+import com.uniquekitchen.app.core.network.dto.WishlistResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
+import retrofit2.http.HTTP
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -162,4 +168,36 @@ interface UkApi {
 
     @POST("api/mobile/v1/addresses")
     suspend fun saveAddress(@Body body: SavedAddressDto): Response<AddressesResponse>
+
+    /* ---------------------------------------------------------------- saved */
+
+    /**
+     * The wishlist, behind `capabilities.wishlist`.
+     *
+     * A guest gets 401 rather than an empty list, which is why the app hides
+     * the control until `GET /me` says there is a session: an empty state a
+     * customer cannot act on is worse than no tab.
+     */
+    @GET("api/mobile/v1/wishlist")
+    suspend fun wishlist(): Response<WishlistResponse>
+
+    @POST("api/mobile/v1/wishlist")
+    suspend fun addToWishlist(@Body body: ProductRefRequest): Response<MessageResponse>
+
+    /**
+     * `HTTP` rather than `DELETE`: Retrofit's `@DELETE` cannot carry a body,
+     * and this route reads the product id from one.
+     */
+    @HTTP(method = "DELETE", path = "api/mobile/v1/wishlist", hasBody = true)
+    suspend fun removeFromWishlist(@Body body: ProductRefRequest): Response<MessageResponse>
+
+    /* -------------------------------------------------------------- content */
+
+    @POST("api/mobile/v1/reviews")
+    suspend fun createReview(@Body body: ReviewRequest): Response<MessageResponse>
+
+    @POST("api/mobile/v1/kitchen/enquiry")
+    suspend fun submitKitchenEnquiry(
+        @Body body: KitchenEnquiryRequest,
+    ): Response<KitchenEnquiryResponse>
 }

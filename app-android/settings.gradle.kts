@@ -59,3 +59,18 @@ include(":core:network")
 include(":core:database")
 include(":core:data")
 include(":core:testing")
+
+/*
+ * A feature module per customer journey, as `docs/native-android/IMPLEMENTATION_PLAN.md`
+ * lays them out. They are flat on purpose: `:feature:product` must not be able
+ * to reach into `:feature:shop` to borrow a card, because the moment it can,
+ * the two screens share state and neither can be reasoned about alone.
+ */
+include(":feature:home")
+include(":feature:shop")
+include(":feature:product")
+include(":feature:cart")
+include(":feature:checkout")
+include(":feature:orders")
+include(":feature:account")
+include(":feature:design")

@@ -1,6 +1,13 @@
 # Unique — native Android app: implementation plan
 
-**Status:** Phase 0 in progress · written 2026-10-13 · repo `main`
+**Status:** Phases 0–4 implemented, Phase 5 partial · written 2026-10-13 ·
+updated 2026-10-14 · see `docs/native-android/RESULTS.md` for what was actually
+run and what was not.
+
+This document is the plan as written before the code. It has deliberately
+**not** been rewritten to match the result — the decisions it records are the
+reason the code looks the way it does. Where the implementation departed from
+it, `RESULTS.md` says so and why.
 
 The brief is to replace the Capacitor/WebView shell with a native Kotlin +
 Jetpack Compose app that reaches Temu's *perceived* quality — speed, skeletons,
@@ -180,9 +187,21 @@ The server supplies `isBestseller`, `isNewArrival`, `soldCount` and
 
 ## 6. Verification, and what this environment cannot do
 
-Runs here: `./gradlew test` (JVM unit), Roborazzi screenshot tests (Robolectric,
-no device needed), `detekt`, `lint`, `assembleRelease` with R8, APK size, and
-live `curl` verification of every API route against the seeded Postgres.
+Runs here: `./gradlew testDebugUnitTest` (JVM unit), `lint`, `assembleDebug`
+and `assembleRelease` with R8, and APK inspection.
+
+**Corrected 2026-10-14.** Three things this paragraph originally claimed run
+here do not, and `RESULTS.md` §4 records them as not-run:
+
+- **`detekt`** is declared in `gradle/libs.versions.toml` and applied in no
+  build script, so the task does not exist.
+- **Roborazzi screenshot tests** have their test artifacts in the catalogue but
+  the Gradle plugin is not applied, so there is no record task and no goldens.
+- **Live API verification** needs a dev server and a seeded Postgres; neither
+  was available.
+
+`./gradlew test` is also the wrong task on this machine — it builds the release
+unit-test variant too and reliably kills the daemon. See `BUILDING.md` §2.
 
 **Cannot run here, and will be reported as not-run rather than as passing:**
 `connectedDebugAndroidTest` and Maestro flows (no emulator, no device, no

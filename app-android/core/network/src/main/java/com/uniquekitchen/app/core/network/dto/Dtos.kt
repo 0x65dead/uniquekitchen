@@ -432,18 +432,33 @@ data class OrderDto(
     val items: List<OrderItemDto> = emptyList(),
 )
 
+/**
+ * One rung of the delivery ladder, in the shape `trackingProgress` sends.
+ *
+ * `done` and `current` are two booleans rather than one index because the
+ * server already decided which is which, and because a cancelled order has
+ * neither — see [TrackingDto.offLadder].
+ */
 @Serializable
 data class TrackingStepDto(
     val state: String? = null,
     val label: String? = null,
-    val reached: Boolean = false,
+    val done: Boolean = false,
+    val current: Boolean = false,
 )
 
 @Serializable
 data class TrackingDto(
     val steps: List<TrackingStepDto> = emptyList(),
-    val currentIndex: Int = -1,
-    val terminal: Boolean = false,
+    /**
+     * Cancelled and returned orders, which sit nowhere on the ladder.
+     *
+     * The field is named for the server's own `offLadder`. An earlier revision
+     * of this file guessed at `currentIndex`/`terminal`, which the server has
+     * never sent: every step parsed as not-reached and the timeline rendered
+     * blank on a shipped order. Matching the wire is not optional here.
+     */
+    val offLadder: Boolean = false,
 )
 
 @Serializable
@@ -561,4 +576,91 @@ data class ApiErrorBody(
     /** Written for a customer to read. The app shows it verbatim. */
     val message: String = "",
     val fields: Map<String, String> = emptyMap(),
+)
+
+/* ---------------------------------------------------------------- wishlist */
+
+@Serializable
+data class WishlistItemDto(
+    val productId: String,
+    val name: String,
+    val slug: String,
+    val priceKobo: Long,
+    /** False once the product is unpublished. The row stays; the button changes. */
+    val available: Boolean = true,
+    val imageCid: String? = null,
+)
+
+@Serializable
+data class WishlistResponse(val items: List<WishlistItemDto> = emptyList())
+
+@Serializable
+data class ProductRefRequest(val productId: String)
+
+/* ----------------------------------------------------------------- reviews */
+
+/**
+ * Leaving a review.
+ *
+ * `verifiedPurchase` is absent on purpose, and so is any author name: the
+ * server decides the first by looking for a delivered order containing the
+ * product, and takes the second from the session. A client that could claim
+ * either would be a client that could forge a verified review.
+ */
+@Serializable
+data class ReviewRequest(
+    val productId: String,
+    val rating: Int,
+    val title: String? = null,
+    val body: String? = null,
+)
+
+/* -------------------------------------------------------- kitchen enquiry */
+
+/**
+ * The fitted-kitchen questionnaire, in the shape `kitchenEnquirySchema` reads.
+ *
+ * Money is naira here, not kobo — the one place in this file that is true —
+ * because that is what the schema's `budgetMinNaira` / `budgetMaxNaira` take;
+ * the server converts. Renaming them to match the rest of the app would mean
+ * sending a field the server does not have.
+ *
+ * `mediaIds` is always empty from the app today: `POST /api/media/signed-url`
+ * requires a session and the enquiry is deliberately open to guests, so a
+ * guest can obtain no media id at all (BACKEND_GAP.md §4). The photo step says
+ * photos need an account rather than offering an upload that cannot work.
+ */
+@Serializable
+data class KitchenEnquiryRequest(
+    val layout: String,
+    val lengthMm: Int? = null,
+    val widthMm: Int? = null,
+    val heightMm: Int? = null,
+    val style: String? = null,
+    val material: String? = null,
+    val budgetMinNaira: Int? = null,
+    val budgetMaxNaira: Int? = null,
+    val timeline: String? = null,
+    val appliances: List<String> = emptyList(),
+    val mediaIds: List<String> = emptyList(),
+    val contactName: String,
+    val contactPhone: String,
+    val contactEmail: String? = null,
+    val state: String? = null,
+    val city: String? = null,
+    val notes: String? = null,
+)
+
+/**
+ * The stored enquiry.
+ *
+ * `reused` is true when the server matched this submission to one it already
+ * has — the same questionnaire sent twice is one enquiry, so the screen says
+ * "we already have this" and shows the original reference rather than claiming
+ * a second one was created.
+ */
+@Serializable
+data class KitchenEnquiryResponse(
+    val reference: String = "",
+    val reused: Boolean = false,
 )

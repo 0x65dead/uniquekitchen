@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  No cleartext, anywhere, in any build.
+
+  There is no debug-overrides block and no exception for localhost, and that is
+  deliberate rather than an omission. A debug build that can reach a developer's
+  laptop over http is a build that can be pointed at a hostile host while
+  carrying a session cookie, and `MOBILE_APP_ORIGIN` is already validated to be
+  https at build time. Pointing a build at a local server means terminating TLS
+  on it, not loosening this file.
+
+  cleartextTrafficPermitted="false" here is belt to the manifest's braces: the
+  manifest attribute covers the platform's own checks, this covers libraries
+  that consult the network security config directly.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!--
+              System CAs only. User-installed certificates are excluded, so a
+              proxy whose root an attacker (or a well-meaning tool) has added to
+              the device cannot read this app's traffic. It also means a
+              man-in-the-middle debugging proxy will not work against a release
+              build, which is the point.
+            -->
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nothing leaves the device.
+
+  Both cloud backup and device-to-device transfer exclude everything. The
+  reasoning is the cookie store: `uk_session` is the session, `uk_cart` is the
+  guest cart and `uk_orders` grants a guest access to their orders. A restored
+  cookie is a restored login — and a restored order grant — on hardware the
+  account holder may no longer own.
+
+  The browse cache is excluded too, though it holds nothing private: it is a
+  copy of the public catalogue that the server will hand over again on the next
+  request, so transferring it buys one saved round trip and costs a second
+  place for stale prices to live.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

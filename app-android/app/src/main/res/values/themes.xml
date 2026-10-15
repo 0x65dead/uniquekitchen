@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      The window theme, and only the window theme.
+
+      Every colour, type face and dimension the customer sees comes from
+      Compose (`UkTheme`). This exists for the fraction of a second before
+      Compose takes over, so it has exactly two jobs: no action bar, and a
+      window background that is already the app's ground so there is no white
+      flash between the splash and the first frame.
+
+      `windowBackground` is chalk — `uk-chalk`, #faf7f2 — which is what every
+      screen's Scaffold paints. values-night overrides it.
+    -->
+    <style name="Theme.UniqueKitchen" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/uk_window_background</item>
+        <!--
+          Edge-to-edge is enabled in code (`enableEdgeToEdge()`), which handles
+          the per-API-level differences. These two keep the bars transparent on
+          the versions where the attribute is still consulted, so the forest top
+          bar runs under the status bar instead of stopping short of it.
+        -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!--
+      The splash.
+
+      Background is the app's own ground rather than the launcher icon's orange:
+      the splash is the first frame of the app, not a second copy of the icon
+      tile, and an orange flash into a chalk storefront reads as a different
+      app loading. The icon is the launcher's own foreground, so the mark a
+      customer tapped is the mark they see.
+
+      `postSplashScreenTheme` is what `installSplashScreen()` swaps in, so the
+      activity spends its actual life under Theme.UniqueKitchen above.
+    -->
+    <style name="Theme.UniqueKitchen.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/uk_window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.UniqueKitchen</item>
+    </style>
+
+</resources>
