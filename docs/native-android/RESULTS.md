@@ -363,3 +363,221 @@ to a third party.
 
 No secrets, keystores or credentials were added to the repository. `.gitignore`
 was not loosened.
+
+---
+
+## 8. The storefront origin the APK talks to
+
+Changed 2026-10-15 at the owner's direction, and it matches what the project's
+own `.env.android.example` already said — "set it to the public origin, which is
+the Vercel domain once that is final ... not the VPS hostname behind it".
+
+| | Before | After |
+|---|---|---|
+| Default origin | `https://vmi3483659.contaboserver.net` | **`https://uniquekitchen-six.vercel.app`** |
+| Declared in | the same literal in two module scripts | `app-android/gradle.properties`, once |
+
+Both `:core:network` (which bakes it into `BuildConfig.STOREFRONT_ORIGIN`) and
+`:app` (which derives the App Links host from it) now read
+`MOBILE_APP_ORIGIN` from the environment, falling back to the
+`uk.storefrontOrigin` Gradle property. Holding the literal in both scripts was
+two things that had to change together and would not have failed loudly if only
+one did — the failure mode being an app that talks to one host and verifies
+App Links for another.
+
+The https assertion is unchanged and still runs at configuration time.
+
+### What the application id is, and is not
+
+`applicationId` remains **`com.uniquekitchen.app`** (debug:
+`com.uniquekitchen.app.debug`). It was deliberately not changed. A package id
+is a reverse-DNS *naming convention*, not a claim on a domain and not a network
+address: nothing in the app resolves it, no server checks it, and owning
+`uniquekitchen.app` is not a prerequisite for using it. What it *is* is
+permanent — Play identifies the listing by it forever, and an app published
+under one id can never be updated under another.
+
+The thing that actually pointed at a host nobody controls was the origin above,
+and that is what was fixed.
+
+### Status of that deployment, measured 2026-10-15
+
+The APK is correctly wired. **The backend it points at is not currently
+serving its API.**
+
+| Probe | Result |
+|---|---|
+| `GET /` | 200, renders the catalogue with real prices |
+| `GET /shop`, `/sitemap.xml` | 200 |
+| `GET /api/mobile/v1/config` | **502**, `content-length: 0` |
+| `GET /api/mobile/v1/home`, `/categories`, `/products`, `/cart`, `/delivery/zones` | **502** |
+| `GET /api/health` | **502** |
+
+Every route handler fails; every page works. Three things narrow it down:
+
+1. **It is not a missing route.** A route absent from the deployment would be
+   404. These are 502, so the mobile API code is deployed.
+2. **It is not the database.** `/api/mobile/v1/config` performs no query — it
+   reads environment variables and calls `isDatabaseConfigured()`, which is
+   itself only an env check. It still 502s.
+3. **It is not the handler body.** `/api/health` wraps everything in
+   `try/catch` and returns 503 on any failure. A 502 with an empty body means
+   the function never returned a response at all, so the failure is at **module
+   load**, before the handler runs.
+
+The pages work because they are prerendered — they are static HTML and invoke
+no function.
+
+What that leaves, most likely first:
+
+- **`pg` (or `pdfkit`) missing from the deployed function bundle.**
+  `next.config.ts` sets `serverExternalPackages: ['pg', 'pdfkit']`, so Next does
+  not bundle them and they must be present in the function's `node_modules`.
+  `src/lib/db.ts` imports `pg` at the top level and calls
+  `types.setTypeParser(...)` at module scope, so a failed `pg` import takes down
+  every route that touches the database layer — which is all of them. Both are
+  correctly declared in `dependencies`, so this would be a tracing or install
+  problem on the deployment, not a manifest error.
+- A module-scope throw elsewhere in the shared import graph.
+- A Node version mismatch against `engines: { node: ">=20.9.0" }`.
+
+**This was not diagnosed further because it cannot be from here**: reading
+Vercel build and function logs, inspecting that project's environment
+variables, and redeploying all need credentials this environment does not have.
+The Vercel function log for one 502 — `x-vercel-id: fra1::7snkj-1792063937404-00c819b0dd19`
+is one of them — would name the throwing module in a line.
+
+**The app behaves correctly against this.** Every screen renders its honest
+failure state and offers a retry; nothing crashes and nothing invents data.
+When `/api/mobile/v1/config` returns 200 the app works with no change and no
+rebuild, because the origin is the only thing it needed to be told.
+
+---
+
+## 9. The `/api/*` 502s: root cause and fix
+
+Diagnosed and fixed 2026-10-15. §8 recorded the symptom and ranked `pg` missing
+from the function bundle as the most likely cause. **That was wrong**, and so
+was the "module load failure" reading of it. Both are kept here because the
+reasoning that disproved them is the useful part.
+
+### The chain
+
+```
+Vercel  →  rewrite /api/*  →  https://vmi3483659.contaboserver.net/api/*
+        →  Caddy :443      →  127.0.0.1:3401  →  nothing listening  →  502
+```
+
+`next.config.ts` rewrites every `/api/:path*` to `${BACKEND_ORIGIN}/api/:path*`
+in `beforeFiles`. That is deliberate and documented in `docs/DEPLOYMENT-SPLIT.md`:
+the same checkout is deployed twice, Vercel owning the frontend and the VPS
+owning the data plane. Setting `BACKEND_ORIGIN` is what tells a deployment it is
+the frontend kind.
+
+The backend host resolves to the VPS, and on it
+`systemctl status uniquekitchen` said:
+
+```
+Active: activating (auto-restart) (Result: exit-code)
+Scheduled restart job, restart counter is at 16486.
+Error: ENOENT: no such file or directory, open
+  '/root/unique/uniquekitchen-merged/.next-prod-next/server/preview-props.json'
+```
+
+Two compounding faults:
+
+1. **A systemd drop-in override** at
+   `/etc/systemd/system/uniquekitchen.service.d/override.conf` forced
+   `NEXT_DIST_DIR=.next-prod-next`, while the unit and the runbook both use
+   `.next-prod`. And **no** dist directory on disk contained
+   `server/preview-props.json` — every build predated the installed Next 16.4.0,
+   so `next start` aborted at boot against all four of them. The override was an
+   undocumented staging artifact that outlived a framework upgrade.
+
+2. **The checkout was 11 commits behind `main` and contained no
+   `/api/mobile/v1/*` routes at all.** Fixing only the crash would have left the
+   backend answering 404 to every endpoint the Android app calls.
+
+### How the `pg` hypothesis was disproven
+
+Three observations, none of which needed Vercel logs:
+
+- **Dynamic, database-backed pages returned 200.** `/cart`,
+  `/p/9l-electric-oven` and `/c/appliances` are all `force-dynamic`, all query
+  Postgres, and all answered 200 with `x-vercel-cache: MISS`. So functions ran,
+  `pg` loaded and the database was reachable. If `pg` were missing from the
+  bundle those pages would fail too — they share the same `node_modules` and the
+  same tracing.
+- **A non-existent API path also 502'd.** `/api/this-route-does-not-exist`
+  returned 502, not 404. A failure that does not depend on the route existing is
+  not in a route handler.
+- **`x-vercel-id` had one hop, not two.** The 502s carried `fra1::<id>` while
+  pages carried `fra1::fra1::<id>`. Vercel never invoked its own function: it
+  proxied outward and the upstream failed.
+
+### The fix
+
+No application code was changed. The repair was entirely deployment state:
+
+| Step | Action |
+|---|---|
+| Stop the loop | `systemctl stop uniquekitchen` |
+| Remove the anomaly | deleted the `.next-prod-next` drop-in (backed up to `/root/unique/override.conf.bak-*`) so the unit's own `.next-prod` applies |
+| Update the data plane | fast-forwarded the checkout to `main` (`3bffb5e`), bringing in all 25 mobile API routes |
+| Rebuild and restart | `./deploy/vps-backend-up.sh`, the documented idempotent runbook |
+
+Migration risk was checked before running it, not after: 18 migration files on
+disk, 18 on `main`, **18 already applied**, so `pnpm db:migrate` was a no-op and
+reported `Schema is up to date (18 migrations)`.
+
+### Verified after the fix
+
+`backend healthy on 127.0.0.1:3401` → `{"ok":true,"service":"uniquekitchen"}`.
+
+Through the real origin, `https://uniquekitchen-six.vercel.app`:
+
+| Endpoint | Before | After | Body |
+|---|---|---|---|
+| `/api/health` | 502 | **200** | `{"ok":true,...}` |
+| `/api/mobile/v1/config` | 502 | **200** | `apiVersion, media, commerce, payments, capabilities` |
+| `/api/mobile/v1/categories` | 502 | **200** | `categories` |
+| `/api/mobile/v1/home` | 502 | **200** | `departments, rails, freeDeliveryThresholdKobo` |
+| `/api/mobile/v1/products` | 502 | **200** | `items, total, page, perPage, pageCount` |
+
+`app-android/tools/verify-mobile-api.sh https://uniquekitchen-six.vercel.app`:
+**29 passed, 0 failed** — including the refusals that matter, which a happy-path
+smoke test misses: an unknown product is 409 from the cart and 404 from the
+catalogue, a guest is 401 from the address book, the wishlist, reviews and the
+orders list, and **somebody else's order is 404 rather than 403**.
+
+Storefront and security headers checked for regression: `/`, `/shop`, `/cart`,
+`/p/...`, `/c/...`, `/sitemap.xml` all 200, CSP nonce, HSTS, `X-Frame-Options`
+and `X-Content-Type-Options` all still present.
+
+### Two things found on the way, neither fixed here
+
+- **The production checkout was on `fix/mobile-responsive-overflow` with 6
+  commits that are not in `main`** — responsive and a11y fixes, a test and two
+  chores. The branch ref is preserved at `6b625bf`. They are presentation-layer
+  rather than data-plane, so `main` is the right thing for the backend to serve,
+  but they are unmerged work that still needs a pull request.
+- The three `uniquekitchen-*` task services were in `failed` state before this
+  and their timers now run against a healthy backend.
+
+### What the live contract confirms about the app
+
+Checked against the real deployment rather than fixtures:
+
+- `payments.provider` is `dlocal_go`, so `PaymentsConfig.offersMethodChoice` is
+  false and the app shows **no payment-method chooser** — correct, because Go
+  takes no method id.
+- `capabilities.stockNotifications` is false, so the "Notify me" control is
+  absent rather than inert (BACKEND_GAP §1).
+- `commerce.states` has 37 entries, so the state picker populates.
+- `delivery/zones` is `{"configured":false,"zones":[]}`, so "Delivery confirmed
+  at checkout" is the live path, exactly as §6 predicted.
+- `9L Electric Oven` is `inStock:false, availableQuantity:0,
+  quickAddVariantId:null` — the sold-out path, with a disabled CTA and no
+  notify affordance.
+- `priceKobo` arrives as an **integer** (2700000 → ₦27,000) and `soldCount` is
+  absent from the payload entirely.

@@ -28,7 +28,11 @@ android {
         // The App Links host, from the same variable :core:network validates.
         // `URI` is imported: bare `java` in a Kotlin DSL script resolves to the
         // Java plugin's extension, not the package.
-        val origin = (System.getenv("MOBILE_APP_ORIGIN") ?: "https://vmi3483659.contaboserver.net")
+        val origin = (
+            System.getenv("MOBILE_APP_ORIGIN")
+                ?: providers.gradleProperty("uk.storefrontOrigin").orNull
+                ?: error("set MOBILE_APP_ORIGIN or uk.storefrontOrigin in gradle.properties")
+            )
             .trim()
             .trimEnd('/')
         manifestPlaceholders["appLinkHost"] = URI(origin).host

@@ -20,7 +20,11 @@ android {
          * that happens to install cleanly, so the build refuses rather than
          * defaults.
          */
-        val origin = (System.getenv("MOBILE_APP_ORIGIN") ?: "https://vmi3483659.contaboserver.net")
+        val origin = (
+            System.getenv("MOBILE_APP_ORIGIN")
+                ?: providers.gradleProperty("uk.storefrontOrigin").orNull
+                ?: error("set MOBILE_APP_ORIGIN or uk.storefrontOrigin in gradle.properties")
+            )
             .trim()
             .trimEnd('/')
         require(origin.startsWith("https://")) {
