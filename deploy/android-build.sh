@@ -56,7 +56,10 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 # path on one machine.
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > android/local.properties
 
-export MOBILE_APP_ORIGIN="${MOBILE_APP_ORIGIN:-https://vmi3483659.contaboserver.net}"
+# Left unset by default so the Gradle build uses `uk.storefrontOrigin` from
+# app-android/gradle.properties, which is the single committed default. Export
+# MOBILE_APP_ORIGIN before running this to point a build somewhere else.
+export MOBILE_APP_ORIGIN="${MOBILE_APP_ORIGIN:-https://uniquekitchen-six.vercel.app}"
 case "$MOBILE_APP_ORIGIN" in
   https://*) ;;
   *) die "MOBILE_APP_ORIGIN must be an https:// origin, got: $MOBILE_APP_ORIGIN" ;;

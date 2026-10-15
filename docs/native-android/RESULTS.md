@@ -363,3 +363,91 @@ to a third party.
 
 No secrets, keystores or credentials were added to the repository. `.gitignore`
 was not loosened.
+
+---
+
+## 8. The storefront origin the APK talks to
+
+Changed 2026-10-15 at the owner's direction, and it matches what the project's
+own `.env.android.example` already said — "set it to the public origin, which is
+the Vercel domain once that is final ... not the VPS hostname behind it".
+
+| | Before | After |
+|---|---|---|
+| Default origin | `https://vmi3483659.contaboserver.net` | **`https://uniquekitchen-six.vercel.app`** |
+| Declared in | the same literal in two module scripts | `app-android/gradle.properties`, once |
+
+Both `:core:network` (which bakes it into `BuildConfig.STOREFRONT_ORIGIN`) and
+`:app` (which derives the App Links host from it) now read
+`MOBILE_APP_ORIGIN` from the environment, falling back to the
+`uk.storefrontOrigin` Gradle property. Holding the literal in both scripts was
+two things that had to change together and would not have failed loudly if only
+one did — the failure mode being an app that talks to one host and verifies
+App Links for another.
+
+The https assertion is unchanged and still runs at configuration time.
+
+### What the application id is, and is not
+
+`applicationId` remains **`com.uniquekitchen.app`** (debug:
+`com.uniquekitchen.app.debug`). It was deliberately not changed. A package id
+is a reverse-DNS *naming convention*, not a claim on a domain and not a network
+address: nothing in the app resolves it, no server checks it, and owning
+`uniquekitchen.app` is not a prerequisite for using it. What it *is* is
+permanent — Play identifies the listing by it forever, and an app published
+under one id can never be updated under another.
+
+The thing that actually pointed at a host nobody controls was the origin above,
+and that is what was fixed.
+
+### Status of that deployment, measured 2026-10-15
+
+The APK is correctly wired. **The backend it points at is not currently
+serving its API.**
+
+| Probe | Result |
+|---|---|
+| `GET /` | 200, renders the catalogue with real prices |
+| `GET /shop`, `/sitemap.xml` | 200 |
+| `GET /api/mobile/v1/config` | **502**, `content-length: 0` |
+| `GET /api/mobile/v1/home`, `/categories`, `/products`, `/cart`, `/delivery/zones` | **502** |
+| `GET /api/health` | **502** |
+
+Every route handler fails; every page works. Three things narrow it down:
+
+1. **It is not a missing route.** A route absent from the deployment would be
+   404. These are 502, so the mobile API code is deployed.
+2. **It is not the database.** `/api/mobile/v1/config` performs no query — it
+   reads environment variables and calls `isDatabaseConfigured()`, which is
+   itself only an env check. It still 502s.
+3. **It is not the handler body.** `/api/health` wraps everything in
+   `try/catch` and returns 503 on any failure. A 502 with an empty body means
+   the function never returned a response at all, so the failure is at **module
+   load**, before the handler runs.
+
+The pages work because they are prerendered — they are static HTML and invoke
+no function.
+
+What that leaves, most likely first:
+
+- **`pg` (or `pdfkit`) missing from the deployed function bundle.**
+  `next.config.ts` sets `serverExternalPackages: ['pg', 'pdfkit']`, so Next does
+  not bundle them and they must be present in the function's `node_modules`.
+  `src/lib/db.ts` imports `pg` at the top level and calls
+  `types.setTypeParser(...)` at module scope, so a failed `pg` import takes down
+  every route that touches the database layer — which is all of them. Both are
+  correctly declared in `dependencies`, so this would be a tracing or install
+  problem on the deployment, not a manifest error.
+- A module-scope throw elsewhere in the shared import graph.
+- A Node version mismatch against `engines: { node: ">=20.9.0" }`.
+
+**This was not diagnosed further because it cannot be from here**: reading
+Vercel build and function logs, inspecting that project's environment
+variables, and redeploying all need credentials this environment does not have.
+The Vercel function log for one 502 — `x-vercel-id: fra1::7snkj-1792063937404-00c819b0dd19`
+is one of them — would name the throwing module in a line.
+
+**The app behaves correctly against this.** Every screen renders its honest
+failure state and offers a retry; nothing crashes and nothing invents data.
+When `/api/mobile/v1/config` returns 200 the app works with no change and no
+rebuild, because the origin is the only thing it needed to be told.
