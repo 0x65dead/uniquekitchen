@@ -20,7 +20,8 @@
     "campaign:thumb": "nice -n 10 remotion still CampaignVertical out/campaign/cover.png --frame=1710",
     "campaign:captions": "node scripts/build-campaign-srt.mjs",
     "campaign:short": "nice -n 10 remotion render CampaignShort out/campaign/short.mp4 --concurrency=2 --crf=18",
-    "campaign:report": "node scripts/render-report.mjs"
+    "campaign:report": "node scripts/render-report.mjs",
+    "manifesto:render": "nice -n 10 remotion render Manifesto16x9 out/manifesto/home-living-fashion-more-1920x1080.mp4 --concurrency=2 --crf=18"
   },
   "dependencies": {
     "@remotion/bundler": "^4.0.535",

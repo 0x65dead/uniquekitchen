@@ -5,6 +5,8 @@ import {Film} from './compositions/Film';
 import {Punch} from './film2/Punch';
 import {Campaign} from './campaign/Campaign';
 import {Short, SHORT_SECONDS} from './campaign/Short';
+import {Manifesto} from './manifesto/Manifesto';
+import {FPS as MFPS, MASTER_SECONDS as MSECS, sec as msec} from './manifesto/beats';
 import {FPS as CFPS, MASTER_SECONDS as CSECS, sec as csec, W as CW, H as CH} from './campaign/beats';
 import {FPS as FPS2, MASTER_SECONDS as SECONDS2, sec as sec2} from './film2/beats';
 
@@ -90,6 +92,24 @@ export const RemotionRoot: React.FC = () => (
       width={CW}
       height={CH}
       defaultProps={{category: 'Ready-to-wear'}}
+    />
+
+    {/* "Home. Living. Fashion. More." — positioning film, orange throughout. */}
+    <Composition
+      id="Manifesto16x9"
+      component={Manifesto}
+      durationInFrames={msec(MSECS)}
+      fps={MFPS}
+      width={1920}
+      height={1080}
+    />
+    <Composition
+      id="ManifestoVertical"
+      component={Manifesto}
+      durationInFrames={msec(MSECS)}
+      fps={MFPS}
+      width={1080}
+      height={1920}
     />
   </>
 );
