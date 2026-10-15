@@ -35,6 +35,22 @@ for task in expire-orders reconcile-refunds send-emails; do
 done
 systemctl daemon-reload
 
+say "Checking for a stale NEXT_DIST_DIR override"
+# This script builds into $DIST, but a systemd drop-in can silently point the
+# service somewhere else. That is not hypothetical: an override forcing
+# `.next-prod-next` outlived a Next.js upgrade and the service crash-looped
+# 16,486 times against a build that no longer had `server/preview-props.json`,
+# while every /api/* request behind the Vercel rewrite returned an empty 502.
+# Nothing detected it, so the check is cheap insurance.
+override_dist="$(systemctl show uniquekitchen.service -p Environment --value 2>/dev/null \
+  | tr ' ' '\n' | sed -n 's/^NEXT_DIST_DIR=//p' | tail -1)"
+if [ -n "$override_dist" ] && [ "$override_dist" != "$DIST" ]; then
+  echo "WARNING: systemd will start the service with NEXT_DIST_DIR=$override_dist," >&2
+  echo "         but this script built $DIST." >&2
+  echo "         Check /etc/systemd/system/uniquekitchen.service.d/ for a drop-in." >&2
+  exit 1
+fi
+
 say "Restart backend"
 systemctl enable --now uniquekitchen.service
 systemctl restart uniquekitchen.service
