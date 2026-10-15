@@ -3,6 +3,9 @@ import {Composition} from 'remotion';
 import {FPS, MASTER_SECONDS, sec} from './brand/beats';
 import {Film} from './compositions/Film';
 import {Punch} from './film2/Punch';
+import {Campaign} from './campaign/Campaign';
+import {Short, SHORT_SECONDS} from './campaign/Short';
+import {FPS as CFPS, MASTER_SECONDS as CSECS, sec as csec, W as CW, H as CH} from './campaign/beats';
 import {FPS as FPS2, MASTER_SECONDS as SECONDS2, sec as sec2} from './film2/beats';
 
 /*
@@ -53,6 +56,40 @@ export const RemotionRoot: React.FC = () => (
       fps={FPS2}
       width={1920}
       height={1080}
+    />
+
+    {/*
+      * "A Home That Feels Like You" — the marketing campaign. Vertical is the
+      * master; landscape re-composes rather than stretches.
+      */}
+    <Composition
+      id="CampaignVertical"
+      component={Campaign}
+      durationInFrames={csec(CSECS)}
+      fps={CFPS}
+      width={CW}
+      height={CH}
+      defaultProps={{format: 'vertical' as const}}
+    />
+    <Composition
+      id="CampaignLandscape"
+      component={Campaign}
+      durationInFrames={csec(CSECS)}
+      fps={CFPS}
+      width={1920}
+      height={1080}
+      defaultProps={{format: 'landscape' as const}}
+    />
+
+    {/* Reusable category short. Override the prop at render time. */}
+    <Composition
+      id="CampaignShort"
+      component={Short}
+      durationInFrames={csec(SHORT_SECONDS)}
+      fps={CFPS}
+      width={CW}
+      height={CH}
+      defaultProps={{category: 'Ready-to-wear'}}
     />
   </>
 );

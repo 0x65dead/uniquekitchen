@@ -1,0 +1,33 @@
+{
+  "_note": "A Home That Feels Like You — timing, scenes and the voice-over script in one place. src/campaign/beats.ts imports it and scripts/build-campaign-srt.mjs reads it, so captions cannot drift from picture.",
+  "fps": 30,
+  "masterSeconds": 60,
+  "width": 1080,
+  "height": 1920,
+  "scenes": [
+    {"id": "feeling",  "label": "The feeling",        "from": 0,  "to": 7},
+    {"id": "sketch",   "label": "The idea takes shape","from": 7,  "to": 15},
+    {"id": "products", "label": "Products",            "from": 15, "to": 28},
+    {"id": "payoff",   "label": "The human payoff",    "from": 28, "to": 40},
+    {"id": "store",    "label": "The shopping experience", "from": 40, "to": 52},
+    {"id": "endcard",  "label": "Brand and call to action", "from": 52, "to": 60}
+  ],
+  "captions": [
+    {"from": 0.6,  "to": 3.6,  "text": "You know that feeling when you finally have your own place…"},
+    {"from": 3.8,  "to": 6.8,  "text": "but somehow, it still doesn't feel like home?"},
+    {"from": 7.4,  "to": 10.4, "text": "It's not always about changing the whole house."},
+    {"from": 10.6, "to": 14.8, "text": "Sometimes it's just finding the right things to bring it together."},
+    {"from": 15.3, "to": 18.0, "text": "Maybe it's a kitchen you've always wanted."},
+    {"from": 18.2, "to": 20.6, "text": "A bedroom that lets you relax."},
+    {"from": 20.8, "to": 23.8, "text": "A little decoration that changes the whole room."},
+    {"from": 24.0, "to": 27.6, "text": "Or those everyday things you've been meaning to get."},
+    {"from": 28.4, "to": 31.6, "text": "Because home isn't about impressing everybody else."},
+    {"from": 31.8, "to": 35.0, "text": "It's about walking through your door and feeling…"},
+    {"from": 35.2, "to": 39.4, "text": "yes. This is my space. This is me."},
+    {"from": 40.4, "to": 43.8, "text": "So when you're ready to make your space feel more like yours,"},
+    {"from": 44.0, "to": 46.4, "text": "take a look at Unique Kitchen."},
+    {"from": 46.6, "to": 49.2, "text": "Find something you love, check the details,"},
+    {"from": 49.4, "to": 51.6, "text": "and choose what works for you."},
+    {"from": 52.6, "to": 56.2, "text": "Unique Kitchen. Make yourself at home."}
+  ]
+}

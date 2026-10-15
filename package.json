@@ -14,7 +14,13 @@
     "render:cut30": "nice -n 10 remotion render Cut30 out/intro-30s-16x9.mp4 --concurrency=2",
     "render:bumper": "nice -n 10 remotion render Bumper6 out/intro-6s-1x1.mp4 --concurrency=2",
     "stills": "nice -n 10 remotion still Master16x9 out/poster-mark.png --frame=330 && nice -n 10 remotion still Master16x9 out/poster-room.png --frame=1080 && nice -n 10 remotion still Master16x9 out/poster-lockup.png --frame=2880",
-    "master:audio": "node scripts/master-audio.mjs"
+    "master:audio": "node scripts/master-audio.mjs",
+    "campaign:render": "nice -n 10 remotion render CampaignVertical out/campaign/a-home-that-feels-like-you-1080x1920.mp4 --concurrency=2 --crf=18",
+    "campaign:render:landscape": "nice -n 10 remotion render CampaignLandscape out/campaign/a-home-that-feels-like-you-1920x1080.mp4 --concurrency=2 --crf=18",
+    "campaign:thumb": "nice -n 10 remotion still CampaignVertical out/campaign/cover.png --frame=1710",
+    "campaign:captions": "node scripts/build-campaign-srt.mjs",
+    "campaign:short": "nice -n 10 remotion render CampaignShort out/campaign/short.mp4 --concurrency=2 --crf=18",
+    "campaign:report": "node scripts/render-report.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "^4.0.535",
