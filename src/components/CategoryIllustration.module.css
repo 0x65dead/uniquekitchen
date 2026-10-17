@@ -6,7 +6,7 @@
   width: 84%;
   height: 62%;
   overflow: visible;
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   opacity: .72;
   transform: translateZ(0) perspective(var(--uk-perspective)) rotateX(2deg) rotateY(-2deg);
   transform-origin: 50% 75%;
@@ -16,28 +16,28 @@
 }
 
 .shadow {
-  fill: var(--uk-ink-strong);
+  fill: var(--uk-ink);
   opacity: .08;
 }
 
 .fill {
   fill: var(--uk-surface);
-  stroke: var(--uk-ink-strong);
+  stroke: var(--uk-ink);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
 .depth {
-  fill: var(--uk-ink-strong);
+  fill: var(--uk-ink);
   opacity: .1;
-  stroke: var(--uk-ink-strong);
+  stroke: var(--uk-ink);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
 .line,
 .softLine {
-  stroke: var(--uk-ink-strong);
+  stroke: var(--uk-ink);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -59,14 +59,14 @@
 
 .lineFill {
   fill: var(--uk-surface-sunken);
-  stroke: var(--uk-ink-strong);
+  stroke: var(--uk-ink);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
 .screen {
-  fill: var(--uk-ink-strong);
-  stroke: var(--uk-ink-strong);
+  fill: var(--uk-ink);
+  stroke: var(--uk-ink);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
