@@ -62,7 +62,7 @@
   --uk-ink: #171310;
   --uk-ink-strong: #0c0a08;
   --uk-ink-muted: #6b615a;
-  --uk-ink-subtle: #746962;   /* darkened until it passes AA on the *darkest* ground: 4.57 on surface-sunken, 4.99 on page, 5.33 on surface */
+  --uk-ink-subtle: #746962;   /* tuned for AA on the darkest common light-theme text surface */
   /* Pairs with --uk-ink-strong grounds, which invert with the theme.
      NOT for --uk-brass — those stay dark/light respectively,
      so they take a foreground from the pinned set below. */
@@ -274,7 +274,7 @@
     --uk-ink: #f2ebe1;
     --uk-ink-strong: #fdf9f3;
     --uk-ink-muted: #a89c90;
-    --uk-ink-subtle: #8f8377;
+    --uk-ink-subtle: #A19589; /* lifted to retain AA on the warmer raised dark surface */
     --uk-ink-inverse: #15120f;
 
     --uk-line: #493728;
