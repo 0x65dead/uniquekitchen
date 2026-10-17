@@ -104,23 +104,23 @@ export function SiteHeader() {
             <ThemeToggle />
             <nav className={styles.actions} aria-label="Account and cart">
               <Suspense
-              fallback={
-                <span className={styles.action} aria-hidden="true">
-                  <UserIcon />
-                  <span className={styles.actionLabel}>Account</span>
-                </span>
-              }
+                fallback={
+                  <span className={styles.action} aria-hidden="true">
+                    <UserIcon />
+                    <span className={styles.actionLabel}>Account</span>
+                  </span>
+                }
               >
                 <AccountLink />
               </Suspense>
 
               <Suspense
-              fallback={
-                <span className={styles.action} aria-hidden="true">
-                  <CartIcon />
-                  <span className={styles.actionLabel}>Cart</span>
-                </span>
-              }
+                fallback={
+                  <span className={styles.action} aria-hidden="true">
+                    <CartIcon />
+                    <span className={styles.actionLabel}>Cart</span>
+                  </span>
+                }
               >
                 <CartCount />
               </Suspense>
