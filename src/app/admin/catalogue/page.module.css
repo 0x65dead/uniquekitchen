@@ -232,7 +232,7 @@
 /* A generated identifier. Read-only because nobody types these. */
 .readonly {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: color-mix(in srgb, var(--uk-ink-strong) 6%, transparent) !important;
+  background: color-mix(in srgb, var(--uk-on-primary) 6%, transparent) !important;
   cursor: default;
 }
 .checks {
@@ -332,7 +332,7 @@
   width: calc(100vw - 2rem);
 }
 .dialog::backdrop {
-  background: color-mix(in srgb, var(--uk-ink-strong) 60%, transparent);
+  background: color-mix(in srgb, var(--uk-on-primary) 60%, transparent);
 }
 .dialog h3 {
   margin: 0 0 0.5rem;
