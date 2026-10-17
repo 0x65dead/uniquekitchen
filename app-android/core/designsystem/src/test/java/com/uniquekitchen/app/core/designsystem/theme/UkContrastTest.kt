@@ -54,6 +54,18 @@ class UkContrastTest {
         )
     }
 
+
+    @Test
+    fun `orange primary and foreground are accessible in both themes`() {
+        for ((label, colors) in listOf("light" to ukLightColors, "dark" to ukDarkColors)) {
+            assertAA("$label onPrimary on primary", colors.onPrimary, colors.primary)
+            assertAA("$label primaryInk on chalk", colors.primaryInk, colors.chalk)
+            assertAA("$label primaryInk on surface", colors.primaryInk, colors.surface)
+        }
+        assertTrue("primary token must stay at #FB9600", ukLightColors.primary == Color(0xFFFB9600))
+        assertTrue("primary token must stay at #FB9600 in dark theme", ukDarkColors.primary == Color(0xFFFB9600))
+    }
+
     @Test
     fun `body text passes AA in both themes`() {
         assertAA("light ink on chalk", ukLightColors.ink, ukLightColors.chalk)
