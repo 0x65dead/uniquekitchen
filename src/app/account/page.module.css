@@ -433,3 +433,79 @@
     transform: none;
   }
 }
+
+
+/* Light-mode contrast repair: keep the established dark profile treatment intact. */
+:global(:root[data-theme='light']) .profile {
+  color: var(--uk-ink);
+  background: var(--uk-surface);
+  border: 1px solid var(--uk-line);
+}
+
+:global(:root[data-theme='light']) .eyebrow,
+:global(:root[data-theme='light']) .title,
+:global(:root[data-theme='light']) .email,
+:global(:root[data-theme='light']) .verified,
+:global(:root[data-theme='light']) .shortcut,
+:global(:root[data-theme='light']) .shortcutValue {
+  color: var(--uk-ink);
+}
+
+:global(:root[data-theme='light']) .eyebrow,
+:global(:root[data-theme='light']) .email,
+:global(:root[data-theme='light']) .verified,
+:global(:root[data-theme='light']) .shortcutLabel,
+:global(:root[data-theme='light']) .shortcutIcon {
+  color: var(--uk-ink-muted);
+}
+
+:global(:root[data-theme='light']) .shortcuts .shortcut {
+  background: var(--uk-surface-sunken);
+  border-color: var(--uk-line);
+}
+
+:global(:root[data-theme='light']) .shortcut:hover {
+  background: var(--uk-surface-raised);
+}
+
+:global(:root[data-theme='light']) .shortcut:focus-visible {
+  box-shadow: var(--uk-focus-ring);
+}
+
+@media (prefers-color-scheme: light) {
+  :global(:root:not([data-theme='dark'])) .profile {
+    color: var(--uk-ink);
+    background: var(--uk-surface);
+    border: 1px solid var(--uk-line);
+  }
+
+  :global(:root:not([data-theme='dark'])) .eyebrow,
+  :global(:root:not([data-theme='dark'])) .title,
+  :global(:root:not([data-theme='dark'])) .email,
+  :global(:root:not([data-theme='dark'])) .verified,
+  :global(:root:not([data-theme='dark'])) .shortcut,
+  :global(:root:not([data-theme='dark'])) .shortcutValue {
+    color: var(--uk-ink);
+  }
+
+  :global(:root:not([data-theme='dark'])) .eyebrow,
+  :global(:root:not([data-theme='dark'])) .email,
+  :global(:root:not([data-theme='dark'])) .verified,
+  :global(:root:not([data-theme='dark'])) .shortcutLabel,
+  :global(:root:not([data-theme='dark'])) .shortcutIcon {
+    color: var(--uk-ink-muted);
+  }
+
+  :global(:root:not([data-theme='dark'])) .shortcuts .shortcut {
+    background: var(--uk-surface-sunken);
+    border-color: var(--uk-line);
+  }
+
+  :global(:root:not([data-theme='dark'])) .shortcut:hover {
+    background: var(--uk-surface-raised);
+  }
+
+  :global(:root:not([data-theme='dark'])) .shortcut:focus-visible {
+    box-shadow: var(--uk-focus-ring);
+  }
+}
