@@ -130,7 +130,7 @@ val ukLightColors: UkColors = UkColors(
 
 /**
  * Dark mode keeps the brand warm: surfaces are dark espresso rather than
- * neutral black, and brass lifts to carry the accent green cannot hold
+ * neutral black, and brass lifts to carry the accent the palette cannot hold
  * against a dark ground.
  */
 val ukDarkColors: UkColors = UkColors(
