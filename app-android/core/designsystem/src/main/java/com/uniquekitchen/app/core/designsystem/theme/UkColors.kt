@@ -24,9 +24,8 @@ import androidx.compose.ui.graphics.Color
  *    point.** Most tokens flip: [chalk] is the page ground, so in dark mode it
  *    becomes near-black — correct for a background, wrong for anything painted
  *    on a surface that stays dark in *both* themes. The dark header is such a
- *    surface. Writing `color = chalk` on it reads as 12.9:1 in light mode and
- *    2.9:1 in dark: legible while you are testing, unreadable for half your
- *    customers. So any ground that is dark in both themes takes its foreground
+ *    surface. Using `chalk` as foreground there can lose contrast in dark mode.
+ *    So any ground that is dark in both themes takes its foreground
  *    from [onDark], [onDarkMuted] or [onDarkAccent], never from [chalk].
  *
  *  - **[inkSubtle] was tuned against the darkest ground it lands on**
