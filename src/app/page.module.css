@@ -7,7 +7,7 @@
   background:
     radial-gradient(circle at 78% 35%, rgb(240 217 180 / .16), transparent 28rem),
     radial-gradient(circle at 12% 80%, rgb(70 112 86 / .2), transparent 26rem),
-    var(--uk-forest);
+    var(--uk-ink-strong);
   color: var(--uk-on-dark);
 }
 
@@ -271,7 +271,7 @@
 }
 
 .sectionIntroSide a {
-  color: var(--uk-forest);
+  color: var(--uk-ink-strong);
   font-weight: 700;
   border-bottom: 1px solid var(--uk-brass);
 }
@@ -329,7 +329,7 @@
 
 .quoteBand {
   margin-top: 2rem;
-  background: var(--uk-forest);
+  background: var(--uk-ink-strong);
   color: var(--uk-on-dark);
 }
 
@@ -609,7 +609,7 @@
   align-items: center;
   min-height: 44px;
   flex-shrink: 0;
-  color: var(--uk-forest);
+  color: var(--uk-ink-strong);
   font-size: .78rem;
   font-weight: 700;
   text-decoration: none;
