@@ -26,14 +26,14 @@
           the storefront never renders under the status bar.
         -->
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <!-- Opaque forest green rather than transparent. A transparent bar
+        <!-- Opaque neutral dark rather than transparent. A transparent bar
              needs android:enforceNavigationBarContrast to suppress the system
              scrim, and that attribute is API 29+ while this app supports 24. -->
         <item name="android:navigationBarColor">@color/colorPrimary</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <!--
           Dark icons on the cream canvas. The storefront's own header is the
-          forest green block below the status bar; the bar itself is the page
+          neutral dark block below the status bar; the bar itself is the page
           background, so its icons have to read against cream.
         -->
         <item name="android:windowLightStatusBar">true</item>
