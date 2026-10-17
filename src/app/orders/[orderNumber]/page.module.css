@@ -146,7 +146,7 @@
 
 .step[data-done]::before,
 .step[data-current]::before {
-  background: var(--uk-success);
+  background: var(--uk-ink-muted);
 }
 
 .stepDot {
@@ -161,15 +161,15 @@
 }
 
 .step[data-done] .stepDot {
-  background: var(--uk-success);
-  box-shadow: inset 0 0 0 2px var(--uk-success);
+  background: var(--uk-ink-muted);
+  box-shadow: inset 0 0 0 2px var(--uk-ink-muted);
 }
 
 .step[data-current] .stepDot {
-  background: var(--uk-success);
+  background: var(--uk-ink-muted);
   box-shadow:
-    inset 0 0 0 2px var(--uk-success),
-    0 0 0 4px var(--uk-success-soft);
+    inset 0 0 0 2px var(--uk-ink-muted),
+    0 0 0 4px var(--uk-surface-sunken);
 }
 
 .step[data-done],
@@ -268,7 +268,7 @@
 }
 
 .totalRow[data-tone='save'] dd {
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
 }
 
 .totalRow[data-tone='total'] {
