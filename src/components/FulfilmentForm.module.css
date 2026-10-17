@@ -9,6 +9,6 @@
 
 .ok {
   margin: 0;
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
   font-size: var(--uk-text-sm);
 }
