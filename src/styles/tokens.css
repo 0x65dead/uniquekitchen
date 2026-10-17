@@ -332,6 +332,13 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
+  --uk-primary: #FB9600;
+  --uk-primary-hover: #FFAB2E;
+  --uk-primary-active: #E68700;
+  --uk-primary-ink: #FFB84D;
+  --uk-on-primary: #171310;
+  --uk-primary-soft: #3D2A13;
+
   --uk-forest: #2c6a56;
   --uk-forest-ink: #3e9579;
   --uk-forest-600: #358067;
