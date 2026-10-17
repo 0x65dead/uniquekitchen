@@ -123,10 +123,10 @@ object UkTheme {
  */
 private fun UkColors.toMaterialScheme(dark: Boolean) = if (dark) {
     darkColorScheme(
-        primary = forestInk,
-        onPrimary = onDark,
-        primaryContainer = forest,
-        onPrimaryContainer = onDark,
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = primarySoft,
+        onPrimaryContainer = onPrimary,
         secondary = brass,
         onSecondary = onBrass,
         secondaryContainer = brassSoft,
@@ -150,8 +150,8 @@ private fun UkColors.toMaterialScheme(dark: Boolean) = if (dark) {
     )
 } else {
     lightColorScheme(
-        primary = forest,
-        onPrimary = onDark,
+        primary = primary,
+        onPrimary = onPrimary,
         primaryContainer = forestSoft,
         onPrimaryContainer = forest700,
         secondary = brass,
