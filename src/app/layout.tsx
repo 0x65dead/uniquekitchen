@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { PromoBar } from '@/components/MarketplaceChrome';
 import { RouteProgress } from '@/components/RouteProgress';
 import { ScrollChrome } from '@/components/ScrollChrome';
