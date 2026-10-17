@@ -31,7 +31,7 @@
       color-mix(in srgb, var(--uk-brass) 30%, transparent) 0%,
       transparent 58%
     ),
-    linear-gradient(160deg, var(--uk-dark surface-600) 0%, var(--uk-dark surface-800) 100%);
+    linear-gradient(160deg, var(--uk-surface-600) 0%, var(--uk-surface-800) 100%);
   border-radius: var(--uk-radius-xl);
   box-shadow: var(--uk-shadow-lg);
 }
@@ -218,7 +218,7 @@
 
 .cardLink {
   flex: none;
-  color: var(--uk-dark surface-ink);
+  color: var(--uk-surface-ink);
   font-size: var(--uk-text-sm);
   font-weight: var(--uk-weight-semibold);
 }
