@@ -100,7 +100,7 @@ export function SiteHeader() {
           {/* Renders the same inline form; on a phone it opens a sheet instead. */}
           <SearchSheet departments={strip.map((c) => ({ slug: c.slug, name: c.name }))} />
 
-          <div className={styles.actions}>
+          <div className={styles.headerActions}>
             <ThemeToggle />
             <nav className={styles.actions} aria-label="Account and cart">
             <Suspense
