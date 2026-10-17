@@ -207,6 +207,8 @@
   color: var(--uk-ink-muted);
 }
 
+/* The checkmark preserves the positive meaning without a green-only cue. */
+.good::before { content: '✓ '; }
 .good {
   margin: 0;
   font-size: var(--uk-text-sm);
