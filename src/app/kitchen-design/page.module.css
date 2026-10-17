@@ -86,7 +86,7 @@
   width: 28px;
   height: 28px;
   border-radius: var(--uk-radius-pill);
-  background: var(--uk-forest-800);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
   font-family: var(--uk-font-mono);
   font-size: var(--uk-text-xs);
