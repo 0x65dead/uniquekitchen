@@ -87,7 +87,7 @@
 
 .thumb:hover,
 .thumb:focus-visible {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-ink-muted);
 }
 
 @media (min-width: 48rem) {
@@ -116,8 +116,8 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   place-items: center;
-  background: var(--uk-forest-ink);
-  color: var(--uk-chalk);
+  background: var(--uk-on-primary);
+  color: var(--uk-on-dark);
   font-size: 1.25rem;
 }
 
@@ -131,6 +131,6 @@
 }
 
 .videoFallback a {
-  color: var(--uk-forest-ink);
+  color: var(--uk-ink-muted);
   font-weight: 800;
 }
