@@ -6,7 +6,7 @@
  * stack underneath, and the grid only becomes a grid once there is width for
  * two columns to each hold a readable line.
  *
- * Every colour is a token. The profile card is a forest-green ground in both
+ * Every colour is a token. The profile card is a dark neutral ground in both
  * themes, so everything painted on it takes its foreground from the
  * `--uk-on-dark` trio rather than from `--uk-ink` — see the note at the top of
  * tokens.css for why that distinction is not optional.
@@ -31,7 +31,7 @@
       color-mix(in srgb, var(--uk-brass) 30%, transparent) 0%,
       transparent 58%
     ),
-    linear-gradient(160deg, var(--uk-forest-600) 0%, var(--uk-forest-800) 100%);
+    linear-gradient(160deg, var(--uk-dark surface-600) 0%, var(--uk-dark surface-800) 100%);
   border-radius: var(--uk-radius-xl);
   box-shadow: var(--uk-shadow-lg);
 }
@@ -108,7 +108,8 @@
 }
 
 .dotOk {
-  background: var(--uk-success);
+  background: var(--uk-ink-muted);
+  border-radius: 1px;
 }
 
 .dotPending {
@@ -182,7 +183,7 @@
 .notice {
   margin: 0;
   padding: var(--uk-space-4);
-  background: var(--uk-success-soft);
+  background: var(--uk-surface-sunken);
   border: 1px solid var(--uk-line);
   border-radius: var(--uk-radius-lg);
   font-size: var(--uk-text-sm);
@@ -217,7 +218,7 @@
 
 .cardLink {
   flex: none;
-  color: var(--uk-forest-ink);
+  color: var(--uk-dark surface-ink);
   font-size: var(--uk-text-sm);
   font-weight: var(--uk-weight-semibold);
 }
