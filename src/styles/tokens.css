@@ -244,7 +244,7 @@
 
 /*
  * Dark mode. The brand stays warm: surfaces are dark espresso rather than
- * neutral black, and brass lifts to carry the accent that green cannot
+ * neutral black, and brass lifts to carry the accent the previous supporting hue could not
  * hold against a dark ground.
  */
 @media (prefers-color-scheme: dark) {
