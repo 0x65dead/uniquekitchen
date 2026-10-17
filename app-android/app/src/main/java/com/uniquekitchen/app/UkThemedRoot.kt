@@ -1,8 +1,15 @@
 package com.uniquekitchen.app
 
 import androidx.compose.runtime.Composable
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -14,6 +21,8 @@ import com.uniquekitchen.app.core.designsystem.component.UkImageResolver
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * The theme, plus the one thing the design system cannot know on its own.
@@ -29,9 +38,25 @@ import javax.inject.Inject
  * placeholder rather than a broken URL.
  */
 @Composable
+private val Context.ukThemePreferences by preferencesDataStore(name = "uk_preferences")
+private val ThemePreferenceKey = stringPreferencesKey("theme_mode")
+
+@Composable
 fun UkThemedRoot(content: @Composable () -> Unit) {
     val configViewModel: ConfigViewModel = hiltViewModel()
     val config by configViewModel.config.collectAsStateWithLifecycle()
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val preference = context.ukThemePreferences.data
+        .map { preferences -> preferences[ThemePreferenceKey] }
+        .collectAsState(initial = null)
+    val systemDark = isSystemInDarkTheme()
+    val darkTheme = when (preference.value) {
+        "dark" -> true
+        "light" -> false
+        else -> systemDark
+    }
+    val scope = rememberCoroutineScope()
 
     val resolver = remember(config.media) {
         UkImageResolver { cid, targetPx, card ->
@@ -39,11 +64,40 @@ fun UkThemedRoot(content: @Composable () -> Unit) {
         }
     }
 
-    UkTheme {
-        CompositionLocalProvider(LocalUkImageResolver provides resolver) {
+    UkTheme(darkTheme = darkTheme) {
+        CompositionLocalProvider(
+            LocalUkImageResolver provides resolver,
+            LocalUkThemePreference provides ThemePreferenceState(
+                darkTheme = darkTheme,
+                isExplicit = preference.value == "dark" || preference.value == "light",
+                toggle = {
+                    scope.launch {
+                        context.ukThemePreferences.edit { preferences ->
+                            preferences[ThemePreferenceKey] = if (darkTheme) "light" else "dark"
+                        }
+                    }
+                },
+                followSystem = {
+                    scope.launch {
+                        context.ukThemePreferences.edit { preferences -> preferences.remove(ThemePreferenceKey) }
+                    }
+                },
+            ),
+        ) {
             content()
         }
     }
+}
+
+data class ThemePreferenceState(
+    val darkTheme: Boolean,
+    val isExplicit: Boolean,
+    val toggle: () -> Unit,
+    val followSystem: () -> Unit,
+)
+
+val LocalUkThemePreference = androidx.compose.runtime.staticCompositionLocalOf<ThemePreferenceState> {
+    error("Theme preference is only available inside UkThemedRoot")
 }
 
 /**
