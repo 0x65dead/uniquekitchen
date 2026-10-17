@@ -58,8 +58,10 @@
   line-height: 1.25;
 }
 
+/* Keep the success meaning in an icon, not a green-only color cue. */
+.status[data-tone='ok']::before { content: '✓ '; }
 .status[data-tone='ok'] {
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
 }
 
 .status[data-tone='error'] {
