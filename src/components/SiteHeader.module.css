@@ -18,7 +18,7 @@
 
 .utility {
   display: none;
-  background: var(--uk-forest);
+  background: var(--uk-ink-strong);
   color: var(--uk-on-dark);
   font-size: .66rem;
   letter-spacing: .1em;
@@ -101,7 +101,7 @@
   margin: 2px;
   border: 0;
   border-radius: 999px;
-  background: var(--uk-forest);
+  background: var(--uk-ink-strong);
   color: var(--uk-on-dark);
   font-size: .78rem;
   font-weight: 700;
@@ -298,7 +298,7 @@
 }
 
 .sheetSearchRow:focus-within {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-ink-strong);
   box-shadow: var(--uk-focus-ring);
 }
 
@@ -376,7 +376,7 @@
 .header {
   background: color-mix(in srgb, var(--uk-chalk) 76%, transparent);
   border-bottom-color: color-mix(in srgb, var(--uk-line) 60%, transparent);
-  box-shadow: 0 8px 30px color-mix(in srgb, var(--uk-forest-800) 4%, transparent);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--uk-ink-strong) 4%, transparent);
 }
 
 .barInner {
