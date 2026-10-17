@@ -1,10 +1,8 @@
 /*
  * Unique Kitchen — design tokens.
  *
- * The palette is built from materials the brand actually sells: the deep green
- * of lacquered cabinetry, brass hardware, terracotta clay, and the warm chalk
- * of an unfinished wall. It is deliberately not the blue/grey of a generic
- * commerce template.
+ * Orange is the primary brand color. Forest green, brass and terracotta remain
+ * supporting palette colors for surfaces and secondary brand details.
  *
  * Contrast notes (WCAG 2.2 AA):
  *   --uk-ink on --uk-chalk            ~15.8:1  — body text
@@ -51,7 +49,7 @@
   --uk-primary-ink: #7A4300;
   --uk-on-primary: #171310;
   --uk-primary-soft: #FFF0D9;
-  --uk-forest: #16362c;
+  --uk-forest: #16362c; /* supporting dark surface; primary is --uk-primary */
   --uk-forest-ink: #16362c; /* forest, kept safe as a foreground; dark theme lightens it */
   --uk-forest-600: #1d4538;
   --uk-forest-700: #112b23;
