@@ -1,5 +1,5 @@
 .promo {
-  background: var(--uk-forest);
+  background: var(--uk-ink-strong);
   color: var(--uk-on-dark);
   border-bottom: 1px solid color-mix(in srgb, var(--uk-brass) 28%, transparent);
 }
@@ -70,8 +70,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--uk-forest-soft);
-  color: var(--uk-forest);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink-strong);
   font-size: .75rem;
   font-weight: 800;
 }
