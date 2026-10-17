@@ -18,8 +18,8 @@
 
 .utility {
   display: none;
-  background: var(--uk-on-primary);
-  color: var(--uk-on-dark);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
   font-size: .66rem;
   letter-spacing: .1em;
   text-transform: uppercase;
