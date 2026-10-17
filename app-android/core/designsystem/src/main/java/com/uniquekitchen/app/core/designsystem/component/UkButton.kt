@@ -128,7 +128,7 @@ fun UkButton(
                 } else {
                     UkTheme.colors.primary
                 },
-                contentColor = UkTheme.colors.onPrimary,
+                contentColor = if (tone == UkButtonTone.Danger) UkTheme.colors.onDark else UkTheme.colors.onPrimary,
                 disabledContainerColor = UkTheme.colors.surfaceSunken,
                 disabledContentColor = UkTheme.colors.inkSubtle,
             ),
