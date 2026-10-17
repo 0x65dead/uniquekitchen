@@ -172,7 +172,7 @@
 
 .totalRow[data-tone='save'] dt,
 .totalRow[data-tone='save'] dd {
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
 }
 
 .totalRow[data-tone='total'] {
@@ -211,7 +211,7 @@
   margin: 0;
   font-size: var(--uk-text-sm);
   line-height: var(--uk-leading-snug);
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
 }
 
 .warn {
