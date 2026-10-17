@@ -1,8 +1,8 @@
 /*
  * The account-menu trigger, and the identity block at the top of the sheet.
  *
- * The trigger lives on the forest-green profile card, so its colours come from
- * the `--uk-on-dark` trio rather than from `--uk-ink`: forest stays a dark
+ * The trigger lives on the dark neutral profile card, so its colours come from
+ * the `--uk-on-dark` trio rather than from `--uk-ink`: the profile surface stays dark
  * ground in both themes, and anything painted on it that flips with the theme
  * disappears for half the visitors. See the note at the top of tokens.css.
  */
