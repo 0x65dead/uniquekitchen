@@ -9,7 +9,7 @@
 .motif {
   width: 5rem;
   height: auto;
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   opacity: .72;
 }
 
