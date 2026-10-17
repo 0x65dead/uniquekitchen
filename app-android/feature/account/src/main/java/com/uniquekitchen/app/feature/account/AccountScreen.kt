@@ -112,7 +112,7 @@ fun AccountScreen(
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     when (val session = state.session) {
-                Session.Unknown -> Column(
+                        Session.Unknown -> Column(
                     modifier = Modifier.padding(UkTheme.space.gutter),
                     verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
                 ) {
