@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
 import { PromoBar } from '@/components/MarketplaceChrome';
@@ -65,7 +66,8 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     /*
      * en-NG, not en: it sets the right voice for screen readers, the right
@@ -78,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-NG">
       <head>
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `try { var t = localStorage.getItem('uk-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}`,
           }}
