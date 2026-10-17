@@ -559,7 +559,7 @@ private fun TrackingTimeline(tracking: Tracking, fulfilmentLabel: String) {
                                 step.done -> UkTheme.colors.inkMuted
                                 else -> UkTheme.colors.lineStrong
                             },
-                            shape = CircleShape,
+                            shape = if (step.current) RoundedCornerShape(2.dp) else CircleShape,
                         ),
                 )
                 Text(
