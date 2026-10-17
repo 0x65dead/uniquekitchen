@@ -69,8 +69,7 @@ export function ThemeToggle() {
       aria-pressed={theme === 'dark'}
       data-testid="theme-toggle"
     >
-      <span aria-hidden="true">{hydrated ? (theme === 'dark' ? '☀' : '☾') : '◐'}</span>
-      <span>{hydrated ? (theme === 'dark' ? 'Light' : 'Dark') + ' mode' : 'Theme'}</span>
+      <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
     </button>
   );
 }
