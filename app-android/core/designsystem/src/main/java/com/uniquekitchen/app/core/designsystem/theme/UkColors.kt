@@ -18,12 +18,12 @@ import androidx.compose.ui.graphics.Color
  *  - **[brass] is decorative only.** It measures ~3.1:1 on chalk, which passes
  *    for a rule or a mark and fails for text. Text takes [brassInk], which is
  *    the same hue darkened until it passes AA. The same split exists for
- *    [clay]/[clayInk] and [forest]/[forestInk].
+ *    [clay]/[clayInk] and the dark surface / its foreground.
  *
  *  - **The `onDark` trio does not change between themes, and that is the
  *    point.** Most tokens flip: [chalk] is the page ground, so in dark mode it
  *    becomes near-black — correct for a background, wrong for anything painted
- *    on a surface that stays dark in *both* themes. The forest header is such a
+ *    on a surface that stays dark in *both* themes. The dark header is such a
  *    surface. Writing `color = chalk` on it reads as 12.9:1 in light mode and
  *    2.9:1 in dark: legible while you are testing, unreadable for half your
  *    customers. So any ground that is dark in both themes takes its foreground
@@ -45,13 +45,6 @@ data class UkColors(
     val primaryInk: Color,
     val onPrimary: Color,
     val primarySoft: Color,
-    val forest: Color,
-    val forestInk: Color,
-    val forest600: Color,
-    val forest700: Color,
-    val forest800: Color,
-    val forestSpatial: Color,
-    val forestSoft: Color,
     val brass: Color,
     val brassInk: Color,
     val brassSoft: Color,
@@ -79,8 +72,6 @@ data class UkColors(
     val lineStrong: Color,
     val lineControl: Color,
     // Status
-    val success: Color,
-    val successSoft: Color,
     val warning: Color,
     val warningSoft: Color,
     val danger: Color,
@@ -103,13 +94,6 @@ val ukLightColors: UkColors = UkColors(
     primaryInk = Color(0xFF7A4300),
     onPrimary = Color(0xFF171310),
     primarySoft = Color(0xFFFFF0D9),
-    forest = Color(0xFF16362C),
-    forestInk = Color(0xFF16362C),
-    forest600 = Color(0xFF1D4538),
-    forest700 = Color(0xFF112B23),
-    forest800 = Color(0xFF0C1F19),
-    forestSpatial = Color(0xFF132E22),
-    forestSoft = Color(0xFFE0EBE5),
     brass = Color(0xFFB08240),
     brassInk = Color(0xFF855F26),
     brassSoft = Color(0xFFE8D5B4),
@@ -133,8 +117,6 @@ val ukLightColors: UkColors = UkColors(
     line = Color(0xFFE5DDD1),
     lineStrong = Color(0xFFD3C8B8),
     lineControl = Color(0xFFA38C6B),
-    success = Color(0xFF1F6B43),
-    successSoft = Color(0xFFE0F0E6),
     warning = Color(0xFF8A5E0D),
     warningSoft = Color(0xFFFBEED3),
     danger = Color(0xFFA92F26),
@@ -146,7 +128,7 @@ val ukLightColors: UkColors = UkColors(
 
 /**
  * Dark mode keeps the brand warm: surfaces are dark espresso rather than
- * neutral black, and brass lifts to carry the accent forest green cannot hold
+ * neutral black, and brass lifts to carry the accent green cannot hold
  * against a dark ground.
  */
 val ukDarkColors: UkColors = UkColors(
@@ -155,13 +137,6 @@ val ukDarkColors: UkColors = UkColors(
     primaryInk = Color(0xFFFFB84D),
     onPrimary = Color(0xFF171310),
     primarySoft = Color(0xFF3D2A13),
-    forest = Color(0xFF2C6A56),
-    forestInk = Color(0xFF3E9579),
-    forest600 = Color(0xFF358067),
-    forest700 = Color(0xFF235849),
-    forest800 = Color(0xFF1A4237),
-    forestSpatial = Color(0xFF132E22),
-    forestSoft = Color(0xFF203B32),
     brass = Color(0xFFD6A765),
     brassInk = Color(0xFFE2BB86),
     brassSoft = Color(0xFF3D3020),
@@ -185,8 +160,6 @@ val ukDarkColors: UkColors = UkColors(
     line = Color(0xFF302921),
     lineStrong = Color(0xFF453A2E),
     lineControl = Color(0xFF7A6751),
-    success = Color(0xFF4FBB85),
-    successSoft = Color(0xFF18301F),
     warning = Color(0xFFD9A53F),
     warningSoft = Color(0xFF33280F),
     danger = Color(0xFFE07168),
