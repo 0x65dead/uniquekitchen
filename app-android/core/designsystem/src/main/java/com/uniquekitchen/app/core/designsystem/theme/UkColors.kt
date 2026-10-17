@@ -40,6 +40,11 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 data class UkColors(
     // Brand
+    val primary: Color,
+    val primaryHover: Color,
+    val primaryInk: Color,
+    val onPrimary: Color,
+    val primarySoft: Color,
     val forest: Color,
     val forestInk: Color,
     val forest600: Color,
@@ -93,6 +98,11 @@ private val OnBrass = Color(0xFF171310)
 private val ClaySolid = Color(0xFFB8492B)
 
 val ukLightColors: UkColors = UkColors(
+    primary = Color(0xFFFB9600),
+    primaryHover = Color(0xFFE68700),
+    primaryInk = Color(0xFF7A4300),
+    onPrimary = Color(0xFF171310),
+    primarySoft = Color(0xFFFFF0D9),
     forest = Color(0xFF16362C),
     forestInk = Color(0xFF16362C),
     forest600 = Color(0xFF1D4538),
@@ -140,6 +150,11 @@ val ukLightColors: UkColors = UkColors(
  * against a dark ground.
  */
 val ukDarkColors: UkColors = UkColors(
+    primary = Color(0xFFFB9600),
+    primaryHover = Color(0xFFFFAB2E),
+    primaryInk = Color(0xFFFFB84D),
+    onPrimary = Color(0xFF171310),
+    primarySoft = Color(0xFF3D2A13),
     forest = Color(0xFF2C6A56),
     forestInk = Color(0xFF3E9579),
     forest600 = Color(0xFF358067),
