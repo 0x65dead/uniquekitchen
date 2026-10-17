@@ -5,7 +5,7 @@
 .leadRow p:not(.uk-eyebrow) { max-width: 60ch; margin: .45rem 0 0; color: var(--uk-ink-muted); font-size: .8rem; line-height: 1.45; }
 .leadActions { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
 .designHint { margin: 0; color: var(--uk-ink-muted); font-size: .72rem; line-height: 1.35; }
-.leadLink { display: inline-flex; align-items: center; min-height: 44px; flex: 0 0 auto; color: var(--uk-forest-ink); font-size: .76rem; font-weight: 800; text-decoration: none; }
+.leadLink { display: inline-flex; align-items: center; min-height: 44px; flex: 0 0 auto; color: var(--uk-ink-strong); font-size: .76rem; font-weight: 800; text-decoration: none; }
 .departments { padding-block: 1.25rem; background: var(--uk-surface); border-block: 1px solid var(--uk-line); }
 .sectionHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
 .sectionHead h2 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: 1.2rem; letter-spacing: -.025em; }
