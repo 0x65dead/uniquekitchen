@@ -68,8 +68,8 @@
 }
 
 .markOk {
-  background: var(--uk-success-soft);
-  color: var(--uk-success);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink-muted);
 }
 
 .markWarn {
