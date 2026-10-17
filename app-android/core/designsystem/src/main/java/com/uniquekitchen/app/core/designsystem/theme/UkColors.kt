@@ -42,6 +42,7 @@ data class UkColors(
     // Brand
     val primary: Color,
     val primaryHover: Color,
+    val primaryActive: Color,
     val primaryInk: Color,
     val onPrimary: Color,
     val primarySoft: Color,
@@ -91,6 +92,7 @@ private val ClaySolid = Color(0xFFB8492B)
 val ukLightColors: UkColors = UkColors(
     primary = Color(0xFFFB9600),
     primaryHover = Color(0xFFE68700),
+    primaryActive = Color(0xFFCC7800),
     primaryInk = Color(0xFF7A4300),
     onPrimary = Color(0xFF171310),
     primarySoft = Color(0xFFFFF0D9),
@@ -134,6 +136,7 @@ val ukLightColors: UkColors = UkColors(
 val ukDarkColors: UkColors = UkColors(
     primary = Color(0xFFFB9600),
     primaryHover = Color(0xFFFFAB2E),
+    primaryActive = Color(0xFFE68700),
     primaryInk = Color(0xFFFFB84D),
     onPrimary = Color(0xFF171310),
     primarySoft = Color(0xFF3D2A13),
