@@ -1,5 +1,5 @@
 .promo {
-  background: var(--uk-ink-strong);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
   border-bottom: 1px solid color-mix(in srgb, var(--uk-brass) 28%, transparent);
 }
@@ -71,7 +71,7 @@
   height: 24px;
   border-radius: 50%;
   background: var(--uk-surface-sunken);
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-size: .75rem;
   font-weight: 800;
 }
@@ -82,7 +82,7 @@
 }
 
 .trustGrid strong {
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-size: .72rem;
 }
 
