@@ -13,7 +13,7 @@
   border: 1px solid var(--uk-line-control);
   border-radius: 50%;
   background: var(--uk-surface);
-  color: var(--uk-forest);
+  color: var(--uk-ink);
   box-shadow: var(--uk-shadow-xs);
   cursor: pointer;
 }
