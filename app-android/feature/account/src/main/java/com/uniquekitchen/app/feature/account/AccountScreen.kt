@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
@@ -103,16 +105,16 @@ fun AccountScreen(
                         style = UkTheme.type.titleSmall,
                         color = UkTheme.colors.ink,
                     )
-                    Text(
-                        text = if (themePreference.darkTheme) "Dark mode" else "Light mode",
-                        style = UkTheme.type.bodySmall,
-                        color = UkTheme.colors.inkMuted,
-                    )
                 }
                 Switch(
                     checked = themePreference.darkTheme,
                     onCheckedChange = { themePreference.toggle() },
                     modifier = Modifier.semantics { contentDescription = "Toggle dark mode" },
+                )
+                Icon(
+                    imageVector = if (themePreference.darkTheme) Icons.Default.DarkMode else Icons.Default.LightMode,
+                    contentDescription = if (themePreference.darkTheme) "Dark mode enabled" else "Light mode enabled",
+                    tint = UkTheme.colors.ink,
                 )
             }
             Box(modifier = Modifier.weight(1f)) {
