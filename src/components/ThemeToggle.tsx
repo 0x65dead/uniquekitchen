@@ -65,7 +65,6 @@ export function ThemeToggle() {
       className={styles.themeToggle}
       onClick={toggleTheme}
       aria-label={hydrated ? (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode') : 'Toggle color theme'}
-      title={hydrated ? (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode') : 'Toggle color theme'}
       aria-pressed={theme === 'dark'}
       data-testid="theme-toggle"
     >
