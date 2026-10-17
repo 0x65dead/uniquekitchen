@@ -235,7 +235,7 @@ internal fun FilterSheet(
                     onCheckedChange = { inStockOnly = it },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = UkTheme.colors.onDark,
-                        checkedTrackColor = UkTheme.colors.forest,
+                        checkedTrackColor = UkTheme.colors.inkMuted,
                     ),
                 )
             }
