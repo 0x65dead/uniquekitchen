@@ -468,6 +468,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.uploadOk::before { content: '✓ '; }
 .uploadOk {
   color: var(--uk-ink-muted);
 }
