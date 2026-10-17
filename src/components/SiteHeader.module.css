@@ -122,21 +122,23 @@
 }
 
 .themeToggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: .35rem;
-  min-height: 44px;
-  padding: 0 .55rem;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  flex: 0 0 40px;
+  padding: 0;
   border: 1px solid var(--uk-line);
-  border-radius: var(--uk-radius-pill);
+  border-radius: 50%;
   background: var(--uk-surface);
   color: var(--uk-ink);
   font-size: .72rem;
   font-weight: 600;
   cursor: pointer;
 }
-
 .themeToggle:hover {
   border-color: var(--uk-primary-ink);
   background: var(--uk-primary-soft);
