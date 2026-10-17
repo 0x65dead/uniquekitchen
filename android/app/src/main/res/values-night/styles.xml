@@ -5,7 +5,7 @@
         <item name="windowNoTitle">true</item>
         <item name="android:windowBackground">@color/brandCanvas</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <!-- Opaque forest green rather than transparent. A transparent bar
+        <!-- Opaque neutral dark rather than transparent. A transparent bar
              needs android:enforceNavigationBarContrast to suppress the system
              scrim, and that attribute is API 29+ while this app supports 24. -->
         <item name="android:navigationBarColor">@color/colorPrimary</item>
