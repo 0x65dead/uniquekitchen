@@ -152,8 +152,8 @@ private fun UkColors.toMaterialScheme(dark: Boolean) = if (dark) {
     lightColorScheme(
         primary = primary,
         onPrimary = onPrimary,
-        primaryContainer = forestSoft,
-        onPrimaryContainer = forest700,
+        primaryContainer = primarySoft,
+        onPrimaryContainer = primaryInk,
         secondary = brass,
         onSecondary = onBrass,
         secondaryContainer = brassSoft,
