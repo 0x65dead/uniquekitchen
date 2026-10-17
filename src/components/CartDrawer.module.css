@@ -1,4 +1,4 @@
-.layer { position: fixed; inset: 0; z-index: calc(var(--uk-z-header) + 20); display: flex; justify-content: flex-end; background: color-mix(in srgb, var(--uk-forest-800) 42%, transparent); }
+.layer { position: fixed; inset: 0; z-index: calc(var(--uk-z-header) + 20); display: flex; justify-content: flex-end; background: color-mix(in srgb, var(--uk-on-primary) 42%, transparent); }
 .drawer { width: min(100%, 28rem); height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--uk-chalk); box-shadow: var(--uk-shadow-lg); }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--uk-gutter); border-bottom: 1px solid var(--uk-line); }
 .header h2 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: 1.25rem; }
@@ -9,14 +9,14 @@
 .emptyIcon { font-size: 2rem; }
 .lines { min-height: 0; overflow-y: auto; padding: .65rem var(--uk-gutter); }
 .line { display: grid; grid-template-columns: 4.5rem minmax(0,1fr) auto; gap: .65rem; align-items: center; padding-block: .65rem; border-bottom: 1px solid var(--uk-line); color: inherit; text-decoration: none; }
-.thumb { display: grid; place-items: center; width: 4.5rem; aspect-ratio: 1; overflow: hidden; border-radius: var(--uk-radius-md); background: var(--uk-surface-sunken); color: var(--uk-forest-ink); font-weight: 800; }
+.thumb { display: grid; place-items: center; width: 4.5rem; aspect-ratio: 1; overflow: hidden; border-radius: var(--uk-radius-md); background: var(--uk-surface-sunken); color: var(--uk-ink); font-weight: 800; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .lineBody { display: grid; gap: .2rem; min-width: 0; }
 .lineBody strong { overflow: hidden; color: var(--uk-ink-strong); font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
 .lineBody small { color: var(--uk-ink-muted); font-size: .68rem; }
 .lineTotal { color: var(--uk-brass-ink); font-size: .75rem; white-space: nowrap; }
 .delivery { margin: .75rem var(--uk-gutter) 0; padding: .75rem; border: 1px solid var(--uk-line); border-radius: var(--uk-radius-md); background: var(--uk-surface); }
-.delivery strong { display: block; color: var(--uk-forest-ink); font-size: .72rem; line-height: 1.35; }
+.delivery strong { display: block; color: var(--uk-ink); font-size: .72rem; line-height: 1.35; }
 .delivery small { display: block; margin-top: .35rem; color: var(--uk-ink-muted); font-size: .62rem; line-height: 1.35; }
 .progressTrack { height: .35rem; margin-top: .55rem; overflow: hidden; border-radius: 999px; background: var(--uk-surface-sunken); }
 .progressTrack span { display: block; height: 100%; border-radius: inherit; background: var(--uk-brass); }
