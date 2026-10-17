@@ -240,8 +240,8 @@ h4 {
 /* ------------------------------------------------------------ buttons -- */
 
 .uk-button {
-  --_bg: var(--uk-forest);
-  --_fg: var(--uk-on-dark);
+  --_bg: var(--uk-primary);
+  --_fg: var(--uk-on-primary);
   --_border: transparent;
 
   display: inline-flex;
@@ -268,7 +268,7 @@ h4 {
 }
 
 .uk-button:hover:not(:disabled) {
-  background: var(--uk-forest-600);
+  background: var(--uk-primary-hover);
 }
 
 .uk-button:active:not(:disabled) {
@@ -292,13 +292,13 @@ h4 {
 }
 
 .uk-button--brass {
-  --_bg: var(--uk-brass);
-  --_fg: var(--uk-forest-800);
+  --_bg: var(--uk-primary);
+  --_fg: var(--uk-on-primary);
 }
 
 .uk-button--brass:hover:not(:disabled) {
-  background: var(--uk-brass-ink);
-  color: var(--uk-chalk);
+  background: var(--uk-primary-hover);
+  color: var(--uk-on-primary);
 }
 
 .uk-button--ghost {
@@ -874,3 +874,6 @@ tbody tr:hover {
     transform: none;
   }
 }
+
+
+/* Persistent web theme control, placed in the shared header. */
