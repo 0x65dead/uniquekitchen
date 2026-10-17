@@ -1,7 +1,7 @@
 .promo {
-  background: var(--uk-on-primary);
-  color: var(--uk-on-dark);
-  border-bottom: 1px solid color-mix(in srgb, var(--uk-brass) 28%, transparent);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
+  border-bottom: 1px solid var(--uk-line);
 }
 
 .promoInner {
@@ -18,8 +18,9 @@
 
 .promoLink {
   margin-inline-start: .4rem;
-  color: var(--uk-on-dark-accent);
-  text-decoration: none;
+  color: var(--uk-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .trust {

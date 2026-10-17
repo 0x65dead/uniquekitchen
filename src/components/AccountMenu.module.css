@@ -72,3 +72,35 @@
     transform: none;
   }
 }
+
+
+/* Light-mode contrast repair for the trigger used inside the account profile card. */
+:global(:root[data-theme='light']) .trigger {
+  color: var(--uk-ink);
+  background: var(--uk-surface-sunken);
+  border-color: var(--uk-line-control);
+}
+
+:global(:root[data-theme='light']) .trigger:hover {
+  background: var(--uk-surface-raised);
+}
+
+:global(:root[data-theme='light']) .trigger:focus-visible {
+  box-shadow: var(--uk-focus-ring);
+}
+
+@media (prefers-color-scheme: light) {
+  :global(:root:not([data-theme='dark'])) .trigger {
+    color: var(--uk-ink);
+    background: var(--uk-surface-sunken);
+    border-color: var(--uk-line-control);
+  }
+
+  :global(:root:not([data-theme='dark'])) .trigger:hover {
+    background: var(--uk-surface-raised);
+  }
+
+  :global(:root:not([data-theme='dark'])) .trigger:focus-visible {
+    box-shadow: var(--uk-focus-ring);
+  }
+}
