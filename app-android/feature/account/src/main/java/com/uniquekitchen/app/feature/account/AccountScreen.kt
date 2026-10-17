@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +46,7 @@ import com.uniquekitchen.app.core.designsystem.component.UkDivider
 import com.uniquekitchen.app.core.designsystem.component.UkSkeletonLine
 import com.uniquekitchen.app.core.designsystem.component.UkTopBar
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
+import com.uniquekitchen.app.LocalUkThemePreference
 import com.uniquekitchen.app.core.model.SavedAddress
 import com.uniquekitchen.app.core.model.Session
 import com.uniquekitchen.app.core.model.WishlistItem
@@ -71,6 +75,7 @@ fun AccountScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val themePreference = LocalUkThemePreference.current
 
     LaunchedEffect(message) {
         val text = message ?: return@LaunchedEffect
@@ -85,7 +90,28 @@ fun AccountScreen(
         modifier = modifier,
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            when (val session = state.session) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step2),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "Appearance", style = UkTheme.type.titleSmall, color = UkTheme.colors.ink)
+                        Text(
+                            text = if (themePreference.darkTheme) "Dark mode" else "Light mode",
+                            style = UkTheme.type.bodySmall,
+                            color = UkTheme.colors.inkMuted,
+                        )
+                    }
+                    Switch(
+                        checked = themePreference.darkTheme,
+                        onCheckedChange = { themePreference.toggle() },
+                        modifier = Modifier.semantics { contentDescription = "Toggle dark mode" },
+                    )
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    when (val session = state.session) {
                 Session.Unknown -> Column(
                     modifier = Modifier.padding(UkTheme.space.gutter),
                     verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
@@ -115,6 +141,8 @@ fun AccountScreen(
                     onRemoveWishlist = viewModel::removeFromWishlist,
                     onSignOut = viewModel::signOut,
                 )
+                    }
+                }
             }
         }
     }
