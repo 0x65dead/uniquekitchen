@@ -509,3 +509,21 @@
     box-shadow: var(--uk-focus-ring);
   }
 }
+
+
+/* Critical Light Mode contrast override: outrank earlier profile/theme rules. */
+:global(:root[data-theme='light']) .profile {
+  background: #ffffff !important;
+  color: #171310 !important;
+}
+
+:global(:root[data-theme='light']) .profile * {
+  color: #171310 !important;
+}
+
+:global(:root[data-theme='light']) .profile button,
+:global(:root[data-theme='light']) .profile a {
+  background: #f2ede5 !important;
+  color: #171310 !important;
+  border-color: #a38c6b !important;
+}
