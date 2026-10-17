@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { PromoBar } from '@/components/MarketplaceChrome';
 import { RouteProgress } from '@/components/RouteProgress';
 import { ScrollChrome } from '@/components/ScrollChrome';
@@ -71,13 +72,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
      * en-NG, not en: it sets the right voice for screen readers, the right
      * hyphenation, and tells the browser these prices are Nigerian.
      *
-     * There is no theme-toggle script. Dark mode is driven entirely by
-     * `prefers-color-scheme` in tokens.css, which needs no JavaScript, cannot
-     * flash the wrong palette before hydration, and keeps every page free of
-     * the inline script that would otherwise have to be nonced on each request.
+     * The initial palette is system-driven in tokens.css. ThemeToggle applies
+     * a stored explicit choice after hydration; the inline bootstrap below
+     * applies it before first paint to avoid a flash of the system palette.
      */
     <html lang="en-NG">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try { var t = localStorage.getItem('uk-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}`,
+          }}
+        />
         {/*
          * One preload, for the interface face only.
          *
