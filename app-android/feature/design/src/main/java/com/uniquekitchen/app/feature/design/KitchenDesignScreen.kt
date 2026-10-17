@@ -317,7 +317,7 @@ private fun StepHeader(step: DesignStep) {
                 modifier = Modifier
                     .fillMaxWidth(step.number.toFloat() / DesignStep.count)
                     .height(4.dp)
-                    .background(UkTheme.colors.forest, RoundedCornerShape(UkTheme.radii.pill)),
+                    .background(UkTheme.colors.inkMuted, RoundedCornerShape(UkTheme.radii.pill)),
             )
         }
     }
