@@ -44,6 +44,13 @@
   color-scheme: light;
 
   /* ---- Brand ---- */
+  /* Primary brand tokens; keep this requested orange centralized here. */
+  --uk-primary: #FB9600;
+  --uk-primary-hover: #E68700;
+  --uk-primary-active: #CC7800;
+  --uk-primary-ink: #7A4300;
+  --uk-on-primary: #171310;
+  --uk-primary-soft: #FFF0D9;
   --uk-forest: #16362c;
   --uk-forest-ink: #16362c; /* forest, kept safe as a foreground; dark theme lightens it */
   --uk-forest-600: #1d4538;
@@ -260,7 +267,19 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --uk-forest: #2c6a56;
+    --uk-primary: #FB9600;
+    --uk-primary-hover: #FFAB2E;
+    --uk-primary-active: #E68700;
+    --uk-primary-ink: #FFB84D;
+    --uk-on-primary: #171310;
+    --uk-primary-soft: #3D2A13;
+    --uk-primary: #FB9600;
+  --uk-primary-hover: #FFAB2E;
+  --uk-primary-active: #E68700;
+  --uk-primary-ink: #FFB84D;
+  --uk-on-primary: #171310;
+  --uk-primary-soft: #3D2A13;
+  --uk-forest: #2c6a56;
     --uk-forest-ink: #3e9579;
     --uk-forest-600: #358067;
     --uk-forest-700: #235849;
