@@ -34,7 +34,7 @@ class UkContrastTest {
             assertAA("$label foreground on primary hover", colors.onPrimary, colors.primaryHover)
             assertAA("$label foreground on primary active", colors.onPrimary, colors.primaryActive)
             // Disabled controls use the existing neutral scale, not a new hue.
-            assertAA("$label disabled foreground on disabled surface", colors.inkMuted, colors.surfaceSunken)
+            assertAA("$label disabled foreground on disabled surface", colors.inkSubtle, colors.surfaceSunken)
             assertAA("$label primaryInk on page", colors.primaryInk, colors.chalk)
             assertAA("$label primaryInk on surface", colors.primaryInk, colors.surface)
         }
