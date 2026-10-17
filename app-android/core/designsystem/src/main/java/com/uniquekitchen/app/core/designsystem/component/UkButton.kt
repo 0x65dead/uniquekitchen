@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,6 +76,7 @@ fun UkButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val hovered by interaction.collectIsHoveredAsState()
     val motion = UkTheme.motion
     val clickable = enabled && !loading
     val scale by animateFloatAsState(
@@ -123,12 +125,13 @@ fun UkButton(
             enabled = clickable,
             shape = shape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (tone == UkButtonTone.Danger) {
-                    UkTheme.colors.danger
-                } else {
-                    UkTheme.colors.forest
+                containerColor = when {
+                    tone == UkButtonTone.Danger -> UkTheme.colors.danger
+                    pressed && clickable -> UkTheme.colors.primaryActive
+                    hovered && clickable -> UkTheme.colors.primaryHover
+                    else -> UkTheme.colors.primary
                 },
-                contentColor = UkTheme.colors.onDark,
+                contentColor = if (tone == UkButtonTone.Danger) UkTheme.colors.onDark else UkTheme.colors.onPrimary,
                 disabledContainerColor = UkTheme.colors.surfaceSunken,
                 disabledContentColor = UkTheme.colors.inkSubtle,
             ),
@@ -158,7 +161,7 @@ fun UkButton(
             enabled = clickable,
             shape = shape,
             colors = ButtonDefaults.textButtonColors(
-                contentColor = UkTheme.colors.forestInk,
+                contentColor = UkTheme.colors.primaryInk,
                 disabledContentColor = UkTheme.colors.inkSubtle,
             ),
             interactionSource = interaction,
@@ -170,9 +173,10 @@ fun UkButton(
 
 @Composable
 private fun contentColourFor(tone: UkButtonTone): Color = when (tone) {
-    UkButtonTone.Primary, UkButtonTone.Danger -> UkTheme.colors.onDark
+    UkButtonTone.Primary -> UkTheme.colors.onPrimary
+    UkButtonTone.Danger -> UkTheme.colors.onDark
     UkButtonTone.Secondary -> UkTheme.colors.ink
-    UkButtonTone.Ghost -> UkTheme.colors.forestInk
+    UkButtonTone.Ghost -> UkTheme.colors.primaryInk
 }
 
 /**

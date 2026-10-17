@@ -87,7 +87,9 @@
   background: currentcolor;
 }
 
-.stock[data-tone='in'] { color: var(--uk-success); }
+/* Checkmark carries the positive stock meaning without green. */
+.stock[data-tone='in']::before { content: '✓ '; }
+.stock[data-tone='in'] { color: var(--uk-ink-muted); }
 .stock[data-tone='low'] { color: var(--uk-clay-solid); }
 .stock[data-tone='out'] { color: var(--uk-ink-muted); }
 
@@ -250,7 +252,7 @@
   border: 1px solid var(--uk-line-control);
   border-radius: var(--uk-radius-md);
   background: var(--uk-surface);
-  color: var(--uk-forest-ink);
+  color: var(--uk-ink-muted);
   font-size: .76rem;
   font-weight: 800;
   text-decoration: none;
@@ -277,7 +279,7 @@
     padding: .55rem max(var(--uk-gutter), env(safe-area-inset-left)) .55rem max(var(--uk-gutter), env(safe-area-inset-right));
     border-top: 1px solid var(--uk-line);
     background: color-mix(in srgb, var(--uk-chalk) 90%, transparent);
-    box-shadow: 0 -10px 30px color-mix(in srgb, var(--uk-forest-800) 7%, transparent);
+    box-shadow: 0 -10px 30px color-mix(in srgb, var(--uk-on-primary) 7%, transparent);
     backdrop-filter: blur(18px) saturate(140%);
   }
 

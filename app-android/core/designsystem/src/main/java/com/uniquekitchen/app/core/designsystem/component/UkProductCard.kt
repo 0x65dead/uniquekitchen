@@ -216,7 +216,7 @@ fun UkIconButton(
         enabled = enabled && !loading,
         shape = RoundedCornerShape(UkTheme.radii.pill),
         colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = UkTheme.colors.forest,
+            containerColor = UkTheme.colors.onPrimary,
             contentColor = UkTheme.colors.onDark,
             disabledContainerColor = UkTheme.colors.surfaceSunken,
             disabledContentColor = UkTheme.colors.inkSubtle,

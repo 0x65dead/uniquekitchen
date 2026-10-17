@@ -37,7 +37,7 @@
 }
 
 .tab[data-current] {
-  color: var(--uk-forest-ink);
+  color: var(--uk-ink);
   font-weight: var(--uk-weight-semibold);
 }
 
@@ -123,7 +123,7 @@
 .bar {
   background: color-mix(in srgb, var(--uk-surface) 86%, transparent);
   border-top-color: color-mix(in srgb, var(--uk-line) 72%, transparent);
-  box-shadow: 0 -10px 30px color-mix(in srgb, var(--uk-forest-800) 8%, transparent);
+  box-shadow: 0 -10px 30px color-mix(in srgb, var(--uk-on-primary) 8%, transparent);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   backdrop-filter: blur(22px) saturate(150%);
 }

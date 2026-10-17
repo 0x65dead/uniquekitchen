@@ -364,9 +364,9 @@ private fun PaymentPanel(
         when {
             payment == PaymentUiState.Settled || order.payment.value.moneyArrived -> {
                 Text(
-                    text = "Paid",
+                    text = "✓ Paid",
                     style = UkTheme.type.titleMedium,
-                    color = UkTheme.colors.success,
+                    color = UkTheme.colors.inkMuted,
                 )
                 Text(
                     text = order.payment.detail,
@@ -389,7 +389,7 @@ private fun PaymentPanel(
                 ) {
                     CircularProgressIndicator(
                         strokeWidth = 2.dp,
-                        color = UkTheme.colors.forest,
+                        color = UkTheme.colors.primary,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
@@ -555,11 +555,11 @@ private fun TrackingTimeline(tracking: Tracking, fulfilmentLabel: String) {
                         .size(if (step.current) 12.dp else 8.dp)
                         .background(
                             color = when {
-                                step.current -> UkTheme.colors.forest
-                                step.done -> UkTheme.colors.success
+                                step.current -> UkTheme.colors.inkMuted
+                                step.done -> UkTheme.colors.inkMuted
                                 else -> UkTheme.colors.lineStrong
                             },
-                            shape = CircleShape,
+                            shape = if (step.current) RoundedCornerShape(2.dp) else CircleShape,
                         ),
                 )
                 Text(

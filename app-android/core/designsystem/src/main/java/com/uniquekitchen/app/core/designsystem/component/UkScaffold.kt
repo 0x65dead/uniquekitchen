@@ -32,7 +32,7 @@ import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 /**
  * The top bar.
  *
- * It sits on forest, which is a ground that stays dark in **both** themes, so
+ * It sits on a stable dark neutral ground in **both** themes, so
  * every foreground here comes from the pinned `onDark` set and never from
  * `chalk`. Writing `color = chalk` on this surface reads as 12.9:1 while you
  * are testing in light mode and 2.9:1 for the half of your customers in dark
@@ -76,7 +76,7 @@ fun UkTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = UkTheme.colors.forest,
+            containerColor = UkTheme.colors.onPrimary,
             titleContentColor = UkTheme.colors.onDark,
             navigationIconContentColor = UkTheme.colors.onDark,
             actionIconContentColor = UkTheme.colors.onDark,

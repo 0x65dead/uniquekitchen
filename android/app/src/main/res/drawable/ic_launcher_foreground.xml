@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The adaptive-icon foreground: the brass "U" on the forest background.
+  The adaptive-icon foreground: the brass "U" on the orange background.
 
   Everything stays inside the centre 66dp of the 108dp canvas. The launcher may
   crop up to 18dp from each edge and animates the layers independently, so

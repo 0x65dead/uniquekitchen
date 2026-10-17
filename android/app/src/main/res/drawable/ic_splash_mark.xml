@@ -15,7 +15,7 @@
     <!-- API 31+ masks the animated icon to a circle of 2/3 the canvas, so the
          artwork sits inside a 72dp centred square. -->
     <path
-        android:strokeColor="#16362C"
+        android:strokeColor="#171310"
         android:strokeWidth="3.5"
         android:fillColor="@android:color/transparent"
         android:pathData="M54,20 a26,26 0 1,0 0.01,0 Z" />

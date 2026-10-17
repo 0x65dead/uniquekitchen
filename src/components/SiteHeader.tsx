@@ -9,6 +9,7 @@ import { shellCartCount, shellUser } from '@/server/storefront';
 import { CartDrawerTrigger } from './CartDrawer';
 import { CartIcon, UserIcon } from './icons';
 import { SearchSheet } from './SearchSheet';
+import { ThemeToggle } from './ThemeToggle';
 import styles from './SiteHeader.module.css';
 
 /**
@@ -99,29 +100,32 @@ export function SiteHeader() {
           {/* Renders the same inline form; on a phone it opens a sheet instead. */}
           <SearchSheet departments={strip.map((c) => ({ slug: c.slug, name: c.name }))} />
 
-          <nav className={styles.actions} aria-label="Account and cart">
-            <Suspense
-              fallback={
-                <span className={styles.action} aria-hidden="true">
-                  <UserIcon />
-                  <span className={styles.actionLabel}>Account</span>
-                </span>
-              }
-            >
-              <AccountLink />
-            </Suspense>
+          <div className={styles.headerActions}>
+            <ThemeToggle />
+            <nav className={styles.actions} aria-label="Account and cart">
+              <Suspense
+                fallback={
+                  <span className={styles.action} aria-hidden="true">
+                    <UserIcon />
+                    <span className={styles.actionLabel}>Account</span>
+                  </span>
+                }
+              >
+                <AccountLink />
+              </Suspense>
 
-            <Suspense
-              fallback={
-                <span className={styles.action} aria-hidden="true">
-                  <CartIcon />
-                  <span className={styles.actionLabel}>Cart</span>
-                </span>
-              }
-            >
-              <CartCount />
-            </Suspense>
-          </nav>
+              <Suspense
+                fallback={
+                  <span className={styles.action} aria-hidden="true">
+                    <CartIcon />
+                    <span className={styles.actionLabel}>Cart</span>
+                  </span>
+                }
+              >
+                <CartCount />
+              </Suspense>
+            </nav>
+          </div>
         </div>
       </div>
 

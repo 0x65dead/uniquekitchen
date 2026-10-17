@@ -77,12 +77,12 @@ fun SignInScreen(
         ) {
             state.registered?.let { note ->
                 Text(
-                    text = note,
+                    text = "✓ $note",
                     style = UkTheme.type.body,
-                    color = UkTheme.colors.success,
+                    color = UkTheme.colors.inkMuted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(UkTheme.colors.successSoft, RoundedCornerShape(UkTheme.radii.md))
+                        .background(UkTheme.colors.surfaceSunken, RoundedCornerShape(UkTheme.radii.md))
                         .padding(UkTheme.space.step3),
                 )
             }

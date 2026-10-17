@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
 import { PromoBar } from '@/components/MarketplaceChrome';
@@ -65,19 +66,25 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     /*
      * en-NG, not en: it sets the right voice for screen readers, the right
      * hyphenation, and tells the browser these prices are Nigerian.
      *
-     * There is no theme-toggle script. Dark mode is driven entirely by
-     * `prefers-color-scheme` in tokens.css, which needs no JavaScript, cannot
-     * flash the wrong palette before hydration, and keeps every page free of
-     * the inline script that would otherwise have to be nonced on each request.
+     * The initial palette is system-driven in tokens.css. ThemeToggle applies
+     * a stored explicit choice after hydration; the inline bootstrap below
+     * applies it before first paint to avoid a flash of the system palette.
      */
     <html lang="en-NG">
       <head>
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `try { var t = localStorage.getItem('uk-theme'); document.documentElement.dataset.theme = (t === 'light' || t === 'dark') ? t : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (_) { document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }`,
+          }}
+        />
         {/*
          * One preload, for the interface face only.
          *

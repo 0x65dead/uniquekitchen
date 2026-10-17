@@ -25,7 +25,7 @@
 }
 
 .dialog::backdrop {
-  background: color-mix(in srgb, var(--uk-forest-800) 55%, transparent);
+  background: color-mix(in srgb, var(--uk-on-primary) 55%, transparent);
   opacity: 0;
   transition: opacity var(--uk-duration-sheet) var(--uk-ease-emphasised);
 }

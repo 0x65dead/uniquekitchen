@@ -240,8 +240,8 @@ h4 {
 /* ------------------------------------------------------------ buttons -- */
 
 .uk-button {
-  --_bg: var(--uk-forest);
-  --_fg: var(--uk-on-dark);
+  --_bg: var(--uk-primary);
+  --_fg: var(--uk-on-primary);
   --_border: transparent;
 
   display: inline-flex;
@@ -268,7 +268,7 @@ h4 {
 }
 
 .uk-button:hover:not(:disabled) {
-  background: var(--uk-forest-600);
+  background: var(--uk-primary-hover);
 }
 
 .uk-button:active:not(:disabled) {
@@ -292,13 +292,13 @@ h4 {
 }
 
 .uk-button--brass {
-  --_bg: var(--uk-brass);
-  --_fg: var(--uk-forest-800);
+  --_bg: var(--uk-primary);
+  --_fg: var(--uk-on-primary);
 }
 
 .uk-button--brass:hover:not(:disabled) {
-  background: var(--uk-brass-ink);
-  color: var(--uk-chalk);
+  background: var(--uk-primary-hover);
+  color: var(--uk-on-primary);
 }
 
 .uk-button--ghost {
@@ -413,7 +413,7 @@ h4 {
 
 .uk-select:focus-visible,
 .uk-textarea:focus-visible {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-ink-muted);
   box-shadow: var(--uk-focus-ring);
 }
 
@@ -498,8 +498,11 @@ h4 {
 }
 
 .uk-badge--success {
-  background: var(--uk-success-soft);
-  color: var(--uk-success);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink-muted);
+}
+.uk-badge--success::before {
+  content: '✓ ';
 }
 .uk-badge--warning {
   background: var(--uk-warning-soft);
@@ -566,7 +569,7 @@ h4 {
   top: calc(-1 * var(--uk-space-16));
   z-index: var(--uk-z-toast);
   padding: var(--uk-space-3) var(--uk-space-5);
-  background: var(--uk-forest);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
   border-radius: var(--uk-radius-md);
   font-weight: var(--uk-weight-semibold);
@@ -649,13 +652,13 @@ html {
 body {
   background:
     radial-gradient(circle at 8% -10%, color-mix(in srgb, var(--uk-brass-soft) 32%, transparent), transparent 30rem),
-    radial-gradient(circle at 96% 12%, color-mix(in srgb, var(--uk-forest) 5%, transparent), transparent 34rem),
+    radial-gradient(circle at 96% 12%, color-mix(in srgb, var(--uk-on-primary) 5%, transparent), transparent 34rem),
     var(--uk-chalk);
 }
 
 ::selection {
   background: var(--uk-brass-soft);
-  color: var(--uk-forest-800);
+  color: var(--uk-ink-strong);
 }
 
 ::-webkit-scrollbar {
@@ -674,7 +677,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--uk-forest-600);
+  background: var(--uk-ink-muted);
 }
 
 .uk-button {
@@ -734,7 +737,7 @@ body {
 .uk-input:focus,
 .uk-select:focus,
 .uk-textarea:focus {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-ink-muted);
   outline: none;
   box-shadow: var(--uk-focus-ring), var(--uk-shadow-xs);
 }
@@ -753,7 +756,7 @@ body {
 
 input[type='checkbox'],
 input[type='radio'] {
-  accent-color: var(--uk-forest-ink);
+  accent-color: var(--uk-ink-muted);
 }
 
 input[type='checkbox'] {
@@ -874,3 +877,6 @@ tbody tr:hover {
     transform: none;
   }
 }
+
+
+/* Persistent web theme control, placed in the shared header. */

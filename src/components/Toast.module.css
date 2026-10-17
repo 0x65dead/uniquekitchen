@@ -37,10 +37,14 @@
   /* Dark in both themes, so it reads as an overlay rather than as a card that
      has come loose. That is why the text below takes the pinned on-dark trio
      rather than --uk-ink. */
-  background: var(--uk-forest-800);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
   box-shadow: var(--uk-shadow-lg);
   animation: uk-toast-in var(--uk-duration-toast) var(--uk-ease-emphasised);
+}
+
+.toast[data-tone='ok'] .message::before {
+  content: '✓ ';
 }
 
 .toast[data-tone='error'] {

@@ -37,14 +37,14 @@
 
 .page:hover,
 .step:hover {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-ink-muted);
   background: var(--uk-surface-raised);
 }
 
 .current,
 .current:hover {
-  border-color: var(--uk-forest-ink);
-  background: var(--uk-forest);
+  border-color: var(--uk-ink-muted);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
   cursor: default;
 }

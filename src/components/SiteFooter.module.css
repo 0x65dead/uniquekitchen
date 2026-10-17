@@ -1,6 +1,6 @@
 .footer {
   margin-top: var(--uk-space-16);
-  background: var(--uk-forest);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
 }
 
@@ -108,7 +108,7 @@
   overflow: hidden;
   margin-top: clamp(4rem, 9vw, 8rem);
   border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
-  box-shadow: 0 -20px 60px color-mix(in srgb, var(--uk-forest-800) 10%, transparent);
+  box-shadow: 0 -20px 60px color-mix(in srgb, var(--uk-on-primary) 10%, transparent);
 }
 
 .footer::before {

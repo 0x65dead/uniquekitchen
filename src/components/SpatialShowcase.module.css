@@ -52,7 +52,7 @@
   background:
     radial-gradient(circle at var(--mx) var(--my), rgb(240 217 180 / .24), transparent 28%),
     radial-gradient(circle at 50% 115%, rgb(19 46 34 / .95), transparent 58%),
-    var(--uk-forest-spatial);
+    var(--uk-surface-sunken);
   box-shadow: 0 2rem 5rem rgb(15 39 29 / .18);
   transform: perspective(1400px) rotateX(var(--sy)) rotateY(var(--sx));
   transition: transform 180ms cubic-bezier(.22,.61,.36,1), box-shadow 180ms ease;

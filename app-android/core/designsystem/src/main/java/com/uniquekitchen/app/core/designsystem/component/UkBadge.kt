@@ -38,14 +38,14 @@ fun UkBadge(
     val (ground: Color, foreground: Color) = when (tone) {
         UkBadgeTone.Neutral -> colors.surfaceSunken to colors.inkMuted
         UkBadgeTone.Accent -> colors.brassSoft to colors.brassInk
-        UkBadgeTone.Positive -> colors.successSoft to colors.success
+        UkBadgeTone.Positive -> colors.surfaceSunken to colors.inkMuted
         UkBadgeTone.Warning -> colors.warningSoft to colors.warning
         UkBadgeTone.Negative -> colors.dangerSoft to colors.danger
         UkBadgeTone.Info -> colors.infoSoft to colors.info
     }
 
     Text(
-        text = text,
+        text = if (tone == UkBadgeTone.Positive) "✓ $text" else text,
         style = UkTheme.type.labelSmall,
         color = foreground,
         modifier = modifier

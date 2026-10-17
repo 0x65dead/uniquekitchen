@@ -36,7 +36,7 @@
 .initial {
   font-family: var(--uk-font-display);
   font-size: clamp(2rem, 18cqi, 4rem);
-  color: var(--uk-forest);
+  color: var(--uk-ink);
   opacity: 0.32;
   user-select: none;
 }

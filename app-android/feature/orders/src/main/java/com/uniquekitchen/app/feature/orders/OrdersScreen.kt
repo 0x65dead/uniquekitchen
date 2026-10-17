@@ -168,7 +168,7 @@ private fun OrderRow(order: OrderSummary, onClick: () -> Unit) {
  * The tone for a payment state.
  *
  * `Processing` and `AwaitingTransfer` are **neutral**, not positive. An amber
- * or green chip on a payment that has not arrived is the app expressing an
+ * or a positive chip on a payment that has not arrived is the app expressing an
  * opinion about money it has not received.
  */
 internal fun PaymentState.tone(): UkBadgeTone = when (this) {

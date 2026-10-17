@@ -55,7 +55,7 @@
   padding: .2rem .38rem;
   border-radius: var(--uk-radius-sm);
   background: rgb(255 255 255 / .92);
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-size: .57rem;
   font-weight: 700;
   line-height: 1.2;
@@ -65,7 +65,7 @@
 }
 
 .flags span[data-tone='new'] {
-  background: var(--uk-forest);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
 }
 
@@ -75,8 +75,8 @@
 }
 
 .flags span[data-tone='delivery'] {
-  background: var(--uk-forest-soft);
-  color: var(--uk-forest-ink);
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
 }
 
 .flags span[data-tone='price'] {
@@ -90,7 +90,7 @@
 }
 
 .flags span[data-tone='out'] {
-  background: var(--uk-ink-strong);
+  background: var(--uk-on-primary);
   color: var(--uk-chalk);
 }
 
@@ -117,7 +117,7 @@
   overflow: hidden;
   min-height: 2.5em;
   margin: 0;
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-family: var(--uk-font-sans);
   font-size: .86rem;
   font-weight: 500;
@@ -181,7 +181,7 @@
   border: 1px solid var(--uk-line-control);
   border-radius: 50%;
   background: var(--uk-surface);
-  color: var(--uk-forest);
+  color: var(--uk-ink);
   box-shadow: var(--uk-shadow-xs);
   font-size: 1.25rem;
   font-weight: 500;

@@ -128,7 +128,7 @@
   border-color: var(--uk-line-control);
   border-radius: var(--uk-radius-pill);
   background: var(--uk-surface);
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-size: .72rem;
   box-shadow: var(--uk-shadow-xs);
   backdrop-filter: none;
@@ -141,5 +141,5 @@
 
 .all {
   border-color: var(--uk-brass);
-  color: var(--uk-forest);
+  color: var(--uk-ink);
 }

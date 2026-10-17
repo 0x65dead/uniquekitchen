@@ -172,7 +172,10 @@
 
 .totalRow[data-tone='save'] dt,
 .totalRow[data-tone='save'] dd {
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
+}
+.totalRow[data-tone='save'] dt::before {
+  content: '✓ ';
 }
 
 .totalRow[data-tone='total'] {
@@ -207,11 +210,13 @@
   color: var(--uk-ink-muted);
 }
 
+/* The checkmark preserves the positive meaning without a green-only cue. */
+.good::before { content: '✓ '; }
 .good {
   margin: 0;
   font-size: var(--uk-text-sm);
   line-height: var(--uk-leading-snug);
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
 }
 
 .warn {

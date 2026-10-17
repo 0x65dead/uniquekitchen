@@ -243,7 +243,7 @@ fun CheckoutScreen(
                                     viewModel.update { it.copy(saveAddress = checked) }
                                 },
                                 colors = CheckboxDefaults.colors(
-                                    checkedColor = UkTheme.colors.forest,
+                                    checkedColor = UkTheme.colors.primary,
                                     checkmarkColor = UkTheme.colors.onDark,
                                 ),
                             )
@@ -443,7 +443,7 @@ private fun SummaryRow(label: String, value: String, emphasis: Boolean = false) 
         Text(
             text = value,
             style = UkTheme.type.body,
-            color = if (emphasis) UkTheme.colors.success else UkTheme.colors.ink,
+            color = UkTheme.colors.ink,
         )
     }
 }

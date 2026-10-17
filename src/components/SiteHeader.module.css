@@ -18,7 +18,7 @@
 
 .utility {
   display: none;
-  background: var(--uk-forest);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
   font-size: .66rem;
   letter-spacing: .1em;
@@ -101,17 +101,50 @@
   margin: 2px;
   border: 0;
   border-radius: 999px;
-  background: var(--uk-forest);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
   font-size: .78rem;
   font-weight: 700;
   cursor: pointer;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+}
+
 .actions {
   display: flex;
   align-items: center;
   gap: .2rem;
+}
+
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: 0 .55rem;
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  font-size: .72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.themeToggle:hover {
+  border-color: var(--uk-primary-ink);
+  background: var(--uk-primary-soft);
+}
+
+.themeToggle:focus-visible {
+  outline: 2px solid var(--uk-primary-ink);
+  outline-offset: 2px;
 }
 
 .action {
@@ -265,7 +298,7 @@
 }
 
 .sheetSearchRow:focus-within {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-ink);
   box-shadow: var(--uk-focus-ring);
 }
 
@@ -313,6 +346,7 @@
   .logoImage { width: clamp(56px, 18vw, 72px); height: clamp(44px, 13vw, 52px); }
   .search { min-width: 0; }
   .actions { gap: 0; }
+  .headerActions { gap: .15rem; }
   /*
    * 44px, flat.
    *
@@ -342,7 +376,7 @@
 .header {
   background: color-mix(in srgb, var(--uk-chalk) 76%, transparent);
   border-bottom-color: color-mix(in srgb, var(--uk-line) 60%, transparent);
-  box-shadow: 0 8px 30px color-mix(in srgb, var(--uk-forest-800) 4%, transparent);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--uk-on-primary) 4%, transparent);
 }
 
 .barInner {

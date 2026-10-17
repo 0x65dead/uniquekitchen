@@ -1,18 +1,14 @@
 /*
  * Unique Kitchen — design tokens.
  *
- * The palette is built from materials the brand actually sells: the deep green
- * of lacquered cabinetry, brass hardware, terracotta clay, and the warm chalk
- * of an unfinished wall. It is deliberately not the blue/grey of a generic
- * commerce template.
+ * Orange is the primary brand color. Brass and terracotta remain supporting
+ * palette colors for surfaces and secondary brand details.
  *
  * Contrast notes (WCAG 2.2 AA):
  *   --uk-ink on --uk-chalk            ~15.8:1  — body text
  *   --uk-ink-muted on --uk-chalk       ~5.6:1  — secondary text
  *   --uk-brass on --uk-chalk           ~3.1:1  — DECORATIVE ONLY (rules, marks).
  *                                                Use --uk-brass-ink for brass text.
- *   --uk-forest on dark --uk-surface  ~2.8:1  — BACKGROUNDS ONLY in the dark theme.
- *                                                Use --uk-forest-ink for forest text,
  *   --uk-ink-subtle on surface-sunken  4.6:1 light  — tertiary text, meta.
  *                                     4.7:1 dark     Checked against the DARKEST
  *                                                ground it lands on, not white:
@@ -20,9 +16,6 @@
  *                                                left it at 4.07 on sunken.
  *   --uk-line-control on --uk-surface ~3.2:1 both   — control boundaries (1.4.11).
  *                                                --uk-line/-strong are dividers only.
- *   --uk-on-dark on --uk-forest       ~12.3:1 light / ~6.0:1 dark
- *   --uk-on-dark-muted on --uk-forest  ~9.9:1 light / ~4.8:1 dark
- *   --uk-on-dark-accent on --uk-forest ~9.6:1 light / ~4.6:1 dark
  *   --uk-on-brass on --uk-brass        ~5.4:1 light / ~8.4:1 dark
  *   --uk-on-dark on --uk-clay-solid    ~4.9:1 both   — notification chips
  *
@@ -31,12 +24,12 @@
  *
  * Most tokens flip. --uk-chalk is the page ground, so in dark mode it becomes
  * near-black — correct for a background, wrong for anything painted on top of
- * a surface that stays dark in both themes. --uk-forest is such a surface: it
+ * a surface that stays dark in both themes. Such a surface stays dark: it
  * lightens a little for dark mode but never becomes a light surface. Writing
  * `color: var(--uk-chalk)` on it therefore reads as 12.9:1 in light mode and
  * 2.9:1 in dark — legible in testing, unreadable for half the visitors.
  *
- * So: any ground that is dark in BOTH themes — the forest header, the footer,
+ * So: any ground that is dark in BOTH themes — a dark header, the footer,
  * an image scrim — takes its foreground from this trio, never from --uk-chalk.
  */
 
@@ -44,13 +37,13 @@
   color-scheme: light;
 
   /* ---- Brand ---- */
-  --uk-forest: #16362c;
-  --uk-forest-ink: #16362c; /* forest, kept safe as a foreground; dark theme lightens it */
-  --uk-forest-600: #1d4538;
-  --uk-forest-700: #112b23;
-  --uk-forest-800: #0c1f19;
-  --uk-forest-spatial: #132e22;
-  --uk-forest-soft: #e0ebe5;
+  /* Primary brand tokens; keep this requested orange centralized here. */
+  --uk-primary: #FB9600;
+  --uk-primary-hover: #E68700;
+  --uk-primary-active: #CC7800;
+  --uk-primary-ink: #7A4300;
+  --uk-on-primary: #171310;
+  --uk-primary-soft: #FFF0D9;
 
   --uk-brass: #b08240;
   --uk-brass-ink: #855f26; /* brass, darkened until it passes AA on chalk */
@@ -71,7 +64,7 @@
   --uk-ink-muted: #6b615a;
   --uk-ink-subtle: #746962;   /* darkened until it passes AA on the *darkest* ground: 4.57 on surface-sunken, 4.99 on page, 5.33 on surface */
   /* Pairs with --uk-ink-strong grounds, which invert with the theme.
-     NOT for --uk-forest or --uk-brass — those stay dark/light respectively,
+     NOT for --uk-brass — those stay dark/light respectively,
      so they take a foreground from the pinned set below. */
   --uk-ink-inverse: #faf7f2;
 
@@ -79,7 +72,7 @@
      dark blocks below — that is the entire point of them. */
   --uk-on-dark: #faf7f2;
   --uk-on-dark-muted: #e6dfd3;
-  --uk-on-dark-accent: #f0d9b4; /* brass, lightened until it passes AA on forest */
+  --uk-on-dark-accent: #f0d9b4; /* brass, lightened until it passes AA on dark surfaces */
   --uk-on-brass: #171310;       /* brass is a light ground in both themes, so this one stays dark */
   --uk-clay-solid: #b8492b;     /* pinned: clay lightens in dark mode, and no single
                                    foreground clears AA against both of its values */
@@ -89,8 +82,6 @@
   --uk-line-control: #a38c6b; /* control boundaries; 1.4.11 wants 3:1, line-strong gives 1.65:1 */
 
   /* ---- Status ---- */
-  --uk-success: #1f6b43;
-  --uk-success-soft: #e0f0e6;
   --uk-warning: #9a6a10;
   --uk-warning-soft: #fbeed3;
   --uk-danger: #a92f26;
@@ -223,8 +214,8 @@
   /* ---- Premium surfaces ---- */
   --uk-surface-glass: color-mix(in srgb, var(--uk-surface) 82%, transparent);
   --uk-surface-glass-strong: color-mix(in srgb, var(--uk-surface) 94%, transparent);
-  --uk-shadow-float: 0 18px 50px color-mix(in srgb, var(--uk-forest-800) 11%, transparent);
-  --uk-shadow-control: 0 8px 24px color-mix(in srgb, var(--uk-forest-800) 7%, transparent);
+  --uk-shadow-float: 0 18px 50px color-mix(in srgb, var(--uk-on-primary) 11%, transparent);
+  --uk-shadow-control: 0 8px 24px color-mix(in srgb, var(--uk-on-primary) 7%, transparent);
   --uk-ring-soft: color-mix(in srgb, var(--uk-brass) 28%, transparent);
   --uk-content-measure: 68ch;
 
@@ -237,8 +228,8 @@
   --uk-z-toast: 500;
 
   /* ---- Focus ring — visible on every surface, never removed ---- */
-  --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-forest-ink);
-  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest-ink), 0 0 0 4px var(--uk-brass);
+  --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-ink);
+  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
   /*
    * The same ring, drawn INSIDE the border box.
    *
@@ -248,25 +239,25 @@
    * `overflow: hidden` media box — therefore shows no focus ring at all. This
    * variant is for those: identical to read, and nothing can clip it.
    */
-  --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-forest-ink);
+  --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-ink);
 }
 
 /*
  * Dark mode. The brand stays warm: surfaces are dark espresso rather than
- * neutral black, and brass lifts to carry the accent that forest green cannot
+ * neutral black, and brass lifts to carry the accent the previous supporting hue could not
  * hold against a dark ground.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --uk-forest: #2c6a56;
-    --uk-forest-ink: #3e9579;
-    --uk-forest-600: #358067;
-    --uk-forest-700: #235849;
-    --uk-forest-800: #1a4237;
-    --uk-forest-soft: #203b32;
-
+    --uk-primary: #FB9600;
+    --uk-primary-hover: #FFAB2E;
+    --uk-primary-active: #E68700;
+    --uk-primary-ink: #FFB84D;
+    --uk-on-primary: #171310;
+    --uk-primary-soft: #3D2A13;
+          
     --uk-brass: #d6a765;
     --uk-brass-ink: #e2bb86;
     --uk-brass-soft: #3d3020;
@@ -290,9 +281,7 @@
     --uk-line-strong: #453a2e;
     --uk-line-control: #7a6751;
 
-    --uk-success: #4fbb85;
-    --uk-success-soft: #18301f;
-    --uk-warning: #d9a53f;
+        --uk-warning: #d9a53f;
     --uk-warning-soft: #33280f;
     --uk-danger: #e07168;
     --uk-danger-soft: #361c1a;
@@ -306,7 +295,7 @@
     --uk-shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.65);
 
     --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
-    --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest-800), 0 0 0 4px var(--uk-brass);
+    --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
     --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
   }
 }
@@ -315,12 +304,13 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --uk-forest: #2c6a56;
-  --uk-forest-ink: #3e9579;
-  --uk-forest-600: #358067;
-  --uk-forest-700: #235849;
-  --uk-forest-800: #1a4237;
-  --uk-forest-soft: #203b32;
+  --uk-primary: #FB9600;
+  --uk-primary-hover: #FFAB2E;
+  --uk-primary-active: #E68700;
+  --uk-primary-ink: #FFB84D;
+  --uk-on-primary: #171310;
+  --uk-primary-soft: #3D2A13;
+
 
   --uk-brass: #d6a765;
   --uk-brass-ink: #e2bb86;
@@ -345,8 +335,6 @@
   --uk-line-strong: #453a2e;
   --uk-line-control: #7a6751;
 
-  --uk-success: #4fbb85;
-  --uk-success-soft: #18301f;
   --uk-warning: #d9a53f;
   --uk-warning-soft: #33280f;
   --uk-danger: #e07168;
@@ -361,6 +349,6 @@
   --uk-shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.65);
 
   --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
-  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-forest-800), 0 0 0 4px var(--uk-brass);
+  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
   --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
 }

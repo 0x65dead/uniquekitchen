@@ -14,7 +14,7 @@ import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 /**
  * A selectable chip, for category rows and filter sheets.
  *
- * Selected is forest-on-chalk rather than a tint, because a tinted "selected"
+ * Selected is a neutral dark surface with a checkmark rather than a tint, because a tinted "selected"
  * at this size is indistinguishable from "hovered" on a touch screen — and
  * there is no hover on a touch screen, so the only two states have to be
  * unmistakable. The 40dp minimum keeps a dense chip row thumb-reachable while
@@ -34,19 +34,19 @@ fun UkChip(
         enabled = enabled,
         label = {
             Text(
-                text = text,
+                text = if (selected) "✓ $text" else text,
                 style = if (selected) UkTheme.type.titleSmall else UkTheme.type.label,
             )
         },
         shape = RoundedCornerShape(UkTheme.radii.pill),
         border = BorderStroke(
             width = 1.dp,
-            color = if (selected) UkTheme.colors.forest else UkTheme.colors.line,
+            color = if (selected) UkTheme.colors.inkMuted else UkTheme.colors.line,
         ),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = UkTheme.colors.surface,
             labelColor = UkTheme.colors.ink,
-            selectedContainerColor = UkTheme.colors.forest,
+            selectedContainerColor = UkTheme.colors.onPrimary,
             selectedLabelColor = UkTheme.colors.onDark,
             disabledContainerColor = UkTheme.colors.surfaceSunken,
             disabledLabelColor = UkTheme.colors.inkSubtle,
