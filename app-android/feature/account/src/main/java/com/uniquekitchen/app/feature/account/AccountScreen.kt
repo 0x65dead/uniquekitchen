@@ -240,13 +240,13 @@ private fun SignedInView(
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .background(UkTheme.colors.forest, CircleShape),
+                        .background(UkTheme.colors.inkStrong, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = initials,
                         style = UkTheme.type.titleMedium,
-                        // On forest, which is dark in both themes.
+                        // On the dark neutral surface, in both themes.
                         color = UkTheme.colors.onDark,
                         textAlign = TextAlign.Center,
                     )
