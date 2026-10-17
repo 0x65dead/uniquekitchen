@@ -240,7 +240,7 @@ private fun SignedInView(
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .background(UkTheme.colors.inkStrong, CircleShape),
+                        .background(UkTheme.colors.onPrimary, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
