@@ -319,20 +319,20 @@
   --uk-clay-ink: #e08869;
   --uk-clay-soft: #3a211a;
 
-  --uk-chalk: #15120f;
-  --uk-surface: #1d1916;
-  --uk-surface-sunken: #110e0c;
-  --uk-surface-raised: #262019;
+  --uk-chalk: #1A1208;
+  --uk-surface: #302317;
+  --uk-surface-sunken: #120D06;
+  --uk-surface-raised: #3B2B1B;
 
   --uk-ink: #f2ebe1;
   --uk-ink-strong: #fdf9f3;
   --uk-ink-muted: #a89c90;
-  --uk-ink-subtle: #8f8377;
+  --uk-ink-subtle: #A19589; /* lifted to retain AA on the warmer raised dark surface */
   --uk-ink-inverse: #15120f;
 
-  --uk-line: #302921;
-  --uk-line-strong: #453a2e;
-  --uk-line-control: #7a6751;
+  --uk-line: #493728;
+  --uk-line-strong: #5A4633;
+  --uk-line-control: #8B7457;
 
   --uk-warning: #d9a53f;
   --uk-warning-soft: #33280f;
