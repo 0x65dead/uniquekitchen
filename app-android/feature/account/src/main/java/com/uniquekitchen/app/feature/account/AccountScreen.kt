@@ -149,6 +149,7 @@ fun AccountScreen(
                 }
             }
         }
+    }
 }
 
 @Composable
