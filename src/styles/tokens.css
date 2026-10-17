@@ -26,8 +26,7 @@
  * near-black — correct for a background, wrong for anything painted on top of
  * a surface that stays dark in both themes. Such a surface stays dark: it
  * lightens a little for dark mode but never becomes a light surface. Writing
- * `color: var(--uk-chalk)` on it therefore reads as 12.9:1 in light mode and
- * 2.9:1 in dark — legible in testing, unreadable for half the visitors.
+ * Using `--uk-chalk` as foreground on that surface can lose contrast in dark mode.
  *
  * So: any ground that is dark in BOTH themes — a dark header, the footer,
  * an image scrim — takes its foreground from this trio, never from --uk-chalk.
