@@ -351,6 +351,8 @@
 }
 
 
+/* The checkmark preserves status meaning after removing green. */
+.success::before { content: '✓ '; }
 .success {
   color: var(--uk-ink-muted);
 }
