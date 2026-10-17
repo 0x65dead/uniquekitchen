@@ -24,9 +24,8 @@ import androidx.compose.ui.graphics.Color
  *    point.** Most tokens flip: [chalk] is the page ground, so in dark mode it
  *    becomes near-black — correct for a background, wrong for anything painted
  *    on a surface that stays dark in *both* themes. The dark header is such a
- *    surface. Writing `color = chalk` on it reads as 12.9:1 in light mode and
- *    2.9:1 in dark: legible while you are testing, unreadable for half your
- *    customers. So any ground that is dark in both themes takes its foreground
+ *    surface. Using `chalk` as foreground there can lose contrast in dark mode.
+ *    So any ground that is dark in both themes takes its foreground
  *    from [onDark], [onDarkMuted] or [onDarkAccent], never from [chalk].
  *
  *  - **[inkSubtle] was tuned against the darkest ground it lands on**
@@ -102,7 +101,7 @@ val ukLightColors: UkColors = UkColors(
     clay = Color(0xFFB8492B),
     clayInk = Color(0xFF9C3C22),
     claySoft = Color(0xFFF6E2DB),
-    chalk = Color(0xFFFAF7F2),
+    chalk = Color(0xFFFFF8EE),
     surface = Color(0xFFFFFFFF),
     surfaceSunken = Color(0xFFF2EDE5),
     surfaceRaised = Color(0xFFFFFFFF),
@@ -146,23 +145,23 @@ val ukDarkColors: UkColors = UkColors(
     clay = Color(0xFFD76A4A),
     clayInk = Color(0xFFE08869),
     claySoft = Color(0xFF3A211A),
-    chalk = Color(0xFF15120F),
-    surface = Color(0xFF1D1916),
-    surfaceSunken = Color(0xFF110E0C),
-    surfaceRaised = Color(0xFF262019),
+    chalk = Color(0xFF1A1208),
+    surface = Color(0xFF302317),
+    surfaceSunken = Color(0xFF120D06),
+    surfaceRaised = Color(0xFF3B2B1B),
     ink = Color(0xFFF2EBE1),
     inkStrong = Color(0xFFFDF9F3),
     inkMuted = Color(0xFFA89C90),
-    inkSubtle = Color(0xFF8F8377),
+    inkSubtle = Color(0xFFA19589),
     inkInverse = Color(0xFF15120F),
     onDark = OnDark,
     onDarkMuted = OnDarkMuted,
     onDarkAccent = OnDarkAccent,
     onBrass = OnBrass,
     claySolid = ClaySolid,
-    line = Color(0xFF302921),
-    lineStrong = Color(0xFF453A2E),
-    lineControl = Color(0xFF7A6751),
+    line = Color(0xFF493728),
+    lineStrong = Color(0xFF5A4633),
+    lineControl = Color(0xFF8B7457),
     warning = Color(0xFFD9A53F),
     warningSoft = Color(0xFF33280F),
     danger = Color(0xFFE07168),

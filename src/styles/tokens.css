@@ -5,9 +5,9 @@
  * palette colors for surfaces and secondary brand details.
  *
  * Contrast notes (WCAG 2.2 AA):
- *   --uk-ink on --uk-chalk            ~15.8:1  — body text
- *   --uk-ink-muted on --uk-chalk       ~5.6:1  — secondary text
- *   --uk-brass on --uk-chalk           ~3.1:1  — DECORATIVE ONLY (rules, marks).
+ *   --uk-ink on --uk-chalk                       — body text; rechecked by UkContrastTest
+ *   --uk-ink-muted on --uk-chalk                  — secondary text; rechecked by UkContrastTest
+ *   --uk-brass on --uk-chalk                      — DECORATIVE ONLY (rules, marks).
  *                                                Use --uk-brass-ink for brass text.
  *   --uk-ink-subtle on surface-sunken  4.6:1 light  — tertiary text, meta.
  *                                     4.7:1 dark     Checked against the DARKEST
@@ -26,8 +26,7 @@
  * near-black — correct for a background, wrong for anything painted on top of
  * a surface that stays dark in both themes. Such a surface stays dark: it
  * lightens a little for dark mode but never becomes a light surface. Writing
- * `color: var(--uk-chalk)` on it therefore reads as 12.9:1 in light mode and
- * 2.9:1 in dark — legible in testing, unreadable for half the visitors.
+ * Using `--uk-chalk` as foreground on that surface can lose contrast in dark mode.
  *
  * So: any ground that is dark in BOTH themes — a dark header, the footer,
  * an image scrim — takes its foreground from this trio, never from --uk-chalk.
@@ -54,7 +53,7 @@
   --uk-clay-soft: #f6e2db;
 
   /* ---- Neutrals ---- */
-  --uk-chalk: #faf7f2;
+  --uk-chalk: #FFF8EE;
   --uk-surface: #ffffff;
   --uk-surface-sunken: #f2ede5;
   --uk-surface-raised: #ffffff;
@@ -62,7 +61,7 @@
   --uk-ink: #171310;
   --uk-ink-strong: #0c0a08;
   --uk-ink-muted: #6b615a;
-  --uk-ink-subtle: #746962;   /* darkened until it passes AA on the *darkest* ground: 4.57 on surface-sunken, 4.99 on page, 5.33 on surface */
+  --uk-ink-subtle: #746962;   /* tuned for AA on the darkest common light-theme text surface */
   /* Pairs with --uk-ink-strong grounds, which invert with the theme.
      NOT for --uk-brass — those stay dark/light respectively,
      so they take a foreground from the pinned set below. */
@@ -266,20 +265,20 @@
     --uk-clay-ink: #e08869;
     --uk-clay-soft: #3a211a;
 
-    --uk-chalk: #15120f;
-    --uk-surface: #1d1916;
-    --uk-surface-sunken: #110e0c;
-    --uk-surface-raised: #262019;
+    --uk-chalk: #1A1208;
+    --uk-surface: #302317;
+    --uk-surface-sunken: #120D06;
+    --uk-surface-raised: #3B2B1B;
 
     --uk-ink: #f2ebe1;
     --uk-ink-strong: #fdf9f3;
     --uk-ink-muted: #a89c90;
-    --uk-ink-subtle: #8f8377;
+    --uk-ink-subtle: #A19589; /* lifted to retain AA on the warmer raised dark surface */
     --uk-ink-inverse: #15120f;
 
-    --uk-line: #302921;
-    --uk-line-strong: #453a2e;
-    --uk-line-control: #7a6751;
+    --uk-line: #493728;
+    --uk-line-strong: #5A4633;
+    --uk-line-control: #8B7457;
 
         --uk-warning: #d9a53f;
     --uk-warning-soft: #33280f;
@@ -320,20 +319,20 @@
   --uk-clay-ink: #e08869;
   --uk-clay-soft: #3a211a;
 
-  --uk-chalk: #15120f;
-  --uk-surface: #1d1916;
-  --uk-surface-sunken: #110e0c;
-  --uk-surface-raised: #262019;
+  --uk-chalk: #1A1208;
+  --uk-surface: #302317;
+  --uk-surface-sunken: #120D06;
+  --uk-surface-raised: #3B2B1B;
 
   --uk-ink: #f2ebe1;
   --uk-ink-strong: #fdf9f3;
   --uk-ink-muted: #a89c90;
-  --uk-ink-subtle: #8f8377;
+  --uk-ink-subtle: #A19589; /* lifted to retain AA on the warmer raised dark surface */
   --uk-ink-inverse: #15120f;
 
-  --uk-line: #302921;
-  --uk-line-strong: #453a2e;
-  --uk-line-control: #7a6751;
+  --uk-line: #493728;
+  --uk-line-strong: #5A4633;
+  --uk-line-control: #8B7457;
 
   --uk-warning: #d9a53f;
   --uk-warning-soft: #33280f;
