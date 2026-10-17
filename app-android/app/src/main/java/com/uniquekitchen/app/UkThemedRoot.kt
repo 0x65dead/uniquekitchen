@@ -37,7 +37,6 @@ import kotlinx.coroutines.launch
  * `/config` lands — so images requested before that return null and draw the
  * placeholder rather than a broken URL.
  */
-@Composable
 private val Context.ukThemePreferences by preferencesDataStore(name = "uk_preferences")
 private val ThemePreferenceKey = stringPreferencesKey("theme_mode")
 
