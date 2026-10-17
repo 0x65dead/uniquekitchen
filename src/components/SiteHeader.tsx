@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
@@ -87,14 +86,9 @@ export function SiteHeader() {
       <div className={styles.bar}>
         <div className={`uk-container ${styles.barInner}`}>
           <Link className={styles.brand} href="/" aria-label={`${brand.name} — home`}>
-            <Image
-              className={styles.logoImage}
-              src="/brand/optimized/unique-kitchen-logo.webp"
-              alt="Unique Kitchen"
-              width={96}
-              height={64}
-              priority
-            />
+            <span className={styles.brandLogo} aria-label="Unique">
+              Un<span className={styles.brandI}>i</span>que
+            </span>
           </Link>
 
           {/* Renders the same inline form; on a phone it opens a sheet instead. */}
