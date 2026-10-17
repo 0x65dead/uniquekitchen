@@ -44,6 +44,7 @@ data class UkColors(
     val primaryHover: Color,
     val primaryInk: Color,
     val onPrimary: Color,
+    val primaryHover: Color,
     val primarySoft: Color,
     val forest: Color,
     val forestInk: Color,
