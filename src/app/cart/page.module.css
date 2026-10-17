@@ -305,7 +305,7 @@
   display: flex;
   justify-content: space-between;
   gap: .75rem;
-  color: var(--uk-forest-ink);
+  color: var(--uk-ink-strong);
   font-size: .72rem;
 }
 
