@@ -2,5 +2,5 @@
 <!-- The storefront honours prefers-color-scheme, so the native chrome has to
      follow it or the status bar glows white over a dark page. -->
 <resources>
-    <color name="brandCanvas">#13150F</color>
+    <color name="brandCanvas">#171310</color>
 </resources>
