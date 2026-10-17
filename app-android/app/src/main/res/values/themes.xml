@@ -18,7 +18,7 @@
         <!--
           Edge-to-edge is enabled in code (`enableEdgeToEdge()`), which handles
           the per-API-level differences. These two keep the bars transparent on
-          the versions where the attribute is still consulted, so the forest top
+          the versions where the attribute is still consulted, so the dark neutral top
           bar runs under the status bar instead of stopping short of it.
         -->
         <item name="android:statusBarColor">@android:color/transparent</item>
