@@ -26,6 +26,7 @@ function applyTheme(theme: Theme) {
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     // The head bootstrap normally sets this before paint. If CSP blocks that
@@ -33,16 +34,18 @@ export function ThemeToggle() {
     // paints the system preference, so this fallback is the documented FOUC
     // limitation rather than the only source of a usable palette.
     const bootstrapped = document.documentElement.dataset.theme;
-    if (bootstrapped === 'light' || bootstrapped === 'dark') return;
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored === 'light' || stored === 'dark') {
-        applyTheme(stored);
-        setTheme(stored);
+    if (bootstrapped !== 'light' && bootstrapped !== 'dark') {
+      try {
+        const stored = window.localStorage.getItem(STORAGE_KEY);
+        if (stored === 'light' || stored === 'dark') {
+          applyTheme(stored);
+          setTheme(stored);
+        }
+      } catch {
+        // System-preference CSS and initialTheme remain authoritative.
       }
-    } catch {
-      // System-preference CSS and initialTheme remain authoritative.
     }
+    setHydrated(true);
   }, []);
 
   function toggleTheme() {
@@ -61,13 +64,13 @@ export function ThemeToggle() {
       type="button"
       className={styles.themeToggle}
       onClick={toggleTheme}
-      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={hydrated ? (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode') : 'Toggle color theme'}
+      title={hydrated ? (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode') : 'Toggle color theme'}
       aria-pressed={theme === 'dark'}
       data-testid="theme-toggle"
     >
-      <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-      <span>{theme === 'dark' ? 'Light' : 'Dark'} mode</span>
+      <span aria-hidden="true">{hydrated ? (theme === 'dark' ? '☀' : '☾') : '◐'}</span>
+      <span>{hydrated ? (theme === 'dark' ? 'Light' : 'Dark') + ' mode' : 'Theme'}</span>
     </button>
   );
 }
