@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import styles from './SiteHeader.module.css';
 
 const STORAGE_KEY = 'uk-theme';
 type Theme = 'light' | 'dark';
@@ -42,7 +43,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="uk-theme-toggle"
+      className={styles.themeToggle}
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -50,7 +51,7 @@ export function ThemeToggle() {
       data-testid="theme-toggle"
     >
       <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-      <span className="uk-theme-toggle__label">{theme === 'dark' ? 'Light' : 'Dark'} mode</span>
+      <span>{theme === 'dark' ? 'Light' : 'Dark'} mode</span>
     </button>
   );
 }
