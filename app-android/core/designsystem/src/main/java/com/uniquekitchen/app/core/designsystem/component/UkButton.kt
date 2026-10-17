@@ -126,9 +126,9 @@ fun UkButton(
                 containerColor = if (tone == UkButtonTone.Danger) {
                     UkTheme.colors.danger
                 } else {
-                    UkTheme.colors.forest
+                    UkTheme.colors.primary
                 },
-                contentColor = UkTheme.colors.onDark,
+                contentColor = UkTheme.colors.onPrimary,
                 disabledContainerColor = UkTheme.colors.surfaceSunken,
                 disabledContentColor = UkTheme.colors.inkSubtle,
             ),
@@ -158,7 +158,7 @@ fun UkButton(
             enabled = clickable,
             shape = shape,
             colors = ButtonDefaults.textButtonColors(
-                contentColor = UkTheme.colors.forestInk,
+                contentColor = UkTheme.colors.primaryInk,
                 disabledContentColor = UkTheme.colors.inkSubtle,
             ),
             interactionSource = interaction,
@@ -170,9 +170,10 @@ fun UkButton(
 
 @Composable
 private fun contentColourFor(tone: UkButtonTone): Color = when (tone) {
-    UkButtonTone.Primary, UkButtonTone.Danger -> UkTheme.colors.onDark
+    UkButtonTone.Primary -> UkTheme.colors.onPrimary
+    UkButtonTone.Danger -> UkTheme.colors.onDark
     UkButtonTone.Secondary -> UkTheme.colors.ink
-    UkButtonTone.Ghost -> UkTheme.colors.forestInk
+    UkButtonTone.Ghost -> UkTheme.colors.primaryInk
 }
 
 /**
