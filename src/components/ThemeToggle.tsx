@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './SiteHeader.module.css';
 
 const STORAGE_KEY = 'uk-theme';
@@ -26,6 +26,24 @@ function applyTheme(theme: Theme) {
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
+
+  useEffect(() => {
+    // The head bootstrap normally sets this before paint. If CSP blocks that
+    // inline script, recover the saved choice after hydration; CSS already
+    // paints the system preference, so this fallback is the documented FOUC
+    // limitation rather than the only source of a usable palette.
+    const bootstrapped = document.documentElement.dataset.theme;
+    if (bootstrapped === 'light' || bootstrapped === 'dark') return;
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored === 'light' || stored === 'dark') {
+        applyTheme(stored);
+        setTheme(stored);
+      }
+    } catch {
+      // System-preference CSS and initialTheme remain authoritative.
+    }
+  }, []);
 
   function toggleTheme() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
