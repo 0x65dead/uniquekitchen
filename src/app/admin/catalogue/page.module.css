@@ -76,9 +76,9 @@
   border: 1px solid var(--uk-line);
 }
 .badgePUBLISHED {
-  background: var(--uk-success-soft);
-  border-color: var(--uk-success);
-  color: var(--uk-success);
+  background: var(--uk-surface-sunken);
+  border-color: var(--uk-ink-muted);
+  color: var(--uk-ink-muted);
 }
 .badgeDRAFT {
   background: var(--uk-surface-sunken);
@@ -232,7 +232,7 @@
 /* A generated identifier. Read-only because nobody types these. */
 .readonly {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: color-mix(in srgb, var(--uk-forest) 6%, transparent) !important;
+  background: color-mix(in srgb, var(--uk-ink-strong) 6%, transparent) !important;
   cursor: default;
 }
 .checks {
@@ -332,7 +332,7 @@
   width: calc(100vw - 2rem);
 }
 .dialog::backdrop {
-  background: color-mix(in srgb, var(--uk-forest) 60%, transparent);
+  background: color-mix(in srgb, var(--uk-ink-strong) 60%, transparent);
 }
 .dialog h3 {
   margin: 0 0 0.5rem;
@@ -352,7 +352,7 @@
 
 
 .success {
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
 }
 
 /* --------------------------------------------- delivery rows, continued -- */
@@ -467,7 +467,7 @@
   white-space: nowrap;
 }
 .uploadOk {
-  color: var(--uk-success);
+  color: var(--uk-ink-muted);
 }
 
 .mediaGrid {
