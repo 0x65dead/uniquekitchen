@@ -146,7 +146,7 @@ private fun UkColors.toMaterialScheme(dark: Boolean) = if (dark) {
         onError = onDark,
         errorContainer = dangerSoft,
         onErrorContainer = danger,
-        scrim = inkStrong,
+        scrim = onPrimary,
     )
 } else {
     lightColorScheme(
@@ -173,7 +173,7 @@ private fun UkColors.toMaterialScheme(dark: Boolean) = if (dark) {
         onError = onDark,
         errorContainer = dangerSoft,
         onErrorContainer = danger,
-        scrim = inkStrong,
+        scrim = onPrimary,
     )
 }
 
