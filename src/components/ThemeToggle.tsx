@@ -1,13 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import styles from './SiteHeader.module.css';
 
 const STORAGE_KEY = 'uk-theme';
 type Theme = 'light' | 'dark';
 
 function systemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+function initialTheme(): Theme {
+  if (typeof document !== 'undefined') {
+    const bootstrapped = document.documentElement.dataset.theme;
+    if (bootstrapped === 'light' || bootstrapped === 'dark') return bootstrapped;
+  }
+  return systemTheme();
 }
 
 function applyTheme(theme: Theme) {
@@ -15,19 +25,7 @@ function applyTheme(theme: Theme) {
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('light');
-
-  useEffect(() => {
-    let selected: Theme;
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      selected = stored === 'light' || stored === 'dark' ? stored : systemTheme();
-    } catch {
-      selected = systemTheme();
-    }
-    setTheme(selected);
-    applyTheme(selected);
-  }, []);
+  const [theme, setTheme] = useState<Theme>(initialTheme);
 
   function toggleTheme() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
