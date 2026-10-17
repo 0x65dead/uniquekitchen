@@ -130,7 +130,7 @@ internal fun Gallery(
                             .size(if (index == pager.currentPage) 8.dp else 6.dp)
                             .background(
                                 color = if (index == pager.currentPage) {
-                                    UkTheme.colors.forest
+                                    UkTheme.colors.inkMuted
                                 } else {
                                     UkTheme.colors.lineStrong
                                 },
