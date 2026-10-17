@@ -7,7 +7,7 @@
   background:
     radial-gradient(circle at 78% 35%, rgb(240 217 180 / .16), transparent 28rem),
     radial-gradient(circle at 12% 80%, rgb(70 112 86 / .2), transparent 26rem),
-    var(--uk-ink-strong);
+    var(--uk-on-primary);
   color: var(--uk-on-dark);
 }
 
@@ -271,7 +271,7 @@
 }
 
 .sectionIntroSide a {
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-weight: 700;
   border-bottom: 1px solid var(--uk-brass);
 }
@@ -329,7 +329,7 @@
 
 .quoteBand {
   margin-top: 2rem;
-  background: var(--uk-ink-strong);
+  background: var(--uk-on-primary);
   color: var(--uk-on-dark);
 }
 
@@ -583,7 +583,7 @@
 .marketplaceIntro h1 {
   max-width: 18ch;
   margin: .2rem 0 0;
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-family: var(--uk-font-display);
   font-size: clamp(1.8rem, 4vw, 3.2rem);
   font-weight: 500;
@@ -609,7 +609,7 @@
   align-items: center;
   min-height: 44px;
   flex-shrink: 0;
-  color: var(--uk-ink-strong);
+  color: var(--uk-ink);
   font-size: .78rem;
   font-weight: 700;
   text-decoration: none;
