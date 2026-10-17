@@ -83,15 +83,15 @@ fun UkTextField(
             textStyle = UkTheme.type.body,
             shape = RoundedCornerShape(UkTheme.radii.md),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = UkTheme.colors.forest,
+                focusedBorderColor = UkTheme.colors.primary,
                 unfocusedBorderColor = UkTheme.colors.lineControl,
                 errorBorderColor = UkTheme.colors.danger,
-                focusedLabelColor = UkTheme.colors.forestInk,
+                focusedLabelColor = UkTheme.colors.primaryInk,
                 unfocusedLabelColor = UkTheme.colors.inkMuted,
                 errorLabelColor = UkTheme.colors.danger,
                 focusedTextColor = UkTheme.colors.ink,
                 unfocusedTextColor = UkTheme.colors.ink,
-                cursorColor = UkTheme.colors.forest,
+                cursorColor = UkTheme.colors.primary,
             ),
             modifier = Modifier.fillMaxWidth(),
         )
