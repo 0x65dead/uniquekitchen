@@ -85,7 +85,7 @@ fun UkTheme(
 }
 
 /**
- * Accessors, so a call site reads `UkTheme.colors.forest` rather than digging
+ * Accessors, so a call site reads `UkTheme.colors.dark surface` rather than digging
  * a CompositionLocal out of scope.
  */
 object UkTheme {
@@ -113,8 +113,8 @@ object UkTheme {
 /**
  * The Material mapping.
  *
- * `primary` is forest and `onPrimary` comes from the pinned `onDark` set, not
- * from `chalk` — forest is a surface that stays dark in both themes, which is
+ * `primary` is dark surface and `onPrimary` comes from the pinned `onDark` set, not
+ * from `chalk` — dark surface is a surface that stays dark in both themes, which is
  * the whole reason that set exists.
  *
  * `secondary` is brass, and `onSecondary` is `onBrass`: brass is a *light*
@@ -146,7 +146,7 @@ private fun UkColors.toMaterialScheme(dark: Boolean) = if (dark) {
         onError = onDark,
         errorContainer = dangerSoft,
         onErrorContainer = danger,
-        scrim = forest800,
+        scrim = inkStrong,
     )
 } else {
     lightColorScheme(
@@ -173,7 +173,7 @@ private fun UkColors.toMaterialScheme(dark: Boolean) = if (dark) {
         onError = onDark,
         errorContainer = dangerSoft,
         onErrorContainer = danger,
-        scrim = forest800,
+        scrim = inkStrong,
     )
 }
 
