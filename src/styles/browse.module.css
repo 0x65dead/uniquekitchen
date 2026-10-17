@@ -180,7 +180,7 @@
 }
 
 .chip:hover {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-ink-muted);
 }
 
 .chipCount {
@@ -222,7 +222,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: color-mix(in srgb, var(--uk-forest-800) 42%, transparent);
+    background: color-mix(in srgb, var(--uk-on-primary) 42%, transparent);
   }
 
   .filterDisclosureBody {
