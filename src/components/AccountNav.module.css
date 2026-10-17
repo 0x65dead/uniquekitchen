@@ -59,8 +59,8 @@
   width: 38px;
   height: 38px;
   border-radius: var(--uk-radius-pill);
-  background: color-mix(in srgb, var(--uk-forest-soft) 70%, transparent);
-  color: var(--uk-forest-ink);
+  background: color-mix(in srgb, var(--uk-surface-sunken) 70%, transparent);
+  color: var(--uk-ink);
 }
 
 .rowText {
