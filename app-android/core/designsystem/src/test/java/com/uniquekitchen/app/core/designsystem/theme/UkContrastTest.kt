@@ -85,4 +85,24 @@ class UkContrastTest {
             assertAA("$label info on infoSoft", colors.info, colors.infoSoft)
         }
     }
+
+    @Test
+    fun `brand tinted page backgrounds preserve contrast and surface separation`() {
+        assertTrue("light page background must be #FFF8EE", ukLightColors.chalk == Color(0xFFFFF8EE))
+        assertTrue("dark page background must be #1A1208", ukDarkColors.chalk == Color(0xFF1A1208))
+        assertTrue("light primary must remain #FB9600", ukLightColors.primary == Color(0xFFFB9600))
+        assertTrue("dark primary must remain #FB9600", ukDarkColors.primary == Color(0xFFFB9600))
+        assertTrue("light card surface must differ from page background", ukLightColors.surface != ukLightColors.chalk)
+        assertTrue("dark card surface must differ from page background", ukDarkColors.surface != ukDarkColors.chalk)
+        assertTrue("dark raised surface must differ from regular surface", ukDarkColors.surfaceRaised != ukDarkColors.surface)
+
+        for ((label, colors) in listOf("light" to ukLightColors, "dark" to ukDarkColors)) {
+            assertAA("$label body text on tinted page", colors.ink, colors.chalk)
+            assertAA("$label secondary text on tinted page", colors.inkMuted, colors.chalk)
+            assertAA("$label control boundary on tinted page", colors.lineControl, colors.chalk, 3.0)
+            assertAA("$label control boundary on card surface", colors.lineControl, colors.surface, 3.0)
+        }
+        assertAA("dark control boundary on raised surface", ukDarkColors.lineControl, ukDarkColors.surfaceRaised, 3.0)
+    }
+
 }
