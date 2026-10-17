@@ -89,63 +89,66 @@ fun AccountScreen(
         containerColor = UkTheme.colors.chalk,
         modifier = modifier,
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step2),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = "Appearance", style = UkTheme.type.titleSmall, color = UkTheme.colors.ink)
-                        Text(
-                            text = if (themePreference.darkTheme) "Dark mode" else "Light mode",
-                            style = UkTheme.type.bodySmall,
-                            color = UkTheme.colors.inkMuted,
-                        )
-                    }
-                    Switch(
-                        checked = themePreference.darkTheme,
-                        onCheckedChange = { themePreference.toggle() },
-                        modifier = Modifier.semantics { contentDescription = "Toggle dark mode" },
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step2),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Appearance",
+                        style = UkTheme.type.titleSmall,
+                        color = UkTheme.colors.ink,
+                    )
+                    Text(
+                        text = if (themePreference.darkTheme) "Dark mode" else "Light mode",
+                        style = UkTheme.type.bodySmall,
+                        color = UkTheme.colors.inkMuted,
                     )
                 }
-                Box(modifier = Modifier.weight(1f)) {
-                    when (val session = state.session) {
-                        Session.Unknown -> Column(
-                    modifier = Modifier.padding(UkTheme.space.gutter),
-                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
-                ) {
-                    UkSkeletonLine(height = 64.dp)
-                    repeat(4) { UkSkeletonLine(height = 48.dp) }
-                }
-
-                Session.Guest -> GuestView(
-                    kitchenDesignEnabled = viewModel.kitchenDesignEnabled,
-                    onSignIn = onSignIn,
-                    onOpenKitchenDesign = onOpenKitchenDesign,
-                    onStartShopping = onStartShopping,
+                Switch(
+                    checked = themePreference.darkTheme,
+                    onCheckedChange = { themePreference.toggle() },
+                    modifier = Modifier.semantics { contentDescription = "Toggle dark mode" },
                 )
-
-                is Session.SignedIn -> SignedInView(
-                    state = state,
-                    userName = session.user.fullName,
-                    userEmail = session.user.email,
-                    initials = session.user.initials,
-                    emailVerified = session.user.emailVerified,
-                    wishlistEnabled = viewModel.wishlistEnabled,
-                    kitchenDesignEnabled = viewModel.kitchenDesignEnabled,
-                    onOpenOrders = onOpenOrders,
-                    onOpenProduct = onOpenProduct,
-                    onOpenKitchenDesign = onOpenKitchenDesign,
-                    onRemoveWishlist = viewModel::removeFromWishlist,
-                    onSignOut = viewModel::signOut,
-                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                when (val session = state.session) {
+                    Session.Unknown -> Column(
+                        modifier = Modifier.padding(UkTheme.space.gutter),
+                        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+                    ) {
+                        UkSkeletonLine(height = 64.dp)
+                        repeat(4) { UkSkeletonLine(height = 48.dp) }
                     }
+
+                    Session.Guest -> GuestView(
+                        kitchenDesignEnabled = viewModel.kitchenDesignEnabled,
+                        onSignIn = onSignIn,
+                        onOpenKitchenDesign = onOpenKitchenDesign,
+                        onStartShopping = onStartShopping,
+                    )
+
+                    is Session.SignedIn -> SignedInView(
+                        state = state,
+                        userName = session.user.fullName,
+                        userEmail = session.user.email,
+                        initials = session.user.initials,
+                        emailVerified = session.user.emailVerified,
+                        wishlistEnabled = viewModel.wishlistEnabled,
+                        kitchenDesignEnabled = viewModel.kitchenDesignEnabled,
+                        onOpenOrders = onOpenOrders,
+                        onOpenProduct = onOpenProduct,
+                        onOpenKitchenDesign = onOpenKitchenDesign,
+                        onRemoveWishlist = viewModel::removeFromWishlist,
+                        onSignOut = viewModel::signOut,
+                    )
                 }
             }
         }
-    }
 }
 
 @Composable
