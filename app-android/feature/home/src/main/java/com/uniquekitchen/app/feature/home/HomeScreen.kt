@@ -180,7 +180,7 @@ private fun HomeContent(
 /**
  * The brand band and the search entry.
  *
- * The band is forest, so every foreground here is from the pinned `onDark`
+ * The band uses a stable dark neutral, so every foreground here is from the pinned `onDark`
  * set. The free-delivery line appears only when the server configured a
  * threshold — there is no "free delivery" claim without a figure behind it.
  */
@@ -192,7 +192,7 @@ private fun BrandBand(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(UkTheme.colors.forest)
+            .background(UkTheme.colors.onPrimary)
             .padding(
                 start = UkTheme.space.gutter,
                 end = UkTheme.space.gutter,
@@ -446,7 +446,7 @@ private fun HomeSkeleton() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(UkTheme.colors.forest)
+                .background(UkTheme.colors.onPrimary)
                 .padding(UkTheme.space.gutter),
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
         ) {
