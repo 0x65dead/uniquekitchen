@@ -214,8 +214,8 @@
   /* ---- Premium surfaces ---- */
   --uk-surface-glass: color-mix(in srgb, var(--uk-surface) 82%, transparent);
   --uk-surface-glass-strong: color-mix(in srgb, var(--uk-surface) 94%, transparent);
-  --uk-shadow-float: 0 18px 50px color-mix(in srgb, var(--uk-ink-strong) 11%, transparent);
-  --uk-shadow-control: 0 8px 24px color-mix(in srgb, var(--uk-ink-strong) 7%, transparent);
+  --uk-shadow-float: 0 18px 50px color-mix(in srgb, var(--uk-on-primary) 11%, transparent);
+  --uk-shadow-control: 0 8px 24px color-mix(in srgb, var(--uk-on-primary) 7%, transparent);
   --uk-ring-soft: color-mix(in srgb, var(--uk-brass) 28%, transparent);
   --uk-content-measure: 68ch;
 
@@ -228,8 +228,8 @@
   --uk-z-toast: 500;
 
   /* ---- Focus ring — visible on every surface, never removed ---- */
-  --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-ink-strong);
-  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-ink-strong), 0 0 0 4px var(--uk-brass);
+  --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-ink);
+  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
   /*
    * The same ring, drawn INSIDE the border box.
    *
@@ -239,7 +239,7 @@
    * `overflow: hidden` media box — therefore shows no focus ring at all. This
    * variant is for those: identical to read, and nothing can clip it.
    */
-  --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-ink-strong);
+  --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-ink);
 }
 
 /*
@@ -295,7 +295,7 @@
     --uk-shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.65);
 
     --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
-    --uk-focus-ring-inverse: 0 0 0 2px var(--uk-ink-strong), 0 0 0 4px var(--uk-brass);
+    --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
     --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
   }
 }
@@ -349,6 +349,6 @@
   --uk-shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.65);
 
   --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
-  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-ink-strong), 0 0 0 4px var(--uk-brass);
+  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
   --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
 }
