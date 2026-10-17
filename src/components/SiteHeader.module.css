@@ -114,6 +114,32 @@
   gap: .2rem;
 }
 
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: 0 .55rem;
+  border: 1px solid var(--uk-line);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  font-size: .72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.themeToggle:hover {
+  border-color: var(--uk-primary-ink);
+  background: var(--uk-primary-soft);
+}
+
+.themeToggle:focus-visible {
+  outline: 2px solid var(--uk-primary-ink);
+  outline-offset: 2px;
+}
+
 .action {
   position: relative;
   display: inline-flex;
