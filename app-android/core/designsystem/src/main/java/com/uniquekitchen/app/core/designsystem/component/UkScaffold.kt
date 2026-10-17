@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -22,10 +23,14 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 
@@ -52,13 +57,17 @@ fun UkTopBar(
 ) {
     TopAppBar(
         title = {
-            Text(
-                text = title,
-                style = UkTheme.type.titleMedium,
-                color = UkTheme.colors.onDark,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (title == "Unique") {
+                UkBrandLogo()
+            } else {
+                Text(
+                    text = title,
+                    style = UkTheme.type.titleMedium,
+                    color = UkTheme.colors.onDark,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         },
         navigationIcon = {
             if (onBack != null) {
@@ -83,6 +92,34 @@ fun UkTopBar(
         ),
         modifier = modifier,
     )
+}
+
+@Composable
+private fun UkBrandLogo() {
+    val logoStyle = UkTheme.type.titleMedium.copy(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 25.sp,
+        lineHeight = 29.sp,
+        letterSpacing = (-0.8).sp,
+    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.semantics { contentDescription = "Unique" },
+    ) {
+        Text(text = "Un", style = logoStyle, color = Color.White, maxLines = 1)
+        Box(contentAlignment = Alignment.TopCenter) {
+            Text(text = "i", style = logoStyle, color = Color.White, maxLines = 1)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 2.dp)
+                    .size(5.dp)
+                    .background(Color(0xFFFF3B30), CircleShape),
+            )
+        }
+        Text(text = "que", style = logoStyle, color = Color.White, maxLines = 1)
+    }
 }
 
 @Composable
