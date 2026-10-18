@@ -96,6 +96,21 @@ sealed interface UkDestination {
         const val PATTERN = "account"
     }
 
+    data object ManageAddresses : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "manage-addresses"
+    }
+
+    data object PasswordReset : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "password-reset"
+    }
+
+    data object Help : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "account-help"
+    }
+
     data object SignIn : UkDestination {
         override val route: String = PATTERN
         const val PATTERN = "signin"
