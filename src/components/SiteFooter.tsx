@@ -21,11 +21,18 @@ export function SiteFooter() {
     <footer className={styles.footer}>
       <div className={`uk-container ${styles.inner}`}>
         <div className={styles.brandColumn}>
-          <img
-            src="/brand/bf8ba6e6-202a-46ba-b528-4127ec098846_removalai_preview.png"
-            alt="Unique"
-            className={styles.footerLogo}
-          />
+          <div className={styles.footerBrand} aria-label="Unique">
+            <span className={styles.footerBag} aria-hidden="true">
+              <svg viewBox="0 0 32 32" role="img" focusable="false">
+                <path d="M8 11V8a8 8 0 0 1 16 0v3" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M5 11h22l-2 18H7L5 11Z" fill="#FFFFFF" />
+                <path d="M11 15v7.5c0 2.1 1.5 3.5 5 3.5s5-1.4 5-3.5V15" fill="none" stroke="#1A103C" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span className={styles.footerWordmark}>
+              Un<span className={styles.footerI}>i</span>que
+            </span>
+          </div>
           <p className={styles.blurb}>
             Cabinetry, bedrooms, décor and fabrics for Nigerian homes — sold ready to deliver, or
             measured and built to your room.
