@@ -115,6 +115,17 @@ class AccountViewModel @Inject constructor(
         }
     }
 
+    fun requestPasswordReset(email: String) {
+        viewModelScope.launch {
+            when (val result = account.requestPasswordReset(email)) {
+                is UkResult.Success -> messages.value = result.value.ifBlank {
+                    "If an account exists for that email, a password reset link will be sent."
+                }
+                is UkResult.Failure -> messages.value = result.error.accountWording()
+            }
+        }
+    }
+
     fun consumeMessage() {
         messages.update { null }
     }
