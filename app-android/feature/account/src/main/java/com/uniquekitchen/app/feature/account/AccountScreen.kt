@@ -31,6 +31,9 @@ import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -76,6 +79,9 @@ fun AccountScreen(
     onOpenProduct: (slug: String) -> Unit,
     onOpenKitchenDesign: () -> Unit,
     onStartShopping: () -> Unit,
+    onManageAddressesClick: () -> Unit,
+    onPasswordResetClick: () -> Unit,
+    onHelpClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
@@ -151,6 +157,9 @@ fun AccountScreen(
                         onOpenOrders = onOpenOrders,
                         onOpenProduct = onOpenProduct,
                         onOpenKitchenDesign = onOpenKitchenDesign,
+                        onManageAddressesClick = onManageAddressesClick,
+                        onPasswordResetClick = onPasswordResetClick,
+                        onHelpClick = onHelpClick,
                         onRemoveWishlist = viewModel::removeFromWishlist,
                         onSignOut = viewModel::signOut,
                     )
@@ -245,6 +254,9 @@ private fun SignedInView(
     onOpenOrders: () -> Unit,
     onOpenProduct: (String) -> Unit,
     onOpenKitchenDesign: () -> Unit,
+    onManageAddressesClick: () -> Unit,
+    onPasswordResetClick: () -> Unit,
+    onHelpClick: () -> Unit,
     onRemoveWishlist: (WishlistItem) -> Unit,
     onSignOut: () -> Unit,
 ) {
@@ -298,9 +310,9 @@ private fun SignedInView(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = if (emailVerified) "Email verified" else "Email not verified",
+                                text = if (emailVerified) "✓ Email verified" else "Email not verified",
                                 style = UkTheme.type.labelSmall,
-                                color = if (emailVerified) UkTheme.colors.inkMuted else UkTheme.colors.warning,
+                                color = if (emailVerified) UkTheme.colors.success else UkTheme.colors.warning,
                             )
                         }
                     }
@@ -315,7 +327,7 @@ private fun SignedInView(
                     Row(horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2)) {
                         SummaryTile(
                             icon = Icons.Default.ShoppingBag,
-                            value = "View",
+                            value = state.orderCount.toString(),
                             label = "Orders",
                             modifier = Modifier.weight(1f),
                             onClick = onOpenOrders,
@@ -329,10 +341,10 @@ private fun SignedInView(
                         )
                         SummaryTile(
                             icon = Icons.Default.LocationOn,
-                            value = state.addresses.size.toString(),
+                            value = state.addressCount.toString(),
                             label = "Addresses",
                             modifier = Modifier.weight(1f),
-                            onClick = { /* Address summary remains informational until an address-management route exists. */ },
+                            onClick = onManageAddressesClick,
                         )
                         SummaryTile(
                             icon = Icons.Default.LocalShipping,
@@ -369,11 +381,41 @@ private fun SignedInView(
                         )
                     }
                     UkDivider()
-                    Text(
-                        text = "View your order history and delivery status.",
-                        style = UkTheme.type.bodySmall,
-                        color = UkTheme.colors.inkMuted,
-                    )
+                    if (state.recentOrders.isEmpty()) {
+                        Text(
+                            text = "No recent orders to show.",
+                            style = UkTheme.type.bodySmall,
+                            color = UkTheme.colors.inkMuted,
+                        )
+                    } else {
+                        state.recentOrders.forEach { order ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1)) {
+                                    Text(order.orderNumber, style = UkTheme.type.label, color = UkTheme.colors.ink)
+                                    Text(
+                                        order.placedAtIso?.take(10) ?: "Date unavailable",
+                                        style = UkTheme.type.bodySmall,
+                                        color = UkTheme.colors.inkMuted,
+                                    )
+                                    Text(
+                                        order.fulfilment.label,
+                                        style = UkTheme.type.labelSmall,
+                                        color = UkTheme.colors.inkMuted,
+                                    )
+                                }
+                                Text(
+                                    Money.formatNaira(order.totalKobo),
+                                    style = UkTheme.type.label,
+                                    color = UkTheme.colors.ink,
+                                )
+                            }
+                            UkDivider()
+                        }
+                    }
                     UkButton(
                         text = "View all orders",
                         onClick = onOpenOrders,
@@ -436,7 +478,7 @@ private fun SignedInView(
                                 color = UkTheme.colors.ink,
                                 modifier = Modifier.weight(1f),
                             )
-                            Text("Manage", style = UkTheme.type.labelSmall, color = UkTheme.colors.primaryInk)
+                            Text("Manage", style = UkTheme.type.labelSmall, color = UkTheme.colors.primaryInk, modifier = Modifier.clickable(onClick = onManageAddressesClick))
                         }
                         if (defaultAddress == null) {
                             Text(
@@ -500,7 +542,7 @@ private fun SignedInView(
                         icon = Icons.Default.LocationOn,
                         title = "Delivery addresses",
                         subtitle = "Where we deliver to",
-                        onClick = onOpenOrders,
+                        onClick = onManageAddressesClick,
                     )
                     AccountActionRow(
                         icon = Icons.Default.TrackChanges,
@@ -512,13 +554,13 @@ private fun SignedInView(
                         icon = Icons.Default.Lock,
                         title = "Password & security",
                         subtitle = "Send yourself a reset link",
-                        onClick = onSignIn,
+                        onClick = onPasswordResetClick,
                     )
                     AccountActionRow(
                         icon = Icons.Default.QuestionAnswer,
                         title = "Help & contact",
                         subtitle = "Reach a person about an order",
-                        onClick = onOpenOrders,
+                        onClick = onHelpClick,
                     )
                     UkDivider()
                     Row(
