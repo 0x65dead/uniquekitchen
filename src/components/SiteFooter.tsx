@@ -23,7 +23,7 @@ export function SiteFooter() {
         <div className={styles.brandColumn}>
           <div className={styles.brand}>
             <img
-              src="/brand/bf8ba6e6-202a-46ba-b528-4127ec098846_removalai_preview.png"
+              src="/brand/optimized/unique-kitchen-logo.webp"
               alt="Unique Logo"
               className={styles.footerLogo}
             />
