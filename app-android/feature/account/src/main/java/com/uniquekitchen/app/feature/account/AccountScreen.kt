@@ -32,8 +32,6 @@ import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -170,6 +168,53 @@ fun AccountScreen(
                 }
             }
         }
+    }
+}
+
+
+@Composable
+fun PasswordResetScreen(
+    onBack: () -> Unit,
+    viewModel: AccountViewModel = hiltViewModel(),
+) {
+    var email by remember { mutableStateOf("") }
+    var submitted by remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxSize().padding(UkTheme.space.gutter),
+        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+    ) {
+        Text("Password & security", style = UkTheme.type.displaySmall, color = UkTheme.colors.ink)
+        Text(
+            "Enter your account email and we’ll request a password reset link.",
+            style = UkTheme.type.body,
+            color = UkTheme.colors.inkMuted,
+        )
+        androidx.compose.material3.OutlinedTextField(
+            value = email,
+            onValueChange = { email = it; submitted = false },
+            label = { Text("Email address") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (submitted) {
+            Text(
+                "Password reset request submitted. Check your email if an account matches.",
+                style = UkTheme.type.bodySmall,
+                color = UkTheme.colors.inkMuted,
+            )
+        }
+        UkButton(
+            text = "Send reset link",
+            onClick = { viewModel.requestPasswordReset(email.trim()); submitted = true },
+            enabled = email.contains("@"),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        UkButton(
+            text = "Back",
+            onClick = onBack,
+            tone = UkButtonTone.Secondary,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
