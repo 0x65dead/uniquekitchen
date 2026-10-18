@@ -53,6 +53,7 @@
 .brandLogo {
   display: inline-flex;
   align-items: center;
+  gap: .35rem;
   flex-shrink: 0;
   color: #FFFFFF;
   font-family: Arial, Helvetica, sans-serif;
@@ -61,6 +62,15 @@
   letter-spacing: -.045em;
   line-height: 1;
   white-space: nowrap;
+}
+
+.brandBag {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  object-fit: contain;
+  border-radius: 10px;
 }
 
 .brandI {
