@@ -6,6 +6,8 @@ import com.uniquekitchen.app.core.common.UkError
 import com.uniquekitchen.app.core.common.UkResult
 import com.uniquekitchen.app.core.data.AccountRepository
 import com.uniquekitchen.app.core.data.ConfigRepository
+import com.uniquekitchen.app.core.data.OrdersRepository
+import com.uniquekitchen.app.core.model.OrderSummary
 import com.uniquekitchen.app.core.model.SavedAddress
 import com.uniquekitchen.app.core.model.Session
 import com.uniquekitchen.app.core.model.WishlistItem
@@ -21,6 +23,9 @@ data class AccountUiState(
     val session: Session = Session.Unknown,
     val addresses: List<SavedAddress> = emptyList(),
     val wishlist: List<WishlistItem> = emptyList(),
+    val recentOrders: List<OrderSummary> = emptyList(),
+    val orderCount: Int = 0,
+    val addressCount: Int = 0,
     val loadingExtras: Boolean = false,
     val signingOut: Boolean = false,
 ) {
@@ -31,6 +36,7 @@ data class AccountUiState(
 class AccountViewModel @Inject constructor(
     private val account: AccountRepository,
     private val config: ConfigRepository,
+    private val orders: OrdersRepository,
 ) : ViewModel() {
 
     private val uiState = MutableStateFlow(AccountUiState())
@@ -61,11 +67,15 @@ class AccountViewModel @Inject constructor(
         viewModelScope.launch {
             uiState.update { it.copy(loadingExtras = true) }
             val addresses = account.addresses()
+            val orderResult = orders.orders()
             val wishlist = if (wishlistEnabled) account.wishlist() else null
             uiState.update { state ->
                 state.copy(
                     addresses = (addresses as? UkResult.Success)?.value ?: state.addresses,
                     wishlist = (wishlist as? UkResult.Success)?.value ?: state.wishlist,
+                    recentOrders = (orderResult as? UkResult.Success)?.value?.take(3) ?: state.recentOrders,
+                    orderCount = (orderResult as? UkResult.Success)?.value?.size ?: state.orderCount,
+                    addressCount = (addresses as? UkResult.Success)?.value?.size ?: state.addressCount,
                     loadingExtras = false,
                 )
             }
@@ -84,7 +94,7 @@ class AccountViewModel @Inject constructor(
             uiState.update { it.copy(signingOut = true) }
             account.signOut()
             uiState.update {
-                it.copy(signingOut = false, addresses = emptyList(), wishlist = emptyList())
+                it.copy(signingOut = false, addresses = emptyList(), addressCount = 0, wishlist = emptyList(), recentOrders = emptyList(), orderCount = 0)
             }
             messages.value = "You are signed out."
         }
