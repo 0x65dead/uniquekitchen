@@ -139,3 +139,13 @@
     border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
   }
 }
+
+
+.brandImage {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  object-fit: contain;
+  border-radius: 10px;
+}
