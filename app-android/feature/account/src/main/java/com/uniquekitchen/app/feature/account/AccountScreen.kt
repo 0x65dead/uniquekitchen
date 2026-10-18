@@ -60,7 +60,6 @@ import com.uniquekitchen.app.core.designsystem.component.UkButtonTone
 import com.uniquekitchen.app.core.designsystem.component.UkCard
 import com.uniquekitchen.app.core.designsystem.component.UkDivider
 import com.uniquekitchen.app.core.designsystem.component.UkSkeletonLine
-import com.uniquekitchen.app.core.designsystem.component.UkTopBar
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.core.model.SavedAddress
 import com.uniquekitchen.app.core.model.Session
@@ -92,7 +91,6 @@ fun AccountScreen(
     }
 
     Scaffold(
-        topBar = { UkTopBar(title = "Account") },
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = UkTheme.colors.chalk,
         modifier = modifier,
