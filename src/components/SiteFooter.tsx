@@ -24,10 +24,8 @@ export function SiteFooter() {
           <div className={styles.brand}>
             <img
               src="/brand/bf8ba6e6-202a-46ba-b528-4127ec098846_removalai_preview.png"
-              alt=""
-              width={44}
-              height={44}
-              className={styles.brandImage}
+              alt="Unique Logo"
+              className={styles.footerLogo}
             />
             <span>
               <strong>{brand.name}</strong>
