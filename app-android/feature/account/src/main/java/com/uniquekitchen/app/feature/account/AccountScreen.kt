@@ -34,6 +34,10 @@ import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -312,7 +316,7 @@ private fun SignedInView(
                             Text(
                                 text = if (emailVerified) "✓ Email verified" else "Email not verified",
                                 style = UkTheme.type.labelSmall,
-                                color = if (emailVerified) UkTheme.colors.success else UkTheme.colors.warning,
+                                color = if (emailVerified) UkTheme.colors.brassInk else UkTheme.colors.warning,
                             )
                         }
                     }
