@@ -18,6 +18,8 @@ import com.uniquekitchen.app.core.data.ConfigRepository
 import com.uniquekitchen.app.core.data.MediaUrls
 import com.uniquekitchen.app.core.designsystem.component.LocalUkImageResolver
 import com.uniquekitchen.app.core.designsystem.component.UkImageResolver
+import com.uniquekitchen.app.core.designsystem.theme.LocalUkThemePreference
+import com.uniquekitchen.app.core.designsystem.theme.ThemePreferenceState
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -88,16 +90,6 @@ fun UkThemedRoot(content: @Composable () -> Unit) {
     }
 }
 
-data class ThemePreferenceState(
-    val darkTheme: Boolean,
-    val isExplicit: Boolean,
-    val toggle: () -> Unit,
-    val followSystem: () -> Unit,
-)
-
-val LocalUkThemePreference = androidx.compose.runtime.staticCompositionLocalOf<ThemePreferenceState> {
-    error("Theme preference is only available inside UkThemedRoot")
-}
 
 /**
  * Exposes the held config to the composition.
