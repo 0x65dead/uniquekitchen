@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { brandConfig } from '@/lib/config';
 import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 
-import { BrandMark } from './BrandMark';
 import styles from './SiteFooter.module.css';
 
 /**
@@ -23,7 +22,13 @@ export function SiteFooter() {
       <div className={`uk-container ${styles.inner}`}>
         <div className={styles.brandColumn}>
           <div className={styles.brand}>
-            <BrandMark size={32} />
+            <img
+              src="/brand/bf8ba6e6-202a-46ba-b528-4127ec098846_removalai_preview.png"
+              alt=""
+              width={44}
+              height={44}
+              className={styles.brandImage}
+            />
             <span>
               <strong>{brand.name}</strong>
               <span className={styles.tagline}>{brand.tagline}</span>
