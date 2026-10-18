@@ -23,6 +23,7 @@ import androidx.navigation.navArgument
 import com.uniquekitchen.app.core.designsystem.theme.LocalUkReducedMotion
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.feature.account.AccountScreen
+import com.uniquekitchen.app.feature.account.PasswordResetScreen
 import com.uniquekitchen.app.feature.account.SignInScreen
 import com.uniquekitchen.app.feature.cart.CartScreen
 import com.uniquekitchen.app.feature.checkout.CheckoutScreen
@@ -284,7 +285,7 @@ fun UkNavGraph(
         }
 
         composable(UkDestination.PasswordReset.PATTERN) {
-            AccountPlaceholderScreen(title = "Password & security", onBack = { navController.popBackStack() })
+            PasswordResetScreen(onBack = { navController.popBackStack() })
         }
 
         composable(UkDestination.Help.PATTERN) {
