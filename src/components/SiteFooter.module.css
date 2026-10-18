@@ -141,13 +141,56 @@
 }
 
 
-.footerLogo {
-  height: 60px;
-  width: auto;
-  object-fit: contain;
-  background-color: var(--uk-primary);
-  padding: 8px 12px;
-  border-radius: 8px;
-  display: block;
+.footerBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
   margin-bottom: 16px;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.footerBag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 7px;
+  background: #FB9600;
+}
+
+.footerBag svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.footerWordmark {
+  color: #1A103C;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.footerI {
+  position: relative;
+  display: inline-block;
+}
+
+.footerI::after {
+  position: absolute;
+  top: .035em;
+  left: 50%;
+  width: .19em;
+  height: .19em;
+  border-radius: 50%;
+  background: #FF3B30;
+  content: '';
+  transform: translateX(-50%);
 }
