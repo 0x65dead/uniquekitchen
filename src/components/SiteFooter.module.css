@@ -142,11 +142,12 @@
 
 
 .footerLogo {
-  display: block;
-  height: 40px;
+  height: 60px;
   width: auto;
   object-fit: contain;
-  background-color: white;
-  padding: 4px 8px;
+  background-color: var(--uk-primary);
+  padding: 8px 12px;
   border-radius: 8px;
+  display: block;
+  margin-bottom: 16px;
 }
