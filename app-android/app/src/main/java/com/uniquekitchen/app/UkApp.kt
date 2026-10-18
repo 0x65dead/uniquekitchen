@@ -31,14 +31,14 @@ import com.uniquekitchen.app.navigation.UkNavGraph
  * The root.
  *
  * **Three tabs, not four, and the cart is not one of them.** The cart is a top
- * bar action on every browsing screen (`UkTopBar`'s `cartItemCount`), which is
- * where its badge already lives. Putting it in both places would show the same
- * count twice, and it would make the cart a *tab* — a destination that keeps
- * the bar visible underneath its own "Checkout" button.
+ * bar action on every browsing screen (`UkTopBar`'s `cartItemCount`), which
+ * is where its badge already lives. Putting it in both places would show the
+ * same count twice, and it would make the cart a *tab* — a destination that
+ * keeps the bar visible underneath its own "Checkout" button.
  *
  * The bar is shown only on the tab destinations themselves. Everything reached
- * by drilling in — a product, the cart, checkout, an order, the enquiry wizard
- * — owns the whole viewport. That is not only an aesthetic call: the product
+ * by drilling in — a product, the cart, checkout, an order, the enquiry wizard —
+ * owns the whole viewport. That is not only an aesthetic call: the product
  * page and the cart both carry a **sticky bottom bar of their own** with
  * `navigationBarsPadding()`, and stacking the tab bar under one of those both
  * doubles the chrome and double-counts the navigation-bar inset. On a 320dp
@@ -144,9 +144,9 @@ private fun UkBottomBar(navController: NavHostController, currentRoute: String?)
                 icon = { Icon(imageVector = tab.icon, contentDescription = null) },
                 label = { Text(text = tab.label, style = UkTheme.type.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = UkTheme.colors.onDark,
-                    selectedTextColor = UkTheme.colors.forestInk,
-                    indicatorColor = UkTheme.colors.forest,
+                    selectedIconColor = UkTheme.colors.primaryInk,
+                    selectedTextColor = UkTheme.colors.primaryInk,
+                    indicatorColor = UkTheme.colors.primarySoft,
                     unselectedIconColor = UkTheme.colors.inkMuted,
                     unselectedTextColor = UkTheme.colors.inkMuted,
                 ),
