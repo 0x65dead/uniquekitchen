@@ -35,6 +35,18 @@ val LocalUkMotionScale: ProvidableCompositionLocal<Float> = compositionLocalOf {
 /** True when the system has asked for no animation at all. */
 val LocalUkReducedMotion: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
+/** Persisted appearance preference exposed to screens without depending on the app module. */
+data class ThemePreferenceState(
+    val darkTheme: Boolean,
+    val isExplicit: Boolean,
+    val toggle: () -> Unit,
+    val followSystem: () -> Unit,
+)
+
+val LocalUkThemePreference = staticCompositionLocalOf<ThemePreferenceState> {
+    error("Theme preference is only available inside UkThemedRoot")
+}
+
 /**
  * The theme.
  *
