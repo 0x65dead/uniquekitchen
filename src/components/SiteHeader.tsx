@@ -87,7 +87,14 @@ export function SiteHeader() {
         <div className={`uk-container ${styles.barInner}`}>
           <Link className={styles.brand} href="/" aria-label={`${brand.name} — home`}>
             <span className={styles.brandLogo} aria-label="Unique">
-              Un<span className={styles.brandI}>i</span>que
+              <img
+                className={styles.brandBag}
+                src="/brand/bf8ba6e6-202a-46ba-b528-4127ec098846_removalai_preview.png"
+                alt=""
+                width={42}
+                height={42}
+              />
+              <span>Un<span className={styles.brandI}>i</span>que</span>
             </span>
           </Link>
 
