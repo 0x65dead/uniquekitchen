@@ -55,7 +55,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.uniquekitchen.app.LocalUkThemePreference
 import com.uniquekitchen.app.core.common.Money
 import com.uniquekitchen.app.core.designsystem.component.UkAsyncImage
 import com.uniquekitchen.app.core.designsystem.component.UkBadge
@@ -65,6 +64,7 @@ import com.uniquekitchen.app.core.designsystem.component.UkButtonTone
 import com.uniquekitchen.app.core.designsystem.component.UkCard
 import com.uniquekitchen.app.core.designsystem.component.UkDivider
 import com.uniquekitchen.app.core.designsystem.component.UkSkeletonLine
+import com.uniquekitchen.app.core.designsystem.theme.LocalUkThemePreference
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.core.model.SavedAddress
 import com.uniquekitchen.app.core.model.Session
