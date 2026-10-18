@@ -5,6 +5,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
@@ -265,7 +273,22 @@ fun UkNavGraph(
                 onOpenProduct = { navController.go(UkDestination.Product(it)) },
                 onOpenKitchenDesign = { navController.go(UkDestination.KitchenDesign) },
                 onStartShopping = { navController.goHome() },
+                onManageAddressesClick = { navController.go(UkDestination.ManageAddresses) },
+                onPasswordResetClick = { navController.go(UkDestination.PasswordReset) },
+                onHelpClick = { navController.go(UkDestination.Help) },
             )
+        }
+
+        composable(UkDestination.ManageAddresses.PATTERN) {
+            AccountPlaceholderScreen(title = "Manage addresses", onBack = { navController.popBackStack() })
+        }
+
+        composable(UkDestination.PasswordReset.PATTERN) {
+            AccountPlaceholderScreen(title = "Password & security", onBack = { navController.popBackStack() })
+        }
+
+        composable(UkDestination.Help.PATTERN) {
+            AccountPlaceholderScreen(title = "Help & contact", onBack = { navController.popBackStack() })
         }
 
         composable(UkDestination.SignIn.PATTERN) {
@@ -326,3 +349,17 @@ private fun String.humanise(): String = replace('-', ' ')
     .replace('_', ' ')
     .trim()
     .replaceFirstChar { it.uppercaseChar() }
+
+
+@Composable
+private fun AccountPlaceholderScreen(title: String, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(title, style = UkTheme.type.displaySmall, color = UkTheme.colors.ink)
+        Text("Coming soon", style = UkTheme.type.body, color = UkTheme.colors.inkMuted)
+        Button(onClick = onBack) { Text("Back") }
+    }
+}
