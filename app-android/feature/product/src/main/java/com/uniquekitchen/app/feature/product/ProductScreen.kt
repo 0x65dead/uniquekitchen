@@ -54,6 +54,7 @@ import com.uniquekitchen.app.core.model.Availability
 import com.uniquekitchen.app.core.model.Product
 import com.uniquekitchen.app.core.model.ProductDetail
 import com.uniquekitchen.app.core.model.Review
+import com.uniquekitchen.app.core.model.UkImage
 
 /**
  * The product page.
@@ -88,6 +89,17 @@ fun ProductScreen(
     val adding by viewModel.adding.collectAsStateWithLifecycle()
     val quantity by viewModel.quantity.collectAsStateWithLifecycle()
     val variant by viewModel.selectedVariant.collectAsStateWithLifecycle()
+    val readyDetail = (state as? ProductUiState.Ready)?.detail
+    val selectedVariantImage = variant?.image?.takeIf { it.isPresent }
+    val galleryImages = remember(readyDetail?.images, selectedVariantImage?.cid) {
+        val productImages = readyDetail?.images.orEmpty()
+        val selectedImage = selectedVariantImage
+        if (selectedImage == null) {
+            productImages
+        } else {
+            listOf(selectedImage) + productImages.filterNot { it.cid == selectedImage.cid }
+        }
+    }
     val deliveryStates by viewModel.deliveryStates.collectAsStateWithLifecycle()
     val deliveryState by viewModel.deliveryState.collectAsStateWithLifecycle()
     val chosenDeliveryState by viewModel.selectedDeliveryState.collectAsStateWithLifecycle()
@@ -148,6 +160,7 @@ fun ProductScreen(
 
                 is ProductUiState.Ready -> ProductBody(
                     detail = current.detail,
+                    galleryImages = galleryImages,
                     selectedVariantName = variant?.name,
                     deliveryStates = deliveryStates,
                     chosenDeliveryState = chosenDeliveryState,
@@ -178,7 +191,7 @@ fun ProductScreen(
     val zoomTarget = zoomedIndex
     if (zoomTarget != null && ready != null) {
         ImageZoom(
-            images = ready.detail.images.map { it.cid to it.alt },
+            images = galleryImages.map { it.cid to it.alt },
             startIndex = zoomTarget,
             onDismiss = { zoomedIndex = null },
         )
@@ -199,6 +212,7 @@ private fun ProductDetail.needsVariantChoice(hasSelection: Boolean): Boolean =
 @Composable
 private fun ProductBody(
     detail: ProductDetail,
+    galleryImages: List<UkImage>,
     selectedVariantName: String?,
     deliveryStates: List<String>,
     chosenDeliveryState: String?,
@@ -215,7 +229,7 @@ private fun ProductBody(
     ) {
         item(key = "gallery") {
             Gallery(
-                images = detail.images.map { it.cid to it.alt },
+                images = galleryImages.map { it.cid to it.alt },
                 productName = detail.product.name,
                 onZoom = onZoom,
             )
