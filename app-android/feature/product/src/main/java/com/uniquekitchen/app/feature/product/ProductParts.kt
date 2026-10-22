@@ -1,6 +1,7 @@
 package com.uniquekitchen.app.feature.product
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -279,6 +280,17 @@ internal fun VariantChoices(
                         if (variant.id == selectedId) UkTheme.colors.surfaceSunken else UkTheme.colors.surface,
                         RoundedCornerShape(UkTheme.radii.md),
                     )
+                    .then(
+                        if (variant.id == selectedId) {
+                            Modifier.border(
+                                width = 2.dp,
+                                color = UkTheme.colors.brassInk,
+                                shape = RoundedCornerShape(UkTheme.radii.md),
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
                     .padding(UkTheme.space.step2),
                 verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
             ) {
@@ -353,6 +365,22 @@ internal fun VariantSheet(
                             enabled = available,
                             role = Role.RadioButton,
                             onClick = { onPick(variant) },
+                        )
+                        .then(
+                            if (variant.id == selectedId) {
+                                Modifier
+                                    .background(
+                                        UkTheme.colors.surfaceSunken,
+                                        RoundedCornerShape(UkTheme.radii.md),
+                                    )
+                                    .border(
+                                        width = 2.dp,
+                                        color = UkTheme.colors.brassInk,
+                                        shape = RoundedCornerShape(UkTheme.radii.md),
+                                    )
+                            } else {
+                                Modifier
+                            },
                         )
                         .padding(vertical = UkTheme.space.step3),
                     verticalAlignment = Alignment.CenterVertically,
