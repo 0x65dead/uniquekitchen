@@ -161,7 +161,7 @@ fun ProductScreen(
                 is ProductUiState.Ready -> ProductBody(
                     detail = current.detail,
                     galleryImages = galleryImages,
-                    selectedVariantId = variant?.id,
+                    selectedVariant = variant,
                     onSelectVariant = viewModel::selectVariant,
                     deliveryStates = deliveryStates,
                     chosenDeliveryState = chosenDeliveryState,
@@ -213,7 +213,7 @@ private fun ProductDetail.needsVariantChoice(hasSelection: Boolean): Boolean =
 private fun ProductBody(
     detail: ProductDetail,
     galleryImages: List<UkImage>,
-    selectedVariantId: String?,
+    selectedVariant: com.uniquekitchen.app.core.model.ProductVariant?,
     onSelectVariant: (com.uniquekitchen.app.core.model.ProductVariant) -> Unit,
     deliveryStates: List<String>,
     chosenDeliveryState: String?,
@@ -251,8 +251,8 @@ private fun ProductBody(
                     color = UkTheme.colors.ink,
                 )
                 UkPrice(
-                    priceKobo = detail.product.priceKobo,
-                    compareAtKobo = detail.product.compareAtKobo,
+                    priceKobo = selectedVariant?.priceKobo ?: detail.product.priceKobo,
+                    compareAtKobo = selectedVariant?.compareAtKobo ?: detail.product.compareAtKobo,
                     large = true,
                 )
                 // Renders nothing at all when there are no reviews, rather
@@ -278,7 +278,7 @@ private fun ProductBody(
                     )
                     VariantChoices(
                         variants = detail.variants,
-                        selectedId = selectedVariantId,
+                        selectedId = selectedVariant?.id,
                         onPick = onSelectVariant,
                     )
                 }
