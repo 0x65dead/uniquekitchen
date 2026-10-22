@@ -1,7 +1,7 @@
 -- Variant-specific product imagery.
 --
 -- Existing product_media remains the product gallery. This join lets a merchant
--- explicitly associate a ready public image with a sellable variant without
+-- explicitly associate an existing public image with a sellable variant without
 -- assuming that gallery order corresponds to color/design order. No existing
 -- media or variant rows are rewritten; this migration is additive and is NOT
 -- run automatically by this change.
@@ -19,4 +19,4 @@ CREATE INDEX IF NOT EXISTS product_variant_media_variant_idx
   ON product_variant_media (variant_id, position, created_at);
 
 COMMENT ON TABLE product_variant_media IS
-  'Optional images for a specific product variant. Product-level product_media remains unchanged; only explicitly linked variant media overrides the gallery lead image.';
+  'Optional public images for a specific product variant. Product-level product_media remains unchanged; only explicitly linked variant media overrides the gallery lead image.';
