@@ -161,7 +161,8 @@ fun ProductScreen(
                 is ProductUiState.Ready -> ProductBody(
                     detail = current.detail,
                     galleryImages = galleryImages,
-                    selectedVariantName = variant?.name,
+                    selectedVariantId = variant?.id,
+                    onSelectVariant = viewModel::selectVariant,
                     deliveryStates = deliveryStates,
                     chosenDeliveryState = chosenDeliveryState,
                     deliveryState = deliveryState,
@@ -213,7 +214,8 @@ private fun ProductDetail.needsVariantChoice(hasSelection: Boolean): Boolean =
 private fun ProductBody(
     detail: ProductDetail,
     galleryImages: List<UkImage>,
-    selectedVariantName: String?,
+    selectedVariantId: String?,
+    onSelectVariant: (com.uniquekitchen.app.core.model.ProductVariant) -> Unit,
     deliveryStates: List<String>,
     chosenDeliveryState: String?,
     deliveryState: DeliveryUiState,
@@ -267,12 +269,21 @@ private fun ProductBody(
 
         if (detail.variants.isNotEmpty()) {
             item(key = "variants") {
-                VariantRow(
-                    count = detail.variants.size,
-                    selectedName = selectedVariantName,
-                    onChoose = onChooseVariant,
+                Column(
                     modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
-                )
+                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                ) {
+                    Text(
+                        text = "Choose colour, size or design",
+                        style = UkTheme.type.titleSmall,
+                        color = UkTheme.colors.ink,
+                    )
+                    VariantChoices(
+                        variants = detail.variants,
+                        selectedId = selectedVariantId,
+                        onPick = onSelectVariant,
+                    )
+                }
             }
         }
 
