@@ -86,6 +86,7 @@ data class ProductVariant(
     val id: String,
     val sku: String,
     val name: String,
+    val image: UkImage = UkImage(null, null),
     val priceKobo: Long,
     val compareAtKobo: Long?,
     val availability: Availability,
