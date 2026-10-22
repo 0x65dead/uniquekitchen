@@ -23,6 +23,7 @@ data class SignInUiState(
     val fullName: String = "",
     val phone: String = "",
     val busy: Boolean = false,
+    val googleBusy: Boolean = false,
     /** The server's own sentence, shown verbatim. */
     val error: String? = null,
     val fieldErrors: Map<String, String> = emptyMap(),
@@ -128,6 +129,30 @@ class SignInViewModel @Inject constructor(
         }
     }
 
+    /** Called only after Credential Manager has returned a Google ID token. */
+    fun signInWithGoogle(idToken: String) {
+        if (uiState.value.busy || uiState.value.mode != AuthMode.SignIn || idToken.isBlank()) return
+
+        viewModelScope.launch {
+            uiState.update {
+                it.copy(busy = true, googleBusy = true, error = null, fieldErrors = emptyMap())
+            }
+            when (val result = account.signInWithGoogle(idToken)) {
+                is UkResult.Success -> {
+                    uiState.update { it.copy(busy = false, googleBusy = false, password = "") }
+                    signedIn.value = true
+                }
+                is UkResult.Failure -> uiState.update {
+                    it.copy(
+                        busy = false,
+                        googleBusy = false,
+                        error = result.error.authWording(),
+                    )
+                }
+            }
+        }
+    }
+
     fun requestPasswordReset() {
         val email = uiState.value.email
         if (email.isBlank()) {
@@ -148,6 +173,10 @@ class SignInViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    fun showGoogleError(message: String) {
+        uiState.update { it.copy(error = message, googleBusy = false, busy = false) }
     }
 
     fun consumeSignedIn() {

@@ -7,20 +7,37 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.Image
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 import com.uniquekitchen.app.core.designsystem.component.UkButton
 import com.uniquekitchen.app.core.designsystem.component.UkButtonTone
 import com.uniquekitchen.app.core.designsystem.component.UkDivider
@@ -48,6 +65,10 @@ fun SignInScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val signedIn by viewModel.signedInEvent.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var googlePickerBusy by remember { mutableStateOf(false) }
+    val credentialManager = remember(context) { CredentialManager.create(context) }
 
     LaunchedEffect(signedIn) {
         if (signedIn) {
@@ -99,6 +120,52 @@ fun SignInScreen(
                 )
             }
 
+            if (state.mode == AuthMode.SignIn) {
+                UkButton(
+                    text = "Continue with Google",
+                    onClick = {
+                        if (BuildConfig.GOOGLE_WEB_CLIENT_ID.isBlank()) {
+                            viewModel.showGoogleError("Google sign-in is not configured yet. Add GOOGLE_WEB_CLIENT_ID to app-android/local.properties.")
+                        } else {
+                            scope.launch {
+                                googlePickerBusy = true
+                                try {
+                                    val googleOption = GetGoogleIdOption.Builder()
+                                        .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                                        .setFilterByAuthorizedAccounts(false)
+                                        .build()
+                                    val request = GetCredentialRequest.Builder()
+                                        .addCredentialOption(googleOption)
+                                        .build()
+                                    val result = credentialManager.getCredential(context, request)
+                                    val credential = result.credential
+                                    if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                                        val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                                        viewModel.signInWithGoogle(googleCredential.idToken)
+                                    } else {
+                                        viewModel.showGoogleError("Google did not return a supported sign-in credential.")
+                                    }
+                                } catch (error: GetCredentialCancellationException) {
+                                    // Dismissing the account picker is not an authentication failure.
+                                } catch (error: GetCredentialException) {
+                                    viewModel.showGoogleError("Could not open Google sign-in. Check your Google account and try again.")
+                                } catch (error: Exception) {
+                                    viewModel.showGoogleError("Google sign-in failed. Please try again.")
+                                } finally {
+                                    googlePickerBusy = false
+                                }
+                            }
+                        }
+                    },
+                    tone = UkButtonTone.Secondary,
+                    enabled = !state.busy && !googlePickerBusy,
+                    loading = state.googleBusy || googlePickerBusy,
+                    leading = {
+                        Image(painter = painterResource(id = R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(20.dp))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (state.mode == AuthMode.SignUp) {
                 UkTextField(
                     value = state.fullName,

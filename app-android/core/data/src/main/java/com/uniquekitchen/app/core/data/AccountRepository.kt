@@ -9,6 +9,7 @@ import com.uniquekitchen.app.core.model.User
 import com.uniquekitchen.app.core.model.WishlistItem
 import com.uniquekitchen.app.core.network.ApiCall
 import com.uniquekitchen.app.core.network.UkApi
+import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
 import com.uniquekitchen.app.core.network.dto.ProductRefRequest
 import com.uniquekitchen.app.core.network.dto.ReviewRequest
 import com.uniquekitchen.app.core.network.dto.SavedAddressDto
@@ -82,6 +83,17 @@ class AccountRepository @Inject constructor(
                     // The server has moved a guest cart onto the session; the
                     // held copy is now addressed by a different owner, so it is
                     // re-read rather than reused.
+                    refreshCartQuietly()
+                }
+            }
+
+    /** Verify a native Google ID token on the server and retain the same cookie session. */
+    suspend fun signInWithGoogle(idToken: String): UkResult<User> =
+        ApiCall.execute { api.signInWithGoogle(GoogleTokenRequest(idToken)) }
+            .map { it.user.toModel() }
+            .also { outcome ->
+                if (outcome is UkResult.Success) {
+                    state.value = Session.SignedIn(outcome.value)
                     refreshCartQuietly()
                 }
             }
