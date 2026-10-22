@@ -299,6 +299,13 @@ internal fun VariantSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
                 ) {
+                    if (variant.image.isPresent) {
+                        UkAsyncImage(
+                            cid = variant.image.cid,
+                            contentDescription = variant.image.alt ?: variant.name,
+                            modifier = Modifier.size(56.dp),
+                        )
+                    }
                     RadioButton(
                         selected = variant.id == selectedId,
                         enabled = available,
