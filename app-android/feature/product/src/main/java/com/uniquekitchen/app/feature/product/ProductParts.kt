@@ -249,6 +249,65 @@ internal fun ImageZoom(
 }
 
 /**
+ * Variant thumbnails directly on the product page. Each tile uses the same
+ * server-provided availability and price as the sheet below; unavailable
+ * variants remain visible but cannot be selected.
+ */
+@Composable
+internal fun VariantChoices(
+    variants: List<ProductVariant>,
+    selectedId: String?,
+    onPick: (ProductVariant) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    androidx.compose.foundation.layout.FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+    ) {
+        variants.forEach { variant ->
+            val available = variant.availability.canAddToCart
+            Column(
+                modifier = Modifier
+                    .selectable(
+                        selected = variant.id == selectedId,
+                        enabled = available,
+                        role = Role.RadioButton,
+                        onClick = { onPick(variant) },
+                    )
+                    .background(
+                        if (variant.id == selectedId) UkTheme.colors.surfaceSunken else UkTheme.colors.surface,
+                        RoundedCornerShape(UkTheme.radii.md),
+                    )
+                    .padding(UkTheme.space.step2),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
+            ) {
+                if (variant.image.isPresent) {
+                    UkAsyncImage(
+                        cid = variant.image.cid,
+                        contentDescription = variant.image.alt ?: variant.name,
+                        modifier = Modifier.size(72.dp),
+                    )
+                }
+                Text(
+                    text = variant.name,
+                    style = UkTheme.type.bodySmall,
+                    color = if (available) UkTheme.colors.ink else UkTheme.colors.inkSubtle,
+                )
+                Text(
+                    text = Money.formatNaira(variant.priceKobo),
+                    style = UkTheme.type.labelSmall,
+                    color = if (available) UkTheme.colors.inkStrong else UkTheme.colors.inkSubtle,
+                )
+                if (!available) {
+                    UkBadge(text = "Out of stock", tone = UkBadgeTone.Neutral)
+                }
+            }
+        }
+    }
+}
+
+/**
  * The variant sheet.
  *
  * A sold-out variant is listed and **disabled**, not hidden. Hiding it means a
