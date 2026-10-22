@@ -175,6 +175,10 @@ class SignInViewModel @Inject constructor(
         }
     }
 
+    fun showGoogleError(message: String) {
+        uiState.update { it.copy(error = message, googleBusy = false, busy = false) }
+    }
+
     fun consumeSignedIn() {
         signedIn.value = false
     }
