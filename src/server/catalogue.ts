@@ -43,6 +43,8 @@ export interface ProductVariant {
   sku: string;
   name: string;
   options: Record<string, unknown>;
+  /** First explicitly linked, ready public image for this variant, if any. */
+  imageCid: string | null;
   /** Resolved: the variant's own price, or the product's when it inherits. */
   priceKobo: number;
   compareAtKobo: number | null;
@@ -844,11 +846,21 @@ async function productVariants(productId: string, productPriceKobo: number): Pro
     compare_at_kobo: string | null;
     available_quantity: string | null;
     tracked: boolean | null;
+    image_cid: string | null;
   }>(
     `SELECT v.id, v.sku, v.name, v.options, v.price_kobo, v.compare_at_kobo,
             (SELECT greatest(0, i.quantity - i.reserved)::text
                FROM inventory i WHERE i.variant_id = v.id) AS available_quantity,
-            (SELECT i.track_inventory FROM inventory i WHERE i.variant_id = v.id) AS tracked
+            (SELECT i.track_inventory FROM inventory i WHERE i.variant_id = v.id) AS tracked,
+            (SELECT m.cid
+               FROM product_variant_media pvm
+               JOIN media_assets m ON m.id = pvm.media_id
+              WHERE pvm.variant_id = v.id
+                AND m.status = 'READY'
+                AND m.visibility = 'PUBLIC'
+                AND m.mime_type LIKE 'image/%'
+              ORDER BY pvm.position, m.created_at
+              LIMIT 1) AS image_cid
        FROM product_variants v
       WHERE v.product_id = $1 AND v.is_active
       ORDER BY v.name`,
@@ -863,6 +875,7 @@ async function productVariants(productId: string, productPriceKobo: number): Pro
       sku: row.sku,
       name: row.name,
       options: row.options ?? {},
+      imageCid: row.image_cid,
       priceKobo: row.price_kobo === null ? productPriceKobo : koboFromDb(row.price_kobo, 'variant price'),
       compareAtKobo:
         row.compare_at_kobo === null ? null : koboFromDb(row.compare_at_kobo, 'variant compare at'),
