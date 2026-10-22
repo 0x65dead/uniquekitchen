@@ -237,6 +237,7 @@ function serialiseVariant(variant: ProductVariant) {
     sku: variant.sku,
     name: variant.name,
     options: variant.options,
+    image: { cid: cid(variant.imageCid), alt: variant.name },
     priceKobo: variant.priceKobo,
     compareAtKobo: variant.compareAtKobo,
     inStock: variant.inStock,
