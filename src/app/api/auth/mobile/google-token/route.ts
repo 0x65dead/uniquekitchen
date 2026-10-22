@@ -90,19 +90,21 @@ export async function POST(request: Request) {
   const email = tokenInfo.email.trim().toLowerCase();
   if (!email || email.length > 320) return unauthorized();
 
+  // Match SessionUser's camelCase fields so the shared mobile serializer
+  // receives the same shape as password sign-in.
   type GoogleUser = {
     id: string;
     email: string;
-    full_name: string;
+    fullName: string;
     phone: string | null;
     role: 'CUSTOMER' | 'STAFF' | 'ADMIN';
-    email_verified_at: Date | null;
+    emailVerifiedAt: Date | null;
     is_active: boolean;
   };
 
   try {
     let user = await queryMaybe<GoogleUser>(
-      `SELECT id, email::text AS email, full_name, phone, role, email_verified_at, is_active
+      `SELECT id, email::text AS email, full_name AS "fullName", phone, role, email_verified_at AS "emailVerifiedAt", is_active
          FROM users WHERE email = $1`,
       [email],
     );
@@ -114,14 +116,14 @@ export async function POST(request: Request) {
         `INSERT INTO users (email, full_name, email_verified_at, password_hash)
          VALUES ($1, $2, now(), NULL)
          ON CONFLICT (email) DO NOTHING
-         RETURNING id, email::text AS email, full_name, phone, role, email_verified_at, is_active`,
+         RETURNING id, email::text AS email, full_name AS "fullName", phone, role, email_verified_at AS "emailVerifiedAt", is_active`,
         [email, (tokenInfo.name ?? email.split('@')[0] ?? 'Customer').slice(0, 180)],
       );
 
       // Another first-time Google sign-in may have created the same account.
       if (!user) {
         user = await queryMaybe<GoogleUser>(
-          `SELECT id, email::text AS email, full_name, phone, role, email_verified_at, is_active
+          `SELECT id, email::text AS email, full_name AS "fullName", phone, role, email_verified_at AS "emailVerifiedAt", is_active
              FROM users WHERE email = $1`,
           [email],
         );
