@@ -75,22 +75,22 @@ export const LaunchTrailer: React.FC<Props> = ({ format }) => {
       </Sequence>
 
       <Sequence from={145} durationInFrames={210}>
-        <Scene start={145} end={355}>
+        <Scene start={0} end={210}>
           <AbsoluteFill style={{ background: "#F4E8D8" }} />
           <div style={{ position: "absolute", top: vertical ? "7%" : "12%", left: pad, right: pad }}>
             <div style={{ fontSize: sub * 0.65, letterSpacing: "0.24em", fontWeight: 900, color: "#8A5A20" }}>ONE DESTINATION. MORE POSSIBILITIES.</div>
             <div style={{ fontSize: title * 0.76, lineHeight: 0.97, letterSpacing: "-0.065em", fontWeight: 950, color: INK, marginTop: 24 }}>FIND YOUR<br />EVERYDAY.</div>
           </div>
-          <ProductTile emoji="✦" label="Home" x={vertical ? 25 : 19} y={vertical ? 52 : 60} delay={150} size={width * (vertical ? 0.28 : 0.16)} />
-          <ProductTile emoji="⌂" label="Living" x={vertical ? 73 : 38} y={vertical ? 57 : 48} delay={163} size={width * (vertical ? 0.29 : 0.16)} />
-          <ProductTile emoji="◈" label="Style" x={vertical ? 27 : 57} y={vertical ? 73 : 65} delay={176} size={width * (vertical ? 0.27 : 0.16)} />
-          <ProductTile emoji="✳" label="More" x={vertical ? 74 : 78} y={vertical ? 79 : 45} delay={188} size={width * (vertical ? 0.25 : 0.16)} />
+          <ProductTile emoji="✦" label="Home" x={vertical ? 25 : 19} y={vertical ? 52 : 60} delay={5} size={width * (vertical ? 0.28 : 0.16)} />
+          <ProductTile emoji="⌂" label="Living" x={vertical ? 73 : 38} y={vertical ? 57 : 48} delay={18} size={width * (vertical ? 0.29 : 0.16)} />
+          <ProductTile emoji="◈" label="Style" x={vertical ? 27 : 57} y={vertical ? 73 : 65} delay={31} size={width * (vertical ? 0.27 : 0.16)} />
+          <ProductTile emoji="✳" label="More" x={vertical ? 74 : 78} y={vertical ? 79 : 45} delay={43} size={width * (vertical ? 0.25 : 0.16)} />
           <Grain />
         </Scene>
       </Sequence>
 
       <Sequence from={345} durationInFrames={210}>
-        <Scene start={345} end={555} bg={INK}>
+        <Scene start={0} end={210} bg={INK}>
           <AbsoluteFill style={{ background: INK }} />
           <div style={{ position: "absolute", width: width * 0.86, height: width * 0.86, borderRadius: "50%", background: ORANGE, opacity: glow, filter: "blur(80px)", left: "7%", top: vertical ? "19%" : "-16%" }} />
           <div style={{ position: "absolute", left: pad, right: pad, top: vertical ? "11%" : "15%" }}>
@@ -112,7 +112,7 @@ export const LaunchTrailer: React.FC<Props> = ({ format }) => {
       </Sequence>
 
       <Sequence from={545} durationInFrames={180}>
-        <Scene start={545} end={725} bg={ORANGE}>
+        <Scene start={0} end={180} bg={ORANGE}>
           <AbsoluteFill style={{ background: ORANGE }} />
           <div style={{ position: "absolute", width: width * 1.25, height: width * 1.25, borderRadius: "50%", border: `2px solid rgba(25,23,20,0.14)`, left: vertical ? "-12%" : "35%", top: vertical ? "33%" : "-50%" }} />
           <div style={{ position: "absolute", width: width * 0.95, height: width * 0.95, borderRadius: "50%", border: `2px solid rgba(25,23,20,0.14)`, left: vertical ? "10%" : "50%", top: vertical ? "43%" : "-26%" }} />
@@ -126,7 +126,7 @@ export const LaunchTrailer: React.FC<Props> = ({ format }) => {
       </Sequence>
 
       <Sequence from={715} durationInFrames={185}>
-        <Scene start={715} end={900} bg={CREAM}>
+        <Scene start={0} end={185} bg={CREAM}>
           <AbsoluteFill style={{ background: CREAM }} />
           <div style={{ position: "absolute", width: width * 1.1, height: width * 1.1, borderRadius: "50%", background: ORANGE, opacity: 0.12, left: vertical ? "-8%" : "45%", top: vertical ? "35%" : "-60%" }} />
           <div style={{ position: "absolute", left: pad, right: pad, top: vertical ? "33%" : "28%", transform: `scale(${outroScale})`, transformOrigin: "left center" }}>
