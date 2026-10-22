@@ -1,0 +1,24 @@
+{
+  "name": "unique-kitchen-launch-trailer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cinematic Unique Kitchen launch trailer in landscape and vertical formats.",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "render:landscape": "remotion render src/index.tsx UniqueKitchenLandscape out/unique-kitchen-launch-landscape.mp4",
+    "render:vertical": "remotion render src/index.tsx UniqueKitchenVertical out/unique-kitchen-launch-vertical.mp4",
+    "render:all": "npm run render:landscape && npm run render:vertical",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.390",
+    "@remotion/google-fonts": "4.0.390",
+    "remotion": "4.0.390",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.3"
+  }
+}
