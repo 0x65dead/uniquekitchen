@@ -68,6 +68,7 @@ data class ProductVariantDto(
     val id: String,
     val sku: String,
     val name: String,
+    val image: ImageDto = ImageDto(),
     val priceKobo: Long,
     val compareAtKobo: Long? = null,
     val inStock: Boolean = false,
