@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 
-import { appConfig, googleOAuthConfig, isProduction } from '@/lib/config';
+import { googleOAuthConfig, isProduction } from '@/lib/config';
 import { queryMaybe } from '@/lib/db';
 import { apiError, apiOk, serialiseUser } from '@/server/mobile-api';
 import { mergeGuestCart } from '@/server/cart';
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     if (!response.ok) return unauthorized();
     tokenInfo = (await response.json()) as GoogleTokenInfo;
   } catch {
-    return apiError('UNAVAILABLE', 'Google verification is temporarily unavailable.', undefined, 503);
+    return apiError('UNAVAILABLE', 'Google verification is temporarily unavailable.');
   }
 
   const expiresAtSeconds = Number(tokenInfo.exp);
@@ -142,6 +142,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error('[mobile-google-token]', error instanceof Error ? error.message : 'unknown');
-    return apiError('UNAVAILABLE', 'Google sign-in is temporarily unavailable.', undefined, 503);
+    return apiError('UNAVAILABLE', 'Google sign-in is temporarily unavailable.');
   }
 }
