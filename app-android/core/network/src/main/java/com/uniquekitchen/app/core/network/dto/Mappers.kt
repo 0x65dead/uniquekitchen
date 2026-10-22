@@ -132,6 +132,7 @@ fun ProductVariantDto.toModel(): ProductVariant = ProductVariant(
     id = id,
     sku = sku,
     name = name,
+    image = image.toModel().let { if (it.alt.isNullOrBlank()) it.copy(alt = name) else it },
     priceKobo = priceKobo,
     compareAtKobo = compareAtKobo,
     availability = availability(inStock, requiresQuote = false, availableQuantity = availableQuantity),
