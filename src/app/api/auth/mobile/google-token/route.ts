@@ -35,7 +35,7 @@ function unauthorized() {
 export async function POST(request: Request) {
   const cfg = googleOAuthConfig();
   if (!cfg.configured || !cfg.clientId) {
-    return apiError('UNAVAILABLE', 'Google sign-in is not configured.', undefined, 503);
+    return apiError('UNAVAILABLE', 'Google sign-in is not configured.');
   }
 
   let body: unknown;
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     windowSeconds: 300,
   });
   if (!limit.allowed) {
-    return apiError('RATE_LIMITED', 'Too many attempts. Try again in a few minutes.', undefined, 429);
+    return apiError('RATE_LIMITED', 'Too many attempts. Try again in a few minutes.');
   }
 
   let tokenInfo: GoogleTokenInfo;
