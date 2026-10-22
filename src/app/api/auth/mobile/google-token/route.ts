@@ -34,7 +34,7 @@ function unauthorized() {
  */
 export async function POST(request: Request) {
   const cfg = googleOAuthConfig();
-  if (!cfg.configured || !cfg.clientId) {
+  if (!cfg.clientId) {
     return apiError('UNAVAILABLE', 'Google sign-in is not configured.');
   }
 
