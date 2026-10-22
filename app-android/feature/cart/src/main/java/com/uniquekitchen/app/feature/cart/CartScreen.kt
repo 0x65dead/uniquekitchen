@@ -198,7 +198,7 @@ private fun CartLineRow(
             )
             line.variantName?.takeIf { it.isNotBlank() }?.let {
                 Text(
-                    text = it,
+                    text = "Variant: $it",
                     style = UkTheme.type.bodySmall,
                     color = UkTheme.colors.inkMuted,
                 )
