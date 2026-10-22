@@ -10,6 +10,7 @@ import com.uniquekitchen.app.core.network.dto.ConfigResponse
 import com.uniquekitchen.app.core.network.dto.KitchenEnquiryRequest
 import com.uniquekitchen.app.core.network.dto.KitchenEnquiryResponse
 import com.uniquekitchen.app.core.network.dto.DeliveryZonesResponse
+import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
 import com.uniquekitchen.app.core.network.dto.HomeResponse
 import com.uniquekitchen.app.core.network.dto.MeResponse
 import com.uniquekitchen.app.core.network.dto.MessageResponse
@@ -153,6 +154,10 @@ interface UkApi {
 
     @POST("api/mobile/v1/auth/sign-in")
     suspend fun signIn(@Body body: SignInRequest): Response<SignInResponse>
+
+    /** Native Credential Manager sign-in; the server verifies the ID token and sets uk_session. */
+    @POST("api/auth/mobile/google-token")
+    suspend fun signInWithGoogle(@Body body: GoogleTokenRequest): Response<SignInResponse>
 
     @POST("api/mobile/v1/auth/sign-up")
     suspend fun signUp(@Body body: SignUpRequest): Response<MessageResponse>
