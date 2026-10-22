@@ -856,7 +856,6 @@ async function productVariants(productId: string, productPriceKobo: number): Pro
                FROM product_variant_media pvm
                JOIN media_assets m ON m.id = pvm.media_id
               WHERE pvm.variant_id = v.id
-                AND m.status = 'READY'
                 AND m.visibility = 'PUBLIC'
                 AND m.mime_type LIKE 'image/%'
               ORDER BY pvm.position, m.created_at
