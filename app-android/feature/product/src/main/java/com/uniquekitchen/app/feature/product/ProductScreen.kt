@@ -252,7 +252,7 @@ private fun ProductBody(
                 )
                 UkPrice(
                     priceKobo = selectedVariant?.priceKobo ?: detail.product.priceKobo,
-                    compareAtKobo = selectedVariant?.compareAtKobo ?: detail.product.compareAtKobo,
+                    compareAtKobo = if (selectedVariant != null) selectedVariant.compareAtKobo else detail.product.compareAtKobo,
                     large = true,
                 )
                 // Renders nothing at all when there are no reviews, rather
