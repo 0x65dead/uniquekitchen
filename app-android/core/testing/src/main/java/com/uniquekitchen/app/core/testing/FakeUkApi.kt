@@ -10,6 +10,7 @@ import com.uniquekitchen.app.core.network.dto.CheckoutQuoteResponse
 import com.uniquekitchen.app.core.network.dto.ConfigResponse
 import com.uniquekitchen.app.core.network.dto.DeliveryZonesResponse
 import com.uniquekitchen.app.core.network.dto.HomeResponse
+import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
 import com.uniquekitchen.app.core.network.dto.KitchenEnquiryRequest
 import com.uniquekitchen.app.core.network.dto.KitchenEnquiryResponse
 import com.uniquekitchen.app.core.network.dto.MeResponse
@@ -156,6 +157,9 @@ open class FakeUkApi : UkApi {
 
     override suspend fun signIn(body: SignInRequest): Response<SignInResponse> =
         notStubbed("signIn")
+
+    override suspend fun signInWithGoogle(body: GoogleTokenRequest): Response<SignInResponse> =
+        notStubbed("signInWithGoogle")
 
     override suspend fun signUp(body: SignUpRequest): Response<MessageResponse> =
         notStubbed("signUp")
