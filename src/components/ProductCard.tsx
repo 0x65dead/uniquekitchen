@@ -39,7 +39,7 @@ export function ProductCard({
   const showLowestPrice = hasTag(product, 'lowest-price');
 
   return (
-    <article className={styles.card} data-testid="product-card">
+    <article className={`${styles.card}${soldOut ? ` ${styles.soldOut}` : ''}`} data-testid="product-card">
       <div className={styles.media}>
         <Link
           className={styles.mediaLink}
