@@ -151,6 +151,13 @@ interface ProductRow {
  * badge in one listing and not another is the kind of inconsistency that makes a
  * site feel unfinished.
  */
+const IN_STOCK_SQL = `EXISTS (
+    SELECT 1 FROM inventory i
+     WHERE i.product_id = p.id
+       AND (i.track_inventory = false OR i.allow_backorder = true
+            OR i.quantity - i.reserved > 0)
+  )`;
+
 const PRODUCT_SELECT = `
   p.id, p.sku, p.name, p.slug,
   p.category_id, c.name AS category_name, c.slug AS category_slug,
@@ -201,12 +208,7 @@ const PRODUCT_SELECT = `
      ORDER BY pm.position, m.created_at
      LIMIT 1
   ) AS primary_image_alt,
-  EXISTS (
-    SELECT 1 FROM inventory i
-     WHERE i.product_id = p.id
-       AND (i.track_inventory = false OR i.allow_backorder = true
-            OR i.quantity - i.reserved > 0)
-  ) AS in_stock
+  ${IN_STOCK_SQL} AS in_stock
 `;
 
 function discountPercent(priceKobo: number, compareAtKobo: number | null): number | null {
@@ -378,12 +380,7 @@ async function buildProductWhere(input: SearchInput): Promise<WhereBuild & { rel
   }
 
   if (input.inStock) {
-    clauses.push(`EXISTS (
-      SELECT 1 FROM inventory i
-       WHERE i.product_id = p.id
-         AND (i.track_inventory = false OR i.allow_backorder = true
-              OR i.quantity - i.reserved > 0)
-    )`);
+    clauses.push(IN_STOCK_SQL);
   }
 
   return { clauses, params, relevance };
@@ -433,8 +430,8 @@ export async function searchProducts(input: SearchInput): Promise<ProductPage> {
        FROM products p
        JOIN categories c ON c.id = p.category_id
       WHERE ${where}
-      ORDER BY ${orderBy(input.sort, relevance)}
-      LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`,
+      ORDER BY (${IN_STOCK_SQL}) DESC, ${orderBy(input.sort, relevance)}, p.id ASC
+      LIMIT ${listParams.length - 1} OFFSET ${listParams.length}`,
     listParams,
   );
 
@@ -562,6 +559,7 @@ export async function listBestSellers(limit = 12): Promise<ProductSummary[]> {
              AND o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')
              AND oi.quantity > 0
         )
+        AND ${IN_STOCK_SQL}
       ORDER BY (
         SELECT COALESCE(SUM(oi.quantity), 0)
           FROM order_items oi JOIN orders o ON o.id = oi.order_id
@@ -583,6 +581,7 @@ export async function listFreeDeliveryPicks(limit = 12): Promise<ProductSummary[
           SELECT 1 FROM unnest(p.tags) AS tag
            WHERE lower(tag) = 'free-delivery'
         )
+        AND ${IN_STOCK_SQL}
       ORDER BY p.is_featured DESC, p.rating_count DESC, p.published_at DESC NULLS LAST
       LIMIT $1`,
     [limit],
@@ -595,6 +594,7 @@ export async function listTopPicks(limit = 12): Promise<ProductSummary[]> {
     `SELECT ${PRODUCT_SELECT}
        FROM products p JOIN categories c ON c.id = p.category_id
       WHERE p.status = 'PUBLISHED' AND p.rating_count > 0
+        AND ${IN_STOCK_SQL}
       ORDER BY p.rating_avg DESC, p.rating_count DESC,
                (
                  SELECT COALESCE(SUM(oi.quantity), 0)
@@ -616,6 +616,7 @@ export async function listLightningDeals(limit = 12): Promise<ProductSummary[]> 
         AND p.deal_ends_at > now()
         AND p.compare_at_kobo IS NOT NULL
         AND p.compare_at_kobo > p.price_kobo
+        AND ${IN_STOCK_SQL}
       ORDER BY p.deal_ends_at ASC, p.rating_count DESC
       LIMIT $1`,
     [limit],
@@ -631,13 +632,13 @@ export async function listRecommendedProducts(
   const safePerPage = Math.max(1, Math.min(perPage, 60));
   const offset = (safePage - 1) * safePerPage;
   const countRows = await query<{ total: string }>(
-    `SELECT count(*) AS total FROM products p WHERE p.status = 'PUBLISHED'`,
+    `SELECT count(*) AS total FROM products p WHERE p.status = 'PUBLISHED' AND ${IN_STOCK_SQL}`,
   );
   const total = Number(countRows[0]?.total ?? 0);
   const rows = await query<ProductRow>(
     `SELECT ${PRODUCT_SELECT}
        FROM products p JOIN categories c ON c.id = p.category_id
-      WHERE p.status = 'PUBLISHED'
+      WHERE p.status = 'PUBLISHED' AND ${IN_STOCK_SQL}
       ORDER BY p.is_featured DESC, p.is_new_arrival DESC,
                (
                  SELECT COALESCE(SUM(oi.quantity), 0)
@@ -662,6 +663,7 @@ export async function listCurated(curation: Curation, limit = 8): Promise<Produc
     `SELECT ${PRODUCT_SELECT}
        FROM products p JOIN categories c ON c.id = p.category_id
       WHERE p.status = 'PUBLISHED' AND ${CURATION_CLAUSE[curation]}
+        AND ${IN_STOCK_SQL}
       ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
       LIMIT $1`,
     [limit],
@@ -703,12 +705,12 @@ export async function listNewestByDepartment(
                 roots.root_slug,
                 ROW_NUMBER() OVER (
                   PARTITION BY roots.root_slug
-                  ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
+                  ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC, p.id ASC
                 ) AS rn
            FROM products p
            JOIN categories c ON c.id = p.category_id
            JOIN roots ON roots.id = p.category_id
-          WHERE p.status = 'PUBLISHED'
+          WHERE p.status = 'PUBLISHED' AND ${IN_STOCK_SQL}
        )
      SELECT * FROM ranked WHERE rn <= $1`,
     [perDepartment],
@@ -738,7 +740,7 @@ export async function listProductsByCategory(
             SELECT ch.id FROM categories ch JOIN tree t ON ch.parent_id = t.id
           ) SELECT id FROM tree
         )
-      ORDER BY p.is_featured DESC, p.rating_count DESC, p.created_at DESC
+      ORDER BY p.is_featured DESC, p.rating_count DESC, p.created_at DESC, p.id ASC
       LIMIT $2`,
     [categorySlug, limit],
   );
