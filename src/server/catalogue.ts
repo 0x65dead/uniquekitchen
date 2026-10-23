@@ -287,6 +287,37 @@ export async function listCategories(): Promise<CategorySummary[]> {
   }));
 }
 
+
+/**
+ * In-stock counts by top-level department, using the same eligibility rule as
+ * PRODUCT_SELECT. This is additive: existing listCategories callers keep the
+ * original CategorySummary shape and published productCount semantics.
+ */
+export async function listInStockCategoryCounts(): Promise<Map<string, number>> {
+  const rows = await query<{ slug: string; in_stock_count: string }>(
+    `WITH RECURSIVE department_tree AS (
+       SELECT id AS department_id, id AS category_id
+         FROM categories
+        WHERE parent_id IS NULL
+       UNION ALL
+       SELECT tree.department_id, child.id
+         FROM categories child
+         JOIN department_tree tree ON child.parent_id = tree.category_id
+     )
+     SELECT department.slug,
+            count(DISTINCT p.id)::text AS in_stock_count
+       FROM categories department
+       LEFT JOIN department_tree tree ON tree.department_id = department.id
+       LEFT JOIN products p
+         ON p.category_id = tree.category_id
+        AND p.status = 'PUBLISHED'
+        AND ${IN_STOCK_SQL}
+      WHERE department.parent_id IS NULL AND department.is_active
+      GROUP BY department.slug`,
+  );
+  return new Map(rows.map((row) => [row.slug, Number(row.in_stock_count)]));
+}
+
 export async function getCategoryBySlug(slug: string): Promise<CategorySummary | null> {
   const all = await listCategories();
   return all.find((category) => category.slug === slug) ?? null;
@@ -740,7 +771,7 @@ export async function listProductsByCategory(
             SELECT ch.id FROM categories ch JOIN tree t ON ch.parent_id = t.id
           ) SELECT id FROM tree
         )
-      ORDER BY p.is_featured DESC, p.rating_count DESC, p.created_at DESC, p.id ASC
+      ORDER BY p.is_featured DESC, p.rating_count DESC, p.created_at DESC
       LIMIT $2`,
     [categorySlug, limit],
   );
