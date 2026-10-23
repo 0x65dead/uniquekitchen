@@ -11,6 +11,7 @@ import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import {
   listBestSellers,
   listCategories,
+  listInStockCategoryCounts,
   listFreeDeliveryPicks,
   listLightningDeals,
   listRecommendedProducts,
@@ -26,11 +27,23 @@ export const dynamic = 'force-dynamic';
 
 const NO_PRODUCTS: ProductSummary[] = [];
 const NO_CATEGORIES: CategorySummary[] = [];
+const NO_IN_STOCK_COUNTS = new Map<string, number>();
+const MADE_TO_ORDER_DEPARTMENTS = new Set(['kitchens-cabinets']);
 const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
 
+async function readInStockCountsSafely(): Promise<Map<string, number> | null> {
+  try {
+    return await readCatalogue(NO_IN_STOCK_COUNTS, () => listInStockCategoryCounts());
+  } catch {
+    // Department counts are a visibility hint, never a reason to hide a tile.
+    return null;
+  }
+}
+
 export default async function HomePage() {
-  const [categories, lightning, bestSellers, freeDelivery, topPicks, recommendations] = await Promise.all([
+  const [categories, inStockCounts, lightning, bestSellers, freeDelivery, topPicks, recommendations] = await Promise.all([
     readCatalogue(NO_CATEGORIES, () => listCategories()),
+    readInStockCountsSafely(),
     readCatalogue(NO_PRODUCTS, () => listLightningDeals(12)),
     readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
     readCatalogue(NO_PRODUCTS, () => listFreeDeliveryPicks(12)),
@@ -43,7 +56,14 @@ export default async function HomePage() {
     slug: seed.slug,
     name: seed.name,
     count: bySlug.get(seed.slug)?.productCount ?? 0,
-  }));
+    hasCategory: bySlug.has(seed.slug),
+    inStockCount: inStockCounts?.get(seed.slug),
+  })).filter((department) =>
+    !department.hasCategory ||
+    department.inStockCount === undefined ||
+    department.inStockCount !== 0 ||
+    MADE_TO_ORDER_DEPARTMENTS.has(department.slug),
+  );
 
   return (
     <>
