@@ -135,9 +135,19 @@ export async function POST(request: Request) {
     const guestCart = store.get(GUEST_CART_COOKIE)?.value ?? null;
     await mergeGuestCart(user.id, guestCart);
 
+    // Map the stored database row to the shared session-user contract.
+    const sessionUser = {
+      id: user.id,
+      email: user.email,
+      fullName: user.full_name,
+      phone: user.phone,
+      role: user.role,
+      emailVerifiedAt: user.email_verified_at,
+    };
+
     // Same response envelope and user payload as /api/mobile/v1/auth/sign-in.
     return apiOk({
-      user: serialiseUser(user),
+      user: serialiseUser(sessionUser),
       expiresAt: expiresAt.toISOString(),
     });
   } catch (error) {
