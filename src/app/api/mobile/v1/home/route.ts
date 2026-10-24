@@ -1,5 +1,6 @@
 import { freeDeliveryThresholdKobo } from '@/server/cart';
-import { listCategories, listCurated, listNewestByDepartment } from '@/server/catalogue';
+import { MADE_TO_ORDER_DEPARTMENTS } from '@/lib/catalogue-visibility';
+import { listCategories, listCurated, listInStockCategoryCounts, listNewestByDepartment } from '@/server/catalogue';
 import { readCatalogue } from '@/server/health';
 import { apiOk, serialiseCategory, serialiseProductSummary } from '@/server/mobile-api';
 
@@ -27,8 +28,19 @@ const PER_RAIL = 8;
  * has to decide whether to render a titled void.
  */
 export async function GET() {
-  const [categories, featured, newest, byDepartment, freeDelivery] = await Promise.all([
+  const [categories, inStockCounts, featured, newest, byDepartment, freeDelivery] = await Promise.all([
     readCatalogue([], listCategories),
+    (async () => {
+      try {
+        return await readCatalogue(new Map<string, number>(), () => listInStockCategoryCounts());
+      } catch (error) {
+        console.error(
+          '[mobile-home] in-stock department counts failed:',
+          error instanceof Error ? error.message : 'Unknown error',
+        );
+        return null;
+      }
+    })(),
     readCatalogue([], () => listCurated('featured', PER_RAIL)),
     readCatalogue([], () => listCurated('new-arrival', PER_RAIL)),
     readCatalogue(new Map<string, Awaited<ReturnType<typeof listCurated>>>(), () =>
@@ -39,7 +51,16 @@ export async function GET() {
 
   const departments = categories
     .filter((category) => category.parentId === null)
-    .sort((a, b) => a.position - b.position);
+    .sort((a, b) => a.position - b.position)
+    .filter((department) => {
+      const inStockCount = inStockCounts?.get(department.slug);
+      // Fail open on missing counts or query failures; hide only known zero-stock departments.
+      return (
+        inStockCount === undefined ||
+        inStockCount !== 0 ||
+        MADE_TO_ORDER_DEPARTMENTS.has(department.slug)
+      );
+    });
 
   const rails: {
     key: string;

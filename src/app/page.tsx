@@ -8,6 +8,7 @@ import { RecommendedGrid } from '@/components/RecommendedGrid';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CategoryIllustration } from '@/components/CategoryIllustration';
 import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
+import { MADE_TO_ORDER_DEPARTMENTS } from '@/lib/catalogue-visibility';
 import {
   listBestSellers,
   listCategories,
@@ -28,7 +29,6 @@ export const dynamic = 'force-dynamic';
 const NO_PRODUCTS: ProductSummary[] = [];
 const NO_CATEGORIES: CategorySummary[] = [];
 const NO_IN_STOCK_COUNTS = new Map<string, number>();
-const MADE_TO_ORDER_DEPARTMENTS = new Set(['kitchens-cabinets']);
 const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
 
 async function readInStockCountsSafely(): Promise<Map<string, number> | null> {
