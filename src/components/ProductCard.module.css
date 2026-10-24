@@ -11,10 +11,6 @@
   opacity: .55;
 }
 
-.soldOut .body {
-  opacity: .72;
-}
-
 .media {
   position: relative;
   overflow: hidden;
