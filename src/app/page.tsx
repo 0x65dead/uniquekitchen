@@ -89,30 +89,34 @@ export default async function HomePage() {
 
       <LightningDeals products={lightning} />
 
-      <section className={styles.departments} aria-labelledby="departments-title">
-        <div className="uk-container">
-          <div className={styles.sectionHead}>
-            <div>
-              <p className="uk-eyebrow">11 departments</p>
-              <h2 id="departments-title">Shop by department</h2>
+      {departments.length > 0 ? (
+        <section className={styles.departments} aria-labelledby="departments-title">
+          <div className="uk-container">
+            <div className={styles.sectionHead}>
+              <div>
+                <p className="uk-eyebrow">
+                  {departments.length} {departments.length === 1 ? 'department' : 'departments'}
+                </p>
+                <h2 id="departments-title">Shop by department</h2>
+              </div>
+              <Link href="/shop">All products →</Link>
             </div>
-            <Link href="/shop">All products →</Link>
+            <ul className={styles.departmentGrid}>
+              {departments.map((department) => (
+                <li key={department.slug}>
+                  <Link href={'/c/' + department.slug} className={styles.department}>
+                    <span className={styles.departmentArt}>
+                      <CategoryIllustration slug={department.slug} />
+                    </span>
+                    <span className={styles.departmentName}>{department.name}</span>
+                    {department.count > 0 ? <span className={styles.departmentCount}>{department.count.toLocaleString('en-NG')} items</span> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className={styles.departmentGrid}>
-            {departments.map((department) => (
-              <li key={department.slug}>
-                <Link href={'/c/' + department.slug} className={styles.department}>
-                  <span className={styles.departmentArt}>
-                    <CategoryIllustration slug={department.slug} />
-                  </span>
-                  <span className={styles.departmentName}>{department.name}</span>
-                  {department.count > 0 ? <span className={styles.departmentCount}>{department.count.toLocaleString('en-NG')} items</span> : null}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className={styles.catalogueSections}>
         <div className="uk-container">
