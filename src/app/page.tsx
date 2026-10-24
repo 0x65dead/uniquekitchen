@@ -34,7 +34,11 @@ const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20,
 async function readInStockCountsSafely(): Promise<Map<string, number> | null> {
   try {
     return await readCatalogue(NO_IN_STOCK_COUNTS, () => listInStockCategoryCounts());
-  } catch {
+  } catch (error) {
+    console.error(
+      '[home] in-stock department counts failed:',
+      error instanceof Error ? error.message : 'Unknown error',
+    );
     // Department counts are a visibility hint, never a reason to hide a tile.
     return null;
   }
