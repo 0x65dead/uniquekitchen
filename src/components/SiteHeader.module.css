@@ -89,7 +89,7 @@
   min-width: 0;
   padding: .18rem .25rem .18rem .9rem;
   background: color-mix(in srgb, var(--uk-surface) 78%, transparent);
-  border: 1px solid var(--uk-line);
+  border: 1px solid var(--uk-line-control);
   border-radius: 999px;
   color: var(--uk-ink-muted);
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
@@ -155,7 +155,7 @@
   min-height: 40px;
   flex: 0 0 40px;
   padding: 0;
-  border: 1px solid var(--uk-line);
+  border: 1px solid var(--uk-line-control);
   border-radius: 50%;
   background: var(--uk-surface);
   color: var(--uk-ink);
@@ -353,7 +353,7 @@
   align-items: center;
   min-height: 44px;
   padding-inline: var(--uk-space-4);
-  border: 1px solid var(--uk-line);
+  border: 1px solid var(--uk-ink-muted);
   border-radius: 999px;
   background: var(--uk-surface-sunken);
   color: var(--uk-ink);
