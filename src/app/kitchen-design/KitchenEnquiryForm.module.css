@@ -111,11 +111,11 @@
 }
 
 .choice:hover .choiceBody {
-  border-color: var(--uk-forest-600);
+  border-color: var(--uk-brass-ink);
 }
 
 .choiceInput:focus-visible + .choiceBody {
-  border-color: var(--uk-forest-ink);
+  border-color: var(--uk-brass-ink);
   box-shadow: var(--uk-focus-ring);
 }
 
@@ -125,9 +125,9 @@
  * screen in daylight a tint alone is easy to miss.
  */
 .choiceInput:checked + .choiceBody {
-  border-color: var(--uk-forest-ink);
-  box-shadow: inset 0 0 0 1px var(--uk-forest-ink);
-  background: var(--uk-forest-800);
+  border-color: var(--uk-brass-ink);
+  box-shadow: inset 0 0 0 1px var(--uk-brass-ink);
+  background: var(--uk-on-primary);
 }
 
 .choiceInput:checked + .choiceBody .choiceLabel {
@@ -136,7 +136,7 @@
 }
 
 .choiceInput:checked + .choiceBody .choiceHint {
-  color: var(--uk-brass-soft);
+  color: var(--uk-on-dark-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
