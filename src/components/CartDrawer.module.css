@@ -2,7 +2,7 @@
 .drawer { width: min(100%, 28rem); height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--uk-chalk); box-shadow: var(--uk-shadow-lg); }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--uk-gutter); border-bottom: 1px solid var(--uk-line); }
 .header h2 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: 1.25rem; }
-.close { width: 44px; height: 44px; border: 1px solid var(--uk-line); border-radius: 50%; background: var(--uk-surface); color: var(--uk-ink); font-size: 1.5rem; cursor: pointer; }
+.close { width: 44px; height: 44px; border: 1px solid var(--uk-line-control); border-radius: 50%; background: var(--uk-surface); color: var(--uk-ink); font-size: 1.5rem; cursor: pointer; }
 .loading, .empty { display: grid; place-items: center; align-content: center; gap: .5rem; padding: 2rem; text-align: center; color: var(--uk-ink-muted); }
 .empty h3 { margin: .25rem 0 0; color: var(--uk-ink-strong); }
 .empty p { max-width: 30ch; margin: 0 0 .75rem; }
