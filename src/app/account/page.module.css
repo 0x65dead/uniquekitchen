@@ -31,7 +31,7 @@
       color-mix(in srgb, var(--uk-brass) 30%, transparent) 0%,
       transparent 58%
     ),
-    linear-gradient(160deg, var(--uk-surface-600) 0%, var(--uk-surface-800) 100%);
+    linear-gradient(160deg, var(--uk-on-primary) 0%, var(--uk-on-primary) 100%);
   border-radius: var(--uk-radius-xl);
   box-shadow: var(--uk-shadow-lg);
 }
@@ -218,7 +218,7 @@
 
 .cardLink {
   flex: none;
-  color: var(--uk-surface-ink);
+  color: var(--uk-ink);
   font-size: var(--uk-text-sm);
   font-weight: var(--uk-weight-semibold);
 }
@@ -513,17 +513,17 @@
 
 /* Critical Light Mode contrast override: outrank earlier profile/theme rules. */
 :global(:root[data-theme='light']) .profile {
-  background: #ffffff !important;
-  color: #171310 !important;
+  background: var(--uk-surface) !important;
+  color: var(--uk-ink) !important;
 }
 
 :global(:root[data-theme='light']) .profile * {
-  color: #171310 !important;
+  color: var(--uk-ink) !important;
 }
 
 :global(:root[data-theme='light']) .profile button,
 :global(:root[data-theme='light']) .profile a {
-  background: #f2ede5 !important;
-  color: #171310 !important;
-  border-color: #a38c6b !important;
+  background: var(--uk-surface-sunken) !important;
+  color: var(--uk-ink) !important;
+  border-color: var(--uk-brass-ink) !important;
 }
