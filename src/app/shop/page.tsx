@@ -8,6 +8,7 @@ import { hasActiveFilters, parseBrowseParams, sortOptionsFor, type RawSearchPara
 import { catalogueFacets, searchProducts, type CatalogueFacets, type ProductPage } from '@/server/catalogue';
 import { query } from '@/lib/db';
 import { currentUser } from '@/server/session';
+import { getWishlistMembership } from '@/server/wishlist';
 import { readCatalogue } from '@/server/health';
 
 import styles from '@/styles/browse.module.css';
@@ -52,6 +53,7 @@ export default async function ShopPage({
     }
   }
 
+  const wishlist = results.items.length > 0 ? await getWishlistMembership() : null;
   const filtered = hasActiveFilters(input);
   const heading = input.q ? `Results for “${input.q}”` : 'Shop everything';
 
@@ -103,6 +105,7 @@ export default async function ShopPage({
                       product={product}
                       priority={index < 4}
                       sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 30vw, 45vw"
+                      wishlist={wishlist ? { signedIn: wishlist.signedIn, isSaved: wishlist.productIds.has(product.id) } : undefined}
                     />
                   </li>
                 ))}

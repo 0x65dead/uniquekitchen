@@ -3,9 +3,10 @@ import Link from 'next/link';
 import type { ProductSummary } from '@/server/catalogue';
 
 import { ProductCard } from './ProductCard';
+import { getWishlistMembership } from '@/server/wishlist';
 import styles from './ProductGrid.module.css';
 
-export function ProductGrid({
+export async function ProductGrid({
   title,
   products,
   href,
@@ -19,6 +20,7 @@ export function ProductGrid({
   priorityCount?: number;
 }) {
   if (!products.length) return null;
+  const wishlist = await getWishlistMembership();
   const headingId = 'product-grid-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   return (
@@ -41,6 +43,7 @@ export function ProductGrid({
               product={product}
               priority={index < priorityCount}
               sizes="(min-width: 80rem) 16vw, (min-width: 64rem) 20vw, (min-width: 48rem) 30vw, 45vw"
+              wishlist={{ signedIn: wishlist.signedIn, isSaved: wishlist.productIds.has(product.id) }}
             />
           </li>
         ))}

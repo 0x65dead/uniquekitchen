@@ -18,6 +18,7 @@ import {
   type ProductPage,
 } from '@/server/catalogue';
 import { readCatalogue } from '@/server/health';
+import { getWishlistMembership } from '@/server/wishlist';
 
 import styles from '@/styles/browse.module.css';
 
@@ -100,6 +101,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     readCatalogue(NO_FACETS, () => catalogueFacets(input)),
   ]);
 
+  const wishlist = results.items.length > 0 ? await getWishlistMembership() : null;
+
   const trail: Crumb[] = [
     { label: 'Shop', href: '/shop' },
     ...categoryPath(slug).map((node) => ({ label: node.name, href: `/c/${node.slug}` })),
@@ -163,6 +166,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                       product={product}
                       priority={index < 4}
                       sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 30vw, 45vw"
+                      wishlist={wishlist ? { signedIn: wishlist.signedIn, isSaved: wishlist.productIds.has(product.id) } : undefined}
                     />
                   </li>
                 ))}

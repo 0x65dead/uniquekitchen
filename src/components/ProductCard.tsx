@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { getProductCardBadgeState } from '@/lib/product-card-badges';
+import { WishlistToggle } from './WishlistToggle';
 import type { ProductSummary } from '@/server/catalogue';
 
 import { Price } from './Price';
@@ -23,10 +24,12 @@ export function ProductCard({
   product,
   priority = false,
   sizes,
+  wishlist,
 }: {
   product: ProductSummary;
   priority?: boolean;
   sizes?: string;
+  wishlist?: { signedIn: boolean; isSaved: boolean };
 }) {
   const badges = getProductCardBadgeState(product, Date.now());
   const soldOut = badges.soldOut;
@@ -52,6 +55,15 @@ export function ProductCard({
             {...(sizes ? { sizes } : {})}
           />
         </Link>
+        {wishlist ? (
+          <WishlistToggle
+            productId={product.id}
+            productName={product.name}
+            productHref={'/p/' + product.slug}
+            signedIn={wishlist.signedIn}
+            initiallySaved={wishlist.isSaved}
+          />
+        ) : null}
         <div className={styles.flags}>
           {badges.newArrival ? <span data-tone="new">New</span> : null}
           {showFreeDelivery ? <span data-tone="delivery">Free delivery</span> : null}
