@@ -95,7 +95,7 @@
 
 .flags span[data-tone='out'] {
   background: var(--uk-on-primary);
-  color: var(--uk-chalk);
+  color: var(--uk-on-dark);
 }
 
 .body {
