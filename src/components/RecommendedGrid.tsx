@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import type { ProductSummary } from '@/server/catalogue';
+import { getProductCardBadgeState } from '@/lib/product-card-badges';
 import { formatNaira } from '@/lib/money';
 import { publicImageUrl } from '@/lib/media';
 
@@ -11,9 +12,10 @@ import { QuickAddToCart } from './QuickAddToCart';
 import styles from './RecommendedGrid.module.css';
 
 function RecommendedCard({ product }: { product: ProductSummary }) {
-  const soldOut = !product.inStock && !product.requiresQuote;
+  const badges = getProductCardBadgeState(product, Date.now());
+  const soldOut = badges.soldOut;
   const canQuickAdd = !soldOut && !product.requiresQuote && product.variantCount <= 1;
-  const discounted = product.compareAtKobo !== null && product.compareAtKobo > product.priceKobo;
+  const discounted = badges.discounted;
   const image = publicImageUrl(product.primaryImageCid);
 
   return (
@@ -41,7 +43,7 @@ function RecommendedCard({ product }: { product: ProductSummary }) {
             <div className={styles.placeholder} aria-hidden="true">{product.name.charAt(0).toUpperCase()}</div>
           )}
         </Link>
-        {product.discountPercent ? <span className={styles.badge}>−{product.discountPercent}%</span> : null}
+        {badges.showDiscountPercent ? <span className={styles.badge}>−{product.discountPercent}%</span> : null}
         {!soldOut && !product.requiresQuote && canQuickAdd ? (
           <QuickAddToCart productId={product.id} variantId={product.quickAddVariantId} />
         ) : null}
@@ -57,8 +59,8 @@ function RecommendedCard({ product }: { product: ProductSummary }) {
           </div>
         )}
         <div className={styles.meta}>
-          {product.ratingCount > 0 ? <span>★ {product.ratingAvg.toFixed(1)} ({product.ratingCount})</span> : null}
-          {product.soldCount > 0 ? <span>{product.soldCount.toLocaleString('en-NG')} sold</span> : null}
+          {badges.hasRating ? <span>★ {product.ratingAvg.toFixed(1)} ({product.ratingCount})</span> : null}
+          {badges.showSoldCount ? <span>{product.soldCount.toLocaleString('en-NG')} sold</span> : null}
         </div>
       </div>
     </article>
