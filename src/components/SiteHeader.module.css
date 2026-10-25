@@ -54,7 +54,7 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  color: #FFFFFF;
+  color: var(--uk-ink);
   font-family: Arial, Helvetica, sans-serif;
   font-size: clamp(20px, 6vw, 28px);
   font-weight: 800;
@@ -75,7 +75,7 @@
   width: .19em;
   height: .19em;
   border-radius: 50%;
-  background: #FF3B30;
+  background: var(--uk-brand-mark);
   content: '';
   transform: translateX(-50%);
 }
