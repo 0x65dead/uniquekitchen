@@ -85,7 +85,7 @@
 
 .flags span[data-tone='price'] {
   background: var(--uk-brass-soft);
-  color: var(--uk-brass-ink);
+  color: var(--uk-ink);
 }
 
 .flags span[data-tone='stock'] {
