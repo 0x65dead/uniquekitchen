@@ -119,6 +119,7 @@ fun UkNavGraph(
                 onOpenCategory = { navController.go(UkDestination.Category(it)) },
                 onOpenProduct = { navController.go(UkDestination.Product(it)) },
                 onOpenCart = { navController.go(UkDestination.Cart) },
+                onBrowseShop = { navController.go(UkDestination.Shop()) },
             )
         }
 

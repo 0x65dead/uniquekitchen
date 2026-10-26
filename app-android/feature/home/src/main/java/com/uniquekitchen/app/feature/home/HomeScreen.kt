@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,6 +76,7 @@ fun HomeScreen(
     onOpenCart: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
+    onBrowseShop: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val cartCount by viewModel.cartItemCount.collectAsStateWithLifecycle()
@@ -115,6 +117,8 @@ fun HomeScreen(
                         "Check back shortly.",
                     actionLabel = "Reload",
                     onAction = viewModel::load,
+                    secondaryActionLabel = onBrowseShop?.let { "Browse the shop" },
+                    onSecondaryAction = onBrowseShop,
                 )
 
                 is HomeUiState.Ready -> HomeContent(
@@ -324,6 +328,21 @@ private fun DepartmentTile(department: Category, onClick: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1.2f),
+                fallback = { fallbackModifier, _ ->
+                    val initial = department.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+                    Box(
+                        modifier = fallbackModifier
+                            .background(UkTheme.colors.surface)
+                            .clearAndSetSemantics {},
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = initial,
+                            style = UkTheme.type.displayMedium,
+                            color = UkTheme.colors.primaryInk,
+                        )
+                    }
+                },
             )
             Column(
                 modifier = Modifier.padding(UkTheme.space.step3),

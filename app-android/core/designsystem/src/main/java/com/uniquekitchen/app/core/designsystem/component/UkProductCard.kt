@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -113,7 +114,10 @@ fun UkProductCard(
                         // mixed ratios looks like a ransom note, and a fixed
                         // ratio is what lets the skeleton reserve the right
                         // height.
-                        .aspectRatio(1f),
+                        .aspectRatio(1f)
+                        // Dim only the image area. The stock label, name and
+                        // price remain at full opacity for readable contrast.
+                        .alpha(if (stock == UkStockLabel.OutOfStock) 0.55f else 1f),
                 )
 
                 // One label, at most. Positioned over the image's top-left so

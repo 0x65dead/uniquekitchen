@@ -84,6 +84,12 @@ fun UkAsyncImage(
     card: Boolean = false,
     shape: Shape? = null,
     contentScale: ContentScale = ContentScale.Crop,
+    /**
+     * Optional content for a caller-specific missing/failed-image state.
+     * Receives the already-shaped modifier and description. Null preserves the
+     * standard photo placeholder for every existing caller.
+     */
+    fallback: (@Composable (Modifier, String?) -> Unit)? = null,
 ) {
     val resolver = LocalUkImageResolver.current
     val density = LocalDensity.current
@@ -102,10 +108,14 @@ fun UkAsyncImage(
     val shaped = if (shape == null) modifier else modifier.clip(shape)
 
     if (url == null || failed) {
-        UkImagePlaceholder(
-            modifier = shaped,
-            contentDescription = contentDescription,
-        )
+        if (fallback != null) {
+            fallback(shaped, contentDescription)
+        } else {
+            UkImagePlaceholder(
+                modifier = shaped,
+                contentDescription = contentDescription,
+            )
+        }
         return
     }
 

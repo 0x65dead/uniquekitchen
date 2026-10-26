@@ -7,6 +7,10 @@
   background: var(--uk-surface);
 }
 
+.soldOut .mediaLink :global(img) {
+  opacity: .55;
+}
+
 .media {
   position: relative;
   overflow: hidden;
@@ -81,7 +85,7 @@
 
 .flags span[data-tone='price'] {
   background: var(--uk-brass-soft);
-  color: var(--uk-brass-ink);
+  color: var(--uk-ink);
 }
 
 .flags span[data-tone='stock'] {
@@ -91,7 +95,7 @@
 
 .flags span[data-tone='out'] {
   background: var(--uk-on-primary);
-  color: var(--uk-chalk);
+  color: var(--uk-on-dark);
 }
 
 .body {

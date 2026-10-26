@@ -41,6 +41,7 @@ private fun UkStateBlock(
     body: String,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
+    secondaryAction: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -70,8 +71,17 @@ private fun UkStateBlock(
             color = UkTheme.colors.inkMuted,
             textAlign = TextAlign.Center,
         )
-        if (action != null) {
-            Row(modifier = Modifier.padding(top = UkTheme.space.step2)) { action() }
+        if (action != null || secondaryAction != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = UkTheme.space.step2),
+                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                action?.invoke()
+                secondaryAction?.invoke()
+            }
         }
     }
 }
@@ -127,6 +137,8 @@ fun UkEmptyState(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    secondaryActionLabel: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
 ) {
     UkStateBlock(
         icon = Icons.Outlined.Inventory2,
@@ -135,6 +147,11 @@ fun UkEmptyState(
         modifier = modifier,
         action = if (actionLabel != null && onAction != null) {
             { UkButton(text = actionLabel, onClick = onAction, tone = UkButtonTone.Secondary) }
+        } else {
+            null
+        },
+        secondaryAction = if (secondaryActionLabel != null && onSecondaryAction != null) {
+            { UkButton(text = secondaryActionLabel, onClick = onSecondaryAction, tone = UkButtonTone.Primary) }
         } else {
             null
         },
