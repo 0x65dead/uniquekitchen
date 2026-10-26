@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { getProductCardBadgeState } from '@/lib/product-card-badges';
+import { WishlistToggle } from './WishlistToggle';
 import type { ProductSummary } from '@/server/catalogue';
 
 import { Price } from './Price';
@@ -22,18 +24,16 @@ export function ProductCard({
   product,
   priority = false,
   sizes,
+  wishlist,
 }: {
   product: ProductSummary;
   priority?: boolean;
   sizes?: string;
+  wishlist?: { signedIn: boolean; isSaved: boolean };
 }) {
-  const soldOut = !product.inStock && !product.requiresQuote;
-  const fewLeft =
-    !soldOut &&
-    product.availableQuantity !== null &&
-    product.availableQuantity > 0 &&
-    product.availableQuantity <= 5;
-  const sold = formatSoldCount(product.soldCount);
+  const badges = getProductCardBadgeState(product, Date.now());
+  const soldOut = badges.soldOut;
+  const sold = badges.showSoldCount ? formatSoldCount(product.soldCount) : '';
   const canQuickAdd = !soldOut && !product.requiresQuote && product.variantCount <= 1;
   const showFreeDelivery = hasTag(product, 'free-delivery');
   const showLowestPrice = hasTag(product, 'lowest-price');
@@ -55,12 +55,21 @@ export function ProductCard({
             {...(sizes ? { sizes } : {})}
           />
         </Link>
+        {wishlist ? (
+          <WishlistToggle
+            productId={product.id}
+            productName={product.name}
+            productHref={'/p/' + product.slug}
+            signedIn={wishlist.signedIn}
+            initiallySaved={wishlist.isSaved}
+          />
+        ) : null}
         <div className={styles.flags}>
-          {product.isNewArrival ? <span data-tone="new">New</span> : null}
+          {badges.newArrival ? <span data-tone="new">New</span> : null}
           {showFreeDelivery ? <span data-tone="delivery">Free delivery</span> : null}
           {showLowestPrice ? <span data-tone="price">Lowest price</span> : null}
-          {fewLeft ? <span data-tone="stock">Few left</span> : null}
-          {product.isBestseller && product.soldCount > 0 ? (
+          {badges.fewLeft ? <span data-tone="stock">Few left</span> : null}
+          {badges.bestSeller ? (
             <span data-tone="best">Showroom pick</span>
           ) : null}
           {soldOut ? <span data-tone="out">Sold out</span> : null}
@@ -98,14 +107,14 @@ export function ProductCard({
         ) : (
           <Price
             kobo={product.priceKobo}
-            compareAtKobo={product.compareAtKobo}
-            discountPercent={product.discountPercent}
+            compareAtKobo={badges.discounted ? product.compareAtKobo : null}
+            discountPercent={badges.discounted ? product.discountPercent : null}
             size="sm"
           />
         )}
 
         <div className={styles.meta}>
-          {product.ratingCount > 0 ? (
+          {badges.hasRating ? (
             <span className={styles.rating}>
               <span aria-hidden="true">★</span> {product.ratingAvg.toFixed(1)}
               <span className={styles.ratingCount}>
