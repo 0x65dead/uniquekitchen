@@ -89,6 +89,7 @@ data class ProductVariant(
     val priceKobo: Long,
     val compareAtKobo: Long?,
     val availability: Availability,
+    val image: UkImage = UkImage(null, null),
 )
 
 data class Review(

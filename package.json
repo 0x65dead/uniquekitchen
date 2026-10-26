@@ -23,6 +23,7 @@
     "android:test": "./deploy/android-build.sh test",
     "android:lint": "./deploy/android-build.sh lint",
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/migrate.ts",
+    "db:assign-variant-image": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/assign-variant-images.ts",
     "db:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/seed.ts",
     "db:reset": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --experimental-strip-types scripts/reset.ts",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",

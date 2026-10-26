@@ -35,6 +35,7 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import android.util.Log
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
@@ -148,6 +149,13 @@ fun SignInScreen(
                                 } catch (error: GetCredentialCancellationException) {
                                     // Dismissing the account picker is not an authentication failure.
                                 } catch (error: GetCredentialException) {
+                                    // Preserve the provider diagnostic in Logcat without exposing
+                                    // tokens or other credential material to the customer.
+                                    Log.e(
+                                        "UniqueKitchenGoogleSignIn",
+                                        "Credential Manager failed: type=${error.type}, message=${error.message}",
+                                        error,
+                                    )
                                     viewModel.showGoogleError("Could not open Google sign-in. Check your Google account and try again.")
                                 } catch (error: Exception) {
                                     viewModel.showGoogleError("Google sign-in failed. Please try again.")

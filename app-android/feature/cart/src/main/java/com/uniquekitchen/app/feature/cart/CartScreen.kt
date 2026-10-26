@@ -198,7 +198,7 @@ private fun CartLineRow(
             )
             line.variantName?.takeIf { it.isNotBlank() }?.let {
                 Text(
-                    text = it,
+                    text = "Variant: $it",
                     style = UkTheme.type.bodySmall,
                     color = UkTheme.colors.inkMuted,
                 )
@@ -213,6 +213,7 @@ private fun CartLineRow(
             }
 
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
             ) {
@@ -231,15 +232,16 @@ private fun CartLineRow(
                     tone = UkButtonTone.Ghost,
                     enabled = !busy,
                     spokenLabel = "Remove ${line.productName} from your cart",
+                    modifier = Modifier.weight(1f),
                 )
             }
-        }
 
-        Text(
-            text = Money.formatNaira(line.lineTotalKobo),
-            style = UkTheme.type.price,
-            color = UkTheme.colors.inkStrong,
-        )
+            Text(
+                text = "Subtotal: ${Money.formatNaira(line.lineTotalKobo)}",
+                style = UkTheme.type.price,
+                color = UkTheme.colors.inkStrong,
+            )
+        }
     }
 }
 

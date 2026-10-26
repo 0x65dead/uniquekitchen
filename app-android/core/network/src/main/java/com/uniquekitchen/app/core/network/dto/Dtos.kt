@@ -72,6 +72,7 @@ data class ProductVariantDto(
     val compareAtKobo: Long? = null,
     val inStock: Boolean = false,
     val availableQuantity: Int? = null,
+    val image: ImageDto = ImageDto(),
 )
 
 @Serializable

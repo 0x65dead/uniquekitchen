@@ -54,6 +54,7 @@ import com.uniquekitchen.app.core.model.Availability
 import com.uniquekitchen.app.core.model.Product
 import com.uniquekitchen.app.core.model.ProductDetail
 import com.uniquekitchen.app.core.model.Review
+import com.uniquekitchen.app.core.model.UkImage
 
 /**
  * The product page.
@@ -88,6 +89,17 @@ fun ProductScreen(
     val adding by viewModel.adding.collectAsStateWithLifecycle()
     val quantity by viewModel.quantity.collectAsStateWithLifecycle()
     val variant by viewModel.selectedVariant.collectAsStateWithLifecycle()
+    val readyDetail = (state as? ProductUiState.Ready)?.detail
+    val selectedVariantImage = variant?.image?.takeIf { it.isPresent }
+    val galleryImages = remember(readyDetail?.images, selectedVariantImage?.cid) {
+        val productImages = readyDetail?.images.orEmpty()
+        val selectedImage = selectedVariantImage
+        if (selectedImage == null) {
+            productImages
+        } else {
+            listOf(selectedImage) + productImages.filterNot { it.cid == selectedImage.cid }
+        }
+    }
     val deliveryStates by viewModel.deliveryStates.collectAsStateWithLifecycle()
     val deliveryState by viewModel.deliveryState.collectAsStateWithLifecycle()
     val chosenDeliveryState by viewModel.selectedDeliveryState.collectAsStateWithLifecycle()
@@ -148,12 +160,13 @@ fun ProductScreen(
 
                 is ProductUiState.Ready -> ProductBody(
                     detail = current.detail,
-                    selectedVariantName = variant?.name,
+                    galleryImages = galleryImages,
+                    selectedVariant = variant,
+                    onSelectVariant = viewModel::selectVariant,
                     deliveryStates = deliveryStates,
                     chosenDeliveryState = chosenDeliveryState,
                     deliveryState = deliveryState,
                     reviewsEnabled = viewModel.reviewsEnabled,
-                    onChooseVariant = { showVariants = true },
                     onQuoteDelivery = viewModel::quoteDelivery,
                     onOpenProduct = onOpenProduct,
                     onZoom = { zoomedIndex = it },
@@ -178,7 +191,7 @@ fun ProductScreen(
     val zoomTarget = zoomedIndex
     if (zoomTarget != null && ready != null) {
         ImageZoom(
-            images = ready.detail.images.map { it.cid to it.alt },
+            images = galleryImages.map { it.cid to it.alt },
             startIndex = zoomTarget,
             onDismiss = { zoomedIndex = null },
         )
@@ -199,12 +212,13 @@ private fun ProductDetail.needsVariantChoice(hasSelection: Boolean): Boolean =
 @Composable
 private fun ProductBody(
     detail: ProductDetail,
-    selectedVariantName: String?,
+    galleryImages: List<UkImage>,
+    selectedVariant: com.uniquekitchen.app.core.model.ProductVariant?,
+    onSelectVariant: (com.uniquekitchen.app.core.model.ProductVariant) -> Unit,
     deliveryStates: List<String>,
     chosenDeliveryState: String?,
     deliveryState: DeliveryUiState,
     reviewsEnabled: Boolean,
-    onChooseVariant: () -> Unit,
     onQuoteDelivery: (String) -> Unit,
     onOpenProduct: (String) -> Unit,
     onZoom: (Int) -> Unit,
@@ -215,7 +229,7 @@ private fun ProductBody(
     ) {
         item(key = "gallery") {
             Gallery(
-                images = detail.images.map { it.cid to it.alt },
+                images = galleryImages.map { it.cid to it.alt },
                 productName = detail.product.name,
                 onZoom = onZoom,
             )
@@ -237,8 +251,8 @@ private fun ProductBody(
                     color = UkTheme.colors.ink,
                 )
                 UkPrice(
-                    priceKobo = detail.product.priceKobo,
-                    compareAtKobo = detail.product.compareAtKobo,
+                    priceKobo = selectedVariant?.priceKobo ?: detail.product.priceKobo,
+                    compareAtKobo = if (selectedVariant != null) selectedVariant.compareAtKobo else detail.product.compareAtKobo,
                     large = true,
                 )
                 // Renders nothing at all when there are no reviews, rather
@@ -253,12 +267,21 @@ private fun ProductBody(
 
         if (detail.variants.isNotEmpty()) {
             item(key = "variants") {
-                VariantRow(
-                    count = detail.variants.size,
-                    selectedName = selectedVariantName,
-                    onChoose = onChooseVariant,
+                Column(
                     modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
-                )
+                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                ) {
+                    Text(
+                        text = "Choose colour, size or design",
+                        style = UkTheme.type.titleSmall,
+                        color = UkTheme.colors.ink,
+                    )
+                    VariantChoices(
+                        variants = detail.variants,
+                        selectedId = selectedVariant?.id,
+                        onPick = onSelectVariant,
+                    )
+                }
             }
         }
 
