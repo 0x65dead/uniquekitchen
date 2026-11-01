@@ -1,45 +1,426 @@
-.marketplaceLead { background: var(--uk-chalk); border-bottom: 1px solid var(--uk-line); }
-.leadRow { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.25rem; padding-block: 1rem .7rem; }
-.leadRow h1 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 5vw, 2.7rem); line-height: 1; letter-spacing: -.04em; }
-.leadRow h1 em { color: var(--uk-brass-ink); font-style: normal; }
-.leadRow p:not(.uk-eyebrow) { max-width: 60ch; margin: .45rem 0 0; color: var(--uk-ink-muted); font-size: .8rem; line-height: 1.45; }
-.leadActions { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
-.designHint { margin: 0; color: var(--uk-ink-muted); font-size: .72rem; line-height: 1.35; }
-.leadLink { display: inline-flex; align-items: center; min-height: 44px; flex: 0 0 auto; color: var(--uk-ink); font-size: .76rem; font-weight: 800; text-decoration: none; }
-.departments { padding-block: 1.25rem; background: var(--uk-surface); border-block: 1px solid var(--uk-line); }
-.sectionHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
-.sectionHead h2 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: 1.2rem; letter-spacing: -.025em; }
-.sectionHead > a, .sectionHead > span { color: var(--uk-ink-muted); font-size: .72rem; text-decoration: none; }
-.departmentGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; list-style: none; margin: 0; padding: 0; }
-.department { min-width: 0; min-height: 148px; display: grid; grid-template-rows: 82px auto auto; align-content: start; overflow: hidden; padding: .65rem; border: 1px solid var(--uk-line); border-radius: var(--uk-radius-md); background: var(--uk-chalk); color: var(--uk-ink); text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-out), border-color var(--uk-duration-fast) var(--uk-ease-out); }
-.department:hover { transform: translateY(-2px); border-color: var(--uk-line-control); }
-/*
- * `position: relative` is load-bearing, not decoration.
- *
- * `CategoryIllustration` draws itself with `position: absolute` and
- * percentage geometry, because its first consumer — `CategoryTile` — uses it
- * as a background layer behind the tile's text. An absolutely positioned box
- * resolves its percentages against the nearest POSITIONED ancestor, and it
- * also escapes the `overflow: hidden` of any ancestor that is not one. This
- * tile had neither, so the illustration resolved `width` against the viewport:
- * a 390px SVG inside a 160px tile, which showed as a cropped fragment on a
- * cream square and pushed the whole document 40px wider than the screen.
- *
- * So the art box is made a containing block, and the illustration is pulled
- * back into normal flow for this consumer below. Either change alone fixes it;
- * both are kept because the next tile to reuse this component will inherit the
- * guard rather than the bug.
- */
-.departmentArt { position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; }
-.departmentArt :global(svg) { position: static; width: 100%; height: 82px; }
-.departmentName { margin-top: .35rem; font-size: .78rem; font-weight: 800; line-height: 1.15; }
-.departmentCount { margin-top: .2rem; color: var(--uk-ink-subtle); font-size: .64rem; }
-.catalogueSections { background: var(--uk-chalk); padding-block: 1.25rem 4rem; }
-.recommended { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--uk-line); }
-@media (min-width: 40rem) { .departmentGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 48rem) { .leadRow { padding-block: 1.2rem .8rem; } .departmentGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .department { min-height: 158px; } }
-@media (min-width: 64rem) { .departmentGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .department { min-height: 165px; } }
-@media (min-width: 90rem) { .departmentGrid { grid-template-columns: repeat(11, minmax(0, 1fr)); } .department { min-height: 160px; padding: .55rem; } .departmentName { font-size: .7rem; } }
-@media (max-width: 639px) { .leadRow { align-items: start; flex-direction: column; gap: .35rem; } .leadRow h1 { max-width: 14ch; } .leadActions { align-items: flex-start; flex-direction: column; gap: .25rem; }
-.leadLink { margin-top: -.2rem; } .sectionHead { align-items: start; flex-direction: column; gap: .25rem; } .sectionHead > a, .sectionHead > span { align-self: start; } }
-@media (prefers-reduced-motion: reduce) { .department { transition: none; } }
+.marketplaceHome {
+  --uk-brass: #f47a0b;
+  --uk-brass-ink: #b84c06;
+  --uk-brass-soft: #ffecd8;
+  min-width: 0;
+  overflow: hidden;
+  background: #faf8f5;
+  color: #271b15;
+}
+
+.heroSection {
+  padding-block: 1.1rem 1.5rem;
+  background: #faf8f5;
+}
+
+.heroCard {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .08);
+  border-radius: 28px;
+  background: linear-gradient(125deg, #1a120e 0%, #2b1b13 54%, #432717 100%);
+  box-shadow: 0 22px 60px rgb(43 25 14 / .14);
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 3.6rem);
+  color: #fffaf5;
+}
+
+.heroEyebrow {
+  margin: 0 0 .9rem;
+  color: #ffad59;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  max-width: 11ch;
+  margin: 0;
+  color: #fffaf5;
+  font-family: var(--uk-font-sans);
+  font-size: clamp(2.25rem, 4.6vw, 4.25rem);
+  font-weight: 850;
+  line-height: .98;
+  letter-spacing: -.06em;
+  text-wrap: balance;
+}
+
+.heroTitle span {
+  display: block;
+  margin-top: .12em;
+  color: #ff8a1c;
+}
+
+.heroText {
+  max-width: 43ch;
+  margin: 1rem 0 0;
+  color: rgb(255 250 245 / .78);
+  font-size: clamp(.86rem, 1.2vw, 1rem);
+  line-height: 1.65;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.35rem;
+}
+
+.heroPrimary,
+.heroSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 48px;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.heroPrimary {
+  background: #f47708;
+  color: white;
+  box-shadow: 0 8px 25px rgb(244 122 11 / .26);
+}
+
+.heroPrimary:hover {
+  transform: translateY(-2px);
+  background: #ff8a1c;
+}
+
+.heroSecondary {
+  border: 1px solid rgb(255 255 255 / .28);
+  background: rgb(255 255 255 / .06);
+  color: #fffaf5;
+}
+
+.heroSecondary:hover {
+  transform: translateY(-2px);
+  background: rgb(255 255 255 / .12);
+}
+
+.heroBenefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  margin: 1.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.heroBenefits li {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  color: rgb(255 250 245 / .76);
+  font-size: .68rem;
+  font-weight: 650;
+}
+
+.heroBenefits li span {
+  color: #ff9a35;
+  font-size: .95rem;
+}
+
+.heroVisual {
+  position: relative;
+  min-width: 0;
+  min-height: 360px;
+  isolation: isolate;
+  background: #49301e;
+}
+
+.heroPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, rgb(28 18 12 / .42), transparent 36%),
+    linear-gradient(0deg, rgb(28 18 12 / .28), transparent 42%),
+    url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85');
+  background-position: center;
+  background-size: cover;
+  transform: scale(1.015);
+}
+
+.heroVisual::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(27 18 13 / .25), transparent 40%);
+  content: '';
+}
+
+.heroNote {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1rem, 3vw, 2.5rem);
+  display: grid;
+  gap: .2rem;
+  max-width: 220px;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / .24);
+  border-radius: 18px;
+  background: rgb(33 22 15 / .66);
+  color: #fffaf5;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .14);
+  backdrop-filter: blur(14px);
+}
+
+.heroNote span {
+  color: #f9c18a;
+  font-size: .68rem;
+}
+
+.heroNote strong {
+  font-family: var(--uk-font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.departments {
+  padding-block: 1.35rem 1.7rem;
+  background: #fff;
+  border-block: 1px solid #eee7df;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .95rem;
+}
+
+.sectionHead h2 {
+  margin: .15rem 0 0;
+  color: #281b14;
+  font-family: var(--uk-font-sans);
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+
+.sectionHead > a,
+.sectionHead > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 40px;
+  color: #b94f08;
+  font-size: .76rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.sectionHead > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.departmentGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: .7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.department {
+  display: grid;
+  grid-template-rows: 86px auto auto;
+  align-content: start;
+  min-width: 0;
+  min-height: 145px;
+  overflow: hidden;
+  padding: .65rem .55rem .7rem;
+  border: 1px solid #eee7df;
+  border-radius: 17px;
+  background: linear-gradient(180deg, #fff 0%, #fbf8f4 100%);
+  color: #281b14;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.department:hover {
+  transform: translateY(-3px);
+  border-color: #f2b57c;
+  box-shadow: 0 10px 24px rgb(73 43 22 / .08);
+}
+
+.departmentArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f6eee5;
+}
+
+.departmentArt :global(svg) {
+  position: static;
+  width: 100%;
+  height: 82px;
+}
+
+.departmentName {
+  margin-top: .5rem;
+  color: #2c2019;
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.departmentCount {
+  margin-top: .2rem;
+  color: #8e8176;
+  font-size: .64rem;
+}
+
+.catalogueSections {
+  padding-block: 1.7rem 2.7rem;
+  background: #faf8f5;
+}
+
+.catalogueSections > div {
+  display: grid;
+  gap: 2.2rem;
+}
+
+.recommended {
+  margin-top: .3rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid #e9e0d7;
+}
+
+@media (min-width: 64rem) {
+  .departmentGrid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 90rem) {
+  .departmentGrid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .department {
+    min-height: 154px;
+  }
+}
+
+@media (max-width: 760px) {
+  .heroSection {
+    padding-block: .7rem 1rem;
+  }
+
+  .heroCard {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 21px;
+  }
+
+  .heroCopy {
+    padding: 1.55rem 1.35rem 1.35rem;
+  }
+
+  .heroTitle {
+    max-width: 13ch;
+    font-size: clamp(2.15rem, 8vw, 3.2rem);
+  }
+
+  .heroVisual {
+    min-height: 245px;
+  }
+
+  .heroBenefits {
+    gap: .55rem .8rem;
+  }
+
+  .sectionHead {
+    align-items: flex-start;
+  }
+
+  .departmentGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .heroCopy {
+    padding-inline: 1.05rem;
+  }
+
+  .heroActions {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .heroPrimary,
+  .heroSecondary {
+    width: 100%;
+  }
+
+  .heroBenefits {
+    display: grid;
+    gap: .45rem;
+  }
+
+  .sectionHead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .3rem;
+  }
+
+  .departmentGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .55rem;
+  }
+
+  .department {
+    grid-template-rows: 76px auto auto;
+    min-height: 133px;
+    padding: .5rem .4rem .6rem;
+  }
+
+  .departmentArt :global(svg) {
+    height: 72px;
+  }
+
+  .departmentName {
+    font-size: .7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroPrimary,
+  .heroSecondary,
+  .department {
+    transition: none;
+  }
+
+  .heroPrimary:hover,
+  .heroSecondary:hover,
+  .department:hover {
+    transform: none;
+  }
+}

@@ -70,36 +70,53 @@ export default async function HomePage() {
   );
 
   return (
-    <>
-      <section className={styles.marketplaceLead}>
+    <div className={styles.marketplaceHome}>
+      <section className={styles.heroSection} aria-labelledby="home-hero-title">
         <div className="uk-container">
-          <div className={styles.leadRow}>
-            <div>
-              <p className="uk-eyebrow">Unique Kitchen marketplace</p>
-              <h1>Shop the home. <em>Simply.</em></h1>
-              <p>Kitchen, bedroom, décor, fashion, electronics and everyday pieces — priced in naira and delivered across Nigeria.</p>
+          <div className={styles.heroCard}>
+            <div className={styles.heroCopy}>
+              <p className={styles.heroEyebrow}>Unique Kitchen · Home & lifestyle</p>
+              <h1 id="home-hero-title" className={styles.heroTitle}>
+                Make your home
+                <span>feel uniquely yours.</span>
+              </h1>
+              <p className={styles.heroText}>
+                Discover fitted kitchens, bedroom furniture, room décor, fabrics and everyday home essentials — all in one place.
+              </p>
+              <div className={styles.heroActions}>
+                <Link href="/shop" className={styles.heroPrimary}>
+                  Explore the collection <span aria-hidden="true">→</span>
+                </Link>
+                <Link href="/kitchen-design" className={styles.heroSecondary}>
+                  Design your kitchen
+                </Link>
+              </div>
+              <ul className={styles.heroBenefits} aria-label="Shopping benefits">
+                <li><span aria-hidden="true">✦</span> Made for Nigerian homes</li>
+                <li><span aria-hidden="true">↗</span> Delivery across Nigeria</li>
+                <li><span aria-hidden="true">✓</span> Secure checkout</li>
+              </ul>
             </div>
-            <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/shop" className={styles.leadLink}>Browse all products <span aria-hidden="true">→</span></Link></div>
+            <div className={styles.heroVisual} role="img" aria-label="Warm contemporary kitchen interior">
+              <div className={styles.heroPhoto} />
+              <div className={styles.heroNote}>
+                <span>Spaces that feel like you</span>
+                <strong>Live beautifully.</strong>
+              </div>
+            </div>
           </div>
         </div>
       </section>
-
-      <MarketplaceBanner />
-      <TrustStrip />
-
-      <LightningDeals products={lightning} />
 
       {departments.length > 0 ? (
         <section className={styles.departments} aria-labelledby="departments-title">
           <div className="uk-container">
             <div className={styles.sectionHead}>
               <div>
-                <p className="uk-eyebrow">
-                  {departments.length} {departments.length === 1 ? 'department' : 'departments'}
-                </p>
-                <h2 id="departments-title">Shop by department</h2>
+                <p className="uk-eyebrow">Find your next favourite</p>
+                <h2 id="departments-title">Shop by category</h2>
               </div>
-              <Link href="/shop">All products →</Link>
+              <Link href="/shop">View all categories <span aria-hidden="true">→</span></Link>
             </div>
             <ul className={styles.departmentGrid}>
               {departments.map((department) => (
@@ -109,7 +126,11 @@ export default async function HomePage() {
                       <CategoryIllustration slug={department.slug} />
                     </span>
                     <span className={styles.departmentName}>{department.name}</span>
-                    {department.count > 0 ? <span className={styles.departmentCount}>{department.count.toLocaleString('en-NG')} items</span> : null}
+                    {department.count > 0 ? (
+                      <span className={styles.departmentCount}>
+                        {department.count.toLocaleString('en-NG')} items
+                      </span>
+                    ) : null}
                   </Link>
                 </li>
               ))}
@@ -118,20 +139,38 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className={styles.catalogueSections}>
+      <MarketplaceBanner />
+      <LightningDeals products={lightning} />
+
+      <section className={styles.catalogueSections} aria-label="Shop featured products">
         <div className="uk-container">
-          <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
-          <ProductGrid title="Free-delivery picks" products={freeDelivery} href="/shop?tags=free-delivery" hrefLabel="View free delivery" />
-          <ProductGrid title="Top picks" products={topPicks} href="/shop?sort=rating" hrefLabel="View top rated" />
+          <ProductGrid
+            title="Customer favourites"
+            products={bestSellers}
+            href="/shop?sort=best-selling"
+            hrefLabel="View best sellers"
+          />
+          <ProductGrid
+            title="Free-delivery picks"
+            products={freeDelivery}
+            href="/shop?tags=free-delivery"
+            hrefLabel="Explore free delivery"
+          />
+          <ProductGrid
+            title="Top picks for your home"
+            products={topPicks}
+            href="/shop?sort=rating"
+            hrefLabel="View top picks"
+          />
 
           {recommendations.items.length ? (
             <section className={styles.recommended} aria-labelledby="recommended-title">
               <div className={styles.sectionHead}>
                 <div>
                   <p className="uk-eyebrow">Keep discovering</p>
-                  <h2 id="recommended-title">Recommended for you</h2>
+                  <h2 id="recommended-title">More to make home</h2>
                 </div>
-                <span>More products load as you browse</span>
+                <span>Explore more from our catalogue</span>
               </div>
               <RecommendedGrid
                 initialProducts={recommendations.items}
@@ -142,7 +181,9 @@ export default async function HomePage() {
           ) : null}
         </div>
       </section>
+
+      <TrustStrip />
       <SiteFooter />
-    </>
+    </div>
   );
 }

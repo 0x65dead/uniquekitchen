@@ -5,41 +5,20 @@ import { brandConfig } from '@/lib/config';
 import { featuredCategories, CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import { shellCartCount, shellUser } from '@/server/storefront';
 
+import { BrandMark } from './BrandMark';
 import { CartDrawerTrigger } from './CartDrawer';
 import { CartIcon, UserIcon } from './icons';
 import { SearchSheet } from './SearchSheet';
 import { ThemeToggle } from './ThemeToggle';
 import styles from './SiteHeader.module.css';
 
-/**
- * The cart count, as its own async component.
- *
- * Split out and suspended so the header's markup streams immediately instead of
- * waiting on a database round trip. The fallback renders the same icon at the
- * same size, so the badge appearing does not move anything.
- */
 async function CartCount() {
   const count = await shellCartCount();
-  // Always rendered, even at zero. `CartBadge` decides whether to show
-  // anything, because adding the first item to an empty cart has to have a
-  // badge already mounted to appear in.
   return <CartDrawerTrigger serverCount={count} className={styles.action} testId="header-cart" showLabel />;
 }
 
-/**
- * The account entry point: one control, which opens the account page.
- *
- * There is deliberately no sign-out control here. The header is brand, search,
- * account and cart at every width, and at 360px those four already compete for
- * the row — a fifth item that only half the visitors can see pushes the cart
- * button off the screen. Sign out lives in the account menu instead, which is
- * where somebody looking for it goes, and where it can be labelled and spaced
- * like the deliberate action it is. See `src/components/AccountNav.tsx`.
- */
 async function AccountLink() {
   const user = await shellUser();
-  // Just the given name in the header — "Adebayo" fits where "Adebayo
-  // Okonkwo-Williams" would push the cart button off a 360px screen.
   const firstName = user?.fullName.trim().split(/\s+/)[0];
 
   return (
@@ -57,8 +36,6 @@ async function AccountLink() {
 export function SiteHeader() {
   const brand = brandConfig();
   const primary = featuredCategories();
-  // The strip shows every department. `featuredCategories()` decides the order
-  // of the first few; the rest follow so nothing is unreachable from the header.
   const strip = [...primary, ...CATEGORY_TAXONOMY.filter((c) => !primary.includes(c))];
 
   return (
@@ -86,12 +63,13 @@ export function SiteHeader() {
       <div className={styles.bar}>
         <div className={`uk-container ${styles.barInner}`}>
           <Link className={styles.brand} href="/" aria-label={`${brand.name} — home`}>
-            <span className={styles.brandLogo} aria-label="Unique">
-              Un<span className={styles.brandI}>i</span>que
+            <BrandMark size={38} />
+            <span className={styles.brandLockup}>
+              <strong className={styles.brandName}>{brand.name.split(/\s+/)[0]?.toUpperCase() || 'UNIQUE'}</strong>
+              <small className={styles.brandSubline}>{brand.name.split(/\s+/).slice(1).join(' ').toUpperCase() || 'KITCHEN'}</small>
             </span>
           </Link>
 
-          {/* Renders the same inline form; on a phone it opens a sheet instead. */}
           <SearchSheet departments={strip.map((c) => ({ slug: c.slug, name: c.name }))} />
 
           <div className={styles.headerActions}>
@@ -107,7 +85,6 @@ export function SiteHeader() {
               >
                 <AccountLink />
               </Suspense>
-
               <Suspense
                 fallback={
                   <span className={styles.action} aria-hidden="true">

@@ -1,50 +1,48 @@
 .section {
   display: grid;
-  /* An implicit auto track is sized to its widest child's max-content, which
-     is how the product gallery came to be 712px wide in a 288px box. Named
-     explicitly so this grid can never do the same. */
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
+  margin-block: 0 .2rem;
 }
 
 .head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  /* Wraps, so the heading and its "see all" link cannot overflow the row when
-     the heading grows: at a 200% browser text size this header needed 460px in
-     a 326px column, which scrolled the whole home page sideways. */
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: .8rem;
   min-width: 0;
 }
 
 .head h2 {
   margin: .15rem 0 0;
-  color: var(--uk-ink-strong);
-  font-family: var(--uk-font-display);
-  font-size: clamp(1.55rem, 3vw, 2.25rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -.025em;
+  color: #281b14;
+  font-family: var(--uk-font-sans);
+  font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -.045em;
 }
 
 .more {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  gap: .4rem;
+  min-height: 42px;
   flex-shrink: 0;
-  color: var(--uk-ink);
-  font-size: .78rem;
-  font-weight: 700;
+  color: #c45108;
+  font-size: .76rem;
+  font-weight: 800;
   text-decoration: none;
 }
+
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem .65rem;
+  gap: .8rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -52,11 +50,11 @@
 }
 
 @media (min-width: 40rem) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .95rem; }
 }
 
 @media (min-width: 64rem) {
-  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem; }
+  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
 }
 
 @media (min-width: 90rem) {
@@ -65,5 +63,5 @@
 
 @media (max-width: 30rem) {
   .grid { column-gap: .55rem; }
-  .head h2 { font-size: 1.45rem; }
+  .head h2 { font-size: 1.35rem; }
 }

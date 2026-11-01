@@ -1,15 +1,135 @@
-.section { background: var(--uk-chalk); padding-block: .75rem 1rem; }
-.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84%, 1fr); gap: .65rem; overflow-x: auto; padding-inline: var(--uk-gutter); scrollbar-width: none; scroll-snap-type: x mandatory; }
-.rail::-webkit-scrollbar { display: none; }
-.banner { position: relative; min-height: 160px; display: flex; align-items: flex-end; overflow: hidden; padding: 1.1rem; border-radius: var(--uk-radius-md); background: linear-gradient(135deg, var(--uk-on-primary) 0%, var(--uk-on-primary) 70%); color: var(--uk-on-dark); scroll-snap-align: start; }
-.banner::after { content: ''; position: absolute; width: 180px; height: 180px; right: -70px; top: -80px; border: 1px solid var(--uk-brass); border-radius: 50%; opacity: .35; }
-.index { position: absolute; top: .8rem; right: .9rem; font-size: .68rem; opacity: .7; font-variant-numeric: tabular-nums; }
-.eyebrow { margin: 0 0 .25rem; color: var(--uk-brass); font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-.banner h2 { margin: 0; max-width: 16ch; font-family: var(--uk-font-sans); font-size: clamp(1.25rem, 5vw, 1.9rem); line-height: 1.05; }
-.body { max-width: 48ch; margin: .45rem 0 .7rem; color: var(--uk-on-dark-muted); font-size: .76rem; line-height: 1.45; }
-.action { display: inline-flex; align-items: center; min-height: 44px; gap: .35rem; color: var(--uk-on-dark); font-size: .76rem; font-weight: 800; text-decoration: none; }
-@media (min-width: 48rem) {
-  .section { padding-block: 1rem 1.25rem; }
-  .rail { grid-auto-columns: minmax(31%, 1fr); padding-inline: max(var(--uk-gutter), calc((100vw - var(--uk-container-max)) / 2)); }
-  .banner { min-height: 170px; }
+.section {
+  padding-block: 1.15rem 1.3rem;
+  background: #faf8f5;
+}
+
+.rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .85rem;
+  width: 100%;
+  max-width: var(--uk-container);
+  margin-inline: auto;
+  padding-inline: var(--uk-gutter);
+}
+
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  min-height: 205px;
+  overflow: hidden;
+  padding: 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 21px;
+  isolation: isolate;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  max-width: 34ch;
+}
+
+.index {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  opacity: .65;
+}
+
+.eyebrow {
+  margin: 0 0 .4rem;
+  font-size: .64rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .82;
+}
+
+.banner h2 {
+  max-width: 16ch;
+  margin: 0;
+  font-family: var(--uk-font-sans);
+  font-size: clamp(1.25rem, 2.15vw, 1.75rem);
+  font-weight: 850;
+  line-height: 1.03;
+  letter-spacing: -.045em;
+}
+
+.body {
+  max-width: 40ch;
+  margin: .55rem 0 .7rem;
+  font-size: .74rem;
+  line-height: 1.48;
+  opacity: .82;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 42px;
+  font-size: .74rem;
+  font-weight: 850;
+  text-decoration: none;
+}
+
+.action:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.art {
+  position: absolute;
+  right: 1rem;
+  bottom: .35rem;
+  z-index: 1;
+  font-size: clamp(5rem, 10vw, 9rem);
+  font-weight: 900;
+  line-height: 1;
+  opacity: .13;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.sale {
+  background:
+    radial-gradient(circle at 86% 12%, rgb(255 255 255 / .24), transparent 34%),
+    linear-gradient(135deg, #f47708 0%, #d94e0a 100%);
+  color: #fffaf5;
+  box-shadow: 0 14px 32px rgb(208 82 12 / .16);
+}
+
+.design {
+  background:
+    linear-gradient(90deg, rgb(25 18 14 / .92) 0%, rgb(25 18 14 / .68) 58%, rgb(25 18 14 / .25) 100%),
+    url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1100&q=80') center / cover;
+  color: #fffaf5;
+}
+
+.delivery {
+  border-color: #f0e0cf;
+  background: linear-gradient(135deg, #fff2e1 0%, #f7e7d5 100%);
+  color: #302117;
+}
+
+@media (max-width: 760px) {
+  .rail {
+    grid-template-columns: repeat(3, minmax(245px, 1fr));
+    overflow-x: auto;
+    padding-bottom: .3rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .rail::-webkit-scrollbar { display: none; }
+  .banner { min-height: 185px; scroll-snap-align: start; }
+}
+
+@media (max-width: 440px) {
+  .rail { grid-auto-columns: 84%; grid-template-columns: none; }
+  .banner { min-height: 180px; padding: 1rem; }
 }

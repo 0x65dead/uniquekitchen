@@ -2,10 +2,9 @@
   position: sticky;
   top: 0;
   z-index: var(--uk-z-header);
-  background: color-mix(in srgb, var(--uk-chalk) 84%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--uk-line) 70%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
+  background: #18120f;
+  border-bottom: 1px solid rgb(255 255 255 / .1);
+  box-shadow: 0 8px 28px rgb(20 12 8 / .18);
   transition: transform var(--uk-duration-base) var(--uk-ease-out);
 }
 
@@ -17,12 +16,11 @@
 }
 
 .utility {
-  display: none;
-  background: var(--uk-on-primary);
-  color: var(--uk-on-dark);
-  font-size: .66rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  display: block;
+  background: #2a1b13;
+  color: #f8c18b;
+  font-size: .64rem;
+  letter-spacing: .04em;
 }
 
 .utilityInner {
@@ -30,86 +28,81 @@
   justify-content: space-between;
   gap: 1rem;
   margin: 0;
-  padding: .45rem 0;
+  padding: .35rem 0;
 }
 
 .utilityContact { display: flex; gap: 1rem; }
-.utilityContact a { color: inherit; opacity: .8; }
+.utilityContact a { color: inherit; opacity: .86; }
+
+.bar { background: #18120f; }
 
 .barInner {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(.75rem, 2vw, 2rem);
-  min-height: 68px;
+  gap: clamp(.55rem, 2vw, 1.7rem);
+  min-height: 76px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  gap: .55rem;
+  color: #ff8a1c;
+  text-decoration: none;
 }
 
-.brandLogo {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  color: var(--uk-ink);
+.brandLockup {
+  display: flex;
+  flex-direction: column;
+  gap: .05rem;
+  line-height: .95;
+}
+
+.brandName {
+  color: #fffaf5;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: clamp(20px, 6vw, 28px);
+  font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+  font-weight: 900;
+  letter-spacing: -.055em;
+}
+
+.brandSubline {
+  color: #ff9b38;
+  font-size: .55rem;
   font-weight: 800;
-  letter-spacing: -.045em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.brandI {
-  position: relative;
-  display: inline-block;
-}
-
-.brandI::after {
-  position: absolute;
-  top: .035em;
-  left: 50%;
-  width: .19em;
-  height: .19em;
-  border-radius: 50%;
-  background: var(--uk-brand-mark);
-  content: '';
-  transform: translateX(-50%);
+  letter-spacing: .28em;
 }
 
 .search {
   display: flex;
   align-items: center;
   gap: .6rem;
-  width: min(100%, 31rem);
+  width: min(100%, 38rem);
   justify-self: center;
   min-width: 0;
   padding: .18rem .25rem .18rem .9rem;
-  background: color-mix(in srgb, var(--uk-surface) 78%, transparent);
-  border: 1px solid var(--uk-line-control);
+  border: 1px solid #e9dfd5;
   border-radius: 999px;
-  color: var(--uk-ink-muted);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  background: #fff;
+  color: #5c514a;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .search:focus-within {
-  border-color: var(--uk-brass);
-  background: var(--uk-surface);
-  box-shadow: 0 8px 30px rgb(20 48 35 / .08);
+  border-color: #f47708;
+  box-shadow: 0 0 0 3px rgb(244 119 8 / .18);
 }
 
 .searchInput {
   flex: 1;
   min-width: 0;
-  /* 44px, not 42: this is the primary control in the header and the one most
-     often tapped with a thumb. */
   min-height: 44px;
   border: 0;
   background: none;
-  color: var(--uk-ink);
+  color: #241912;
   font-size: max(16px, var(--uk-text-sm));
 }
 
@@ -120,15 +113,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
-  padding: 0 1rem;
+  min-height: 40px;
+  padding: 0 1.2rem;
   margin: 2px;
   border: 0;
   border-radius: 999px;
-  background: var(--uk-on-primary);
-  color: var(--uk-on-dark);
+  background: #f47708;
+  color: #fff;
   font-size: .78rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -142,7 +135,7 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: .2rem;
+  gap: .15rem;
 }
 
 .themeToggle {
@@ -155,22 +148,18 @@
   min-height: 40px;
   flex: 0 0 40px;
   padding: 0;
-  border: 1px solid var(--uk-line-control);
+  border: 1px solid rgb(255 255 255 / .18);
   border-radius: 50%;
-  background: var(--uk-surface);
-  color: var(--uk-ink);
+  background: #2a1b13;
+  color: #fffaf5;
   font-size: .72rem;
   font-weight: 600;
   cursor: pointer;
 }
-.themeToggle:hover {
-  border-color: var(--uk-primary-ink);
-  background: var(--uk-primary-soft);
-}
 
-.themeToggle:focus-visible {
-  outline: 2px solid var(--uk-primary-ink);
-  outline-offset: 2px;
+.themeToggle:hover {
+  border-color: #ff9b38;
+  background: #3a2418;
 }
 
 .action {
@@ -181,16 +170,19 @@
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  padding-inline: .45rem;
-  border-radius: 999px;
-  color: var(--uk-ink);
+  padding-inline: .4rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #fffaf5;
   font-size: .65rem;
   text-decoration: none;
-  transition: background 160ms ease, transform 160ms ease;
+  transition: background 160ms ease, border-color 160ms ease;
 }
 
-.action:hover { background: var(--uk-surface-sunken); }
-.action:active { transform: scale(.96); }
+.action:hover {
+  border-color: rgb(255 255 255 / .14);
+  background: #2a1b13;
+}
 
 .actionLabel {
   position: absolute;
@@ -211,17 +203,17 @@
   height: 17px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--uk-clay-solid);
-  color: var(--uk-on-dark);
+  background: #f47708;
+  color: #fff;
   font-size: .62rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 17px;
   text-align: center;
 }
 
 .strip {
-  border-top: 1px solid var(--uk-line);
-  background: color-mix(in srgb, var(--uk-surface) 88%, transparent);
+  border-top: 1px solid rgb(255 255 255 / .1);
+  background: #241812;
 }
 
 .stripInner ul {
@@ -240,26 +232,26 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 .7rem;
-  color: var(--uk-ink-muted);
-  font-size: .72rem;
-  font-weight: 600;
-  white-space: nowrap;
+  padding: 0 .8rem;
   border-bottom: 2px solid transparent;
+  color: rgb(255 250 245 / .78);
+  font-size: .72rem;
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
 .stripInner a:hover {
-  color: var(--uk-ink);
-  border-bottom-color: var(--uk-brass);
+  border-bottom-color: #ff8a1c;
+  color: #fff;
 }
 
 .stripAccent {
-  color: var(--uk-brass-ink) !important;
-  font-weight: 700 !important;
+  color: #ffad59 !important;
+  font-weight: 800 !important;
 }
 
 @media (min-width: 48rem) {
-  .utility { display: block; }
   .actionLabel {
     position: static;
     width: auto;
@@ -274,30 +266,29 @@
 @media (max-width: 767px) {
   .barInner {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    min-height: 60px;
+    min-height: 64px;
+    gap: clamp(.25rem, 1.4vw, .6rem);
+    padding-inline: max(var(--uk-gutter), env(safe-area-inset-left)) max(var(--uk-gutter), env(safe-area-inset-right));
   }
 
-  .search { width: 100%; padding-left: .7rem; }
+  .brand { gap: .25rem; }
+  .brand svg { width: 30px; height: 30px; }
+  .brandName { font-size: 1.05rem; }
+  .brandSubline { font-size: .46rem; letter-spacing: .2em; }
+  .search { width: 100%; padding-left: .55rem; }
   .searchButton { display: none; }
-  /*
-   * The 42px override that was here is gone. `.action` is declared 44x44
-   * above, and this reduced the header's icon buttons to 42px on phones only
-   * — shrinking a touch target on the one device where it is touched. The
-   * header's middle column is `minmax(0, 1fr)`, so the search field absorbs
-   * the two pixels at every width down to 320px.
-   */
+  .headerActions { gap: .1rem; }
+  .actions { gap: 0; }
+  .actions .action { min-width: 40px; padding-inline: .12rem; }
+  .themeToggle { width: 34px; height: 34px; min-width: 34px; min-height: 34px; flex-basis: 34px; }
+  .stripInner a { min-height: 42px; padding-inline: .6rem; font-size: .68rem; }
+}
 
-  .stripInner a {
-    /*
-     * 44px on a phone too. This was 36px, which is below the 44px the rest of
-     * this header holds to, on the one device where the strip is tapped rather
-     * than clicked. The type and horizontal padding stay as they were, so the
-     * strip is 8px taller and otherwise unchanged.
-     */
-    min-height: 44px;
-    padding-inline: .6rem;
-    font-size: .68rem;
-  }
+@media (max-width: 360px) {
+  .barInner { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .brand svg { display: none; }
+  .search { padding-left: .45rem; }
+  .searchInput { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -322,8 +313,8 @@
 }
 
 .sheetSearchRow:focus-within {
-  border-color: var(--uk-ink);
-  box-shadow: var(--uk-focus-ring);
+  border-color: #f47708;
+  box-shadow: 0 0 0 3px rgb(244 119 8 / .16);
 }
 
 .sheetSearchInput {
@@ -353,97 +344,9 @@
   align-items: center;
   min-height: 44px;
   padding-inline: var(--uk-space-4);
-  border: 1px solid var(--uk-ink-muted);
+  border: 1px solid var(--uk-line-control);
   border-radius: 999px;
   background: var(--uk-surface-sunken);
   color: var(--uk-ink);
   font-size: var(--uk-text-sm);
-}
-
-/* Fluid header: prevent cramped 320–390px layouts and respect device safe areas. */
-@media (max-width: 767px) {
-  .barInner {
-    gap: clamp(.25rem, 1.5vw, .65rem);
-    padding-inline: max(var(--uk-gutter), env(safe-area-inset-left)) max(var(--uk-gutter), env(safe-area-inset-right));
-  }
-  .brand { min-width: 0; }
-  .search { min-width: 0; }
-  .actions { gap: 0; }
-  .headerActions { gap: .15rem; }
-  /*
-   * 44px, flat.
-   *
-   * This was `clamp(38px, 11vw, 44px)`, with a further `min-width: 36px` below
-   * 360px, to keep the header from feeling cramped between 320 and 390px. The
-   * effect was that the cart and account buttons only reached 44px on a phone
-   * wider than 400px: 42.9px on a 390px handset, 38px at 320px, 36px below
-   * that. Shrinking the tap target is the wrong thing to give up, because the
-   * header's middle column is `minmax(0, 1fr)` and the search field can give
-   * up width instead — at 320px that leaves it about 130px, which still shows
-   * its placeholder.
-   */
-  .actions .action { min-width: 44px; padding-inline: .2rem; }
-}
-@media (max-width: 360px) {
-  .barInner { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .search { padding-left: .5rem; }
-  /* 16px stops iOS zooming the page when the field takes focus. */
-  .searchInput { font-size: 16px; }
-}
-@media (min-width: 64rem) {
-  .barInner { min-height: clamp(68px, 5vw, 82px); }
-}
-
-
-/* Premium responsive chrome */
-.header {
-  background: color-mix(in srgb, var(--uk-chalk) 76%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--uk-line) 60%, transparent);
-  box-shadow: 0 8px 30px color-mix(in srgb, var(--uk-on-primary) 4%, transparent);
-}
-
-.barInner {
-  position: relative;
-}
-
-.search {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65), var(--uk-shadow-xs);
-}
-
-.action {
-  border: 1px solid transparent;
-}
-
-.action:hover {
-  border-color: var(--uk-line);
-  box-shadow: var(--uk-shadow-xs);
-}
-
-.strip {
-  background: color-mix(in srgb, var(--uk-surface) 72%, transparent);
-}
-
-@media (max-width: 767px) {
-  .header {
-    border-bottom: 0;
-  }
-
-  .barInner {
-    min-height: 64px;
-  }
-
-  .brand,
-  .actions .action {
-    border-radius: var(--uk-radius-lg);
-  }
-
-  .search {
-    min-height: 48px;
-    border-radius: var(--uk-radius-pill);
-  }
-
-  .strip {
-    border-top: 1px solid color-mix(in srgb, var(--uk-line) 70%, transparent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .45);
-  }
 }

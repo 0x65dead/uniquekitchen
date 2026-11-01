@@ -1,7 +1,7 @@
 .promo {
-  background: var(--uk-surface-sunken);
-  color: var(--uk-ink);
-  border-bottom: 1px solid var(--uk-line);
+  background: #2a1b13;
+  color: #fff4e8;
+  border-bottom: 1px solid rgb(255 255 255 / .08);
 }
 
 .promoInner {
@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   gap: .6rem;
-  min-height: 32px;
+  min-height: 34px;
   overflow: hidden;
   white-space: nowrap;
   font-size: .68rem;
@@ -18,14 +18,15 @@
 
 .promoLink {
   margin-inline-start: .4rem;
-  color: var(--uk-ink);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: #ffb56c;
+  text-decoration: none;
 }
 
+.promoLink:hover { text-decoration: underline; }
+
 .trust {
-  background: var(--uk-surface);
-  border-block: 1px solid var(--uk-line);
+  background: #fff;
+  border-block: 1px solid #eee7df;
 }
 
 .trustGrid {
@@ -39,26 +40,15 @@
 .trustGrid li {
   display: flex;
   align-items: center;
-  gap: .55rem;
+  gap: .7rem;
   min-width: 0;
-  min-height: 58px;
-  padding: .65rem .8rem;
-  border-inline-end: 1px solid var(--uk-line);
+  min-height: 76px;
+  padding: .8rem;
+  border-inline-end: 1px solid #eee7df;
 }
 
 .trustGrid li:last-child { border-inline-end: 0; }
 
-/*
- * The text beside each tick has to be allowed to shrink and, at the extreme,
- * to break a word.
- *
- * `.trustGrid li` already carries `min-width: 0`, but this inner block is
- * itself a flex item, and its own automatic minimum size is its min-content —
- * the longest word. At a 200% browser text size in a 160px column that word is
- * wider than the column, so the strip pushed the home page 15px past the edge
- * at 320px. Breaking a word is not pretty; a page that scrolls sideways
- * because somebody enlarged their text is worse.
- */
 .trustGrid li > div {
   min-width: 0;
   overflow-wrap: break-word;
@@ -67,30 +57,30 @@
 .trustMark {
   display: grid;
   place-items: center;
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #f4d2b0;
   border-radius: 50%;
-  background: var(--uk-surface-sunken);
-  color: var(--uk-ink);
-  font-size: .75rem;
-  font-weight: 800;
+  background: #fff4e8;
+  color: #d65a08;
+  font-size: .85rem;
+  font-weight: 900;
 }
 
 .trustGrid strong,
-.trustGrid small {
-  display: block;
-}
+.trustGrid small { display: block; }
 
 .trustGrid strong {
-  color: var(--uk-ink);
-  font-size: .72rem;
+  color: #281b14;
+  font-size: .74rem;
+  font-weight: 800;
 }
 
 .trustGrid small {
   margin-top: .12rem;
-  color: var(--uk-ink-muted);
-  font-size: .62rem;
+  color: #84766b;
+  font-size: .64rem;
 }
 
 @media (max-width: 639px) {
@@ -101,11 +91,7 @@
     scrollbar-width: none;
   }
   .promoInner::-webkit-scrollbar { display: none; }
-
-  .trustGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+  .trustGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trustGrid li:nth-child(2n) { border-inline-end: 0; }
-  .trustGrid li:nth-child(-n + 2) { border-bottom: 1px solid var(--uk-line); }
+  .trustGrid li:nth-child(-n + 2) { border-bottom: 1px solid #eee7df; }
 }

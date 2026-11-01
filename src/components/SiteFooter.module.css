@@ -1,114 +1,11 @@
 .footer {
-  margin-top: var(--uk-space-16);
-  background: var(--uk-on-primary);
-  color: var(--uk-on-dark);
-}
-
-.inner {
-  display: grid;
-  gap: var(--uk-space-8);
-  padding-block: var(--uk-space-12);
-}
-
-.brandColumn {
-  max-width: 34ch;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--uk-space-3);
-  font-family: var(--uk-font-display);
-  font-size: var(--uk-text-lg);
-}
-
-.brand span {
-  display: flex;
-  flex-direction: column;
-}
-
-.tagline {
-  font-family: var(--uk-font-sans);
-  font-size: var(--uk-text-xs);
-  letter-spacing: var(--uk-tracking-wide);
-  color: var(--uk-on-dark-muted);
-}
-
-.blurb {
-  margin: var(--uk-space-4) 0 0;
-  font-size: var(--uk-text-sm);
-  line-height: var(--uk-leading-relaxed);
-  color: var(--uk-on-dark-muted);
-}
-
-.heading {
-  margin: 0 0 var(--uk-space-3);
-  font-family: var(--uk-font-sans);
-  font-size: var(--uk-text-xs);
-  font-weight: var(--uk-weight-semibold);
-  letter-spacing: var(--uk-tracking-caps);
-  text-transform: uppercase;
-  color: var(--uk-on-dark-accent);
-}
-
-.column ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--uk-space-2);
-}
-
-.column a {
-  color: inherit;
-  text-decoration: none;
-  font-size: var(--uk-text-sm);
-  color: var(--uk-on-dark-muted);
-}
-
-.column a:hover {
-  color: var(--uk-on-dark);
-  text-decoration: underline;
-}
-
-.note {
-  margin: var(--uk-space-4) 0 0;
-  font-size: var(--uk-text-xs);
-  line-height: var(--uk-leading-relaxed);
-  color: var(--uk-on-dark-muted);
-}
-
-.legal {
-  border-top: 1px solid rgb(255 255 255 / 0.12);
-  font-size: var(--uk-text-xs);
-  color: var(--uk-on-dark-muted);
-}
-
-.legal p {
-  margin: 0;
-  padding-block: var(--uk-space-4);
-}
-
-@media (min-width: 40rem) {
-  .inner {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 64rem) {
-  .inner {
-    grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
-    gap: var(--uk-space-10);
-  }
-}
-
-
-.footer {
   position: relative;
   overflow: hidden;
-  margin-top: clamp(4rem, 9vw, 8rem);
-  border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
-  box-shadow: 0 -20px 60px color-mix(in srgb, var(--uk-on-primary) 10%, transparent);
+  margin-top: 2.6rem;
+  border-radius: 0;
+  background: #18120f;
+  color: #fffaf5;
+  box-shadow: 0 -16px 42px rgb(48 28 14 / .09);
 }
 
 .footer::before {
@@ -117,25 +14,88 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--uk-brass) 14%, transparent), transparent 24rem),
-    linear-gradient(120deg, transparent 40%, rgb(255 255 255 / .035), transparent 60%);
+    radial-gradient(circle at 88% 8%, rgb(244 122 11 / .16), transparent 24rem),
+    linear-gradient(120deg, transparent 38%, rgb(255 255 255 / .035), transparent 65%);
 }
 
 .inner,
-.legal {
-  position: relative;
+.legal { position: relative; }
+
+.inner {
+  display: grid;
+  gap: var(--uk-space-8);
+  padding-block: 2.6rem;
+}
+
+.brandColumn { max-width: 34ch; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+  color: #ff9227;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-lg);
+}
+
+.brand span { display: flex; flex-direction: column; }
+.tagline { color: #c9bdb2; font-family: var(--uk-font-sans); font-size: var(--uk-text-xs); letter-spacing: .08em; }
+
+.blurb {
+  margin: var(--uk-space-4) 0 0;
+  color: #c9bdb2;
+  font-size: var(--uk-text-sm);
+  line-height: var(--uk-leading-relaxed);
+}
+
+.heading {
+  margin: 0 0 var(--uk-space-3);
+  color: #ffb56c;
+  font-family: var(--uk-font-sans);
+  font-size: var(--uk-text-xs);
+  font-weight: var(--uk-weight-semibold);
+  letter-spacing: var(--uk-tracking-caps);
+  text-transform: uppercase;
+}
+
+.column ul {
+  display: grid;
+  gap: var(--uk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .column a {
   display: inline-flex;
-  /* 44px, matching the rest of the site's touch targets. These are stacked in
-     a column, so the extra height costs nothing but footer length. */
-  min-height: 44px;
   align-items: center;
+  min-height: 40px;
+  color: #c9bdb2;
+  font-size: var(--uk-text-sm);
+  text-decoration: none;
 }
 
-@media (max-width: 639px) {
-  .footer {
-    border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
-  }
+.column a:hover { color: #fffaf5; text-decoration: underline; }
+
+.note {
+  margin: var(--uk-space-4) 0 0;
+  color: #c9bdb2;
+  font-size: var(--uk-text-xs);
+  line-height: var(--uk-leading-relaxed);
+}
+
+.legal {
+  border-top: 1px solid rgb(255 255 255 / .12);
+  color: #b8aaa0;
+  font-size: var(--uk-text-xs);
+}
+
+.legal p { margin: 0; padding-block: var(--uk-space-4); }
+
+@media (min-width: 40rem) {
+  .inner { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 64rem) {
+  .inner { grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: var(--uk-space-10); }
 }
