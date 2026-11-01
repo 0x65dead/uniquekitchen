@@ -141,10 +141,10 @@ export async function POST(request: Request) {
     const sessionUser = {
       id: user.id,
       email: user.email,
-      fullName: user.full_name,
+      fullName: user.fullName,
       phone: user.phone,
       role: user.role,
-      emailVerifiedAt: user.email_verified_at,
+      emailVerifiedAt: user.emailVerifiedAt,
     };
 
     // Same response envelope and user payload as /api/mobile/v1/auth/sign-in.
