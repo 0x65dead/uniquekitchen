@@ -36,10 +36,10 @@
     "preflight:production": "NODE_ENV=production node --env-file-if-exists=.env --env-file-if-exists=.env.local --import ./scripts/register-alias.mjs --experimental-strip-types scripts/preflight-production.ts"
   },
   "dependencies": {
-    "@capacitor/android": "^8.5.3",
+    "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.5.3",
-    "next": "^16.4.2",
-    "nodemailer": "^10.1.1",
+    "next": "^16.4.3",
+    "nodemailer": "^10.3.1",
     "pdfkit": "^0.20.2",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
