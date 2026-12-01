@@ -29,21 +29,19 @@ interface CatalogueDao {
     suspend fun rails(): List<CachedRail>
 
     /**
-     * A rail's products, in the order the server sent them.
-     *
-     * The join drops a membership row whose product is no longer cached rather
-     * than returning a hole, so a half-evicted cache renders a shorter rail
-     * instead of a gap.
+     * Load all home-rail products in one query rather than issuing one query
+     * per rail. The join omits stale membership rows, and ordering preserves
+     * the server's product order within each rail.
      */
     @Query(
         """
-        SELECT p.* FROM cached_products p
+        SELECT i.railKey AS railKey, p.* FROM cached_products p
         INNER JOIN cached_rail_items i ON i.productId = p.id
-        WHERE i.railKey = :railKey
-        ORDER BY i.position ASC
+        WHERE i.railKey IN (:railKeys)
+        ORDER BY i.railKey ASC, i.position ASC
         """,
     )
-    suspend fun railProducts(railKey: String): List<CachedProduct>
+    suspend fun railProducts(railKeys: List<String>): List<CachedRailProduct>
 
     @Query("SELECT * FROM cached_home_meta WHERE id = 1")
     suspend fun homeMeta(): CachedHomeMeta?

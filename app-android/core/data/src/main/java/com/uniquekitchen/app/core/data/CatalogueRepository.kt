@@ -250,6 +250,15 @@ class CatalogueRepository @Inject constructor(
         val departments = dao.departments()
         if (rails.isEmpty() && departments.isEmpty()) return null
 
+        val railProducts = if (rails.isEmpty()) {
+            emptyMap()
+        } else {
+            dao.railProducts(rails.map { it.key }).groupBy(
+                keySelector = { it.railKey },
+                valueTransform = { it.product },
+            )
+        }
+        val meta = dao.homeMeta()
         val feed = HomeFeed(
             departments = departments.map { it.toCategory() },
             rails = rails
@@ -259,18 +268,18 @@ class CatalogueRepository @Inject constructor(
                         title = rail.title,
                         subtitle = rail.subtitle,
                         categorySlug = rail.categorySlug,
-                        products = dao.railProducts(rail.key).map { it.toProduct() },
+                        products = railProducts[rail.key].orEmpty().map { it.toProduct() },
                     )
                 }
                 .filter { it.products.isNotEmpty() },
-            freeDeliveryThresholdKobo = dao.homeMeta()?.freeDeliveryThresholdKobo,
+            freeDeliveryThresholdKobo = meta?.freeDeliveryThresholdKobo,
         )
         if (feed.rails.isEmpty() && feed.departments.isEmpty()) return null
 
         return Cached(
             feed,
             fromCache = true,
-            fetchedAtMs = dao.homeMeta()?.fetchedAt ?: dao.oldestProductFetchedAt(),
+            fetchedAtMs = meta?.fetchedAt ?: dao.oldestProductFetchedAt(),
         )
     }
 }

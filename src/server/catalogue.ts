@@ -450,23 +450,24 @@ export async function searchProducts(input: SearchInput): Promise<ProductPage> {
   const { clauses, params, relevance } = await buildProductWhere(input);
   const where = clauses.join(' AND ');
 
-  const countRows = await query<{ total: string }>(
-    `SELECT count(*) AS total FROM products p WHERE ${where}`,
-    params,
-  );
-  const total = Number(countRows[0]?.total ?? 0);
-
   const offset = (input.page - 1) * input.perPage;
   const listParams = [...params, input.perPage, offset];
-  const rows = await query<ProductRow>(
-    `SELECT ${PRODUCT_SELECT}
-       FROM products p
-       JOIN categories c ON c.id = p.category_id
-      WHERE ${where}
-      ORDER BY (${IN_STOCK_SQL}) DESC, ${orderBy(input.sort, relevance)}, p.id ASC
-      LIMIT ${listParams.length - 1} OFFSET ${listParams.length}`,
-    listParams,
-  );
+  const [countRows, rows] = await Promise.all([
+    query<{ total: string }>(
+      `SELECT count(*) AS total FROM products p WHERE ${where}`,
+      params,
+    ),
+    query<ProductRow>(
+      `SELECT ${PRODUCT_SELECT}
+         FROM products p
+         JOIN categories c ON c.id = p.category_id
+        WHERE ${where}
+        ORDER BY (${IN_STOCK_SQL}) DESC, ${orderBy(input.sort, relevance)}, p.id ASC
+        LIMIT ${listParams.length - 1} OFFSET ${listParams.length}`,
+      listParams,
+    ),
+  ]);
+  const total = Number(countRows[0]?.total ?? 0);
 
   return {
     items: rows.map(toSummary),
