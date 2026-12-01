@@ -5,6 +5,7 @@ import com.uniquekitchen.app.core.database.CachedHomeMeta
 import com.uniquekitchen.app.core.database.CachedProduct
 import com.uniquekitchen.app.core.database.CachedRail
 import com.uniquekitchen.app.core.database.CachedRailItem
+import com.uniquekitchen.app.core.database.CachedRailProduct
 import com.uniquekitchen.app.core.database.CatalogueDao
 
 /**
@@ -32,10 +33,12 @@ class FakeCatalogueDao : CatalogueDao {
 
     override suspend fun rails(): List<CachedRail> = rails.values.sortedBy { it.position }
 
-    override suspend fun railProducts(railKey: String): List<CachedProduct> =
-        railItems.filter { it.railKey == railKey }
-            .sortedBy { it.position }
-            .mapNotNull { products[it.productId] }
+    override suspend fun railProducts(railKeys: List<String>): List<CachedRailProduct> =
+        railItems.filter { it.railKey in railKeys }
+            .sortedWith(compareBy<CachedRailItem> { it.railKey }.thenBy { it.position })
+            .mapNotNull { item ->
+                products[item.productId]?.let { CachedRailProduct(item.railKey, it) }
+            }
 
     override suspend fun homeMeta(): CachedHomeMeta? = meta
 

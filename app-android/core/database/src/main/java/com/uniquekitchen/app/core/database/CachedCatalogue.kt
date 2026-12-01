@@ -1,6 +1,7 @@
 package com.uniquekitchen.app.core.database
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -88,6 +89,11 @@ data class CachedRailItem(
     @ColumnInfo(index = true) val railKey: String,
     val productId: String,
     val position: Int,
+)
+
+data class CachedRailProduct(
+    val railKey: String,
+    @Embedded val product: CachedProduct,
 )
 
 /**
