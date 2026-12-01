@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The adaptive icon's background layer. Brand orange matches the storefront.
-     crops and parallaxes this layer, so anything with detail or a gradient
-     shifts under the foreground as the user scrolls the home screen. -->
-<resources>
-    <color name="ic_launcher_background">#FB9600</color>
-</resources>
