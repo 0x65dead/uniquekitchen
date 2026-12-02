@@ -66,3 +66,36 @@
 .promoCta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-yellow); color: var(--uk-ink); font-weight: 800; font-size: .9rem; text-decoration: none; }
 .promoArt { width: 100%; max-width: 320px; height: auto; justify-self: center; }
 @media (min-width: 48rem) { .promoCard { grid-template-columns: 1.2fr .8fr; padding: 2.2rem; } }
+
+/* Glovo/Chowdeck pattern: illustrated feature cards, steps, app and join rows. */
+.features { background: var(--uk-surface); padding-block: 0 .5rem; }
+.featureGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
+.featureCard { padding: 1.1rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.featureCard img { display: block; width: 100%; height: auto; border-radius: var(--uk-radius-lg); }
+.featureCard h3 { margin: .9rem 0 0; font-family: var(--uk-font-sans); font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
+.featureCard p { margin: .4rem 0 0; color: var(--uk-ink-muted); font-size: .92rem; line-height: 1.55; }
+@media (min-width: 48rem) { .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.steps { background: var(--uk-surface); padding-block: 1rem 2.5rem; }
+.steps h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; text-align: center; }
+.stepGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
+.stepCard { padding: 1.2rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); text-align: center; }
+.stepNumber { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--uk-cd-yellow); color: var(--uk-ink); font-family: var(--uk-font-sans); font-size: 1.5rem; font-weight: 900; }
+.stepCard h3 { margin: .7rem 0 0; font-size: 1.05rem; font-weight: 900; }
+.stepCard p { margin: .35rem 0 0; color: var(--uk-ink-muted); font-size: .9rem; line-height: 1.5; }
+@media (min-width: 48rem) { .stepGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.appPromo { background: var(--uk-surface); padding-block: 0 2.5rem; }
+.appCard { display: grid; gap: 1rem; align-items: center; padding: 1.6rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-yellow); color: var(--uk-ink); overflow: hidden; }
+.appArt { width: 100%; max-width: 380px; height: auto; justify-self: center; }
+.appText h2 { margin: 0; font-family: var(--uk-font-sans); font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; }
+.appText p { margin: .6rem 0 0; max-width: 46ch; line-height: 1.55; }
+.appCta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 800; font-size: .9rem; text-decoration: none; }
+@media (min-width: 48rem) { .appCard { grid-template-columns: .9fr 1.1fr; padding: 2.2rem; } }
+.join { background: var(--uk-surface); padding-block: 0 3rem; }
+.join h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
+.joinGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
+.joinCard { padding: 1.1rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.joinCard img { display: block; width: 100%; height: 150px; object-fit: cover; border-radius: var(--uk-radius-lg); }
+.joinCard h3 { margin: .9rem 0 0; font-size: 1.15rem; font-weight: 900; }
+.joinCard p { margin: .4rem 0 0; color: var(--uk-ink-muted); font-size: .9rem; line-height: 1.55; }
+.joinCard a { display: inline-block; margin-top: .7rem; color: var(--uk-cd-green); font-weight: 800; font-size: .9rem; text-decoration: none; }
+@media (min-width: 48rem) { .joinGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

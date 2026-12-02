@@ -102,6 +102,28 @@ export default async function HomePage() {
         </section>
       ) : null}
 
+      <section className={styles.features}>
+        <div className="uk-container">
+          <ul className={styles.featureGrid}>
+            <li className={styles.featureCard}>
+              <img src="/images/feature-delivery.svg" alt="" aria-hidden="true" />
+              <h3>Fast delivery</h3>
+              <p>Order from anywhere in Nigeria and get it to your door — delivery is quoted by state at checkout, before you pay.</p>
+            </li>
+            <li className={styles.featureCard}>
+              <img src="/images/feature-kitchen.svg" alt="" aria-hidden="true" />
+              <h3>Everything for your kitchen</h3>
+              <p>Cookware, appliances, cabinets and fitted pieces in one store — priced in naira, no dollar surprises.</p>
+            </li>
+            <li className={styles.featureCard}>
+              <img src="/images/feature-home.svg" alt="" aria-hidden="true" />
+              <h3>More than kitchens</h3>
+              <p>Bedroom, décor, fashion and electronics too — the whole home, in one checkout.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section className={styles.catalogueSections}>
         <div className="uk-container">
           {bestSellers.length ? (
@@ -122,6 +144,29 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className={styles.steps}>
+        <div className="uk-container">
+          <h2>Get started in 3</h2>
+          <ol className={styles.stepGrid}>
+            <li className={styles.stepCard}>
+              <span className={styles.stepNumber}>1</span>
+              <h3>Browse &amp; pick</h3>
+              <p>Shop the departments and add your pieces to the cart.</p>
+            </li>
+            <li className={styles.stepCard}>
+              <span className={styles.stepNumber}>2</span>
+              <h3>Pay in naira</h3>
+              <p>Check out online — delivery for your state is shown before you pay.</p>
+            </li>
+            <li className={styles.stepCard}>
+              <span className={styles.stepNumber}>3</span>
+              <h3>We deliver</h3>
+              <p>Your receipt carries your order number — track it to your doorstep.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
       <section className={styles.promo}>
         <div className="uk-container">
           <div className={styles.promoCard}>
@@ -132,6 +177,45 @@ export default async function HomePage() {
             </div>
             <img className={styles.promoArt} src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
           </div>
+        </div>
+      </section>
+
+      <section className={styles.appPromo}>
+        <div className="uk-container">
+          <div className={styles.appCard}>
+            <img className={styles.appArt} src="/images/app-phone.svg" alt="" aria-hidden="true" />
+            <div className={styles.appText}>
+              <h2>Place your order in seconds</h2>
+              <p>The full store in your pocket — browse, pay in naira and track your order from one place.</p>
+              <Link href="/shop" className={styles.appCta}>Start shopping</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.join}>
+        <div className="uk-container">
+          <h2>Let’s do it together</h2>
+          <ul className={styles.joinGrid}>
+            <li className={styles.joinCard}>
+              <img src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
+              <h3>Start selling</h3>
+              <p>Make or sell kitchen and home pieces? Talk to us about reaching customers on Unique Kitchen.</p>
+              <Link href="/contact">Talk to us →</Link>
+            </li>
+            <li className={styles.joinCard}>
+              <img src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
+              <h3>Deliver with us</h3>
+              <p>Ride or run deliveries in your city? Get in touch and let’s talk about working together.</p>
+              <Link href="/contact">Get in touch →</Link>
+            </li>
+            <li className={styles.joinCard}>
+              <img src="/images/feature-delivery.svg" alt="" aria-hidden="true" />
+              <h3>Track your order</h3>
+              <p>Already ordered? Follow your delivery with the order number on your receipt.</p>
+              <Link href="/track">Track it →</Link>
+            </li>
+          </ul>
         </div>
       </section>
 

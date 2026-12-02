@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Home furniture illustration">
+  <rect width="400" height="260" rx="24" fill="#FFF8E5"/>
+  <ellipse cx="200" cy="224" rx="140" ry="11" fill="#FFE9A8"/>
+  <path d="M120 128 q0 -26 26 -26 h108 q26 0 26 26 v18 h-160z" fill="#00AD5E"/>
+  <rect x="102" y="140" width="196" height="52" rx="16" fill="#0C513F"/>
+  <rect x="88" y="150" width="34" height="34" rx="10" fill="#0C513F"/>
+  <rect x="278" y="150" width="34" height="34" rx="10" fill="#0C513F"/>
+  <rect x="118" y="192" width="12" height="18" fill="#0C513F"/>
+  <rect x="270" y="192" width="12" height="18" fill="#0C513F"/>
+  <rect x="158" y="112" width="34" height="30" rx="8" fill="#FFC501"/>
+  <rect x="208" y="112" width="34" height="30" rx="8" fill="#FFF4D4"/>
+  <path d="M316 210 v-64" stroke="#0C513F" stroke-width="7" stroke-linecap="round"/>
+  <path d="M292 146 l24 -34 24 34z" fill="#FFC501"/>
+  <circle cx="316" cy="150" r="6" fill="#FFC501"/>
+  <path d="M66 210 v-38 q0 -10 10 -10 h4 q10 0 10 10 v38z" fill="#00AD5E"/>
+  <path d="M78 162 q-14 -18 -4 -32 M78 162 q16 -20 6 -34 M78 162 q0 -24 0 -38" stroke="#0C513F" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>
