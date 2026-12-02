@@ -49,7 +49,7 @@
 
 /* Chowdeck fidelity pass: illustrated hero strip, wide first category,
    dark-green promo card and the black FAQ section with yellow answers. */
-.heroArt { height: 72px; margin-top: 1.4rem; border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0; background: radial-gradient(circle at 12% 20%, var(--uk-surface) 0 26px, transparent 27px), radial-gradient(circle at 88% 14%, var(--uk-surface) 0 20px, transparent 21px), linear-gradient(to top, var(--uk-cd-green) 0 34%, transparent 34%), linear-gradient(to top, var(--uk-cd-yellow) 0 10%, transparent 10%); }
+.heroArt { display: block; width: 100%; height: auto; margin-top: 1.4rem; border-radius: var(--uk-radius-xl); }
 .departmentGrid > li:first-child .department { background: var(--uk-cd-yellow); }
 @media (min-width: 64rem) { .departmentGrid > li:first-child { grid-column: span 2; } }
 .promo { background: var(--uk-surface); padding-block: 0 2rem; }
@@ -62,3 +62,4 @@
 .faqPanel { display: grid; gap: .6rem; padding: 1rem; border-radius: var(--uk-radius-xl); background: var(--uk-surface); }
 .faqItem summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: .9rem; cursor: pointer; }
 .faqAnswer { margin: 0 0 .4rem; padding: .8rem; border-radius: var(--uk-radius-lg); background: var(--uk-cd-yellow); color: var(--uk-ink); font-size: .85rem; line-height: 1.5; }
+.promoArt { width: 11rem; max-width: 40vw; height: auto; border-radius: var(--uk-radius-lg); }

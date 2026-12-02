@@ -85,7 +85,7 @@ export default async function HomePage() {
             </div>
             <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/kitchen-design" className={styles.leadLink}>Design your kitchen <span aria-hidden="true">→</span></Link></div>
           </div>
-          <div className={styles.heroArt} aria-hidden="true" />
+          <img className={styles.heroArt} src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
         </div>
       </section>
 
@@ -155,6 +155,7 @@ export default async function HomePage() {
               <p>Answer eight short questions and get a measured concept and a written quote for your room.</p>
             </div>
             <Link href="/kitchen-design" className={styles.promoLink}>Start a design <span aria-hidden="true">→</span></Link>
+            <img className={styles.promoArt} src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
           </div>
         </div>
       </section>
