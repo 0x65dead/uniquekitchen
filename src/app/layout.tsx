@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   icons: {
-    icon: [{ url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/brand/favicon-48.png', sizes: '48x48', type: 'image/png' }],
+    icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }, { url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/brand/favicon-48.png', sizes: '48x48', type: 'image/png' }],
     apple: '/brand/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',

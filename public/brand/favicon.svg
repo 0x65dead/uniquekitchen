@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Unique Kitchen">
+  <!-- Icon-only version of the final Evolution logo (no wordmark):
+       bag centred vertically so it reads at favicon sizes. -->
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="#0C513F"/>
+  <path d="M194 232a62 62 0 0 1 124 0" fill="none" stroke="#FFF4D4" stroke-width="28" stroke-linecap="round"/>
+  <rect x="132" y="228" width="248" height="182" rx="28" fill="#FFF4D4"/>
+  <path d="M132 228h62v32a31 31 0 0 1-62 0z" fill="#FFC501"/>
+  <path d="M194 228h62v32a31 31 0 0 1-62 0z" fill="#00AD5E"/>
+  <path d="M256 228h62v32a31 31 0 0 1-62 0z" fill="#FFC501"/>
+  <path d="M318 228h62v32a31 31 0 0 1-62 0z" fill="#00AD5E"/>
+  <path d="M200 306v42a56 56 0 0 0 112 0v-42" fill="none" stroke="#0C513F" stroke-width="36" stroke-linecap="round"/>
+</svg>
