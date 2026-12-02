@@ -41,7 +41,7 @@ export default async function HomePage() {
           <img className={`${styles.heroSpot} ${styles.spotB}`} src="/images/spot-bag.svg" alt="" aria-hidden="true" />
           <img className={`${styles.heroSpot} ${styles.spotC}`} src="/images/spot-star.svg" alt="" aria-hidden="true" />
           <img className={`${styles.heroSpot} ${styles.spotD}`} src="/images/spot-star.svg" alt="" aria-hidden="true" />
-          <img className={styles.heroArt} src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
+          <img className={styles.heroArt} src="/images/char-hero.svg" alt="" aria-hidden="true" />
         </div>
       </section>
 
@@ -63,17 +63,17 @@ export default async function HomePage() {
         <div className="uk-container">
           <ul className={styles.featureGrid}>
             <li className={styles.featureCard}>
-              <img src="/images/feature-delivery.svg" alt="" aria-hidden="true" />
+              <img src="/images/char-rider.svg" alt="" aria-hidden="true" />
               <h3>Fast delivery</h3>
               <p>Order from anywhere in Nigeria and get it to your door — delivery is quoted by state at checkout, before you pay.</p>
             </li>
             <li className={styles.featureCard}>
-              <img src="/images/feature-kitchen.svg" alt="" aria-hidden="true" />
+              <img src="/images/char-cook.svg" alt="" aria-hidden="true" />
               <h3>Everything for your kitchen</h3>
               <p>Cookware, appliances, cabinets and fitted pieces in one store — priced in naira, no dollar surprises.</p>
             </li>
             <li className={styles.featureCard}>
-              <img src="/images/feature-home.svg" alt="" aria-hidden="true" />
+              <img src="/images/char-shopper.svg" alt="" aria-hidden="true" />
               <h3>More than kitchens</h3>
               <p>Bedroom, décor, fashion and electronics too — the whole home, in one checkout.</p>
             </li>
@@ -167,7 +167,7 @@ export default async function HomePage() {
               <Link href="/contact">Get in touch →</Link>
             </li>
             <li className={styles.joinCard}>
-              <img src="/images/feature-delivery.svg" alt="" aria-hidden="true" />
+              <img src="/images/char-rider.svg" alt="" aria-hidden="true" />
               <h3>Track your order</h3>
               <p>Already ordered? Follow your delivery with the order number on your receipt.</p>
               <Link href="/track">Track it →</Link>
