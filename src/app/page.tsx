@@ -1,8 +1,5 @@
 import Link from 'next/link';
 
-import { TrustStrip } from '@/components/MarketplaceChrome';
-import { MarketplaceBanner } from '@/components/MarketplaceBanner';
-import { LightningDeals } from '@/components/LightningDeals';
 import { ProductGrid } from '@/components/ProductGrid';
 import { RecommendedGrid } from '@/components/RecommendedGrid';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -12,10 +9,7 @@ import {
   listBestSellers,
   listCategories,
   listInStockCategoryCounts,
-  listFreeDeliveryPicks,
-  listLightningDeals,
   listRecommendedProducts,
-  listTopPicks,
   type CategorySummary,
   type ProductSummary,
 } from '@/server/catalogue';
@@ -45,13 +39,10 @@ async function readInStockCountsSafely(): Promise<Map<string, number> | null> {
 }
 
 export default async function HomePage() {
-  const [categories, inStockCounts, lightning, bestSellers, freeDelivery, topPicks, recommendations] = await Promise.all([
+  const [categories, inStockCounts, bestSellers, recommendations] = await Promise.all([
     readCatalogue(NO_CATEGORIES, () => listCategories()),
     readInStockCountsSafely(),
-    readCatalogue(NO_PRODUCTS, () => listLightningDeals(12)),
     readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
-    readCatalogue(NO_PRODUCTS, () => listFreeDeliveryPicks(12)),
-    readCatalogue(NO_PRODUCTS, () => listTopPicks(12)),
     readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
   ]);
 
@@ -75,7 +66,6 @@ export default async function HomePage() {
         <div className="uk-container">
           <div className={styles.leadRow}>
             <div>
-              <p className="uk-eyebrow">Unique Kitchen marketplace</p>
               <h1>You need a <em>new kitchen?</em></h1>
               <p>Kitchen, bedroom, décor, fashion, electronics and everyday pieces — priced in naira and delivered across Nigeria.</p>
               <Link href="/shop" className={styles.leadSearch}>
@@ -83,27 +73,16 @@ export default async function HomePage() {
                 <span className={styles.leadSearchButton}>Shop now</span>
               </Link>
             </div>
-            
           </div>
           <img className={styles.heroArt} src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
         </div>
       </section>
 
-      <MarketplaceBanner />
-      <TrustStrip />
-
-      <LightningDeals products={lightning} />
-
       {departments.length > 0 ? (
         <section className={styles.departments} aria-labelledby="departments-title">
           <div className="uk-container">
             <div className={styles.sectionHead}>
-              <div>
-                <p className="uk-eyebrow">
-                  {departments.length} {departments.length === 1 ? 'department' : 'departments'}
-                </p>
-                <h2 id="departments-title">What’s in store?</h2>
-              </div>
+              <h2 id="departments-title">What’s in store?</h2>
               <Link href="/shop">All products →</Link>
             </div>
             <ul className={styles.departmentGrid}>
@@ -125,17 +104,10 @@ export default async function HomePage() {
 
       <section className={styles.catalogueSections}>
         <div className="uk-container">
-          <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
-          <ProductGrid title="Free-delivery picks" products={freeDelivery} href="/shop?tags=free-delivery" hrefLabel="View free delivery" />
-          <ProductGrid title="Top picks" products={topPicks} href="/shop?sort=rating" hrefLabel="View top rated" />
-
           {recommendations.items.length ? (
             <section className={styles.recommended} aria-labelledby="recommended-title">
               <div className={styles.sectionHead}>
-                <div>
-                  <p className="uk-eyebrow">Keep discovering</p>
-                  <h2 id="recommended-title">Recommended for you</h2>
-                </div>
+                <h2 id="recommended-title">Recommended for you</h2>
                 <span>More products load as you browse</span>
               </div>
               <RecommendedGrid
@@ -144,7 +116,9 @@ export default async function HomePage() {
                 initialPageCount={recommendations.pageCount}
               />
             </section>
-          ) : null}
+          ) : (
+            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
+          )}
         </div>
       </section>
 
