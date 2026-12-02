@@ -51,7 +51,6 @@ data class AppConfig(
                 stockNotifications = false,
                 wishlist = false,
                 reviews = false,
-                kitchenDesign = false,
             ),
         )
     }
@@ -107,5 +106,4 @@ data class Capabilities(
     val stockNotifications: Boolean,
     val wishlist: Boolean,
     val reviews: Boolean,
-    val kitchenDesign: Boolean,
 )

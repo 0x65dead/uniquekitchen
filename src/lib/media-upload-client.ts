@@ -12,7 +12,7 @@ export type DirectUploadVisibility = 'PUBLIC' | 'PRIVATE';
 
 export interface DirectUploadOptions {
   visibility: DirectUploadVisibility;
-  entityType: 'product' | 'kitchen_request';
+  entityType: 'product';
   entityId: string | null;
   altText?: string | null;
   sortOrder?: number;

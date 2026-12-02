@@ -182,34 +182,29 @@ describe('authorization', () => {
   });
 });
 
-describe('private kitchen media', () => {
-  it('lets the customer who owns the enquiry upload to it', async () => {
-    vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
-    vi.mocked(queryMaybe).mockResolvedValue({ id: REQUEST_ID });
+describe('private media', () => {
+  it('lets staff upload private media', async () => {
+    vi.mocked(currentUser).mockResolvedValue(STAFF);
 
     const response = await POST(
       upload({
         file: image(),
         visibility: 'PRIVATE',
-        entityType: 'kitchen_request',
-        entityId: REQUEST_ID,
       }),
     );
 
     expect(response.status).toBe(201);
-    expect(vi.mocked(queryMaybe).mock.calls[0]?.[1]).toEqual([REQUEST_ID, CUSTOMER.id]);
   });
 
-  it('refuses a customer pointing at somebody else’s enquiry', async () => {
+  it('refuses private uploads from customers', async () => {
     vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
-    vi.mocked(queryMaybe).mockResolvedValue(null); // the ownership query found nothing
 
     const response = await POST(
       upload({
         file: image(),
         visibility: 'PRIVATE',
-        entityType: 'kitchen_request',
-        entityId: REQUEST_ID,
+        entityType: 'product',
+        entityId: PRODUCT_ID,
       }),
     );
 

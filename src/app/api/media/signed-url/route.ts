@@ -95,22 +95,10 @@ export async function POST(request: Request): Promise<NextResponse> {
       if (!product) return errorResponse(404, 'Product not found.');
     }
   } else {
-    if (entityType !== 'kitchen_request' || !canonicalEntityId || !UUID_PATTERN.test(canonicalEntityId)) {
-      return errorResponse(400, 'Private media must belong to a kitchen request.');
-    }
-    const owned = isStaff(user)
-      ? await queryMaybe<{ id: string }>(
-          'SELECT id FROM kitchen_requests WHERE id = $1',
-          [canonicalEntityId],
-        )
-      : await queryMaybe<{ id: string }>(
-          'SELECT id FROM kitchen_requests WHERE id = $1 AND user_id = $2',
-          [canonicalEntityId, user.id],
-        );
-    if (!owned) {
-      return errorResponse(isStaff(user) ? 404 : 403, isStaff(user)
-        ? 'Kitchen request not found.'
-        : 'Not allowed to upload to that request.');
+    // Private uploads were for kitchen enquiries; that feature is removed,
+    // so private upload intents are staff-only now.
+    if (!isStaff(user)) {
+      return errorResponse(403, 'Private uploads are staff only.');
     }
   }
 

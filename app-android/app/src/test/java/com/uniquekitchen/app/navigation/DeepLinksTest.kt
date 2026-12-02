@@ -140,7 +140,6 @@ class DeepLinksTest {
         assertEquals(UkDestination.Orders, DeepLinks.resolve("/account/orders"))
         assertEquals(UkDestination.Account, DeepLinks.resolve("/account"))
         assertEquals(UkDestination.SignIn, DeepLinks.resolve("/signin"))
-        assertEquals(UkDestination.KitchenDesign, DeepLinks.resolve("/kitchen-design"))
         assertEquals(UkDestination.Cart, DeepLinks.resolve("/cart"))
         assertEquals(UkDestination.Home, DeepLinks.resolve("/"))
     }

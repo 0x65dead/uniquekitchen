@@ -140,11 +140,10 @@ export async function POST(request: Request): Promise<NextResponse> {
    *             catalogue photo to a second product is a thing an operator
    *             legitimately wants to do.
    *
-   *   PRIVATE — kitchen-request photographs, which belong to the customer who
-   *             sent them. Here the duplicate is only accepted when the stored
-   *             object traces back to this same user. A customer cannot attach
-   *             another customer's photograph by presenting its file id, which
-   *             is the protection this check exists for.
+   *   PRIVATE — staff photographs. Here the duplicate is only accepted when
+   *             the stored object traces back to this same user, so one staff
+   *             account cannot attach another's upload by presenting its
+   *             file id.
    *
    * The visibility boundary itself is enforced a step earlier and does not
    * depend on any of this: `getPinataFileInfo` looks the id up inside the
@@ -186,7 +185,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     return jsonError(400, 'The uploaded file metadata does not match the requested upload.');
   }
 
-  // A product or kitchen request can be removed while the browser is uploading.
+  // A product can be removed while the browser is uploading.
   // Do not pin a media row to a stale loose entity reference.
   if (intent.entity_type === 'product' && intent.entity_id) {
     const product = await queryMaybe<{ id: string }>(
@@ -196,15 +195,6 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!product) {
       await discardUpload();
       return jsonError(404, 'Product not found. Start the upload again.');
-    }
-  } else if (intent.entity_type === 'kitchen_request' && intent.entity_id) {
-    const kitchenRequest = await queryMaybe<{ id: string }>(
-      'SELECT id FROM kitchen_requests WHERE id = $1',
-      [intent.entity_id],
-    );
-    if (!kitchenRequest) {
-      await discardUpload();
-      return jsonError(404, 'Kitchen request not found. Start the upload again.');
     }
   }
 
@@ -277,17 +267,10 @@ export async function POST(request: Request): Promise<NextResponse> {
           [locked.entity_id],
         );
         if (!product) throw new Error('UPLOAD_TARGET_NOT_FOUND');
-      } else if (locked.visibility === 'PRIVATE' && locked.entity_type === 'kitchen_request' && locked.entity_id) {
-        const target = isStaff(user)
-          ? await tx.queryMaybe<{ id: string }>(
-              'SELECT id FROM kitchen_requests WHERE id = $1 FOR UPDATE',
-              [locked.entity_id],
-            )
-          : await tx.queryMaybe<{ id: string }>(
-              'SELECT id FROM kitchen_requests WHERE id = $1 AND user_id = $2 FOR UPDATE',
-              [locked.entity_id, user.id],
-            );
-        if (!target) throw new Error('UPLOAD_TARGET_NOT_FOUND');
+      } else if (locked.visibility === 'PRIVATE') {
+        // Private media belonged to kitchen enquiries; with that feature
+        // removed, only staff can complete a private upload.
+        if (!isStaff(user)) throw new Error('UPLOAD_TARGET_NOT_FOUND');
       }
       if (
         locked.visibility !== intent.visibility ||

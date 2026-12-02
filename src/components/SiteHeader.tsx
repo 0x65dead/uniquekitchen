@@ -131,11 +131,6 @@ export function SiteHeader() {
                 <Link href={`/c/${category.slug}`}>{category.name}</Link>
               </li>
             ))}
-            <li>
-              <Link className={styles.stripAccent} href="/kitchen-design">
-                Design your kitchen
-              </Link>
-            </li>
           </ul>
         </div>
       </nav>

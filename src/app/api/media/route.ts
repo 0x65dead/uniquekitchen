@@ -136,16 +136,11 @@ export async function POST(request: Request) {
   const altText = String(form.get('altText') ?? '').trim().slice(0,240) || null;
   const sortOrder = Math.max(0, Math.min(9999, Number(form.get('sortOrder') ?? 0) || 0));
 
-  // Public catalogue media is an administrative operation. Private kitchen media
-  // is allowed to the customer who owns that enquiry, and to staff.
+  // Media is an administrative operation: staff only, public or private.
+  // (Private uploads used to belong to customers' kitchen enquiries; that
+  // feature has been removed, so no customer upload path remains.)
   if (requestedVisibility === 'PUBLIC' && !isStaff(user)) return NextResponse.json({error:'Staff access required for public media'},{status:403});
-  if (requestedVisibility === 'PRIVATE') {
-    if (entityType !== 'kitchen_request' || !entityId) return NextResponse.json({error:'Private media must belong to a kitchen request'},{status:400});
-    if (!isStaff(user)) {
-      const owned = await queryMaybe<{id:string}>(`SELECT id FROM kitchen_requests WHERE id=$1 AND user_id=$2`,[entityId,user.id]);
-      if (!owned) return NextResponse.json({error:'Not allowed'},{status:403});
-    }
-  }
+  if (requestedVisibility === 'PRIVATE' && !isStaff(user)) return NextResponse.json({error:'Staff access required for private media'},{status:403});
   // Validate before pinning, not after. Pinning is the one irreversible step
   // in this handler: the bytes land on a billed IPFS account and the only
   // record of them would have been the media_assets row that the 404 below

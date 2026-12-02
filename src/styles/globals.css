@@ -123,7 +123,7 @@ h1,
 h2,
 h3 {
   font-family: var(--uk-font-display);
-  font-weight: var(--uk-weight-regular);
+  font-weight: 900;
   line-height: var(--uk-leading-tight);
   letter-spacing: var(--uk-tracking-tight);
   color: var(--uk-ink-strong);
@@ -162,7 +162,7 @@ h4 {
 }
 
 ::selection {
-  background: var(--uk-brass-soft);
+  background: var(--uk-cd-yellow);
   color: var(--uk-ink-strong);
 }
 
@@ -211,7 +211,7 @@ h4 {
   font-weight: var(--uk-weight-semibold);
   letter-spacing: var(--uk-tracking-caps);
   text-transform: uppercase;
-  color: var(--uk-brass-ink);
+  color: var(--uk-primary-ink);
 }
 
 .uk-muted {
@@ -253,7 +253,7 @@ h4 {
   min-height: 44px;
   padding: var(--uk-space-3) var(--uk-space-5);
   border: 1px solid var(--_border);
-  border-radius: var(--uk-radius-md);
+  border-radius: var(--uk-radius-pill);
   background: var(--_bg);
   color: var(--_fg);
   font-size: var(--uk-text-sm);

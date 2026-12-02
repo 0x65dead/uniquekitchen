@@ -163,8 +163,8 @@ function NoResults({ query, filtered }: { query: string | undefined; filtered: b
     <EmptyState
       title="Nothing here yet"
       description="This department is being stocked. In the meantime, tell us what you are looking for and we will source it."
-      actionHref="/kitchen-design"
-      actionLabel="Request a design"
+      actionHref="/"
+      actionLabel="Go to homepage"
     />
   );
 }

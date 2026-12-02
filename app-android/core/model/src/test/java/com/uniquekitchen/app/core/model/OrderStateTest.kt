@@ -245,7 +245,6 @@ class OrderStateTest {
         val capabilities = AppConfig.FALLBACK.capabilities
         assertFalse(capabilities.wishlist)
         assertFalse(capabilities.reviews)
-        assertFalse(capabilities.kitchenDesign)
         assertFalse(capabilities.stockNotifications)
         assertFalse(capabilities.catalogue)
         assertFalse(AppConfig.FALLBACK.media.isConfigured)

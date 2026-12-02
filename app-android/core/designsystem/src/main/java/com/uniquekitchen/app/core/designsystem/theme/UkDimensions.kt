@@ -42,9 +42,9 @@ data class UkSpacing(
 @Immutable
 data class UkRadii(
     val sm: Dp = 4.dp,
-    val md: Dp = 12.dp,
-    val lg: Dp = 18.dp,
-    val xl: Dp = 24.dp,
+    val md: Dp = 16.dp,
+    val lg: Dp = 24.dp,
+    val xl: Dp = 32.dp,
     val pill: Dp = 999.dp,
 )
 

@@ -2,7 +2,7 @@
  * Navigation link integrity.
  *
  * A dead internal link is invisible to every other gate. `<Link
- * href="/kitchen-design">` type-checks, lints, renders, and even animates its
+ * href="/some-page">` type-checks, lints, renders, and even animates its
  * active state on the way to Next.js's own 404. Nothing logs, nothing fails.
  * That is how nine call sites to one missing page shipped — and how a static
  * route-reading audit still undercounted them by one, because
@@ -186,13 +186,11 @@ describe('navigation link integrity', () => {
       links.filter((l) => l.path === path).map((l) => l.site.split(':')[0]);
 
     // The `actionHref` site the static audit undercounted.
-    expect(files('/kitchen-design')).toContain('src/app/c/[slug]/page.tsx');
+    expect(files('/shop')).toContain('src/app/c/[slug]/page.tsx');
     // The 404 page's own recovery link.
-    expect(files('/kitchen-design')).toContain('src/app/not-found.tsx');
+    expect(files('/shop')).toContain('src/app/not-found.tsx');
     // The bottom-nav tab, declared as an object property rather than a JSX attr.
-    expect(files('/kitchen-design')).toContain('src/components/TapBarNav.tsx');
-    // All nine /kitchen-design call sites.
-    expect(links.filter((l) => l.path === '/kitchen-design').length).toBeGreaterThanOrEqual(5);
+    expect(files('/')).toContain('src/components/TapBarNav.tsx');
     // And it must not pick up dLocal's API paths, which are on their host.
     expect(links.some((l) => l.path === '/payments')).toBe(false);
   });

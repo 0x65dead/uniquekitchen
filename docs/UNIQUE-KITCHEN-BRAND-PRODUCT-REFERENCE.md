@@ -142,22 +142,6 @@ Includes shelving; pantry organisers, pull-outs, racks and jars; wardrobe storag
 
 **Canonical source:** [src/lib/taxonomy.ts](https://github.com/0x65dead/uniquekitchen/blob/main/src/lib/taxonomy.ts). Category records live in the database and administrators may add categories at runtime; this taxonomy is the repository's canonical seed/reconciliation list, not a claim that the catalogue can never change.
 
-## 5. Made-to-measure kitchen service
-
-The marketplace includes a separate enquiry flow for made-to-measure kitchens. It is a service as well as a retail category.
-
-The customer-facing journey described by the website is:
-1. The customer submits a kitchen enquiry using eight short questions.
-2. A designer contacts the customer to discuss the information and arrange a visit.
-3. The room is measured on site.
-4. A layout is drawn around the room, appliances, doors and windows.
-5. A written quote is provided.
-6. The kitchen is built to the approved drawing and installed.
-
-The site intentionally does not promise a fixed price or timeline before the details of the project are known.
-
-**Source:** [src/app/kitchen-design/page.tsx](https://github.com/0x65dead/uniquekitchen/blob/main/src/app/kitchen-design/page.tsx).
-
 ## 6. Digital products and shopping experience
 
 ### Web storefront
@@ -256,7 +240,6 @@ The storefront has a reusable `EmptyState` component that renders a heading, opt
 - [Wishlist](https://github.com/0x65dead/uniquekitchen/blob/main/src/app/account/wishlist/page.tsx)
 - [Order history](https://github.com/0x65dead/uniquekitchen/blob/main/src/app/account/orders/page.tsx)
 - [Saved addresses](https://github.com/0x65dead/uniquekitchen/blob/main/src/app/account/addresses/page.tsx)
-- [Made-to-measure kitchen service](https://github.com/0x65dead/uniquekitchen/blob/main/src/app/kitchen-design/page.tsx)
 - [Android app overview](https://github.com/0x65dead/uniquekitchen/blob/main/docs/ANDROID.md)
 
 ---

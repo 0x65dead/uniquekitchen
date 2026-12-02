@@ -86,7 +86,7 @@ describe('public media streaming', () => {
       mime_type: 'video/mp4',
       visibility: 'PRIVATE',
       uploaded_by: 'staff-1',
-      entity_type: 'kitchen_request',
+      entity_type: 'product',
       entity_id: 'request-1',
     });
 

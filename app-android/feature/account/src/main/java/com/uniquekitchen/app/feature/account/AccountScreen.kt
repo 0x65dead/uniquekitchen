@@ -79,7 +79,6 @@ fun AccountScreen(
     onSignIn: () -> Unit,
     onOpenOrders: () -> Unit,
     onOpenProduct: (slug: String) -> Unit,
-    onOpenKitchenDesign: () -> Unit,
     onStartShopping: () -> Unit,
     onManageAddressesClick: () -> Unit,
     onPasswordResetClick: () -> Unit,
@@ -141,9 +140,7 @@ fun AccountScreen(
                     }
 
                     Session.Guest -> GuestView(
-                        kitchenDesignEnabled = viewModel.kitchenDesignEnabled,
                         onSignIn = onSignIn,
-                        onOpenKitchenDesign = onOpenKitchenDesign,
                         onStartShopping = onStartShopping,
                     )
 
@@ -154,12 +151,10 @@ fun AccountScreen(
                         initials = session.user.initials,
                         emailVerified = session.user.emailVerified,
                         wishlistEnabled = viewModel.wishlistEnabled,
-                        kitchenDesignEnabled = viewModel.kitchenDesignEnabled,
                         onSignIn = onSignIn,
                         onStartShopping = onStartShopping,
                         onOpenOrders = onOpenOrders,
                         onOpenProduct = onOpenProduct,
-                        onOpenKitchenDesign = onOpenKitchenDesign,
                         onManageAddressesClick = onManageAddressesClick,
                         onPasswordResetClick = onPasswordResetClick,
                         onHelpClick = onHelpClick,
@@ -221,9 +216,7 @@ fun PasswordResetScreen(
 
 @Composable
 private fun GuestView(
-    kitchenDesignEnabled: Boolean,
     onSignIn: () -> Unit,
-    onOpenKitchenDesign: () -> Unit,
     onStartShopping: () -> Unit,
 ) {
     LazyColumn(
@@ -266,28 +259,6 @@ private fun GuestView(
                 }
             }
         }
-        if (kitchenDesignEnabled) {
-            item {
-                UkCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(UkTheme.space.step4),
-                        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
-                    ) {
-                        Text("Planning a whole kitchen?", style = UkTheme.type.titleMedium, color = UkTheme.colors.ink)
-                        Text(
-                            "Tell us about the room and our team will come back with a plan. No account needed.",
-                            style = UkTheme.type.bodySmall,
-                            color = UkTheme.colors.inkMuted,
-                        )
-                        UkButton(
-                            text = "Start a kitchen enquiry",
-                            onClick = onOpenKitchenDesign,
-                            tone = UkButtonTone.Secondary,
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -299,12 +270,10 @@ private fun SignedInView(
     initials: String,
     emailVerified: Boolean,
     wishlistEnabled: Boolean,
-    kitchenDesignEnabled: Boolean,
     onSignIn: () -> Unit,
     onStartShopping: () -> Unit,
     onOpenOrders: () -> Unit,
     onOpenProduct: (String) -> Unit,
-    onOpenKitchenDesign: () -> Unit,
     onManageAddressesClick: () -> Unit,
     onPasswordResetClick: () -> Unit,
     onHelpClick: () -> Unit,
@@ -647,15 +616,6 @@ private fun SignedInView(
                         }
                     }
 
-                    if (kitchenDesignEnabled) {
-                        UkDivider()
-                        AccountActionRow(
-                            icon = Icons.Default.Home,
-                            title = "Kitchen design service",
-                            subtitle = "Tell us about your room",
-                            onClick = onOpenKitchenDesign,
-                        )
-                    }
                 }
             }
         }

@@ -10,7 +10,7 @@ import {
   normaliseReference,
   parseReference,
 } from '@/lib/order-number';
-import { allocateKitchenReference, allocateOrderNumber } from '@/server/order-number';
+import { allocateOrderNumber } from '@/server/order-number';
 import { businessDay, isoDayFromReference, referenceDay } from '@/lib/dates';
 import type { Tx } from '@/lib/db';
 
@@ -101,18 +101,6 @@ describe('order number allocation', () => {
     // And no gaps: 1..200 exactly once each.
     const sequences = results.map((result) => result.sequence).sort((a, b) => a - b);
     expect(sequences).toEqual(Array.from({ length: 200 }, (_, index) => index + 1));
-  });
-
-  it('counts kitchen enquiries independently of orders', async () => {
-    const tx = fakeTx();
-    await allocateOrderNumber(tx, SEP_14);
-    await allocateOrderNumber(tx, SEP_14);
-    const enquiry = await allocateKitchenReference(tx, SEP_14);
-    expect(enquiry.value).toBe('KQ-14092026-1');
-    expect(enquiry.prefix).toBe(KITCHEN_PREFIX);
-
-    const nextOrder = await allocateOrderNumber(tx, SEP_14);
-    expect(nextOrder.value).toBe('UK-14092026-3');
   });
 
   it('passes the Lagos calendar day to the database, not the server day', async () => {

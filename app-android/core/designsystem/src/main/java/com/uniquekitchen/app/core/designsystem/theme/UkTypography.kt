@@ -58,10 +58,9 @@ private val Figtree = FontFamily(
     Font(R.font.figtree_bold, FontWeight.Bold),
 )
 
-private val Fraunces = FontFamily(
-    Font(R.font.fraunces_semibold, FontWeight.SemiBold),
-    Font(R.font.fraunces_bold, FontWeight.Bold),
-)
+// Fraunces is no longer loaded for display type: since the Chowdeck-style
+// redesign, display styles are Figtree bold (a bold rounded sans), matching
+// the web's --uk-font-display. The font resources stay bundled for now.
 
 /**
  * Trim the first and last line's extra leading.
@@ -78,27 +77,27 @@ private val TrimEdges = LineHeightStyle(
 
 val ukTypography: UkTypography = UkTypography(
     displayLarge = TextStyle(
-        fontFamily = Fraunces,
+        fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         lineHeight = 1.12.em,
-        letterSpacing = (-0.02).em,
+        letterSpacing = (-0.03).em,
         lineHeightStyle = TrimEdges,
     ),
     displayMedium = TextStyle(
-        fontFamily = Fraunces,
+        fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 30.sp,
         lineHeight = 1.12.em,
-        letterSpacing = (-0.02).em,
+        letterSpacing = (-0.03).em,
         lineHeightStyle = TrimEdges,
     ),
     displaySmall = TextStyle(
-        fontFamily = Fraunces,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = Figtree,
+        fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 1.3.em,
-        letterSpacing = (-0.02).em,
+        letterSpacing = (-0.03).em,
         lineHeightStyle = TrimEdges,
     ),
     titleLarge = TextStyle(
