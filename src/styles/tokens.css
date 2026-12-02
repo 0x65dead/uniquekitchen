@@ -49,6 +49,17 @@
   --uk-brass-ink: #855f26; /* brass, darkened until it passes AA on chalk */
   --uk-brass-soft: #e8d5b4;
 
+  /* ---- Chowdeck-style redesign palette (2026-12) ----
+   * Style study of a cream / dark-green / yellow delivery UI: pale cream
+   * hero ground, deep green brand pill, bright green CTA and a yellow
+   * accent. Pinned in :root only, like --uk-on-dark above, so surfaces
+   * built from them keep the same contrast in both themes. */
+  --uk-cd-cream: #FFF4D4;
+  --uk-cd-cream-light: #FFF8E5;
+  --uk-cd-green: #0C513F;
+  --uk-cd-green-bright: #038B5C;
+  --uk-cd-yellow: #FFC501;
+
   --uk-clay: #b8492b;
   --uk-clay-ink: #9c3c22;
   --uk-clay-soft: #f6e2db;

@@ -15,8 +15,8 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 1 / 1;
-  border: 1px solid var(--uk-line);
-  border-radius: var(--uk-radius-md);
+  border: 0;
+  border-radius: var(--uk-radius-xl);
   background: var(--uk-surface-sunken);
   isolation: isolate;
 }
@@ -56,8 +56,8 @@
 }
 
 .flags span {
-  padding: .2rem .38rem;
-  border-radius: var(--uk-radius-sm);
+  padding: .25rem .5rem;
+  border-radius: var(--uk-radius-pill);
   background: rgb(255 255 255 / .92);
   color: var(--uk-ink);
   font-size: .57rem;
@@ -74,13 +74,13 @@
 }
 
 .flags span[data-tone='best'] {
-  background: var(--uk-brass);
+  background: var(--uk-cd-yellow);
   color: var(--uk-on-brass);
 }
 
 .flags span[data-tone='delivery'] {
-  background: var(--uk-surface-sunken);
-  color: var(--uk-ink);
+  background: var(--uk-cd-green);
+  color: var(--uk-on-dark);
 }
 
 .flags span[data-tone='price'] {
@@ -124,7 +124,7 @@
   color: var(--uk-ink);
   font-family: var(--uk-font-sans);
   font-size: .86rem;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0;
   -webkit-box-orient: vertical;

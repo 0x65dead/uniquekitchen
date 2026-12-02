@@ -76,10 +76,14 @@ export default async function HomePage() {
           <div className={styles.leadRow}>
             <div>
               <p className="uk-eyebrow">Unique Kitchen marketplace</p>
-              <h1>Shop the home. <em>Simply.</em></h1>
+              <h1>You need a <em>new kitchen?</em></h1>
               <p>Kitchen, bedroom, décor, fashion, electronics and everyday pieces — priced in naira and delivered across Nigeria.</p>
+              <Link href="/shop" className={styles.leadSearch}>
+                <span className={styles.leadSearchText}>Enter a delivery address</span>
+                <span className={styles.leadSearchButton}>Shop now</span>
+              </Link>
             </div>
-            <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/shop" className={styles.leadLink}>Browse all products <span aria-hidden="true">→</span></Link></div>
+            <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/kitchen-design" className={styles.leadLink}>Design your kitchen <span aria-hidden="true">→</span></Link></div>
           </div>
         </div>
       </section>

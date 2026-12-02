@@ -447,3 +447,14 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .45);
   }
 }
+/* Chowdeck-style chrome: cream ground, floating white pills, green logo pill. */
+.header { background: var(--uk-cd-cream); border-bottom: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.brandLogo { background: var(--uk-cd-green); color: var(--uk-on-dark); padding: .55rem 1rem; border-radius: var(--uk-radius-pill); }
+.brandI::after { background: var(--uk-cd-yellow); }
+.search { background: var(--uk-surface); box-shadow: var(--uk-shadow-sm); }
+.searchButton { background: var(--uk-cd-green-bright); color: var(--uk-on-dark); }
+.strip { background: transparent; border-top: 0; }
+.stripInner a { border-radius: var(--uk-radius-pill); }
+.stripInner a:hover { background: var(--uk-surface); border-bottom-color: transparent; }
+.stripAccent { color: var(--uk-cd-green) !important; }
+.action:hover { background: var(--uk-surface); }
