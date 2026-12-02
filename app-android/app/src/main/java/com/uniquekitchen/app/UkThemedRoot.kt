@@ -83,6 +83,18 @@ fun UkThemedRoot(content: @Composable () -> Unit) {
                         context.ukThemePreferences.edit { preferences -> preferences.remove(ThemePreferenceKey) }
                     }
                 },
+                mode = preference.value,
+                setMode = { value ->
+                    scope.launch {
+                        context.ukThemePreferences.edit { preferences ->
+                            if (value == null) {
+                                preferences.remove(ThemePreferenceKey)
+                            } else {
+                                preferences[ThemePreferenceKey] = value
+                            }
+                        }
+                    }
+                },
             ),
         ) {
             content()

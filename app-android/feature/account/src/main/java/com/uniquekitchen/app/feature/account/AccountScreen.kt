@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,18 +19,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,11 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import com.uniquekitchen.app.core.common.Money
 import com.uniquekitchen.app.core.designsystem.component.UkAsyncImage
 import com.uniquekitchen.app.core.designsystem.component.UkBadge
@@ -64,7 +56,6 @@ import com.uniquekitchen.app.core.designsystem.component.UkButtonTone
 import com.uniquekitchen.app.core.designsystem.component.UkCard
 import com.uniquekitchen.app.core.designsystem.component.UkDivider
 import com.uniquekitchen.app.core.designsystem.component.UkSkeletonLine
-import com.uniquekitchen.app.core.designsystem.theme.LocalUkThemePreference
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.core.model.SavedAddress
 import com.uniquekitchen.app.core.model.Session
@@ -83,13 +74,17 @@ fun AccountScreen(
     onManageAddressesClick: () -> Unit,
     onPasswordResetClick: () -> Unit,
     onHelpClick: () -> Unit,
+    onOpenCart: () -> Unit = {},
+    onAppearanceClick: () -> Unit = {},
+    onFaqClick: () -> Unit = {},
+    onDeleteAccountClick: () -> Unit = {},
+    appVersion: String = "",
     modifier: Modifier = Modifier,
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val themePreference = LocalUkThemePreference.current
 
     LaunchedEffect(message) {
         val text = message ?: return@LaunchedEffect
@@ -103,31 +98,37 @@ fun AccountScreen(
         modifier = modifier,
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // The yellow top area from the Glovo profile: the screen's name
+            // in weight-900 and a Help pill. The Appearance toggle that used
+            // to sit here is gone — Appearance is a full screen now, reached
+            // from the list below, and writes the same theme preference.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step1),
+                    .background(UkTheme.colors.brandYellow)
+                    .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step3),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End,
             ) {
                 Text(
-                    text = "Appearance",
-                    style = UkTheme.type.label,
-                    color = UkTheme.colors.inkMuted,
+                    text = "Profile",
+                    style = UkTheme.type.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black),
+                    color = UkTheme.colors.onBrandYellow,
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(UkTheme.space.step2))
-                Switch(
-                    checked = themePreference.darkTheme,
-                    onCheckedChange = { themePreference.toggle() },
-                    modifier = Modifier.semantics { contentDescription = "Toggle dark mode" },
-                )
-                Spacer(Modifier.width(UkTheme.space.step1))
-                Icon(
-                    imageVector = if (themePreference.darkTheme) Icons.Default.DarkMode else Icons.Default.LightMode,
-                    contentDescription = if (themePreference.darkTheme) "Dark mode enabled" else "Light mode enabled",
-                    tint = UkTheme.colors.ink,
-                    modifier = Modifier.size(18.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(UkTheme.radii.pill))
+                        .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.pill))
+                        .clickable(onClick = onHelpClick)
+                        .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step2),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Help",
+                        style = UkTheme.type.label,
+                        color = UkTheme.colors.ink,
+                    )
+                }
             }
 
             Box(modifier = Modifier.weight(1f)) {
@@ -158,6 +159,11 @@ fun AccountScreen(
                         onManageAddressesClick = onManageAddressesClick,
                         onPasswordResetClick = onPasswordResetClick,
                         onHelpClick = onHelpClick,
+                        onOpenCart = onOpenCart,
+                        onAppearanceClick = onAppearanceClick,
+                        onFaqClick = onFaqClick,
+                        onDeleteAccountClick = onDeleteAccountClick,
+                        appVersion = appVersion,
                         onRemoveWishlist = viewModel::removeFromWishlist,
                         onSignOut = viewModel::signOut,
                     )
@@ -277,12 +283,21 @@ private fun SignedInView(
     onManageAddressesClick: () -> Unit,
     onPasswordResetClick: () -> Unit,
     onHelpClick: () -> Unit,
+    onOpenCart: () -> Unit,
+    onAppearanceClick: () -> Unit,
+    onFaqClick: () -> Unit,
+    onDeleteAccountClick: () -> Unit,
+    appVersion: String,
     onRemoveWishlist: (WishlistItem) -> Unit,
     onSignOut: () -> Unit,
 ) {
     val defaultAddress = state.addresses.firstOrNull { it.isDefault } ?: state.addresses.firstOrNull()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(
             start = UkTheme.space.gutter,
             end = UkTheme.space.gutter,
@@ -488,7 +503,7 @@ private fun SignedInView(
             }
         }
 
-        item(key = "profile-actions") {
+        item(key = "account-details") {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -502,12 +517,80 @@ private fun SignedInView(
                         ProfileDatum("EMAIL", userEmail, Modifier.weight(1.25f))
                         ProfileDatum("PHONE", state.user?.phone?.takeIf { it.isNotBlank() } ?: "Not provided", Modifier.weight(1f))
                     }
-                    UkDivider()
+            }
+        }
+
+        item(key = "profile-list") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
+                    .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+            ) {
+                    // Glovo's profile order first: Order history, Account,
+                    // Promo codes, Appearance, FAQ, Notifications, Delete —
+                    // then the rows this screen already had, then Log out.
+                    // There is no membership row and no language row: Unique
+                    // Kitchen has neither, and a row that opens nothing is
+                    // worse than its absence.
                     AccountActionRow(
                         icon = Icons.Default.ShoppingBag,
                         title = "Order history",
                         subtitle = "Track and review every order",
                         onClick = onOpenOrders,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.Person,
+                        title = "Account",
+                        subtitle = "Your name, email and phone",
+                        onClick = {
+                            scope.launch { listState.animateScrollToItem(3) }
+                        },
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.LocalOffer,
+                        title = "Promo codes",
+                        subtitle = "Apply a code in your cart, before checkout",
+                        onClick = onOpenCart,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.Contrast,
+                        title = "Appearance",
+                        subtitle = "Light, dark or system theme",
+                        onClick = onAppearanceClick,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.QuestionAnswer,
+                        title = "FAQ",
+                        subtitle = "Delivery, payment and order questions",
+                        onClick = onFaqClick,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.Notifications,
+                        title = "Notifications",
+                        subtitle = "Choose what this app may notify you about",
+                        onClick = {
+                            // No in-app preference system exists, so the honest
+                            // destination is the system's own settings for
+                            // this app — where the choice is real.
+                            val intent = android.content.Intent(
+                                android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                            ).putExtra(
+                                android.provider.Settings.EXTRA_APP_PACKAGE,
+                                context.packageName,
+                            )
+                            try {
+                                context.startActivity(intent)
+                            } catch (error: android.content.ActivityNotFoundException) {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.fromParts("package", context.packageName, null),
+                                    ),
+                                )
+                            }
+                        },
                     )
                     AccountActionRow(
                         icon = Icons.Default.FavoriteBorder,
@@ -543,6 +626,13 @@ private fun SignedInView(
                         onClick = onHelpClick,
                     )
                     UkDivider()
+                    AccountActionRow(
+                        icon = Icons.Default.DeleteOutline,
+                        title = "Delete my account and data",
+                        subtitle = "Remove your account and personal data",
+                        onClick = onDeleteAccountClick,
+                    )
+                    UkDivider()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -575,6 +665,18 @@ private fun SignedInView(
                             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = UkTheme.colors.inkSubtle)
                         }
                     }
+            }
+        }
+
+        if (appVersion.isNotBlank()) {
+            item(key = "version-line") {
+                Text(
+                    text = "Version $appVersion",
+                    style = UkTheme.type.bodySmall,
+                    color = UkTheme.colors.inkSubtle,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 

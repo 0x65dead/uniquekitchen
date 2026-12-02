@@ -559,6 +559,14 @@ data class PhoneCodeResponse(
 @Serializable
 data class PhoneVerifyRequest(val phone: String, val code: String)
 
+/**
+ * Delete-my-account. Both fields are optional on the wire because which one
+ * is required depends on the account — a password where the account has one,
+ * an explicit confirmation where it does not — and only the server knows.
+ */
+@Serializable
+data class DeleteAccountRequest(val password: String? = null, val confirm: Boolean = false)
+
 /* ---------------------------------------------------------------- delivery */
 
 @Serializable

@@ -16,6 +16,7 @@ import com.uniquekitchen.app.core.network.dto.MessageResponse
 import com.uniquekitchen.app.core.network.dto.OrderDetailResponse
 import com.uniquekitchen.app.core.network.dto.OrdersResponse
 import com.uniquekitchen.app.core.network.dto.PaymentStatusResponse
+import com.uniquekitchen.app.core.network.dto.DeleteAccountRequest
 import com.uniquekitchen.app.core.network.dto.PhoneCodeRequest
 import com.uniquekitchen.app.core.network.dto.PhoneCodeResponse
 import com.uniquekitchen.app.core.network.dto.PhoneVerifyRequest
@@ -178,6 +179,10 @@ open class FakeUkApi : UkApi {
     override suspend fun verifyPhoneCode(
         body: PhoneVerifyRequest,
     ): Response<SignInResponse> = notStubbed("verifyPhoneCode")
+
+    override suspend fun deleteAccount(
+        body: DeleteAccountRequest,
+    ): Response<MessageResponse> = notStubbed("deleteAccount")
 
     override suspend fun addresses(): Response<AddressesResponse> = notStubbed("addresses")
 

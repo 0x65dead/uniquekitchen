@@ -7,6 +7,7 @@ import com.uniquekitchen.app.core.network.dto.CategoriesResponse
 import com.uniquekitchen.app.core.network.dto.CheckoutQuoteRequest
 import com.uniquekitchen.app.core.network.dto.CheckoutQuoteResponse
 import com.uniquekitchen.app.core.network.dto.ConfigResponse
+import com.uniquekitchen.app.core.network.dto.DeleteAccountRequest
 import com.uniquekitchen.app.core.network.dto.DeliveryZonesResponse
 import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
 import com.uniquekitchen.app.core.network.dto.HomeResponse
@@ -188,6 +189,17 @@ interface UkApi {
      */
     @POST("api/mobile/v1/auth/phone/verify")
     suspend fun verifyPhoneCode(@Body body: PhoneVerifyRequest): Response<SignInResponse>
+
+    /**
+     * Delete the signed-in account and its data.
+     *
+     * The server deactivates and anonymises the account, revokes every
+     * session and clears the cookie, so a success here means this device is
+     * a guest again — the repository drops its local session exactly as it
+     * does for sign-out.
+     */
+    @POST("api/mobile/v1/me/delete")
+    suspend fun deleteAccount(@Body body: DeleteAccountRequest): Response<MessageResponse>
 
     @GET("api/mobile/v1/addresses")
     suspend fun addresses(): Response<AddressesResponse>

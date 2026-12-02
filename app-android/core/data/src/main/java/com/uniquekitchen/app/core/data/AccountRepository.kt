@@ -9,6 +9,7 @@ import com.uniquekitchen.app.core.model.User
 import com.uniquekitchen.app.core.model.WishlistItem
 import com.uniquekitchen.app.core.network.ApiCall
 import com.uniquekitchen.app.core.network.UkApi
+import com.uniquekitchen.app.core.network.dto.DeleteAccountRequest
 import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
 import com.uniquekitchen.app.core.network.dto.PhoneCodeRequest
 import com.uniquekitchen.app.core.network.dto.PhoneVerifyRequest
@@ -144,6 +145,32 @@ class AccountRepository @Inject constructor(
     suspend fun requestPasswordReset(email: String): UkResult<String> =
         ApiCall.execute { api.requestPasswordReset(mapOf("email" to email.trim())) }
             .map { it.message }
+
+    /**
+     * Delete the account and its data.
+     *
+     * On success the local session is dropped exactly as in [signOut] — the
+     * server has revoked every session and cleared the cookie, so anything
+     * this device kept presenting as the customer would be a lie. On failure
+     * nothing local changes: the account is still there and still signed in.
+     */
+    suspend fun deleteAccount(password: String?, confirm: Boolean): UkResult<Unit> {
+        val outcome = ApiCall.execute {
+            api.deleteAccount(
+                DeleteAccountRequest(
+                    password = password?.takeIf { it.isNotBlank() },
+                    confirm = confirm,
+                ),
+            )
+        }
+        if (outcome is UkResult.Success) {
+            sessionStore.clear()
+            state.value = Session.Guest
+            cart.forget()
+            catalogue.clearCache()
+        }
+        return outcome.map { }
+    }
 
     /**
      * Ask for a login code by SMS or WhatsApp.

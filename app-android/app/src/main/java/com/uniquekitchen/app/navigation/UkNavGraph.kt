@@ -23,6 +23,9 @@ import androidx.navigation.navArgument
 import com.uniquekitchen.app.core.designsystem.theme.LocalUkReducedMotion
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.feature.account.AccountScreen
+import com.uniquekitchen.app.feature.account.AppearanceScreen
+import com.uniquekitchen.app.feature.account.DeleteAccountScreen
+import com.uniquekitchen.app.feature.account.FaqScreen
 import com.uniquekitchen.app.feature.account.PasswordResetScreen
 import com.uniquekitchen.app.feature.account.SignInScreen
 import com.uniquekitchen.app.feature.cart.CartScreen
@@ -276,6 +279,28 @@ fun UkNavGraph(
                 onManageAddressesClick = { navController.go(UkDestination.ManageAddresses) },
                 onPasswordResetClick = { navController.go(UkDestination.PasswordReset) },
                 onHelpClick = { navController.go(UkDestination.Help) },
+                onOpenCart = { navController.go(UkDestination.Cart) },
+                onAppearanceClick = { navController.go(UkDestination.Appearance) },
+                onFaqClick = { navController.go(UkDestination.Faq) },
+                onDeleteAccountClick = { navController.go(UkDestination.DeleteAccount) },
+                appVersion = com.uniquekitchen.app.BuildConfig.VERSION_NAME,
+            )
+        }
+
+        composable(UkDestination.Appearance.PATTERN) {
+            AppearanceScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(UkDestination.Faq.PATTERN) {
+            FaqScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(UkDestination.DeleteAccount.PATTERN) {
+            DeleteAccountScreen(
+                onBack = { navController.popBackStack() },
+                // The account is gone and this device is a guest again:
+                // home, with the whole account stack cleared behind it.
+                onDeleted = { navController.goHome() },
             )
         }
 

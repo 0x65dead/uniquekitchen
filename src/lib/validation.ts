@@ -164,6 +164,15 @@ export const phoneLoginVerifySchema = z.object({
     .regex(/^\d{6}$/, 'Enter the 6-digit code we sent you'),
 });
 
+export const deleteAccountSchema = z.object({
+  // Optional on the wire because whether a password is required depends on
+  // the account, which only the server knows. The server function enforces
+  // it: an account with a password hash must supply it, a phone-only account
+  // must send confirm: true instead.
+  password: z.string().min(1).max(200).optional(),
+  confirm: z.boolean().optional(),
+});
+
 export const resetPasswordSchema = z.object({
   token: z.string().min(20).max(200),
   password: z.string().min(10, 'Use at least 10 characters').max(200),

@@ -3,8 +3,18 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { AccountMenu } from '@/components/AccountMenu';
-import { AccountNavRows, SignOutForm } from '@/components/AccountNav';
-import { BagIcon, HeartIcon, PinIcon, TruckIcon } from '@/components/icons';
+import { AccountNavRows, SignOutForm, type AccountNavItem } from '@/components/AccountNav';
+import {
+  BagIcon,
+  HeartIcon,
+  HelpIcon,
+  PinIcon,
+  TagIcon,
+  ThemeIcon,
+  TrashIcon,
+  TruckIcon,
+  UserIcon,
+} from '@/components/icons';
 import { formatDate } from '@/lib/dates';
 import { maskEmail, maskPhone } from '@/lib/mask';
 import { formatNaira } from '@/lib/money';
@@ -46,6 +56,30 @@ const TONE_CLASS: Record<StateTone, string> = {
  * placeholder — a stock photograph of somebody else's face would be worse. A
  * single-word name gives one letter rather than two of the same.
  */
+/**
+ * The profile list, in Glovo's order — the same rows, in the same order, as
+ * the Android Profile screen.
+ *
+ * Every row is a page or a section that exists. There is no membership row
+ * and no language row: Unique Kitchen has neither a membership programme nor
+ * a second language, and a row that opens nothing is worse than its absence.
+ * Promo codes point at the cart because that is where a code is applied —
+ * there is no separate wallet of codes to list.
+ */
+const PROFILE_NAV: readonly AccountNavItem[] = [
+  { href: '/account/orders', label: 'Order history', hint: 'Track and review every order', Icon: BagIcon },
+  { href: '#profile-details', label: 'Account', hint: 'Your name, email and phone', Icon: UserIcon },
+  { href: '/cart', label: 'Promo codes', hint: 'Apply a code in your cart, before checkout', Icon: TagIcon },
+  { href: '/account/appearance', label: 'Appearance', hint: 'Light, dark or system theme', Icon: ThemeIcon },
+  { href: '/#faq-title', label: 'FAQ', hint: 'Delivery, payment and order questions', Icon: HelpIcon },
+  {
+    href: '/account/delete',
+    label: 'Delete my account and data',
+    hint: 'Remove your account and personal data',
+    Icon: TrashIcon,
+  },
+];
+
 function initials(fullName: string): string {
   const words = fullName.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return 'UK';
@@ -264,7 +298,7 @@ export default async function AccountPage({
           )}
         </section>
 
-        <section className={`uk-card ${styles.card} ${styles.cardWide}`}>
+        <section className={`uk-card ${styles.card} ${styles.cardWide}`} id="profile-details">
           <header className={styles.cardHead}>
             <h2>Profile &amp; sign-in</h2>
           </header>
@@ -290,7 +324,7 @@ export default async function AccountPage({
             * browser that ran none of the JavaScript on this page.
             */}
           <nav className={styles.navCard} aria-label="Account pages">
-            <AccountNavRows />
+            <AccountNavRows items={PROFILE_NAV} />
           </nav>
 
           <SignOutForm />

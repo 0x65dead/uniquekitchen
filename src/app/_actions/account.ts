@@ -3,7 +3,10 @@
 import { actionFailed, actionOk, type ActionState } from '@/lib/action-state';
 import { appConfig, brandConfig } from '@/lib/config';
 import { emailSchema, registerSchema, resetPasswordSchema } from '@/lib/validation';
-import { clientContext } from '@/server/session';
+import { redirect } from 'next/navigation';
+
+import { deleteAccount } from '@/server/account-deletion';
+import { clientContext, currentUser, endSession } from '@/server/session';
 import { registerCustomer, createPasswordReset, consumePasswordReset, verifyEmailToken } from '@/server/account';
 import { hitRateLimit } from '@/server/rate-limit';
 import { query } from '@/lib/db';
@@ -102,4 +105,22 @@ export async function resetPasswordAction(_prev: ActionState, formData: FormData
 
 export async function verifyEmailAction(token: string): Promise<boolean> {
   return verifyEmailToken(token);
+}
+
+export async function deleteAccountAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await currentUser();
+  if (!user) return actionFailed('Sign in to continue.');
+  const context = await clientContext();
+  const result = await deleteAccount({
+    userId: user.id,
+    password: str(formData, 'password') || null,
+    confirm: str(formData, 'confirm') === 'yes',
+    ipAddress: context.ipAddress,
+  });
+  if (!result.ok) return actionFailed(result.message);
+  // Sessions are already revoked by deleteAccount; this clears the cookie so
+  // the browser stops presenting one. Then home, as a guest — the account
+  // this browser was signed into no longer exists.
+  await endSession();
+  redirect('/');
 }

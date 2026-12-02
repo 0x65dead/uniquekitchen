@@ -1,0 +1,73 @@
+/*
+ * The delete form. Danger is carried by the red tokens and by the two-step
+ * shape of the interaction itself — never by decoration.
+ */
+
+.form {
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--uk-space-2);
+  font-weight: 600;
+  color: var(--uk-ink);
+}
+
+.field input {
+  padding: var(--uk-space-3) var(--uk-space-4);
+  font: inherit;
+  color: var(--uk-ink);
+  background: var(--uk-surface);
+  border: 1.5px solid var(--uk-line-strong);
+  border-radius: var(--uk-radius-pill);
+}
+
+.confirm {
+  display: flex;
+  gap: var(--uk-space-3);
+  align-items: flex-start;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+}
+
+.confirm input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--uk-danger);
+}
+
+.error {
+  margin: 0;
+  color: var(--uk-danger);
+  font-weight: 600;
+}
+
+.revealButton,
+.deleteButton {
+  padding: var(--uk-space-3) var(--uk-space-5);
+  font: inherit;
+  font-weight: 800;
+  color: var(--uk-on-dark);
+  background: var(--uk-danger);
+  border: 0;
+  border-radius: var(--uk-radius-pill);
+  cursor: pointer;
+}
+
+.deleteButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cancelButton {
+  padding: var(--uk-space-3) var(--uk-space-5);
+  font: inherit;
+  font-weight: 700;
+  color: var(--uk-primary-ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}

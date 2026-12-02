@@ -41,6 +41,35 @@ data class ThemePreferenceState(
     val isExplicit: Boolean,
     val toggle: () -> Unit,
     val followSystem: () -> Unit,
+    /**
+     * The stored preference itself: "light", "dark", or null for System.
+     *
+     * The Appearance screen needs the value, not just its effect — with only
+     * [darkTheme] and [isExplicit] it could not tell "System, currently dark"
+     * from "Dark, chosen", and its radio cards would lie about which one is
+     * selected. Defaults keep older constructions (previews, tests) compiling.
+     */
+    val mode: String? = null,
+    /**
+     * Write the preference: "light", "dark", or null to follow the system.
+     *
+     * UkThemedRoot supplies the real writer. This default exists only so
+     * previews and tests that construct the state by hand still behave: it
+     * expresses an explicit choice through [toggle] (twice, when the system
+     * already shows the wanted theme, because one toggle from System lands
+     * on the opposite explicit value first).
+     */
+    val setMode: (String?) -> Unit = { value ->
+        when {
+            value == null -> followSystem()
+            (value == "dark") != darkTheme -> toggle()
+            !isExplicit -> {
+                toggle()
+                toggle()
+            }
+            else -> Unit
+        }
+    },
 )
 
 val LocalUkThemePreference = staticCompositionLocalOf<ThemePreferenceState> {
