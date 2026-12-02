@@ -101,15 +101,18 @@ export default async function CartPage() {
               </div>
               <div className={styles.totalRow} data-tone="muted">
                 <dt>Delivery</dt>
-                <dd>Calculated at checkout</dd>
+                <dd>Not charged online</dd>
               </div>
             </dl>
 
-            {/* No "total" here. Delivery depends on the state the order is going
-                to, which is chosen at checkout, and a total that quietly omits
-                it is a number the customer would be right to feel misled by. */}
+            {/* No "total" here. Delivery is not priced online at all — the
+                delivery partner confirms the fee after the order is placed,
+                before dispatch (see quoteOrder) — and a total that quietly
+                omits that fact is a number the customer would be right to
+                feel misled by. So the cart says it plainly, up front. */}
             <p className={styles.note}>
-              Delivery is priced once you choose your area. Nothing is charged until you confirm.
+              Delivery is not charged online — your delivery partner confirms the fee
+              before dispatch. Nothing is charged until you confirm.
             </p>
 
             {canCheckout ? (

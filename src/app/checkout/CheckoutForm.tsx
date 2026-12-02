@@ -165,6 +165,45 @@ export function CheckoutForm({
     <form className={styles.layout} action={action}>
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
 
+      {/* The whole money story, up front — not discovered in the sidebar or
+          at the last step. Every figure is the server's own summary; the
+          delivery line states the shop's real model (the partner confirms
+          the fee, it is not charged online) instead of a placeholder fee. */}
+      <div className={styles.payBanner} aria-label="What you pay">
+        <img
+          className={styles.payBannerArt}
+          src="/images/char-rider.svg"
+          alt=""
+          aria-hidden="true"
+        />
+        <div className={styles.payBannerBody}>
+          <h2 className={styles.payBannerTitle}>Here&apos;s the deal, up front</h2>
+          <dl className={styles.payBannerTotals}>
+            <div>
+              <dt>Subtotal</dt>
+              <dd className="uk-numeric">{formatNaira(summary.subtotalKobo)}</dd>
+            </div>
+            {summary.discountKobo > 0 ? (
+              <div>
+                <dt>Discount</dt>
+                <dd className="uk-numeric">−{formatNaira(summary.discountKobo)}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Delivery</dt>
+              <dd>Not charged online — your delivery partner confirms the fee before dispatch</dd>
+            </div>
+            <div data-tone="total">
+              <dt>Total to pay online</dt>
+              <dd className="uk-numeric">{formatNaira(summary.totalKobo)}</dd>
+            </div>
+          </dl>
+          <p className={styles.payBannerNote}>
+            Nothing is charged until you confirm on the next step.
+          </p>
+        </div>
+      </div>
+
       <div className={styles.fields}>
         <section className={styles.section} aria-labelledby="checkout-contact">
           <h2 className={styles.sectionTitle} id="checkout-contact">
@@ -364,7 +403,7 @@ export function CheckoutForm({
 
             <div className={styles.totalRow}>
               <dt>Delivery</dt>
-              <dd>To be confirmed</dd>
+              <dd>Not charged online</dd>
             </div>
 
             {summary.taxKobo > 0 ? (

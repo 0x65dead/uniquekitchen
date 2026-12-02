@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="A Unique Kitchen chef tasting a spoon beside a steaming pot, with shelves of jars behind">
+  <rect width="480" height="320" rx="24" fill="#FFF4D4"/>
+  <path d="M238 26c50-8 100 16 124 54 22 35 16 84-10 118-27 35-72 53-118 48-42-4-80-29-96-64-16-34-8-80 20-111 23-26 44-41 80-45z" fill="#FFC501" opacity=".45"/>
+  <circle cx="424" cy="52" r="20" fill="#FFC501"/>
+  <!-- shelf with jars -->
+  <rect x="288" y="118" width="164" height="9" rx="4.5" fill="#0C513F"/>
+  <rect x="302" y="80" width="30" height="38" rx="7" fill="#00AD5E"/>
+  <rect x="302" y="73" width="30" height="9" rx="4.5" fill="#0C513F"/>
+  <rect x="344" y="88" width="26" height="30" rx="7" fill="#FFC501"/>
+  <rect x="344" y="81" width="26" height="9" rx="4.5" fill="#0C513F"/>
+  <rect x="382" y="76" width="34" height="42" rx="8" fill="#FFFFFF"/>
+  <rect x="382" y="69" width="34" height="9" rx="4.5" fill="#0C513F"/>
+  <circle cx="399" cy="98" r="9" fill="#FFC501"/>
+  <!-- hanging rail -->
+  <path d="M36 62h120" stroke="#0C513F" stroke-width="6" stroke-linecap="round"/>
+  <path d="M58 62v16 M58 78l-10 24h20z" fill="#0C513F"/>
+  <path d="M96 62v14" stroke="#0C513F" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="96" cy="88" r="12" fill="#00AD5E"/>
+  <circle cx="96" cy="88" r="6" fill="#FFF4D4"/>
+  <path d="M132 62v16" stroke="#0C513F" stroke-width="5" stroke-linecap="round"/>
+  <path d="M124 78h16l-2 26h-12z" fill="#FFC501"/>
+  <!-- counter and shadows -->
+  <ellipse cx="196" cy="290" rx="120" ry="11" fill="#0C513F" opacity=".14"/>
+  <rect x="30" y="252" width="420" height="42" rx="11" fill="#0C513F"/>
+  <rect x="20" y="240" width="440" height="16" rx="8" fill="#093E30"/>
+  <!-- chopping board with veg -->
+  <g>
+    <rect x="330" y="222" width="104" height="18" rx="8" fill="#FFC501"/>
+    <circle cx="356" cy="216" r="13" fill="#00AD5E"/>
+    <path d="M356 203c2-6 6-9 12-10-1 6-5 10-12 10z" fill="#0C513F"/>
+    <path d="M388 206l20 10-20 6z" fill="#FFC501"/>
+    <path d="M408 216l14-4 M408 220l14 0" stroke="#0C513F" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="382" cy="220" r="7" fill="#FFFFFF"/>
+  </g>
+  <!-- big pot -->
+  <g>
+    <path d="M96 196h104v18c0 14-10 24-24 24h-56c-14 0-24-10-24-24z" fill="#0C513F"/>
+    <path d="M88 182c38-11 76-11 114 0 6 2 7 9 1 12-3 2-6 2-9 2H96c-3 0-6 0-9-2-6-3-5-10 1-12z" fill="#FFC501"/>
+    <circle cx="145" cy="168" r="9" fill="#0C513F"/>
+    <path d="M96 208c-12 2-18 8-17 16 1 7 9 10 17 8 M200 208c12 2 18 8 17 16-1 7-9 10-17 8" fill="none" stroke="#0C513F" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="122" cy="216" r="7" fill="#00AD5E"/>
+    <circle cx="152" cy="224" r="7" fill="#FFC501"/>
+    <circle cx="176" cy="214" r="7" fill="#00AD5E"/>
+    <path d="M118 158c-5-10 5-13 0-24 M148 154c-5-10 5-13 0-24 M176 158c-5-10 5-13 0-24" stroke="#00AD5E" stroke-width="5.4" fill="none" stroke-linecap="round" opacity=".75"/>
+  </g>
+  <!-- chef -->
+  <g>
+    <path d="M238 244l-4 20 M268 244l6 20" stroke="#20211F" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cx="228" cy="268" rx="13" ry="4.6" fill="#20211F"/>
+    <ellipse cx="280" cy="268" rx="13" ry="4.6" fill="#20211F"/>
+    <path d="M216 168c0-9 7-16 16-16h42c9 0 16 7 16 16v52c0 12-9 21-21 21h-32c-12 0-21-9-21-21z" fill="#FFFFFF"/>
+    <path d="M226 196h54v45c0 2-2 4-4 4h-46c-2 0-4-2-4-4z" fill="#0C513F"/>
+    <path d="M253 154l-11 13h22z" fill="#FFC501"/>
+    <circle cx="246" cy="180" r="3.6" fill="#0C513F"/>
+    <circle cx="262" cy="180" r="3.6" fill="#0C513F"/>
+    <path d="M218 178c-13 6-21 16-25 30" stroke="#9C6642" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M288 176c14 2 26-2 36-12" stroke="#9C6642" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M322 162l26-8" stroke="#0C513F" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="354" cy="152" rx="9" ry="5.4" fill="#0C513F"/>
+    <circle cx="253" cy="122" r="25" fill="#9C6642"/>
+    <path d="M228 116c0-15 11-26 25-26s25 11 25 26c0 4-3 6-6 6h-38c-3 0-6-2-6-6z" fill="#FFFFFF"/>
+    <rect x="224" y="112" width="58" height="11" rx="5.5" fill="#FFFFFF"/>
+    <circle cx="243" cy="124" r="3.2" fill="#20211F"/>
+    <circle cx="262" cy="124" r="3.2" fill="#20211F"/>
+    <path d="M244 138c3 2 6 1 8-2" stroke="#20211F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M258 134c4 3 9 2 12-2" stroke="#20211F" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+    <circle cx="232" cy="134" r="4.6" fill="#FFC501" opacity=".65"/>
+  </g>
+  <!-- floating whisk and spatula -->
+  <g>
+    <ellipse cx="66" cy="196" rx="24" ry="6" fill="#0C513F" opacity=".12"/>
+    <path d="M66 128v22" stroke="#0C513F" stroke-width="8" stroke-linecap="round"/>
+    <path d="M66 150c-12 10-12 26 0 34 12-8 12-24 0-34z M66 150c-4 12-4 22 0 34 M66 150c4 12 4 22 0 34" fill="none" stroke="#00AD5E" stroke-width="4.4" stroke-linecap="round"/>
+  </g>
+  <path d="M440 150l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#00AD5E"/>
+  <path d="M52 232l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFC501"/>
+  <circle cx="316" cy="52" r="5.4" fill="#0C513F" opacity=".35"/>
+</svg>

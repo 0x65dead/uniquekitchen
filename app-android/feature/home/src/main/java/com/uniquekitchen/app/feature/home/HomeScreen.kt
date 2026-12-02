@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,8 +15,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -48,7 +56,6 @@ import com.uniquekitchen.app.core.designsystem.component.UkRailSkeleton
 import com.uniquekitchen.app.core.designsystem.component.UkSectionHeader
 import com.uniquekitchen.app.core.designsystem.component.UkSkeletonLine
 import com.uniquekitchen.app.core.designsystem.component.UkStockLabel
-import com.uniquekitchen.app.core.designsystem.component.UkTopBar
 import com.uniquekitchen.app.core.model.Availability
 import com.uniquekitchen.app.core.model.Category
 import com.uniquekitchen.app.core.model.Product
@@ -63,10 +70,11 @@ private val RailCardWidth = 156.dp
  *
  * Deliberately not a hero carousel. A storefront with six products does not
  * have enough to rotate, and an auto-advancing banner is a control that moves
- * out from under a thumb. What it has instead: a quiet brand band with the
- * search entry, department tiles, and the rails the server decided on — each
- * titled with what it actually is ("New in", a department name), never with
- * invented ranking language.
+ * out from under a thumb. What it has instead (Glovo-style): a full yellow
+ * header with the address pill and search entry, big white circle category
+ * tiles, then a curved white sheet holding the rails the server decided on —
+ * each titled with what it actually is ("New in", a department name), never
+ * with invented ranking language.
  */
 @Composable
 fun HomeScreen(
@@ -90,16 +98,12 @@ fun HomeScreen(
         viewModel.consumeMessage(current.id)
     }
 
+    // No top bar: like Glovo, home opens straight into the yellow header
+    // (address pill, search, circle category tiles). The cart stays reachable
+    // from the header's cart action.
     Scaffold(
-        topBar = {
-            UkTopBar(
-                title = "Unique",
-                cartItemCount = cartCount,
-                onCart = onOpenCart,
-            )
-        },
         snackbarHost = { SnackbarHost(snackbar) },
-        containerColor = UkTheme.colors.chalk,
+        containerColor = UkTheme.colors.surface,
         modifier = modifier,
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -124,9 +128,11 @@ fun HomeScreen(
                 is HomeUiState.Ready -> HomeContent(
                     state = current,
                     addingProductId = addingId,
+                    cartItemCount = cartCount,
                     onSearch = onSearch,
                     onOpenCategory = onOpenCategory,
                     onOpenProduct = onOpenProduct,
+                    onOpenCart = onOpenCart,
                     onQuickAdd = viewModel::quickAdd,
                 )
             }
@@ -138,34 +144,53 @@ fun HomeScreen(
 private fun HomeContent(
     state: HomeUiState.Ready,
     addingProductId: String?,
+    cartItemCount: Int,
     onSearch: () -> Unit,
     onOpenCategory: (String) -> Unit,
     onOpenProduct: (String) -> Unit,
+    onOpenCart: () -> Unit,
     onQuickAdd: (String, String?, String) -> Unit,
 ) {
     LazyColumn(
+        modifier = Modifier.background(UkTheme.colors.surface),
         contentPadding = PaddingValues(bottom = UkTheme.space.sectionY),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step6),
     ) {
+        // Full yellow top section: wordmark, address pill, search and the
+        // white circle category tiles all live on the yellow.
         item(key = "band") {
-            BrandBand(
-                freeDeliveryThresholdKobo = state.feed.freeDeliveryThresholdKobo,
-                onSearch = onSearch,
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(UkTheme.colors.brandYellow),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step5),
+            ) {
+                BrandBand(
+                    freeDeliveryThresholdKobo = state.feed.freeDeliveryThresholdKobo,
+                    cartItemCount = cartItemCount,
+                    onSearch = onSearch,
+                    onOpenCart = onOpenCart,
+                )
+                if (state.feed.departments.isNotEmpty()) {
+                    DepartmentRow(
+                        departments = state.feed.departments,
+                        onOpenCategory = onOpenCategory,
+                    )
+                }
+                // Curved white sheet edge where the rails begin.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(28.dp)
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(UkTheme.colors.surface),
+                )
+            }
         }
 
         if (state.stale) {
             item(key = "stale") {
                 StaleNotice(modifier = Modifier.padding(horizontal = UkTheme.space.gutter))
-            }
-        }
-
-        if (state.feed.departments.isNotEmpty()) {
-            item(key = "departments") {
-                DepartmentRow(
-                    departments = state.feed.departments,
-                    onOpenCategory = onOpenCategory,
-                )
             }
         }
 
@@ -182,50 +207,113 @@ private fun HomeContent(
 }
 
 /**
- * The brand band and the search entry.
+ * The yellow header: wordmark, the centred address pill and the search entry.
  *
- * The band uses a stable dark neutral, so every foreground here is from the pinned `onDark`
- * set. The free-delivery line appears only when the server configured a
- * threshold — there is no "free delivery" claim without a figure behind it.
+ * The address pill says "Deliver to · Kano" — the area the shop serves from —
+ * rather than an invented street address for the customer.
  */
 @Composable
 private fun BrandBand(
     freeDeliveryThresholdKobo: Long?,
+    cartItemCount: Int,
     onSearch: () -> Unit,
+    onOpenCart: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(UkTheme.colors.onPrimary)
             .padding(
                 start = UkTheme.space.gutter,
                 end = UkTheme.space.gutter,
-                top = UkTheme.space.step5,
-                bottom = UkTheme.space.step6,
+                top = UkTheme.space.step10,
             ),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step4),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = "Kitchens built to live in",
-            style = UkTheme.type.displayMedium,
-            color = UkTheme.colors.onDark,
-        )
-        Text(
-            text = "Fitted kitchens, islands and cabinetry, made in Nigeria.",
-            style = UkTheme.type.body,
-            color = UkTheme.colors.onDarkMuted,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Unique Kitchen",
+                style = UkTheme.type.titleLarge.copy(fontWeight = FontWeight.Black),
+                color = UkTheme.colors.onBrandYellow,
+                modifier = Modifier.weight(1f),
+            )
+            // Cart action, recoloured for the yellow header (the shared
+            // UkCartAction is painted for the dark top bar). Badge is the
+            // server's count, as everywhere else.
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(UkTheme.colors.surface, CircleShape)
+                    .clip(CircleShape)
+                    .clickable(onClick = onOpenCart)
+                    .semantics {
+                        contentDescription = when {
+                            cartItemCount <= 0 -> "Cart, empty"
+                            cartItemCount == 1 -> "Cart, 1 item"
+                            else -> "Cart, $cartItemCount items"
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ShoppingBag,
+                    contentDescription = null,
+                    tint = UkTheme.colors.ink,
+                )
+                if (cartItemCount > 0) {
+                    Text(
+                        text = if (cartItemCount > 99) "99+" else cartItemCount.toString(),
+                        style = UkTheme.type.labelSmall,
+                        color = UkTheme.colors.onDark,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .background(UkTheme.colors.primaryInk, RoundedCornerShape(UkTheme.radii.pill))
+                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+                }
+            }
+        }
 
-        // A button that opens the search screen, not a text field. A field here
-        // would open the keyboard over the home screen and then navigate away
-        // from under it.
+        // Centred address/location pill.
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(UkTheme.radii.pill))
+                .background(UkTheme.colors.surface)
+                .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step2)
+                .semantics { contentDescription = "Deliver to Kano" },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
+        ) {
+            Icon(
+                imageVector = Icons.Filled.LocationOn,
+                contentDescription = null,
+                tint = UkTheme.colors.primaryInk,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = "Deliver to · Kano",
+                style = UkTheme.type.titleSmall,
+                color = UkTheme.colors.ink,
+            )
+            Icon(
+                imageVector = Icons.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = UkTheme.colors.inkMuted,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+
+        // A button that opens the search screen, not a text field.
         SearchEntry(onSearch = onSearch)
 
         if (freeDeliveryThresholdKobo != null) {
             Text(
                 text = "Free delivery on orders over ${Money.formatNaira(freeDeliveryThresholdKobo)}",
                 style = UkTheme.type.label,
-                color = UkTheme.colors.onDarkAccent,
+                color = UkTheme.colors.primaryInk,
             )
         }
     }
@@ -289,15 +377,9 @@ private fun DepartmentRow(
     onOpenCategory: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3)) {
-        Text(
-            text = "Shop by room",
-            style = UkTheme.type.displaySmall,
-            color = UkTheme.colors.ink,
-            modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
-        )
         LazyRow(
             contentPadding = PaddingValues(horizontal = UkTheme.space.gutter),
-            horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step4),
         ) {
             items(items = departments, key = { it.id }) { department ->
                 DepartmentTile(
@@ -309,25 +391,37 @@ private fun DepartmentRow(
     }
 }
 
+/**
+ * A big white circle tile with the category image inside and its label in a
+ * white pill underneath — the Glovo home category treatment.
+ */
 @Composable
 private fun DepartmentTile(department: Category, onClick: () -> Unit) {
-    val tileWidth = 124.dp
-    UkCard(onClick = onClick, modifier = Modifier.width(tileWidth)) {
-        Column {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+        modifier = Modifier
+            .width(96.dp)
+            .clip(RoundedCornerShape(UkTheme.radii.lg))
+            .clickable(onClick = onClick)
+            .padding(vertical = UkTheme.space.step1)
+            .semantics { contentDescription = department.name },
+    ) {
+        Box(
+            modifier = Modifier
+                .size(84.dp)
+                .shadow(6.dp, CircleShape)
+                .background(UkTheme.colors.surface, CircleShape)
+                .clip(CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
             UkAsyncImage(
                 cid = department.image.cid,
                 contentDescription = null,
-                targetWidth = tileWidth,
+                targetWidth = 84.dp,
                 card = true,
-                shape = RoundedCornerShape(
-                    topStart = UkTheme.radii.md,
-                    topEnd = UkTheme.radii.md,
-                    bottomStart = 0.dp,
-                    bottomEnd = 0.dp,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1.2f),
+                shape = CircleShape,
+                modifier = Modifier.fillMaxSize(),
                 fallback = { fallbackModifier, _ ->
                     val initial = department.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
                     Box(
@@ -338,38 +432,34 @@ private fun DepartmentTile(department: Category, onClick: () -> Unit) {
                     ) {
                         Text(
                             text = initial,
-                            style = UkTheme.type.displayMedium,
+                            style = UkTheme.type.displayMedium.copy(fontWeight = FontWeight.Black),
                             color = UkTheme.colors.primaryInk,
                         )
                     }
                 },
             )
-            Column(
-                modifier = Modifier.padding(UkTheme.space.step3),
-                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
-            ) {
-                Text(
-                    text = department.name,
-                    style = UkTheme.type.titleSmall,
-                    color = UkTheme.colors.ink,
-                    maxLines = 2,
-                    minLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                // A real count from the server, or nothing. "Many products" is
-                // not a fact.
-                if (department.productCount > 0) {
-                    Text(
-                        text = if (department.productCount == 1) {
-                            "1 product"
-                        } else {
-                            "${department.productCount} products"
-                        },
-                        style = UkTheme.type.bodySmall,
-                        color = UkTheme.colors.inkMuted,
-                    )
-                }
-            }
+        }
+        // Label pill underneath the circle.
+        Box(
+            modifier = Modifier
+                .shadow(3.dp, RoundedCornerShape(UkTheme.radii.pill))
+                .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.pill))
+                .padding(horizontal = UkTheme.space.step3, vertical = UkTheme.space.step1),
+        ) {
+            Text(
+                text = department.name,
+                style = UkTheme.type.label,
+                color = UkTheme.colors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (department.productCount > 0) {
+            Text(
+                text = if (department.productCount == 1) "1 product" else "${department.productCount} products",
+                style = UkTheme.type.bodySmall,
+                color = UkTheme.colors.onBrandYellow,
+            )
         }
     }
 }
@@ -465,7 +555,7 @@ private fun HomeSkeleton() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(UkTheme.colors.onPrimary)
+                .background(UkTheme.colors.brandYellow)
                 .padding(UkTheme.space.gutter),
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
         ) {

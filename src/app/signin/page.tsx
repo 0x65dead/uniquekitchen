@@ -9,12 +9,18 @@
  * Somebody already signed in is sent on rather than shown the form again —
  * usually they followed a stale link, and re-authenticating an authenticated
  * person is a small cruelty.
+ *
+ * The page itself is a shell: the experience is `AuthFlow`, the same
+ * Welcome → phone/code → email → password step flow as the Android app, so
+ * web and app are one experience rather than two that merely rhyme. `/signup`
+ * redirects here with `?flow=signup`, which starts the same flow at the email
+ * step in create-account mode.
  */
 
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import SignInForm from '@/components/SignInForm';
+import AuthFlow from '@/components/AuthFlow';
 import { brandConfig } from '@/lib/config';
 import { isDatabaseConfigured } from '@/server/health';
 import { currentUser } from '@/server/session';
@@ -43,7 +49,9 @@ function safeNext(value: string | string[] | undefined): string {
 
 export default async function SignInPage({ searchParams }: PageProps) {
   const brand = brandConfig();
-  const next = safeNext((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNext(params.next);
+  const startAtSignup = params.flow === 'signup';
 
   if (isDatabaseConfigured()) {
     const user = await currentUser();
@@ -52,32 +60,22 @@ export default async function SignInPage({ searchParams }: PageProps) {
 
   return (
     <main className={`uk-container uk-container--narrow ${styles.page}`}>
-      <div className={`uk-card ${styles.card}`}>
-        <p className="uk-eyebrow">{brand.name}</p>
-        <h1 className={styles.title}>Sign in</h1>
-        <p className="uk-lede">
-          For order history and, if your account has it, the order desk.
-        </p>
-
-        {isDatabaseConfigured() ? (
-          <>
-            <a className="uk-button uk-button--secondary uk-button--block" href={`/api/auth/google/start?next=${encodeURIComponent(next)}`}>Continue with Google</a>
-            <p className="uk-hint" style={{textAlign:'center',margin:'1rem 0'}}>or use email and password</p>
-            <SignInForm next={next} />
-            <p className="uk-hint"><a href="/forgot-password">Forgot your password?</a> · <a href="/signup">Create an account</a></p>
-          </>
-
-        ) : (
+      {isDatabaseConfigured() ? (
+        <AuthFlow next={next} brandName={brand.name} startAtSignup={startAtSignup} />
+      ) : (
+        <div className={`uk-card ${styles.card}`}>
+          <p className="uk-eyebrow">{brand.name}</p>
+          <h1 className={styles.title}>Sign in</h1>
           <p className="uk-error">
             Sign-in is unavailable because this deployment has no database configured.
           </p>
-        )}
+        </div>
+      )}
 
-        <p className="uk-hint">
-          Checking out does not need an account. If you have an order number, you can open it from
-          the link in your confirmation email.
-        </p>
-      </div>
+      <p className={`uk-hint ${styles.guestHint}`}>
+        Checking out does not need an account. If you have an order number, you can open it from
+        the link in your confirmation email.
+      </p>
     </main>
   );
 }

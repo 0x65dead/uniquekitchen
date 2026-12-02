@@ -98,3 +98,9 @@
     overscroll-behavior-inline: contain;
   }
 }
+
+/* Glovo/Chowdeck pattern pass (calmer for staff): cream bar, pill nav. */
+.bar { background: var(--uk-cd-cream); border-bottom: 0; }
+.brand { font-weight: 900; letter-spacing: -.02em; }
+.shell { background: var(--uk-cd-cream-light); }
+.nav :global(a) { border-radius: var(--uk-radius-pill); }

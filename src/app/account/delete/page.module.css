@@ -1,0 +1,10 @@
+.copy {
+  display: grid;
+  gap: var(--uk-space-3);
+  color: var(--uk-ink-muted);
+  max-width: 34rem;
+}
+
+.copy p {
+  margin: 0;
+}

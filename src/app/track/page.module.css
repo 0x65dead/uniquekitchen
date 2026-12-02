@@ -1,0 +1,81 @@
+.page {
+  padding-block: 2.5rem 4rem;
+  background: var(--uk-cd-cream-light);
+}
+
+.card {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 2rem;
+  border-radius: var(--uk-radius-xl);
+  background: var(--uk-surface);
+  text-align: center;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin-inline: auto;
+  border-radius: var(--uk-radius-lg);
+}
+
+.card h1 {
+  margin: .8rem 0 0;
+  font-family: var(--uk-font-sans);
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -.03em;
+}
+
+.card p {
+  color: var(--uk-ink-muted);
+  line-height: 1.55;
+}
+
+.form {
+  display: grid;
+  gap: .7rem;
+  margin-top: 1.2rem;
+}
+
+.form input {
+  min-height: 52px;
+  padding-inline: 1.1rem;
+  border: 0;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-cd-cream-light);
+  font: inherit;
+  text-align: center;
+}
+
+.form button {
+  min-height: 52px;
+  width: 100%;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: 1.4rem;
+}
+
+.steps span {
+  padding: .5rem .9rem;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-cd-cream);
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+.steps span[data-done] {
+  background: var(--uk-cd-yellow);
+}
+
+.message {
+  margin-top: 1rem;
+  font-weight: 700;
+}

@@ -47,3 +47,8 @@
   color: var(--uk-ink);
   text-decoration: underline;
 }
+
+/* Glovo/Chowdeck pattern pass: bold headline, pill category links. */
+.status :global(h1) { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.03em; }
+.links { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; padding: 0; }
+.links :global(a) { display: inline-block; padding: .55rem 1rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream); color: var(--uk-ink); font-weight: 700; text-decoration: none; }

@@ -1,0 +1,34 @@
+/* Standalone FAQ page: the homepage's dark panel treatment on a cream page. */
+.faq {
+  background: var(--uk-cd-cream-light);
+  padding-block: 2.2rem 2.6rem;
+}
+
+.faq h1 {
+  margin: 0 0 1rem;
+  padding: 1.6rem 1.6rem 0;
+  border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
+  background: var(--uk-on-primary);
+  color: var(--uk-on-dark);
+  font-family: var(--uk-font-sans);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -.03em;
+}
+
+.faqPanel {
+  display: grid;
+  gap: .6rem;
+  padding: 0 1rem 1rem;
+  border-radius: 0 0 var(--uk-radius-xl) var(--uk-radius-xl);
+  background: var(--uk-on-primary);
+}
+
+.faqPanel > .faqItem {
+  padding-inline: .6rem;
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface);
+}
+
+.faqItem summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: .9rem; cursor: pointer; }
+.faqAnswer { margin: 0 0 .4rem; padding: .8rem; border-radius: var(--uk-radius-lg); background: var(--uk-cd-yellow); color: var(--uk-ink); font-size: .85rem; line-height: 1.5; }

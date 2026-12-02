@@ -143,3 +143,7 @@
   border-color: var(--uk-brass);
   color: var(--uk-ink);
 }
+
+/* Glovo/Chowdeck pattern pass: borderless pills, yellow active. */
+.chip, .all { border: 0; border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); font-weight: 700; }
+.chip:hover, .all:hover { background: var(--uk-cd-cream); }

@@ -1,0 +1,96 @@
+/*
+ * Appearance — Glovo's theme screen in the site's own tokens.
+ *
+ * Three large radio cards: a phone illustration in a pale circle, the label,
+ * and a radio on the right. The selected card carries a bold border and a
+ * filled green radio — the same two signals the Android screen uses, because
+ * app and web are one experience.
+ */
+
+.page {
+  display: grid;
+  gap: var(--uk-space-4);
+  padding-block: var(--uk-space-5) var(--uk-space-12);
+  max-width: 40rem;
+}
+
+.back {
+  margin: 0;
+  font-size: var(--uk-text-sm);
+}
+
+.back a {
+  color: var(--uk-primary-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-display);
+  font-size: var(--uk-text-3xl);
+  font-weight: 900;
+  letter-spacing: var(--uk-tracking-tight);
+  color: var(--uk-ink);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-base);
+  max-width: 34rem;
+}
+
+.cards {
+  display: grid;
+  gap: var(--uk-space-3);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-4);
+  width: 100%;
+  padding: var(--uk-space-4) var(--uk-space-5);
+  text-align: left;
+  color: var(--uk-ink);
+  background: var(--uk-cd-cream-light);
+  border: 2px solid transparent;
+  border-radius: var(--uk-radius-xl);
+  cursor: pointer;
+}
+
+.cardSelected {
+  border-color: var(--uk-ink);
+}
+
+.cardIllustration {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  color: var(--uk-cd-green);
+  background: var(--uk-primary-soft);
+  border-radius: var(--uk-radius-pill);
+}
+
+.cardLabel {
+  flex: 1;
+  font-size: var(--uk-text-lg);
+  font-weight: 700;
+}
+
+.radio {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--uk-line-strong);
+  border-radius: var(--uk-radius-pill);
+  background: transparent;
+}
+
+.radioSelected {
+  border-color: var(--uk-cd-green);
+  background: radial-gradient(circle, var(--uk-cd-green) 0 8px, transparent 9px);
+}

@@ -1,25 +1,35 @@
 package com.uniquekitchen.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -30,19 +40,18 @@ import com.uniquekitchen.app.navigation.UkNavGraph
 /**
  * The root.
  *
- * **Three tabs, not four, and the cart is not one of them.** The cart is a top
- * bar action on every browsing screen (`UkTopBar`'s `cartItemCount`), which
- * is where its badge already lives. Putting it in both places would show the
- * same count twice, and it would make the cart a *tab* — a destination that
- * keeps the bar visible underneath its own "Checkout" button.
+ * **Four tabs in a floating yellow pill bar** (Glovo-style): Home, Discover,
+ * Orders and Profile. The cart is still not a tab — it is an action in the
+ * home header and on every browsing screen's top bar (`UkTopBar`'s
+ * `cartItemCount`), which is where its badge already lives. Putting it in
+ * both places would show the same count twice.
  *
- * The bar is shown only on the tab destinations themselves. Everything reached
- * by drilling in — a product, the cart, checkout, an order, the enquiry wizard —
- * owns the whole viewport. That is not only an aesthetic call: the product
- * page and the cart both carry a **sticky bottom bar of their own** with
- * `navigationBarsPadding()`, and stacking the tab bar under one of those both
- * doubles the chrome and double-counts the navigation-bar inset. On a 320dp
- * phone that is over a third of the height gone before any content.
+ * The bar is shown only on the tab destinations and the orders list.
+ * Everything reached by drilling in — a product, the cart, checkout, an
+ * order — owns the whole viewport: the product page and the cart both carry
+ * a **sticky bottom bar of their own** with `navigationBarsPadding()`, and
+ * stacking the tab bar under one of those both doubles the chrome and
+ * double-counts the navigation-bar inset.
  */
 @Composable
 fun UkApp(
@@ -80,9 +89,7 @@ fun UkApp(
                     navController = navController,
                     onOpenPaymentPage = onOpenPaymentPage,
                     // Only the bottom inset is applied here; each screen's own
-                    // Scaffold handles its top bar and the status bar, which is
-                    // what keeps the forest top bar running under the status
-                    // bar rather than stopping short of it.
+                    // Scaffold handles its top bar and the status bar.
                     modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
                     startDestination = startDestination?.route ?: UkDestination.Home.PATTERN,
                 )
@@ -96,6 +103,8 @@ fun UkApp(
  *
  * [prefix] is what a current route is matched against, because a route carries
  * its arguments (`shop?term=oak`) and a tab has to recognise its own.
+ * Discover is the existing Shop/Search destination and Profile is the
+ * existing Account destination — only their tab labels differ.
  */
 private enum class UkTab(
     val destination: UkDestination,
@@ -104,54 +113,81 @@ private enum class UkTab(
     val icon: ImageVector,
 ) {
     Home(UkDestination.Home, "home", "Home", Icons.Rounded.Home),
-    Search(UkDestination.Shop(), "shop", "Search", Icons.Rounded.Search),
-    Account(UkDestination.Account, "account", "Account", Icons.Outlined.Person),
+    Discover(UkDestination.Shop(), "shop", "Discover", Icons.Rounded.Explore),
+    Orders(UkDestination.Orders, "orders", "Orders", Icons.Rounded.ShoppingBag),
+    Profile(UkDestination.Account, "account", "Profile", Icons.Outlined.Person),
 }
 
 /**
- * The bar appears on the tab destinations and the orders list, and nowhere else.
+ * The bar appears on the four tab destinations (which includes the orders
+ * list, the Orders tab's own destination), and nowhere else.
  *
- * An allow-list rather than a deny-list, deliberately. The previous version
- * excluded four routes and showed the bar everywhere else, which meant every
- * screen added later got a tab bar by default — including the two that already
- * had sticky bars of their own.
+ * An allow-list rather than a deny-list, deliberately: every screen added
+ * later would otherwise get a tab bar by default — including the ones that
+ * already have sticky bars of their own. Note "orders" does not match the
+ * order-detail route ("order/{orderNumber}…"), so a single order stays
+ * full-screen.
  */
 private fun String?.showsBottomBar(): Boolean {
     val route = this ?: return true
-    return UkTab.entries.any { route.startsWith(it.prefix) } ||
-        route.startsWith(UkDestination.Orders.PATTERN)
+    return UkTab.entries.any { route.startsWith(it.prefix) }
 }
 
 @Composable
 private fun UkBottomBar(navController: NavHostController, currentRoute: String?) {
-    NavigationBar(containerColor = UkTheme.colors.surface) {
-        UkTab.entries.forEach { tab ->
-            val selected = currentRoute?.startsWith(tab.prefix) == true
-            NavigationBarItem(
-                selected = selected,
-                onClick = {
-                    navController.navigate(tab.destination.route) {
-                        // One instance of each tab, and the stack unwinds to
-                        // home rather than growing a chain of tab switches the
-                        // back button has to walk back through.
-                        popUpTo(UkDestination.Home.PATTERN) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                // No badge here: the cart's count lives on the top bar's cart
-                // action, and one number in two places is one number too many.
-                icon = { Icon(imageVector = tab.icon, contentDescription = null) },
-                label = { Text(text = tab.label, style = UkTheme.type.labelSmall) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = UkTheme.colors.primaryInk,
-                    selectedTextColor = UkTheme.colors.primaryInk,
-                    indicatorColor = UkTheme.colors.primarySoft,
-                    unselectedIconColor = UkTheme.colors.inkMuted,
-                    unselectedTextColor = UkTheme.colors.inkMuted,
-                ),
-                modifier = Modifier.semantics { contentDescription = tab.label },
-            )
+    // Floating yellow pill: horizontal margin, rounded-full, elevated above
+    // the page ground rather than flush with the screen edges.
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(UkTheme.colors.chalk)
+            .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step3),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .shadow(10.dp, RoundedCornerShape(UkTheme.radii.pill))
+                .background(UkTheme.colors.brandYellow, RoundedCornerShape(UkTheme.radii.pill))
+                .padding(horizontal = UkTheme.space.step2, vertical = UkTheme.space.step2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            UkTab.entries.forEach { tab ->
+                val selected = currentRoute?.startsWith(tab.prefix) == true
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(UkTheme.radii.pill))
+                        .background(
+                            if (selected) UkTheme.colors.chalk else UkTheme.colors.brandYellow,
+                            RoundedCornerShape(UkTheme.radii.pill),
+                        )
+                        .clickable {
+                            navController.navigate(tab.destination.route) {
+                                // One instance of each tab, and the stack unwinds to
+                                // home rather than growing a chain of tab switches.
+                                popUpTo(UkDestination.Home.PATTERN) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                        .padding(vertical = UkTheme.space.step1)
+                        .semantics { contentDescription = tab.label },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = null,
+                        tint = UkTheme.colors.onBrandYellow,
+                    )
+                    Text(
+                        text = tab.label,
+                        style = UkTheme.type.labelSmall,
+                        color = UkTheme.colors.onBrandYellow,
+                    )
+                }
+            }
         }
     }
 }

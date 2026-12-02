@@ -9,7 +9,10 @@ import com.uniquekitchen.app.core.model.User
 import com.uniquekitchen.app.core.model.WishlistItem
 import com.uniquekitchen.app.core.network.ApiCall
 import com.uniquekitchen.app.core.network.UkApi
+import com.uniquekitchen.app.core.network.dto.DeleteAccountRequest
 import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
+import com.uniquekitchen.app.core.network.dto.PhoneCodeRequest
+import com.uniquekitchen.app.core.network.dto.PhoneVerifyRequest
 import com.uniquekitchen.app.core.network.dto.ProductRefRequest
 import com.uniquekitchen.app.core.network.dto.ReviewRequest
 import com.uniquekitchen.app.core.network.dto.SavedAddressDto
@@ -142,6 +145,61 @@ class AccountRepository @Inject constructor(
     suspend fun requestPasswordReset(email: String): UkResult<String> =
         ApiCall.execute { api.requestPasswordReset(mapOf("email" to email.trim())) }
             .map { it.message }
+
+    /**
+     * Delete the account and its data.
+     *
+     * On success the local session is dropped exactly as in [signOut] — the
+     * server has revoked every session and cleared the cookie, so anything
+     * this device kept presenting as the customer would be a lie. On failure
+     * nothing local changes: the account is still there and still signed in.
+     */
+    suspend fun deleteAccount(password: String?, confirm: Boolean): UkResult<Unit> {
+        val outcome = ApiCall.execute {
+            api.deleteAccount(
+                DeleteAccountRequest(
+                    password = password?.takeIf { it.isNotBlank() },
+                    confirm = confirm,
+                ),
+            )
+        }
+        if (outcome is UkResult.Success) {
+            sessionStore.clear()
+            state.value = Session.Guest
+            cart.forget()
+            catalogue.clearCache()
+        }
+        return outcome.map { }
+    }
+
+    /**
+     * Ask for a login code by SMS or WhatsApp.
+     *
+     * Only the server's sentence comes back: the response is the same for a
+     * known and an unknown number, so there is no account state here for the
+     * screen to learn, and none is kept.
+     */
+    suspend fun requestPhoneCode(phone: String, channel: String): UkResult<String> =
+        ApiCall.execute { api.requestPhoneCode(PhoneCodeRequest(phone.trim(), channel)) }
+            .map { it.message }
+
+    /**
+     * Trade a login code for a session.
+     *
+     * The server sets the same `uk_session` cookie password sign-in sets and
+     * moves the guest cart onto the session, so success here is handled
+     * exactly as [signIn]'s is: publish the user, then re-read the cart
+     * rather than trusting the copy held under the guest owner.
+     */
+    suspend fun verifyPhoneCode(phone: String, code: String): UkResult<User> =
+        ApiCall.execute { api.verifyPhoneCode(PhoneVerifyRequest(phone.trim(), code.trim())) }
+            .map { it.user.toModel() }
+            .also { outcome ->
+                if (outcome is UkResult.Success) {
+                    state.value = Session.SignedIn(outcome.value)
+                    refreshCartQuietly()
+                }
+            }
 
     /* --------------------------------------------------------- addresses */
 

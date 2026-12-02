@@ -111,3 +111,9 @@
   color: var(--uk-ink-strong);
   white-space: nowrap;
 }
+
+/* Glovo/Chowdeck pattern pass: cream page, soft items. */
+.page { background: var(--uk-cd-cream-light); }
+.title { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.03em; }
+.item { border: 0; border-radius: var(--uk-radius-lg); background: var(--uk-surface); padding: .6rem; }
+.thumb { border-radius: var(--uk-radius-md); }

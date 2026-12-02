@@ -110,3 +110,8 @@
     backdrop-filter: blur(18px);
   }
 }
+
+/* Glovo/Chowdeck pattern pass: pill quantity, big submit. */
+.qty { border: 0; border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); }
+.submit { min-height: 52px; }
+.select { border-radius: var(--uk-radius-lg); }

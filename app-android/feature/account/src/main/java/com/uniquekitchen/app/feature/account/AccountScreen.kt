@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,18 +19,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,11 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import com.uniquekitchen.app.core.common.Money
 import com.uniquekitchen.app.core.designsystem.component.UkAsyncImage
 import com.uniquekitchen.app.core.designsystem.component.UkBadge
@@ -64,7 +56,6 @@ import com.uniquekitchen.app.core.designsystem.component.UkButtonTone
 import com.uniquekitchen.app.core.designsystem.component.UkCard
 import com.uniquekitchen.app.core.designsystem.component.UkDivider
 import com.uniquekitchen.app.core.designsystem.component.UkSkeletonLine
-import com.uniquekitchen.app.core.designsystem.theme.LocalUkThemePreference
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.core.model.SavedAddress
 import com.uniquekitchen.app.core.model.Session
@@ -83,13 +74,17 @@ fun AccountScreen(
     onManageAddressesClick: () -> Unit,
     onPasswordResetClick: () -> Unit,
     onHelpClick: () -> Unit,
+    onOpenCart: () -> Unit = {},
+    onAppearanceClick: () -> Unit = {},
+    onFaqClick: () -> Unit = {},
+    onDeleteAccountClick: () -> Unit = {},
+    appVersion: String = "",
     modifier: Modifier = Modifier,
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val themePreference = LocalUkThemePreference.current
 
     LaunchedEffect(message) {
         val text = message ?: return@LaunchedEffect
@@ -103,31 +98,37 @@ fun AccountScreen(
         modifier = modifier,
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // The yellow top area from the Glovo profile: the screen's name
+            // in weight-900 and a Help pill. The Appearance toggle that used
+            // to sit here is gone — Appearance is a full screen now, reached
+            // from the list below, and writes the same theme preference.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step1),
+                    .background(UkTheme.colors.brandYellow)
+                    .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step3),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End,
             ) {
                 Text(
-                    text = "Appearance",
-                    style = UkTheme.type.label,
-                    color = UkTheme.colors.inkMuted,
+                    text = "Profile",
+                    style = UkTheme.type.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black),
+                    color = UkTheme.colors.onBrandYellow,
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(UkTheme.space.step2))
-                Switch(
-                    checked = themePreference.darkTheme,
-                    onCheckedChange = { themePreference.toggle() },
-                    modifier = Modifier.semantics { contentDescription = "Toggle dark mode" },
-                )
-                Spacer(Modifier.width(UkTheme.space.step1))
-                Icon(
-                    imageVector = if (themePreference.darkTheme) Icons.Default.DarkMode else Icons.Default.LightMode,
-                    contentDescription = if (themePreference.darkTheme) "Dark mode enabled" else "Light mode enabled",
-                    tint = UkTheme.colors.ink,
-                    modifier = Modifier.size(18.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(UkTheme.radii.pill))
+                        .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.pill))
+                        .clickable(onClick = onHelpClick)
+                        .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step2),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Help",
+                        style = UkTheme.type.label,
+                        color = UkTheme.colors.ink,
+                    )
+                }
             }
 
             Box(modifier = Modifier.weight(1f)) {
@@ -158,6 +159,11 @@ fun AccountScreen(
                         onManageAddressesClick = onManageAddressesClick,
                         onPasswordResetClick = onPasswordResetClick,
                         onHelpClick = onHelpClick,
+                        onOpenCart = onOpenCart,
+                        onAppearanceClick = onAppearanceClick,
+                        onFaqClick = onFaqClick,
+                        onDeleteAccountClick = onDeleteAccountClick,
+                        appVersion = appVersion,
                         onRemoveWishlist = viewModel::removeFromWishlist,
                         onSignOut = viewModel::signOut,
                     )
@@ -179,7 +185,7 @@ fun PasswordResetScreen(
         modifier = Modifier.fillMaxSize().padding(UkTheme.space.gutter),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {
-        Text("Password & security", style = UkTheme.type.displaySmall, color = UkTheme.colors.ink)
+        Text("Forgot your password?", style = UkTheme.type.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black), color = UkTheme.colors.ink)
         Text(
             "Enter your account email and we’ll request a password reset link.",
             style = UkTheme.type.body,
@@ -277,12 +283,21 @@ private fun SignedInView(
     onManageAddressesClick: () -> Unit,
     onPasswordResetClick: () -> Unit,
     onHelpClick: () -> Unit,
+    onOpenCart: () -> Unit,
+    onAppearanceClick: () -> Unit,
+    onFaqClick: () -> Unit,
+    onDeleteAccountClick: () -> Unit,
+    appVersion: String,
     onRemoveWishlist: (WishlistItem) -> Unit,
     onSignOut: () -> Unit,
 ) {
     val defaultAddress = state.addresses.firstOrNull { it.isDefault } ?: state.addresses.firstOrNull()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(
             start = UkTheme.space.gutter,
             end = UkTheme.space.gutter,
@@ -292,86 +307,44 @@ private fun SignedInView(
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {
         item(key = "profile-header") {
-            UkCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(UkTheme.space.step4),
-                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = UkTheme.space.step3),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .background(UkTheme.colors.primarySoft, CircleShape),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(58.dp)
-                                .background(UkTheme.colors.brassSoft, CircleShape)
-                                .border(1.dp, UkTheme.colors.brass, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = initials,
-                                style = UkTheme.type.titleLarge,
-                                color = UkTheme.colors.brassInk,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("MY ACCOUNT", style = UkTheme.type.eyebrow, color = UkTheme.colors.brassInk)
-                            Text(
-                                text = "Welcome, $userName",
-                                style = UkTheme.type.displaySmall,
-                                color = UkTheme.colors.ink,
-                            )
-                            Text(
-                                text = userEmail,
-                                style = UkTheme.type.bodySmall,
-                                color = UkTheme.colors.inkMuted,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = if (emailVerified) "✓ Email verified" else "Email not verified",
-                                style = UkTheme.type.labelSmall,
-                                color = if (emailVerified) UkTheme.colors.brassInk else UkTheme.colors.warning,
-                            )
-                        }
+                        Text(
+                            text = initials,
+                            style = UkTheme.type.titleLarge,
+                            color = UkTheme.colors.primaryInk,
+                            textAlign = TextAlign.Center,
+                        )
                     }
-
-                    UkButton(
-                        text = "Account menu",
-                        onClick = onOpenOrders,
-                        tone = UkButtonTone.Secondary,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2)) {
-                        SummaryTile(
-                            icon = Icons.Default.ShoppingBag,
-                            value = state.orderCount.toString(),
-                            label = "Orders",
-                            modifier = Modifier.weight(1f),
-                            onClick = onOpenOrders,
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = userName,
+                            style = UkTheme.type.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black),
+                            color = UkTheme.colors.ink,
                         )
-                        SummaryTile(
-                            icon = Icons.Default.FavoriteBorder,
-                            value = if (wishlistEnabled) state.wishlist.size.toString() else "—",
-                            label = "Wishlist",
-                            modifier = Modifier.weight(1f),
-                            onClick = { if (wishlistEnabled && state.wishlist.isNotEmpty()) onOpenProduct(state.wishlist.first().slug) else onStartShopping() },
+                        Text(
+                            text = userEmail,
+                            style = UkTheme.type.bodySmall,
+                            color = UkTheme.colors.inkMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        SummaryTile(
-                            icon = Icons.Default.LocationOn,
-                            value = state.addressCount.toString(),
-                            label = "Addresses",
-                            modifier = Modifier.weight(1f),
-                            onClick = onManageAddressesClick,
-                        )
-                        SummaryTile(
-                            icon = Icons.Default.LocalShipping,
-                            value = "Track",
-                            label = "Order status",
-                            modifier = Modifier.weight(1f),
-                            onClick = onOpenOrders,
+                        Text(
+                            text = if (emailVerified) "✓ Email verified" else "Email not verified",
+                            style = UkTheme.type.labelSmall,
+                            color = if (emailVerified) UkTheme.colors.primaryInk else UkTheme.colors.warning,
                         )
                     }
                 }
@@ -530,24 +503,94 @@ private fun SignedInView(
             }
         }
 
-        item(key = "profile-actions") {
-            UkCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
-                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
-                ) {
-                    Text("Profile & sign-in", style = UkTheme.type.titleMedium, color = UkTheme.colors.ink)
+        item(key = "account-details") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
+                    .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+            ) {
+                    Text("Account details", style = UkTheme.type.titleMedium, color = UkTheme.colors.ink)
                     Row(horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2)) {
                         ProfileDatum("NAME", userName, Modifier.weight(1f))
                         ProfileDatum("EMAIL", userEmail, Modifier.weight(1.25f))
                         ProfileDatum("PHONE", state.user?.phone?.takeIf { it.isNotBlank() } ?: "Not provided", Modifier.weight(1f))
                     }
-                    UkDivider()
+            }
+        }
+
+        item(key = "profile-list") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
+                    .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+            ) {
+                    // Glovo's profile order first: Order history, Account,
+                    // Promo codes, Appearance, FAQ, Notifications, Delete —
+                    // then the rows this screen already had, then Log out.
+                    // There is no membership row and no language row: Unique
+                    // Kitchen has neither, and a row that opens nothing is
+                    // worse than its absence.
                     AccountActionRow(
                         icon = Icons.Default.ShoppingBag,
-                        title = "My orders",
+                        title = "Order history",
                         subtitle = "Track and review every order",
                         onClick = onOpenOrders,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.Person,
+                        title = "Account",
+                        subtitle = "Your name, email and phone",
+                        onClick = {
+                            scope.launch { listState.animateScrollToItem(3) }
+                        },
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.LocalOffer,
+                        title = "Promo codes",
+                        subtitle = "Apply a code in your cart, before checkout",
+                        onClick = onOpenCart,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.Contrast,
+                        title = "Appearance",
+                        subtitle = "Light, dark or system theme",
+                        onClick = onAppearanceClick,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.QuestionAnswer,
+                        title = "FAQ",
+                        subtitle = "Delivery, payment and order questions",
+                        onClick = onFaqClick,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.Notifications,
+                        title = "Notifications",
+                        subtitle = "Choose what this app may notify you about",
+                        onClick = {
+                            // No in-app preference system exists, so the honest
+                            // destination is the system's own settings for
+                            // this app — where the choice is real.
+                            val intent = android.content.Intent(
+                                android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                            ).putExtra(
+                                android.provider.Settings.EXTRA_APP_PACKAGE,
+                                context.packageName,
+                            )
+                            try {
+                                context.startActivity(intent)
+                            } catch (error: android.content.ActivityNotFoundException) {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.fromParts("package", context.packageName, null),
+                                    ),
+                                )
+                            }
+                        },
                     )
                     AccountActionRow(
                         icon = Icons.Default.FavoriteBorder,
@@ -583,6 +626,13 @@ private fun SignedInView(
                         onClick = onHelpClick,
                     )
                     UkDivider()
+                    AccountActionRow(
+                        icon = Icons.Default.DeleteOutline,
+                        title = "Delete my account and data",
+                        subtitle = "Remove your account and personal data",
+                        onClick = onDeleteAccountClick,
+                    )
+                    UkDivider()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -602,9 +652,9 @@ private fun SignedInView(
                             Icon(Icons.Default.Logout, contentDescription = null, tint = UkTheme.colors.danger)
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Sign out", style = UkTheme.type.titleSmall, color = UkTheme.colors.danger)
+                            Text("Log out", style = UkTheme.type.titleSmall, color = UkTheme.colors.danger)
                             Text(
-                                if (state.signingOut) "Signing out…" else "End this session on this device",
+                                if (state.signingOut) "Logging out…" else "End this session on this device",
                                 style = UkTheme.type.bodySmall,
                                 color = UkTheme.colors.inkMuted,
                             )
@@ -615,8 +665,18 @@ private fun SignedInView(
                             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = UkTheme.colors.inkSubtle)
                         }
                     }
+            }
+        }
 
-                }
+        if (appVersion.isNotBlank()) {
+            item(key = "version-line") {
+                Text(
+                    text = "Version $appVersion",
+                    style = UkTheme.type.bodySmall,
+                    color = UkTheme.colors.inkSubtle,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
@@ -657,38 +717,6 @@ private fun SignedInView(
 }
 
 @Composable
-private fun SummaryTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .heightIn(min = 78.dp)
-            .clip(RoundedCornerShape(UkTheme.radii.md))
-            .background(UkTheme.colors.surfaceSunken)
-            .border(1.dp, UkTheme.colors.lineStrong, RoundedCornerShape(UkTheme.radii.md))
-            .clickable(onClick = onClick)
-            .padding(horizontal = UkTheme.space.step1, vertical = UkTheme.space.step2),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
-    ) {
-        Icon(icon, contentDescription = null, tint = UkTheme.colors.ink, modifier = Modifier.size(18.dp))
-        Text(value, style = UkTheme.type.titleSmall, color = UkTheme.colors.ink, maxLines = 1)
-        Text(
-            label,
-            style = UkTheme.type.labelSmall,
-            color = UkTheme.colors.inkMuted,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
 private fun ProfileDatum(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1)) {
         Text(label, style = UkTheme.type.labelSmall, color = UkTheme.colors.inkMuted, maxLines = 1)
@@ -720,10 +748,10 @@ private fun AccountActionRow(
         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {
         Box(
-            modifier = Modifier.size(36.dp).background(UkTheme.colors.surfaceSunken, CircleShape),
+            modifier = Modifier.size(40.dp).background(UkTheme.colors.primarySoft, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = UkTheme.colors.inkMuted, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = UkTheme.colors.primaryInk, modifier = Modifier.size(19.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = UkTheme.type.titleSmall, color = UkTheme.colors.ink)

@@ -76,3 +76,6 @@
   padding: 2px 4px;
   font-size: .58rem;
 }
+
+/* Glovo/Chowdeck pattern pass: bolder price. */
+.current { font-weight: 900; letter-spacing: -.01em; }

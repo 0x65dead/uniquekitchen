@@ -214,3 +214,18 @@
 .link:focus-visible {
   box-shadow: var(--uk-focus-ring-inset);
 }
+
+/* Glovo/Chowdeck pattern pass: soft cream card, yellow quick-add. */
+.card { padding: .55rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.media { border-radius: var(--uk-radius-lg); }
+.name { font-weight: 800; }
+.quickOptions { border: 0; background: var(--uk-cd-yellow); color: var(--uk-ink); font-weight: 800; box-shadow: var(--uk-shadow-sm); }
+
+/* Motion pass: cards lift, photos zoom a touch. */
+.card { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.card:hover { transform: translateY(-4px); box-shadow: var(--uk-shadow-md); }
+.media :global(img) { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
+.card:hover .media :global(img) { transform: scale(1.05); }
+.quickOptions { transition: transform var(--uk-duration-fast) var(--uk-ease-out), background var(--uk-duration-fast) var(--uk-ease-out); }
+.quickOptions:hover { transform: scale(1.1) rotate(90deg); }
+.quickOptions:active { transform: scale(.94); }

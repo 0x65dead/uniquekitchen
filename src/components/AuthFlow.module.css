@@ -1,0 +1,273 @@
+/* The sign-in step flow, matching the Android app: yellow band and white
+   sheet on Welcome, icon-circle steps after that, pill buttons that are
+   grey until the step can continue and deep green once it can. */
+
+.flow {
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.band {
+  background: var(--uk-cd-yellow);
+  border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
+  padding: var(--uk-space-6) var(--uk-space-6) var(--uk-space-8);
+  text-align: center;
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--uk-font-sans);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-size: var(--uk-text-2xl);
+  color: var(--uk-cd-green);
+}
+
+.sheet {
+  background: var(--uk-surface);
+  border-radius: 0 0 var(--uk-radius-xl) var(--uk-radius-xl);
+  box-shadow: var(--uk-shadow-md);
+  padding: var(--uk-space-6);
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+.stepSheet {
+  position: relative;
+  background: var(--uk-surface);
+  border-radius: var(--uk-radius-xl);
+  box-shadow: var(--uk-shadow-md);
+  padding: var(--uk-space-8) var(--uk-space-6) var(--uk-space-6);
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+.stepSheet form {
+  display: grid;
+  gap: var(--uk-space-4);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-4);
+  background: var(--uk-cd-cream);
+  border-radius: var(--uk-radius-lg);
+  padding: var(--uk-space-4);
+  text-align: left;
+}
+
+.banner p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.banner span {
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+}
+
+.bannerArt {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--uk-font-sans);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-size: var(--uk-text-2xl);
+  line-height: 1.1;
+}
+
+.sub {
+  margin: 0;
+  color: var(--uk-ink-muted);
+}
+
+.note {
+  margin: 0;
+  background: var(--uk-primary-soft);
+  border-radius: var(--uk-radius-md);
+  padding: var(--uk-space-3);
+}
+
+.phoneRow {
+  display: flex;
+  align-items: stretch;
+  gap: var(--uk-space-2);
+}
+
+.prefix {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--uk-space-3);
+  border: 1px solid var(--uk-line-control);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface-sunken);
+  font-weight: var(--uk-weight-semibold);
+  flex: none;
+}
+
+.passwordRow {
+  display: flex;
+  align-items: stretch;
+  gap: var(--uk-space-2);
+}
+
+.passwordRow input {
+  flex: 1;
+}
+
+.eye {
+  flex: none;
+  border: 1px solid var(--uk-line-control);
+  border-radius: var(--uk-radius-md);
+  background: var(--uk-surface);
+  padding-inline: var(--uk-space-3);
+  font: inherit;
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  cursor: pointer;
+}
+
+.pillGreen,
+.pillOutline,
+.pillDisabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding-inline: var(--uk-space-6);
+  border-radius: var(--uk-radius-pill);
+  font: inherit;
+  font-weight: var(--uk-weight-bold, 700);
+  font-size: var(--uk-text-base);
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.pillGreen {
+  background: var(--uk-cd-green);
+  color: var(--uk-on-dark);
+  border: 1px solid var(--uk-cd-green);
+}
+
+.pillGreen:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.pillOutline {
+  background: transparent;
+  color: var(--uk-ink);
+  border: 1px solid var(--uk-line-control);
+}
+
+.pillOutline:hover:not(:disabled) {
+  background: var(--uk-surface-sunken);
+}
+
+.pillDisabled {
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink-subtle);
+  border: 1px solid transparent;
+  cursor: not-allowed;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--uk-space-3);
+  margin: 0;
+  color: var(--uk-ink-subtle);
+  font-size: var(--uk-text-sm);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--uk-line);
+}
+
+.terms {
+  margin: 0;
+  text-align: center;
+  color: var(--uk-ink-subtle);
+  font-size: var(--uk-text-sm);
+}
+
+.back {
+  position: absolute;
+  top: var(--uk-space-4);
+  left: var(--uk-space-4);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--uk-surface-sunken);
+  color: var(--uk-ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.iconCircle {
+  margin: var(--uk-space-4) 0 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--uk-primary-soft);
+  color: var(--uk-cd-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.codeInput {
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.55em;
+}
+
+.resend {
+  margin: 0;
+  text-align: center;
+  color: var(--uk-ink-muted);
+}
+
+.forgotRow {
+  margin: 0;
+  text-align: right;
+}
+
+.textButton {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: var(--uk-weight-bold, 700);
+  color: var(--uk-cd-green);
+  cursor: pointer;
+}
+
+.textButton:disabled {
+  color: var(--uk-ink-subtle);
+  cursor: not-allowed;
+}
+
+.textButtonBlock {
+  display: block;
+  margin-inline: auto;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--uk-weight-bold, 700);
+  color: var(--uk-cd-green);
+  cursor: pointer;
+}

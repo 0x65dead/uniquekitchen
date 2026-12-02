@@ -28,6 +28,8 @@ data class AccountUiState(
     val addressCount: Int = 0,
     val loadingExtras: Boolean = false,
     val signingOut: Boolean = false,
+    val deletingAccount: Boolean = false,
+    val deleteError: String? = null,
 ) {
     val user get() = session.userOrNull
 }
@@ -44,6 +46,10 @@ class AccountViewModel @Inject constructor(
 
     private val messages = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = messages.asStateFlow()
+
+    /** One-shot: the account is gone, so the screen should leave for Home as a guest. */
+    private val deletedEvent = MutableStateFlow(false)
+    val deleted: StateFlow<Boolean> = deletedEvent.asStateFlow()
 
     /** Hidden entirely when the server says the feature is not there. */
     val wishlistEnabled: Boolean get() = config.current().capabilities.wishlist
@@ -127,6 +133,41 @@ class AccountViewModel @Inject constructor(
 
     fun consumeMessage() {
         messages.update { null }
+    }
+
+    /**
+     * Delete the account and data.
+     *
+     * The server's error wording is shown as sent — it is the only thing that
+     * knows whether the password was wrong or the confirmation missing, and
+     * inventing wording here would eventually contradict it.
+     */
+    fun deleteAccount(password: String?, confirm: Boolean) {
+        viewModelScope.launch {
+            uiState.update { it.copy(deletingAccount = true, deleteError = null) }
+            when (val result = account.deleteAccount(password, confirm)) {
+                is UkResult.Success -> {
+                    uiState.update {
+                        it.copy(
+                            deletingAccount = false,
+                            addresses = emptyList(),
+                            addressCount = 0,
+                            wishlist = emptyList(),
+                            recentOrders = emptyList(),
+                            orderCount = 0,
+                        )
+                    }
+                    deletedEvent.value = true
+                }
+                is UkResult.Failure -> uiState.update {
+                    it.copy(deletingAccount = false, deleteError = result.error.accountWording())
+                }
+            }
+        }
+    }
+
+    fun consumeDeleted() {
+        deletedEvent.value = false
     }
 }
 

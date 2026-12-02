@@ -28,3 +28,8 @@
   color: var(--uk-ink-muted);
   line-height: var(--uk-leading-relaxed);
 }
+
+/* Glovo/Chowdeck pattern pass: illustrated soft empty state. */
+.empty { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); padding: 2rem 1.4rem; text-align: center; }
+.title { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.02em; }
+.art { display: block; width: min(220px, 60%); height: auto; margin: 0 auto 1rem; }

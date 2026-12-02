@@ -134,3 +134,7 @@
   color: var(--uk-ink-muted);
   font-weight: 800;
 }
+
+/* Glovo/Chowdeck pattern pass: big soft image area. */
+.slide { border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.thumb { border: 0; border-radius: var(--uk-radius-lg); }

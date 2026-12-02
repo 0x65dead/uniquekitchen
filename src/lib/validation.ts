@@ -140,6 +140,39 @@ export const loginSchema = z.object({
 
 export const requestPasswordResetSchema = z.object({ email: emailSchema });
 
+/**
+ * Phone code login. `phone` goes through the same schema registration uses,
+ * so the number a code is sent to, the number stored on the account and the
+ * number a later login looks up are the same normalised string.
+ *
+ * `channel` defaults to SMS: it is the channel every Nigerian number can
+ * receive, and a client that does not express a preference has not asked for
+ * a WhatsApp message.
+ */
+export const phoneLoginRequestSchema = z.object({
+  phone: phoneSchema,
+  channel: z.enum(['sms', 'whatsapp']).default('sms'),
+});
+
+export const phoneLoginVerifySchema = z.object({
+  phone: phoneSchema,
+  // Exactly six digits, as sent. Anything else is not a code that was ever
+  // issued, and rejecting it on shape keeps it away from the attempt counter.
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the 6-digit code we sent you'),
+});
+
+export const deleteAccountSchema = z.object({
+  // Optional on the wire because whether a password is required depends on
+  // the account, which only the server knows. The server function enforces
+  // it: an account with a password hash must supply it, a phone-only account
+  // must send confirm: true instead.
+  password: z.string().min(1).max(200).optional(),
+  confirm: z.boolean().optional(),
+});
+
 export const resetPasswordSchema = z.object({
   token: z.string().min(20).max(200),
   password: z.string().min(10, 'Use at least 10 characters').max(200),

@@ -9,10 +9,15 @@ import { Price } from '@/components/Price';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductRail } from '@/components/ProductRail';
 import { ProductViewTracker } from '@/components/ProductViewTracker';
+import { RecentlyViewed } from '@/components/RecentlyViewed';
 import { ReviewForm } from '@/components/ReviewForm';
 import { findCategory } from '@/lib/taxonomy';
 import { brandConfig } from '@/lib/config';
 import { relatedProducts, type ProductSummary } from '@/server/catalogue';
+import {
+  listProductDeliveryRules,
+  type ProductDeliveryRule,
+} from '@/server/product-delivery';
 import { productReviews } from '@/server/reviews';
 import { currentUser } from '@/server/session';
 import { readCatalogue } from '@/server/health';
@@ -62,10 +67,11 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await load(slug);
   if (!product) notFound();
 
-  const [related, reviews, user] = await Promise.all([
+  const [related, reviews, user, deliveryRules] = await Promise.all([
     readCatalogue(NO_RELATED, () => relatedProducts(product.id, product.categoryId, product.tags, 8)),
     readCatalogue<ProductReviewRow[]>([], () => productReviews(product.id)),
     currentUser(),
+    readCatalogue<ProductDeliveryRule[]>([], () => listProductDeliveryRules(product.id)),
   ]);
 
   const trail: Crumb[] = [
@@ -89,6 +95,9 @@ export default async function ProductPage({ params }: PageProps) {
         productName={product.name}
         category={product.categorySlug}
         categoryName={product.categoryName}
+        slug={product.slug}
+        priceKobo={product.priceKobo}
+        imageCid={product.primaryImageCid}
       />
 
       <div className={styles.breadcrumbRow}>
@@ -216,9 +225,25 @@ export default async function ProductPage({ params }: PageProps) {
             {/* Shipping and returns are merchant policy. They render only when
                 the product record carries them — an invented delivery promise
                 on a commerce page is a promise the business has to keep. */}
-            {product.shippingInfo ? (
+            {product.shippingInfo || deliveryRules.length ? (
               <Accordion title="Delivery">
-                <p>{product.shippingInfo}</p>
+                {product.shippingInfo ? <p>{product.shippingInfo}</p> : null}
+                {deliveryRules.length ? (
+                  <>
+                    <dl className={styles.specs}>
+                      {deliveryRules.map((rule) => (
+                        <div key={rule.state}>
+                          <dt>{rule.state}</dt>
+                          <dd>About {formatDeliveryWindow(rule.minMinutes, rule.maxMinutes)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p>
+                      Delivery is not charged online — the delivery partner confirms
+                      the fee with you before dispatch.
+                    </p>
+                  </>
+                ) : null}
               </Accordion>
             ) : null}
 
@@ -236,6 +261,8 @@ export default async function ProductPage({ params }: PageProps) {
         {reviews.length ? <div className={styles.reviewList}>{reviews.map((review)=><article key={review.id} className="uk-card" style={{padding:'1rem'}}><strong>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</strong><h3>{review.title||'Review'}</h3><p>{review.body}</p><small>{review.full_name.split(/\s+/)[0]}{review.verified_purchase?' · Verified purchase':''}</small></article>)}</div> : <p>No approved reviews yet.</p>}
         {user ? <div style={{marginTop:'1.5rem'}}><h3>Have you received this item?</h3><p>Verified buyers can submit a review after delivery.</p><ReviewForm productId={product.id}/></div> : <p><Link href={`/signin?next=${encodeURIComponent(`/p/${product.slug}`)}`}>Sign in</Link> to leave a review after delivery.</p>}
       </section>
+
+      <RecentlyViewed excludeSlug={product.slug} />
 
       {related.length ? (
         <div className={styles.related}>
@@ -328,6 +355,26 @@ function whatsappLink(phone: string | null, productName: string, slug: string): 
 function humanise(key: string): string {
   const spaced = key.replace(/[_-]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
   return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
+}
+
+/**
+ * A delivery window in the units people actually talk in. Minutes are the
+ * stored unit in `product_delivery_options`; under an hour stays minutes,
+ * under a day becomes hours, and anything longer is days.
+ */
+function formatDeliveryWindow(minMinutes: number, maxMinutes: number): string {
+  const format = (minutes: number): string => {
+    if (minutes < 60) return `${minutes} mins`;
+    if (minutes < 60 * 24) {
+      const hours = minutes / 60;
+      return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} hrs`;
+    }
+    const days = minutes / (60 * 24);
+    return `${Number.isInteger(days) ? days : days.toFixed(1)} days`;
+  };
+  return minMinutes === maxMinutes
+    ? format(minMinutes)
+    : `${format(minMinutes)} – ${format(maxMinutes)}`;
 }
 
 function formatWeight(grams: number): string {

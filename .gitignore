@@ -7,6 +7,11 @@ node_modules/
 out/
 next-env.d.ts
 
+# cPanel deployment packages built by deploy/cpanel/build-cpanel.sh.
+# The ZIPs are release artefacts: rebuild them from the commit you ship,
+# never commit them.
+dist-cpanel/
+
 # Secrets — never commit. Values are supplied by the owner locally.
 .env
 .env.*

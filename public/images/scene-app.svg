@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" role="img" aria-label="A phone showing the Unique Kitchen store with a pot, prices in naira and a big order button, with cookware floating around it">
+  <rect width="520" height="360" rx="26" fill="#FFF4D4"/>
+  <path d="M246 22c54-9 108 15 134 54 24 36 18 88-9 124-28 37-75 56-122 51-44-4-84-30-101-67-16-36-8-84 21-116 25-27 46-41 77-46z" fill="#00AD5E" opacity=".18"/>
+  <circle cx="72" cy="64" r="24" fill="#FFC501"/>
+  <ellipse cx="262" cy="322" rx="120" ry="12" fill="#0C513F" opacity=".15"/>
+  <!-- floating pot, left -->
+  <g>
+    <ellipse cx="88" cy="238" rx="34" ry="7" fill="#0C513F" opacity=".12"/>
+    <path d="M52 190h72v14c0 12-9 20-21 20H73c-12 0-21-8-21-20z" fill="#0C513F"/>
+    <path d="M46 178c26-8 58-8 84 0 5 2 6 8 1 10-3 1-5 1-8 1H53c-3 0-5 0-8-1-5-2-4-8 1-10z" fill="#FFC501"/>
+    <circle cx="88" cy="166" r="8" fill="#0C513F"/>
+    <path d="M70 156c-4-9 4-11 0-20 M90 154c-4-9 4-11 0-20 M108 156c-4-9 4-11 0-20" stroke="#00AD5E" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <!-- floating bag, right -->
+  <g>
+    <ellipse cx="440" cy="150" rx="32" ry="6.6" fill="#0C513F" opacity=".12"/>
+    <path d="M408 84h64l-5 52c0 5-4 8-8 8h-38c-4 0-8-3-8-8z" fill="#00AD5E"/>
+    <path d="M424 84c0-14 7-20 16-20s16 6 16 20" fill="none" stroke="#0C513F" stroke-width="6.4"/>
+    <path d="M440 98l3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4 9-3.4z" fill="#FFF4D4"/>
+  </g>
+  <!-- notification bubble -->
+  <g>
+    <rect x="356" y="168" width="118" height="46" rx="23" fill="#FFFFFF"/>
+    <circle cx="382" cy="191" r="14" fill="#00AD5E"/>
+    <path d="M375 191l5 5 9-10" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="404" y="180" width="56" height="9" rx="4.5" fill="#0C513F" opacity=".75"/>
+    <rect x="404" y="196" width="40" height="8" rx="4" fill="#0C513F" opacity=".35"/>
+  </g>
+  <!-- phone -->
+  <g transform="rotate(-4 262 180)">
+    <rect x="182" y="36" width="160" height="292" rx="26" fill="#0C513F"/>
+    <rect x="194" y="52" width="136" height="260" rx="18" fill="#FFF4D4"/>
+    <rect x="238" y="42" width="48" height="8" rx="4" fill="#093E30"/>
+    <!-- app header -->
+    <rect x="206" y="66" width="52" height="12" rx="6" fill="#0C513F"/>
+    <circle cx="312" cy="72" r="9" fill="#FFC501"/>
+    <path d="M307 72h10 M309 67l-2 5 2 5 M315 67l2 5-2 5" stroke="#0C513F" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <!-- search pill -->
+    <rect x="206" y="88" width="112" height="20" rx="10" fill="#FFFFFF"/>
+    <circle cx="218" cy="98" r="5" fill="none" stroke="#0C513F" stroke-width="2.6"/>
+    <path d="M222 102l4 4" stroke="#0C513F" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- product tile 1 -->
+    <rect x="206" y="118" width="52" height="66" rx="10" fill="#FFFFFF"/>
+    <path d="M218 146h24v6c0 5-4 8-8 8h-4c-4 0-8-3-8-8z" fill="#0C513F"/>
+    <path d="M216 141c9-3 19-3 28 0 2 1 2 3 0 4-1 0-2 0-3 0h-22c-1 0-2 0-3 0-2-1-2-3 0-4z" fill="#FFC501"/>
+    <rect x="214" y="166" width="36" height="8" rx="4" fill="#FFC501"/>
+    <!-- product tile 2 -->
+    <rect x="266" y="118" width="52" height="66" rx="10" fill="#FFFFFF"/>
+    <path d="M278 138h28l-2 20c0 3-2 5-5 5h-14c-3 0-5-2-5-5z" fill="#00AD5E"/>
+    <path d="M285 138c0-8 3-11 7-11s7 3 7 11" fill="none" stroke="#0C513F" stroke-width="3.4"/>
+    <rect x="274" y="166" width="36" height="8" rx="4" fill="#FFC501"/>
+    <!-- product tile 3 wide -->
+    <rect x="206" y="192" width="112" height="52" rx="10" fill="#FFFFFF"/>
+    <circle cx="232" cy="218" r="15" fill="#0C513F"/>
+    <circle cx="232" cy="218" r="9" fill="#FFF4D4"/>
+    <circle cx="232" cy="218" r="4" fill="#FFC501"/>
+    <rect x="254" y="206" width="52" height="9" rx="4.5" fill="#0C513F" opacity=".7"/>
+    <rect x="254" y="222" width="38" height="8" rx="4" fill="#FFC501"/>
+    <!-- order button -->
+    <rect x="206" y="256" width="112" height="34" rx="17" fill="#00AD5E"/>
+    <rect x="232" y="268" width="60" height="10" rx="5" fill="#FFFFFF"/>
+    <!-- home bar -->
+    <rect x="240" y="300" width="44" height="5" rx="2.5" fill="#0C513F" opacity=".4"/>
+  </g>
+  <!-- hand holding the phone -->
+  <g>
+    <path d="M150 268c14-6 28-4 40 4l-6 26c-14 4-28 2-40-4-6-3-8-10-5-16 2-5 6-8 11-10z" fill="#7A4A21"/>
+    <path d="M188 258c8 2 12 8 12 15" fill="none" stroke="#7A4A21" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <path d="M120 96l3.4 10 10 3.4-10 3.4-3.4 10-3.4-10-10-3.4 10-3.4z" fill="#00AD5E"/>
+  <path d="M452 268l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFC501"/>
+  <path d="M64 300l2.8 8 8 2.8-8 2.8-2.8 8-2.8-8-8-2.8 8-2.8z" fill="#0C513F" opacity=".45"/>
+  <circle cx="404" cy="66" r="5.4" fill="#0C513F" opacity=".3"/>
+</svg>

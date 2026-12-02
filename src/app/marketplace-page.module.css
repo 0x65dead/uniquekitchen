@@ -47,16 +47,11 @@
 .leadLink { margin-top: -.2rem; } .sectionHead { align-items: start; flex-direction: column; gap: .25rem; } .sectionHead > a, .sectionHead > span { align-self: start; } }
 @media (prefers-reduced-motion: reduce) { .department { transition: none; } }
 
-/* Chowdeck fidelity pass: illustrated hero strip, wide first category,
-   dark-green promo card and the black FAQ section with yellow answers. */
+/* Chowdeck fidelity pass: illustrated hero strip, wide first category
+   and the dark-green promo card. */
 .heroArt { display: block; width: 100%; height: auto; margin-top: 1.4rem; border-radius: var(--uk-radius-xl); }
 .departmentGrid > li:first-child .department { background: var(--uk-cd-yellow); }
 @media (min-width: 64rem) { .departmentGrid > li:first-child { grid-column: span 2; } }
-.faq { background: var(--uk-on-primary); padding-block: 2.2rem 2.6rem; }
-.faq h2 { margin: 0 0 1rem; color: var(--uk-on-dark); }
-.faqPanel { display: grid; gap: .6rem; padding: 1rem; border-radius: var(--uk-radius-xl); background: var(--uk-surface); }
-.faqItem summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: .9rem; cursor: pointer; }
-.faqAnswer { margin: 0 0 .4rem; padding: .8rem; border-radius: var(--uk-radius-lg); background: var(--uk-cd-yellow); color: var(--uk-ink); font-size: .85rem; line-height: 1.5; }
 
 /* Preview match: dark-green promo card with the delivery rider. */
 .promo { background: var(--uk-surface); padding-block: 0 2.5rem; }
@@ -66,3 +61,133 @@
 .promoCta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-yellow); color: var(--uk-ink); font-weight: 800; font-size: .9rem; text-decoration: none; }
 .promoArt { width: 100%; max-width: 320px; height: auto; justify-self: center; }
 @media (min-width: 48rem) { .promoCard { grid-template-columns: 1.2fr .8fr; padding: 2.2rem; } }
+
+/* Glovo/Chowdeck pattern: illustrated feature cards and the app row. */
+.features { background: var(--uk-surface); padding-block: 0 .5rem; }
+.featureGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
+.featureCard { padding: 1.1rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.featureCard img { display: block; width: 100%; height: auto; border-radius: var(--uk-radius-lg); }
+.featureCard h3 { margin: .9rem 0 0; font-family: var(--uk-font-sans); font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
+.featureCard p { margin: .4rem 0 0; color: var(--uk-ink-muted); font-size: .92rem; line-height: 1.55; }
+@media (min-width: 48rem) { .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.appPromo { background: var(--uk-surface); padding-block: 0 2.5rem; }
+.appCard { display: grid; gap: 1rem; align-items: center; padding: 1.6rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-yellow); color: var(--uk-ink); overflow: hidden; }
+.appArt { width: 100%; max-width: 380px; height: auto; justify-self: center; }
+.appText h2 { margin: 0; font-family: var(--uk-font-sans); font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; }
+.appText p { margin: .6rem 0 0; max-width: 46ch; line-height: 1.55; }
+.appCta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 800; font-size: .9rem; text-decoration: none; }
+@media (min-width: 48rem) { .appCard { grid-template-columns: .9fr 1.1fr; padding: 2.2rem; } }
+/* Discovery collections: playful shortcuts into the shop, plus shop-by-room
+   chips. Deliberately NOT the old "What's in store?" department tiles — these
+   are missions (a budget, ready stock, favourites), not a category grid. */
+.collections { background: var(--uk-surface); padding-block: 1.5rem .5rem; }
+.collections h2 { margin: 0; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; color: var(--uk-cd-green); }
+.collectionsLede { margin: .5rem 0 1.1rem; color: var(--uk-ink-muted); font-size: .95rem; font-weight: 600; }
+.collectionGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
+.collectionCard { padding: 1.1rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-yellow); color: var(--uk-ink); transition: transform var(--uk-duration-base) var(--uk-ease-spring), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.collectionCard:nth-child(2) { background: var(--uk-cd-cream-light); }
+.collectionCard:nth-child(3) { background: var(--uk-cd-green); color: var(--uk-on-dark); }
+.collectionCard:hover { transform: translateY(-5px) rotate(-.5deg); box-shadow: var(--uk-shadow-md); }
+.collectionArt { display: block; width: 100%; height: auto; border-radius: var(--uk-radius-lg); animation: uk-bob 5s ease-in-out infinite; }
+.collectionCard:nth-child(2) .collectionArt { animation-delay: -1.6s; }
+.collectionCard:nth-child(3) .collectionArt { animation-delay: -3.2s; }
+.collectionCard h3 { margin: .9rem 0 0; font-family: var(--uk-font-sans); font-size: 1.3rem; font-weight: 900; letter-spacing: -.02em; }
+.collectionCard p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.55; opacity: .85; }
+.collectionCta { display: inline-flex; align-items: center; min-height: 44px; margin-top: .9rem; padding: 0 1.2rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 800; font-size: .9rem; text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-out); }
+.collectionCard:nth-child(3) .collectionCta { background: var(--uk-cd-yellow); color: var(--uk-ink); }
+.collectionCta:hover { transform: translateY(-2px); }
+.collectionCta:active { transform: scale(.97); }
+@media (min-width: 48rem) { .collectionGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.roomRow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.2rem; }
+.roomLabel { font-weight: 900; color: var(--uk-cd-green); font-size: .95rem; margin-right: .25rem; }
+.roomChip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); color: var(--uk-ink); font-weight: 800; font-size: .88rem; text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-spring), background var(--uk-duration-fast) var(--uk-ease-out); }
+.roomChip:hover { transform: translateY(-2px) rotate(-1deg); background: var(--uk-cd-yellow); }
+
+/* Motion — replacement pass: the Chowdeck/Glovo feeling, richer and slower.
+   Layered floats with varied timing, a gentle drift on the big scenes,
+   staggered entrance rises per section, the perks ticker, and springy
+   hovers. The global reduced-motion guard in globals.css stills all of
+   this; the local guard at the bottom repeats it for this module. */
+@keyframes uk-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  30% { transform: translateY(-11px) rotate(1.5deg) scale(1.02); }
+  55% { transform: translateY(-17px) rotate(3.5deg) scale(1.03); }
+  78% { transform: translateY(-7px) rotate(-1deg) scale(1.01); }
+}
+@keyframes uk-drift {
+  0%, 100% { transform: translate(0, 0) rotate(-.6deg); }
+  35% { transform: translate(7px, -10px) rotate(.8deg); }
+  70% { transform: translate(-5px, -5px) rotate(-1.2deg); }
+}
+@keyframes uk-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-9px) scale(1.012); }
+}
+@keyframes uk-sway {
+  0%, 100% { transform: rotate(-2.6deg) translateY(0); }
+  50% { transform: rotate(2.6deg) translateY(-6px); }
+}
+@keyframes uk-spin-bob {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-13px) rotate(90deg); }
+  50% { transform: translateY(0) rotate(180deg); }
+  75% { transform: translateY(-13px) rotate(270deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+@keyframes uk-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes uk-rise {
+  from { opacity: 0; transform: translateY(30px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.marketplaceLead { position: relative; overflow: hidden; }
+.leadRow { animation: uk-rise .85s var(--uk-ease-out) both; }
+.heroArt { animation: uk-bob 6.5s ease-in-out infinite; will-change: transform; }
+.heroSpot { position: absolute; z-index: 1; pointer-events: none; will-change: transform; }
+.spotA { width: 96px; top: 8%; left: 3.5%; animation: uk-float 7.5s ease-in-out infinite; }
+.spotB { width: 88px; top: 11%; right: 4.5%; animation: uk-float 8.5s ease-in-out -2.4s infinite; }
+.spotC { width: 52px; top: 45%; left: 8.5%; animation: uk-sway 6s ease-in-out -3.8s infinite; transform-origin: 50% 12%; }
+.spotD { width: 40px; top: 39%; right: 9.5%; animation: uk-spin-bob 18s linear -1.2s infinite; }
+@media (max-width: 639px) {
+  .spotA { width: 60px; top: 4%; left: 2%; }
+  .spotB { width: 54px; top: 5%; right: 2%; }
+  .spotC, .spotD { display: none; }
+}
+.ticker { overflow: hidden; background: var(--uk-cd-green); color: var(--uk-on-dark); padding-block: .65rem; }
+.tickerTrack { display: flex; width: max-content; animation: uk-ticker 32s linear infinite; }
+.ticker:hover .tickerTrack { animation-duration: 55s; }
+.tickerChunk { display: inline-flex; align-items: center; gap: 1.4rem; padding-right: 1.4rem; font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.tickerChunk span:nth-child(even) { color: var(--uk-cd-yellow); }
+/* Staggered entrance rises, one beat per section down the page. */
+.features { animation: uk-rise .8s var(--uk-ease-out) .1s both; }
+.collections { animation: uk-rise .8s var(--uk-ease-out) .18s both; }
+.catalogueSections { animation: uk-rise .8s var(--uk-ease-out) .26s both; }
+.promo { animation: uk-rise .8s var(--uk-ease-out) .42s both; }
+.appPromo { animation: uk-rise .8s var(--uk-ease-out) .5s both; }
+.featureCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.featureCard:hover { transform: translateY(-6px) rotate(-.4deg); box-shadow: var(--uk-shadow-md); }
+.featureCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
+.featureCard:hover img { transform: scale(1.045) rotate(-1.2deg); }
+.collectionCard:hover .collectionArt { animation-duration: 2.4s; }
+.promoArt { animation: uk-drift 7.5s ease-in-out infinite; will-change: transform; }
+.appArt { animation: uk-float 9s ease-in-out infinite; will-change: transform; }
+.promoCta, .appCta { transition: transform var(--uk-duration-fast) var(--uk-ease-out), box-shadow var(--uk-duration-fast) var(--uk-ease-out); }
+.promoCta:hover, .appCta:hover { transform: translateY(-2px) scale(1.02); box-shadow: var(--uk-shadow-md); }
+.promoCta:active, .appCta:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .leadRow, .features, .collections, .catalogueSections, .promo, .appPromo,
+  .heroArt, .heroSpot, .promoArt, .appArt, .collectionArt, .tickerTrack { animation: none; }
+  .featureCard, .featureCard img, .promoCta, .appCta { transition: none; }
+}
+
+/* Kano delivery map, Chowdeck-style map card. */
+.mapSection { background: var(--uk-surface); padding-block: 2rem .5rem; }
+.mapSection h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
+.mapCard { display: block; overflow: hidden; border: 3px solid var(--uk-cd-green); border-radius: 28px; background: var(--uk-surface); box-shadow: var(--uk-shadow-md); text-decoration: none; transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.mapCard:hover { transform: translateY(-3px); box-shadow: var(--uk-shadow-lg, var(--uk-shadow-md)); }
+.mapCard img { display: block; width: 100%; height: auto; }
+.mapCaption { display: flex; gap: .6rem; align-items: flex-start; padding: 1rem 1.1rem 1.1rem; color: var(--uk-ink); font-size: .98rem; line-height: 1.45; }
+.mapCaption svg { flex: 0 0 auto; margin-top: .1rem; }
+@media (min-width: 64rem) { .mapCard { max-width: 560px; margin-inline: auto; } }
