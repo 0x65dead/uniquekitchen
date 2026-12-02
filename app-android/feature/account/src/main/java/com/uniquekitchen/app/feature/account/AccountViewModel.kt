@@ -47,7 +47,6 @@ class AccountViewModel @Inject constructor(
 
     /** Hidden entirely when the server says the feature is not there. */
     val wishlistEnabled: Boolean get() = config.current().capabilities.wishlist
-    val kitchenDesignEnabled: Boolean get() = config.current().capabilities.kitchenDesign
 
     init {
         viewModelScope.launch {

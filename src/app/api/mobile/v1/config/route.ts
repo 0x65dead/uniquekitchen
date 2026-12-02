@@ -58,7 +58,6 @@ export async function GET() {
         stockNotifications: false,
         wishlist: true,
         reviews: true,
-        kitchenDesign: true,
       },
     },
     'private, max-age=300',

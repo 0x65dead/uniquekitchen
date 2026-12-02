@@ -14,12 +14,6 @@
  */
 
 import { z } from 'zod';
-import {
-  KITCHEN_LAYOUTS,
-  KITCHEN_MATERIALS,
-  KITCHEN_STYLES,
-  KITCHEN_TIMELINES,
-} from './kitchen';
 import { NIGERIAN_STATES } from './taxonomy';
 
 /* ------------------------------------------------------------ primitives -- */
@@ -73,12 +67,6 @@ export const orderNumberSchema = z
   .trim()
   .toUpperCase()
   .regex(/^UK-\d{8}-[1-9]\d*$/, 'That is not a valid Unique Kitchen order number');
-
-export const kitchenReferenceSchema = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .regex(/^KQ-\d{8}-[1-9]\d*$/, 'That is not a valid enquiry reference');
 
 export const quantitySchema = z
   .number()
@@ -205,49 +193,6 @@ export const checkoutQuoteSchema = z.object({
   promoCode: promoCodeSchema.optional().or(z.literal('')),
 });
 
-/* ------------------------------------------------- custom kitchen enquiry -- */
-
-/**
- * The 8-step enquiry wizard. Each step maps to a group of fields here; the
- * wizard validates step by step against `.pick()`ed subsets so a customer
- * never sees an error for a field they have not reached yet.
- */
-export const kitchenEnquirySchema = z.object({
-  // 1 — layout
-  layout: z.enum(KITCHEN_LAYOUTS, { error: 'Choose a layout' }),
-  // 2 — dimensions, in millimetres
-  lengthMm: z.number().int().min(500, 'That looks too small').max(30_000).optional(),
-  widthMm: z.number().int().min(500, 'That looks too small').max(30_000).optional(),
-  heightMm: z.number().int().min(1000).max(6000).optional(),
-  // 3 — style
-  style: z.enum(KITCHEN_STYLES).optional(),
-  // 4 — material
-  material: z.enum(KITCHEN_MATERIALS).optional(),
-  // 5 — budget, in naira; converted to kobo server-side
-  budgetMinNaira: z.number().int().min(0).max(500_000_000).optional(),
-  budgetMaxNaira: z.number().int().min(0).max(500_000_000).optional(),
-  // 6 — timeline and appliances
-  timeline: z.enum(KITCHEN_TIMELINES).optional(),
-  appliances: z.array(z.string().trim().max(60)).max(20).default([]),
-  // 7 — photos (media ids created by a prior authenticated upload)
-  mediaIds: z.array(uuidSchema).max(10).default([]),
-  // 8 — contact
-  contactName: z.string().trim().min(2, 'Enter your name').max(120),
-  contactPhone: phoneSchema,
-  contactEmail: emailSchema.optional().or(z.literal('')),
-  state: nigerianStateSchema.optional(),
-  city: z.string().trim().max(120).optional().or(z.literal('')),
-  notes: z.string().trim().max(2000).optional().or(z.literal('')),
-}).refine(
-  (value) =>
-    value.budgetMinNaira === undefined ||
-    value.budgetMaxNaira === undefined ||
-    value.budgetMaxNaira >= value.budgetMinNaira,
-  { message: 'The maximum budget must be at least the minimum', path: ['budgetMaxNaira'] },
-);
-
-export type KitchenEnquiryInput = z.infer<typeof kitchenEnquirySchema>;
-
 /* -------------------------------------------------------------- reviews -- */
 
 export const reviewSchema = z.object({
@@ -296,23 +241,6 @@ export const adminOrderStatusSchema = z.object({
   // webhook and server-side verification, never by an admin clicking a button.
 });
 
-export const adminKitchenStatusSchema = z.object({
-  status: z.enum([
-    'NEW',
-    'CONTACTED',
-    'MEASURING',
-    'DESIGNING',
-    'QUOTED',
-    'NEGOTIATING',
-    'APPROVED',
-    'IN_PRODUCTION',
-    'INSTALLATION',
-    'COMPLETED',
-    'CANCELLED',
-  ]),
-  quoteNaira: z.number().int().min(0).max(500_000_000).optional(),
-  note: z.string().trim().max(2000).optional().or(z.literal('')),
-});
 
 /**
  * Keyed on the order number, not the internal id.

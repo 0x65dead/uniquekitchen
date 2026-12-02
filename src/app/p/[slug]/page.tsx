@@ -308,8 +308,8 @@ function QuoteBox({ name }: { name: string }) {
         {name} is built to your room. Send us the space and we will come back with a design and a
         firm quote.
       </p>
-      <Link className="uk-button" href="/kitchen-design">
-        Request a design
+      <Link className="uk-button" href="/shop">
+        Browse the catalogue
       </Link>
     </div>
   );

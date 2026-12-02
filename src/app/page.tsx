@@ -83,7 +83,7 @@ export default async function HomePage() {
                 <span className={styles.leadSearchButton}>Shop now</span>
               </Link>
             </div>
-            <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/kitchen-design" className={styles.leadLink}>Design your kitchen <span aria-hidden="true">→</span></Link></div>
+            
           </div>
         </div>
       </section>

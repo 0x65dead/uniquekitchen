@@ -56,7 +56,6 @@ export function SiteFooter() {
               <Link href="/track">Track an order</Link>
             </li>
             <li>
-              <Link href="/kitchen-design">Design your kitchen</Link>
             </li>
             <li>
               <Link href="/contact">Contact us</Link>

@@ -44,7 +44,6 @@
 import type { Tx } from '@/lib/db';
 import { businessDay } from '@/lib/dates';
 import {
-  KITCHEN_PREFIX,
   ORDER_PREFIX,
   type ParsedReference,
   type ReferencePrefix,
@@ -105,11 +104,6 @@ export async function allocateReference(
 /** Allocate the next UK-DDMMYYYY-N for today in Lagos. */
 export function allocateOrderNumber(tx: Tx, at?: Date): Promise<ParsedReference> {
   return allocateReference(tx, ORDER_PREFIX, at);
-}
-
-/** Allocate the next KQ-DDMMYYYY-N for a custom kitchen enquiry. */
-export function allocateKitchenReference(tx: Tx, at?: Date): Promise<ParsedReference> {
-  return allocateReference(tx, KITCHEN_PREFIX, at);
 }
 
 /**

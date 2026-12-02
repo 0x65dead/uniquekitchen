@@ -163,37 +163,27 @@ describe('POST /api/media/signed-url', () => {
     }));
   });
 
-  it('checks ownership before signing a private kitchen-request upload', async () => {
-    vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
-    vi.mocked(queryMaybe).mockResolvedValue({ id: REQUEST_ID });
+  it('signs a private upload for staff', async () => {
+    vi.mocked(currentUser).mockResolvedValue(STAFF);
 
     const response = await POST(request(publicBody({
       visibility: 'PRIVATE',
-      entityType: 'kitchen_request',
-      entityId: REQUEST_ID,
       mimeType: 'application/pdf',
     })));
 
     expect(response.status).toBe(201);
-    expect(queryMaybe).toHaveBeenCalledWith(
-      expect.stringContaining('user_id = $2'),
-      [REQUEST_ID, CUSTOMER.id],
-    );
     expect(createSignedPinataUploadUrl).toHaveBeenCalledWith(expect.objectContaining({
       visibility: 'PRIVATE',
-      userId: CUSTOMER.id,
+      userId: STAFF.id,
       mimeType: 'application/pdf',
     }));
   });
 
-  it('rejects a customer attempting to upload to a different request', async () => {
+  it('rejects private uploads from customers', async () => {
     vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
-    vi.mocked(queryMaybe).mockResolvedValue(null);
 
     const response = await POST(request(publicBody({
       visibility: 'PRIVATE',
-      entityType: 'kitchen_request',
-      entityId: REQUEST_ID,
       mimeType: 'application/pdf',
     })));
 

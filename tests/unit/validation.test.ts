@@ -5,7 +5,6 @@ import {
   adminOrderStatusSchema,
   checkoutSchema,
   emailSchema,
-  kitchenEnquirySchema,
   ninSchema,
   orderNumberSchema,
   parseBody,
@@ -234,40 +233,6 @@ describe('adminOrderStatusSchema', () => {
 
   it('rejects a fulfilment state outside the enum', () => {
     expect(adminOrderStatusSchema.safeParse({ fulfilmentState: 'TELEPORTED' }).success).toBe(false);
-  });
-});
-
-describe('kitchenEnquirySchema', () => {
-  const minimal = {
-    layout: 'L_SHAPE',
-    contactName: 'Ada Obi',
-    contactPhone: '08031234567',
-  };
-
-  it('accepts the minimum a customer must supply', () => {
-    expect(kitchenEnquirySchema.safeParse(minimal).success).toBe(true);
-  });
-
-  it('rejects a budget maximum below the minimum', () => {
-    const result = kitchenEnquirySchema.safeParse({
-      ...minimal,
-      budgetMinNaira: 5_000_000,
-      budgetMaxNaira: 1_000_000,
-    });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.path).toEqual(['budgetMaxNaira']);
-    }
-  });
-
-  it('bounds dimensions to something physically plausible', () => {
-    expect(kitchenEnquirySchema.safeParse({ ...minimal, lengthMm: 10 }).success).toBe(false);
-    expect(kitchenEnquirySchema.safeParse({ ...minimal, lengthMm: 4200 }).success).toBe(true);
-  });
-
-  it('caps the number of uploaded photos', () => {
-    const mediaIds = Array.from({ length: 11 }, () => VALID_UUID);
-    expect(kitchenEnquirySchema.safeParse({ ...minimal, mediaIds }).success).toBe(false);
   });
 });
 

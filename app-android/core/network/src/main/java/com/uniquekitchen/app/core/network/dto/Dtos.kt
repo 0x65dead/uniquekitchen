@@ -218,7 +218,6 @@ data class CapabilitiesDto(
     val stockNotifications: Boolean = false,
     val wishlist: Boolean = false,
     val reviews: Boolean = false,
-    val kitchenDesign: Boolean = false,
 )
 
 /* -------------------------------------------------------------------- cart */

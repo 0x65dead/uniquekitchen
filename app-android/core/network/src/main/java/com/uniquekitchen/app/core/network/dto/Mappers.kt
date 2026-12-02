@@ -540,6 +540,5 @@ fun ConfigResponse.toModel(): AppConfig = AppConfig(
         stockNotifications = capabilities.stockNotifications,
         wishlist = capabilities.wishlist,
         reviews = capabilities.reviews,
-        kitchenDesign = capabilities.kitchenDesign,
     ),
 )

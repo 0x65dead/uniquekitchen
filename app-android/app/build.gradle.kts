@@ -129,7 +129,6 @@ dependencies {
     implementation(project(":feature:checkout"))
     implementation(project(":feature:orders"))
     implementation(project(":feature:account"))
-    implementation(project(":feature:design"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
