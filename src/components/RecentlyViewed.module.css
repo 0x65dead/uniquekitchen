@@ -1,0 +1,98 @@
+/*
+ * Recently viewed — a playful little trail of where the shopper has been.
+ * Soft cream cards, a slight alternating tilt, and a springy lift on hover,
+ * in the same yellow / deep-green / cream system as the rest of the store.
+ * The global reduced-motion guard in globals.css stills the movement.
+ */
+
+.section {
+  margin-top: var(--uk-space-8, 2.5rem);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--uk-font-sans);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--uk-cd-green);
+}
+
+.hint {
+  color: var(--uk-ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.rail {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.25rem 0.25rem 0.75rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.item {
+  flex: 0 0 10.5rem;
+  scroll-snap-align: start;
+}
+
+.card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem;
+  border-radius: var(--uk-radius-xl);
+  background: var(--uk-cd-cream-light);
+  color: var(--uk-ink);
+  text-decoration: none;
+  transition:
+    transform var(--uk-duration-base) var(--uk-ease-spring),
+    box-shadow var(--uk-duration-base) var(--uk-ease-out);
+}
+
+.item:nth-child(odd) .card {
+  transform: rotate(-1deg);
+}
+
+.item:nth-child(even) .card {
+  transform: rotate(1deg);
+}
+
+.card:hover {
+  transform: translateY(-5px) rotate(0deg);
+  box-shadow: var(--uk-shadow-md);
+}
+
+.media {
+  display: block;
+  border-radius: var(--uk-radius-lg);
+  overflow: hidden;
+}
+
+.name {
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.category {
+  color: var(--uk-ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.price {
+  color: var(--uk-cd-green);
+  font-weight: 900;
+  font-size: 1rem;
+}

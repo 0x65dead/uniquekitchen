@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { ProductGrid } from '@/components/ProductGrid';
+import { RecentlyViewed } from '@/components/RecentlyViewed';
 import { RecommendedGrid } from '@/components/RecommendedGrid';
 import { SiteFooter } from '@/components/SiteFooter';
 import {
@@ -81,6 +82,50 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className={styles.collections} aria-labelledby="collections-title">
+        <div className="uk-container">
+          <h2 id="collections-title">What are we hunting today?</h2>
+          <p className={styles.collectionsLede}>
+            Three happy shortcuts into the shop — pick one and start exploring.
+          </p>
+          <ul className={styles.collectionGrid}>
+            <li className={styles.collectionCard}>
+              <img className={styles.collectionArt} src="/images/char-shopper.svg" alt="" aria-hidden="true" />
+              <h3>Under ₦100,000</h3>
+              <p>Lovely pieces that keep your wallet smiling.</p>
+              <Link className={styles.collectionCta} href="/shop?maxPrice=100000">
+                Shop the bargains →
+              </Link>
+            </li>
+            <li className={styles.collectionCard}>
+              <img className={styles.collectionArt} src="/images/char-rider.svg" alt="" aria-hidden="true" />
+              <h3>Ready to deliver</h3>
+              <p>In stock right now and ready to roll to your door.</p>
+              <Link className={styles.collectionCta} href="/shop?inStock=true">
+                See what&apos;s ready →
+              </Link>
+            </li>
+            <li className={styles.collectionCard}>
+              <img className={styles.collectionArt} src="/images/char-cook.svg" alt="" aria-hidden="true" />
+              <h3>Customer picks</h3>
+              <p>Ranked by real orders, not by us.</p>
+              <Link className={styles.collectionCta} href="/shop?sort=best-selling">
+                Meet the picks →
+              </Link>
+            </li>
+          </ul>
+
+          <nav className={styles.roomRow} aria-label="Shop by room and department">
+            <span className={styles.roomLabel}>Shop by room:</span>
+            <Link className={styles.roomChip} href="/c/kitchens-cabinets">Kitchens &amp; Cabinets</Link>
+            <Link className={styles.roomChip} href="/c/beds-bedroom">Bedroom</Link>
+            <Link className={styles.roomChip} href="/c/room-decorations">Décor</Link>
+            <Link className={styles.roomChip} href="/c/womens-fashion">Women&apos;s fashion</Link>
+            <Link className={styles.roomChip} href="/c/home-electronics">Electronics</Link>
+          </nav>
+        </div>
+      </section>
+
       <section className={styles.catalogueSections}>
         <div className="uk-container">
           {bestSellers.length ? (
@@ -98,6 +143,7 @@ export default async function HomePage() {
               />
             </section>
           ) : null}
+          <RecentlyViewed />
         </div>
       </section>
 

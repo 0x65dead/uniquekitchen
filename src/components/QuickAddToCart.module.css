@@ -20,3 +20,26 @@
 
 .button:hover { border-color: var(--uk-brass); }
 .button:disabled { opacity: .5; cursor: not-allowed; }
+
+/*
+ * The confirmed-add celebration: yellow fill, a tick, and one springy
+ * bounce. Applied only after the server confirms (see QuickAddToCart.tsx),
+ * and stilled for reduced motion — the tick and colour still say "added".
+ */
+.button.added {
+  background: var(--uk-cd-yellow);
+  border-color: var(--uk-cd-yellow);
+  color: var(--uk-ink);
+  font-weight: 900;
+  animation: uk-quick-add-bounce var(--uk-duration-toast) var(--uk-ease-spring) both;
+}
+
+@keyframes uk-quick-add-bounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22) rotate(-6deg); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button.added { animation: none; }
+}

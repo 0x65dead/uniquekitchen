@@ -13,6 +13,92 @@
   }
 }
 
+/*
+ * Up-front totals banner: the full money story before the first field.
+ * Yellow, rounded and bouncy like the rest of the playful system; the
+ * rider bobs, and the global reduced-motion guard stills it.
+ */
+.payBanner {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--uk-space-4);
+  align-items: center;
+  padding: var(--uk-space-5);
+  border-radius: var(--uk-radius-xl);
+  background: var(--uk-cd-yellow);
+  color: var(--uk-ink);
+}
+
+@media (min-width: 48rem) {
+  .payBanner {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+}
+
+.payBannerArt {
+  width: 100%;
+  max-width: 9rem;
+  height: auto;
+  justify-self: center;
+  border-radius: var(--uk-radius-lg);
+  animation: uk-checkout-bob 4.5s ease-in-out infinite;
+}
+
+@keyframes uk-checkout-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payBannerArt { animation: none; }
+}
+
+.payBannerTitle {
+  margin: 0 0 var(--uk-space-3);
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.payBannerTotals {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.payBannerTotals > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.payBannerTotals dt {
+  font-weight: 700;
+}
+
+.payBannerTotals dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+.payBannerTotals > div[data-tone='total'] {
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 2px dashed rgb(12 81 63 / 0.35);
+  font-size: 1.1rem;
+}
+
+.payBannerTotals > div[data-tone='total'] dd {
+  font-weight: 900;
+}
+
+.payBannerNote {
+  margin: var(--uk-space-3) 0 0;
+  font-weight: 700;
+}
+
 .fields {
   display: grid;
   gap: var(--uk-space-5);
