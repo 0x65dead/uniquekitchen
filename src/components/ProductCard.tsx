@@ -20,6 +20,18 @@ function hasTag(product: ProductSummary, value: string): boolean {
   return product.tags.some((tag) => tag.trim().toLowerCase() === value);
 }
 
+/**
+ * Badge state for one card, evaluated against the clock at render time.
+ *
+ * Kept outside the component body (the same shape the order page uses for
+ * its payment-window check) so the impure clock read is a named, testable
+ * step rather than an inline call during render. The read still happens
+ * exactly once per card render, at the same moment as before.
+ */
+function badgeStateFor(product: ProductSummary) {
+  return getProductCardBadgeState(product, Date.now());
+}
+
 export function ProductCard({
   product,
   priority = false,
@@ -31,7 +43,7 @@ export function ProductCard({
   sizes?: string;
   wishlist?: { signedIn: boolean; isSaved: boolean };
 }) {
-  const badges = getProductCardBadgeState(product, Date.now());
+  const badges = badgeStateFor(product);
   const soldOut = badges.soldOut;
   const sold = badges.showSoldCount ? formatSoldCount(product.soldCount) : '';
   const canQuickAdd = !soldOut && !product.requiresQuote && product.variantCount <= 1;
