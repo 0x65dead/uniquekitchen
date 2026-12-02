@@ -214,3 +214,9 @@
 .link:focus-visible {
   box-shadow: var(--uk-focus-ring-inset);
 }
+
+/* Glovo/Chowdeck pattern pass: soft cream card, yellow quick-add. */
+.card { padding: .55rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.media { border-radius: var(--uk-radius-lg); }
+.name { font-weight: 800; }
+.quickOptions { border: 0; background: var(--uk-cd-yellow); color: var(--uk-ink); font-weight: 800; box-shadow: var(--uk-shadow-sm); }

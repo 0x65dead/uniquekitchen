@@ -239,3 +239,10 @@
   font-size: var(--uk-text-sm);
   line-height: var(--uk-leading-snug);
 }
+
+/* Glovo/Chowdeck pattern pass: soft sections, rounded fields, cream summary. */
+.section { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-surface); padding: 1.2rem; }
+.summaryCard { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream); }
+.fields input, .fields select, .fields textarea { border-radius: var(--uk-radius-lg); }
+.step { border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); }
+.totalRow { font-weight: 900; }

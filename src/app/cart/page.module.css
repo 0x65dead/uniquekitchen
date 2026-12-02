@@ -383,3 +383,11 @@
     top: calc(var(--uk-header-height) + 1rem);
   }
 }
+
+/* Glovo/Chowdeck pattern pass: cream page, borderless soft cards. */
+.page { background: var(--uk-cd-cream-light); }
+.title { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.03em; }
+.line { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-surface); padding: 1rem; }
+.summaryCard { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream); }
+.deliveryTrack { border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream); overflow: hidden; }
+.thumb { border-radius: var(--uk-radius-lg); }

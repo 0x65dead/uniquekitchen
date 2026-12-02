@@ -23,6 +23,7 @@ export function EmptyState({
 }) {
   return (
     <div className={styles.empty} data-tone={tone}>
+      <img className={styles.art} src="/images/no-item.svg" alt="" aria-hidden="true" />
       <h2 className={styles.title}>{title}</h2>
       {description ? <p className={styles.description}>{description}</p> : null}
       {actionHref && actionLabel ? (

@@ -527,3 +527,8 @@
   color: var(--uk-ink) !important;
   border-color: var(--uk-brass-ink) !important;
 }
+
+/* Glovo/Chowdeck pattern pass: borderless soft cards, yellow icon chips. */
+.card, .navCard, .order { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.title { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.03em; }
+.shortcutIcon { border-radius: 50%; background: var(--uk-cd-yellow); }

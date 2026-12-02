@@ -282,3 +282,9 @@
     scroll-behavior: auto;
   }
 }
+
+/* Glovo/Chowdeck pattern pass: cream browse, pill chips, soft cards. */
+.page { background: var(--uk-cd-cream-light); }
+.header { background: var(--uk-cd-cream); border-bottom: 0; }
+.title { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.03em; }
+.chip { border: 0; border-radius: var(--uk-radius-pill); background: var(--uk-surface); font-weight: 700; }

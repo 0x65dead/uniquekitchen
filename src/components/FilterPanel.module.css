@@ -233,3 +233,8 @@
   transform: translateY(-1px);
   box-shadow: var(--uk-shadow-xs);
 }
+
+/* Glovo/Chowdeck pattern pass: soft borderless panel, pill sorts. */
+.panel { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
+.input, .select { border-radius: var(--uk-radius-lg); }
+.sort { border-radius: var(--uk-radius-pill); }

@@ -95,3 +95,7 @@
 .inlineRemove .remove {
   min-block-size: 0;
 }
+
+/* Glovo/Chowdeck pattern pass: pill stepper. */
+.stepper { border: 0; border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); padding: .2rem; }
+.step { border-radius: 50%; background: var(--uk-surface); }
