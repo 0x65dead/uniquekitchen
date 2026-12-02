@@ -85,6 +85,7 @@ export default async function HomePage() {
             </div>
             <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/kitchen-design" className={styles.leadLink}>Design your kitchen <span aria-hidden="true">→</span></Link></div>
           </div>
+          <div className={styles.heroArt} aria-hidden="true" />
         </div>
       </section>
 
@@ -101,7 +102,7 @@ export default async function HomePage() {
                 <p className="uk-eyebrow">
                   {departments.length} {departments.length === 1 ? 'department' : 'departments'}
                 </p>
-                <h2 id="departments-title">Shop by department</h2>
+                <h2 id="departments-title">What’s in store?</h2>
               </div>
               <Link href="/shop">All products →</Link>
             </div>
@@ -144,6 +145,48 @@ export default async function HomePage() {
               />
             </section>
           ) : null}
+        </div>
+      </section>
+      <section className={styles.promo} aria-labelledby="promo-title">
+        <div className="uk-container">
+          <div className={styles.promoCard}>
+            <div>
+              <h2 id="promo-title">Need a fitted kitchen?</h2>
+              <p>Answer eight short questions and get a measured concept and a written quote for your room.</p>
+            </div>
+            <Link href="/kitchen-design" className={styles.promoLink}>Start a design <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.faq} aria-labelledby="faq-title">
+        <div className="uk-container">
+          <h2 id="faq-title">Questions?</h2>
+          <div className={styles.faqPanel}>
+            {[
+              {
+                q: 'How is delivery charged?',
+                a: 'Delivery is quoted by state at checkout, before you pay — so the total you see is the total you are charged.',
+              },
+              {
+                q: 'How do I pay?',
+                a: 'Pay online at checkout. Your order is only marked paid once the payment provider verifies it, never just because a page says so.',
+              },
+              {
+                q: 'Can I check on my order afterwards?',
+                a: 'Yes. Your receipt carries your order number and a QR code you can use to verify the order and follow its progress.',
+              },
+              {
+                q: 'Do you design fitted kitchens?',
+                a: 'Yes — start with the eight-question design brief and we come back with a measured concept and a written quote.',
+              },
+            ].map((item) => (
+              <details key={item.q} className={styles.faqItem}>
+                <summary>{item.q}</summary>
+                <p className={styles.faqAnswer}><strong>Ans.</strong> {item.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
       <SiteFooter />

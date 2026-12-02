@@ -458,3 +458,12 @@
 .stripInner a:hover { background: var(--uk-surface); border-bottom-color: transparent; }
 .stripAccent { color: var(--uk-cd-green) !important; }
 .action:hover { background: var(--uk-surface); }
+
+/* Chowdeck fidelity pass: the header floats as white pills over the cream
+   ground instead of sitting in a full-width bar. */
+.header { background: transparent; }
+.utility { background: transparent; color: var(--uk-ink-muted); }
+.barInner { background: var(--uk-surface); border-radius: var(--uk-radius-pill); box-shadow: var(--uk-shadow-md); padding-inline: 1rem; margin-top: .6rem; }
+.strip { background: transparent; }
+.stripInner { background: var(--uk-surface); border-radius: var(--uk-radius-pill); box-shadow: var(--uk-shadow-sm); margin-top: .5rem; }
+.stripInner a:hover { background: var(--uk-primary-soft); }

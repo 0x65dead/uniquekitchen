@@ -46,3 +46,19 @@
 @media (max-width: 639px) { .leadRow { align-items: center; flex-direction: column; gap: .35rem; } .leadRow h1 { max-width: 12ch; } .leadActions { align-items: center; flex-direction: column; gap: .25rem; }
 .leadLink { margin-top: -.2rem; } .sectionHead { align-items: start; flex-direction: column; gap: .25rem; } .sectionHead > a, .sectionHead > span { align-self: start; } }
 @media (prefers-reduced-motion: reduce) { .department { transition: none; } }
+
+/* Chowdeck fidelity pass: illustrated hero strip, wide first category,
+   dark-green promo card and the black FAQ section with yellow answers. */
+.heroArt { height: 72px; margin-top: 1.4rem; border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0; background: radial-gradient(circle at 12% 20%, var(--uk-surface) 0 26px, transparent 27px), radial-gradient(circle at 88% 14%, var(--uk-surface) 0 20px, transparent 21px), linear-gradient(to top, var(--uk-cd-green) 0 34%, transparent 34%), linear-gradient(to top, var(--uk-cd-yellow) 0 10%, transparent 10%); }
+.departmentGrid > li:first-child .department { background: var(--uk-cd-yellow); }
+@media (min-width: 64rem) { .departmentGrid > li:first-child { grid-column: span 2; } }
+.promo { background: var(--uk-surface); padding-block: 0 2rem; }
+.promoCard { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.4rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-green); color: var(--uk-on-dark); }
+.promoCard h2 { margin: 0; color: var(--uk-on-dark); font-size: 1.4rem; }
+.promoCard p { margin: .35rem 0 0; max-width: 52ch; color: var(--uk-on-dark-muted); font-size: .85rem; line-height: 1.5; }
+.promoLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: var(--uk-radius-pill); background: var(--uk-surface); color: var(--uk-ink); font-size: .82rem; font-weight: 800; text-decoration: none; }
+.faq { background: var(--uk-on-primary); padding-block: 2.2rem 2.6rem; }
+.faq h2 { margin: 0 0 1rem; color: var(--uk-on-dark); }
+.faqPanel { display: grid; gap: .6rem; padding: 1rem; border-radius: var(--uk-radius-xl); background: var(--uk-surface); }
+.faqItem summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: .9rem; cursor: pointer; }
+.faqAnswer { margin: 0 0 .4rem; padding: .8rem; border-radius: var(--uk-radius-lg); background: var(--uk-cd-yellow); color: var(--uk-ink); font-size: .85rem; line-height: 1.5; }

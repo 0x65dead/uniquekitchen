@@ -81,7 +81,7 @@ val ukTypography: UkTypography = UkTypography(
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         lineHeight = 1.12.em,
-        letterSpacing = (-0.02).em,
+        letterSpacing = (-0.03).em,
         lineHeightStyle = TrimEdges,
     ),
     displayMedium = TextStyle(
@@ -89,7 +89,7 @@ val ukTypography: UkTypography = UkTypography(
         fontWeight = FontWeight.Bold,
         fontSize = 30.sp,
         lineHeight = 1.12.em,
-        letterSpacing = (-0.02).em,
+        letterSpacing = (-0.03).em,
         lineHeightStyle = TrimEdges,
     ),
     displaySmall = TextStyle(
@@ -97,7 +97,7 @@ val ukTypography: UkTypography = UkTypography(
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 1.3.em,
-        letterSpacing = (-0.02).em,
+        letterSpacing = (-0.03).em,
         lineHeightStyle = TrimEdges,
     ),
     titleLarge = TextStyle(

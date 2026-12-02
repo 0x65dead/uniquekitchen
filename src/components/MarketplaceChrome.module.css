@@ -1,7 +1,7 @@
 .promo {
-  background: var(--uk-surface-sunken);
-  color: var(--uk-ink);
-  border-bottom: 1px solid var(--uk-line);
+  background: var(--uk-cd-green);
+  color: var(--uk-on-dark);
+  border-bottom: 0;
 }
 
 .promoInner {
@@ -18,14 +18,14 @@
 
 .promoLink {
   margin-inline-start: .4rem;
-  color: var(--uk-ink);
+  color: var(--uk-cd-yellow);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .trust {
   background: var(--uk-surface);
-  border-block: 1px solid var(--uk-line);
+  border-block: 0;
 }
 
 .trustGrid {
@@ -71,8 +71,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--uk-surface-sunken);
-  color: var(--uk-ink);
+  background: var(--uk-primary-soft);
+  color: var(--uk-primary-ink);
   font-size: .75rem;
   font-weight: 800;
 }
