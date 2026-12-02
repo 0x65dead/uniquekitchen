@@ -70,7 +70,7 @@
   bottom: -4px;
   height: 2px;
   border-radius: 2px;
-  background: var(--uk-brass);
+  background: var(--uk-primary);
   opacity: 0;
   transform: scaleX(0.3);
   transition:

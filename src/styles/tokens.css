@@ -36,14 +36,16 @@
   color-scheme: light;
 
   /* ---- Brand ---- */
-  /* Primary brand tokens; keep this requested orange centralized here. */
-  --uk-primary: #FB9600;
-  --uk-primary-hover: #E68700;
-  --uk-primary-active: #CC7800;
-  --uk-primary-ink: #7A4300;
+  /* Primary brand tokens: Chowdeck-style green since the 2026-12 redesign.
+   * Contrast re-measured: --uk-on-primary on --uk-primary 6.28:1,
+   * --uk-primary-ink on --uk-surface 9.27:1, on --uk-chalk 8.45:1. */
+  --uk-primary: #00AD5E;
+  --uk-primary-hover: #12B76A;
+  --uk-primary-active: #00915F;
+  --uk-primary-ink: #0C513F;
   --uk-on-primary: #171310;
-  --uk-primary-soft: #FFF0D9;
-  --uk-brand-mark: #FF3B30;
+  --uk-primary-soft: #DFF5E9;
+  --uk-brand-mark: #FFC501;
 
   --uk-brass: #b08240;
   --uk-brass-ink: #855f26; /* brass, darkened until it passes AA on chalk */
@@ -65,7 +67,7 @@
   --uk-clay-soft: #f6e2db;
 
   /* ---- Neutrals ---- */
-  --uk-chalk: #FFF8EE;
+  --uk-chalk: #FFF4D4;
   --uk-surface: #ffffff;
   --uk-surface-sunken: #f2ede5;
   --uk-surface-raised: #ffffff;
@@ -90,7 +92,7 @@
 
   --uk-line: #e5ddd1;
   --uk-line-strong: #d3c8b8;
-  --uk-line-control: #a38c6b; /* control boundaries; 1.4.11 wants 3:1, line-strong gives 1.65:1 */
+  --uk-line-control: #96764a; /* control boundaries; 1.4.11 wants 3:1, line-strong gives 1.65:1 */
 
   /* ---- Status ---- */
   --uk-warning: #9a6a10;
@@ -113,8 +115,9 @@
    * Roboto, a close enough neighbour that the join is not conspicuous. D16
    * records why buying the glyph back is not worth 33.6 KB.
    */
-  --uk-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino,
-    Georgia, 'Times New Roman', serif;
+  --uk-font-display: 'Figtree', 'Figtree Fallback', 'Figtree Fallback Wide',
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif; /* bold sans display since the Chowdeck-style redesign */
   --uk-font-sans: 'Figtree', 'Figtree Fallback', 'Figtree Fallback Wide',
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
     Arial, sans-serif;
@@ -166,9 +169,9 @@
 
   /* ---- Radii ---- */
   --uk-radius-sm: 0.25rem;
-  --uk-radius-md: 0.75rem;
-  --uk-radius-lg: 1.125rem;
-  --uk-radius-xl: 1.5rem;
+  --uk-radius-md: 1rem;
+  --uk-radius-lg: 1.5rem;
+  --uk-radius-xl: 2rem;
   --uk-radius-pill: 999px;
 
   /* ---- Elevation — warm-tinted shadows, never neutral grey ---- */
@@ -262,12 +265,12 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --uk-primary: #FB9600;
-    --uk-primary-hover: #FFAB2E;
-    --uk-primary-active: #E68700;
-    --uk-primary-ink: #FFB84D;
+    --uk-primary: #2FBF71;
+    --uk-primary-hover: #4CC38A;
+    --uk-primary-active: #25A75F;
+    --uk-primary-ink: #7BE3AE;
     --uk-on-primary: #171310;
-    --uk-primary-soft: #3D2A13;
+    --uk-primary-soft: #17352A;
           
     --uk-brass: #d6a765;
     --uk-brass-ink: #e2bb86;
@@ -315,12 +318,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --uk-primary: #FB9600;
-  --uk-primary-hover: #FFAB2E;
-  --uk-primary-active: #E68700;
-  --uk-primary-ink: #FFB84D;
+  --uk-primary: #2FBF71;
+  --uk-primary-hover: #4CC38A;
+  --uk-primary-active: #25A75F;
+  --uk-primary-ink: #7BE3AE;
   --uk-on-primary: #171310;
-  --uk-primary-soft: #3D2A13;
+  --uk-primary-soft: #17352A;
 
 
   --uk-brass: #d6a765;

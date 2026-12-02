@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Contrast assertions for the shipped neutral and orange design tokens. */
+/** Contrast assertions for the shipped neutral and green design tokens. */
 class UkContrastTest {
     private fun luminance(color: Color): Double {
         fun channel(value: Float): Double {
@@ -28,7 +28,7 @@ class UkContrastTest {
     }
 
     @Test
-    fun `orange primary foreground hover active and disabled states are accessible in both themes`() {
+    fun `green primary foreground hover active and disabled states are accessible in both themes`() {
         for ((label, colors) in listOf("light" to ukLightColors, "dark" to ukDarkColors)) {
             assertAA("$label foreground on primary", colors.onPrimary, colors.primary)
             assertAA("$label foreground on primary hover", colors.onPrimary, colors.primaryHover)
@@ -38,8 +38,8 @@ class UkContrastTest {
             assertAA("$label primaryInk on page", colors.primaryInk, colors.chalk)
             assertAA("$label primaryInk on surface", colors.primaryInk, colors.surface)
         }
-        assertTrue("primary token must stay at #FB9600", ukLightColors.primary == Color(0xFFFB9600))
-        assertTrue("primary token must stay at #FB9600 in dark theme", ukDarkColors.primary == Color(0xFFFB9600))
+        assertTrue("primary token must stay at #00AD5E", ukLightColors.primary == Color(0xFF00AD5E))
+        assertTrue("primary token must stay at #2FBF71 in dark theme", ukDarkColors.primary == Color(0xFF2FBF71))
     }
 
     @Test
@@ -88,10 +88,10 @@ class UkContrastTest {
 
     @Test
     fun `brand tinted page backgrounds preserve contrast and surface separation`() {
-        assertTrue("light page background must be #FFF8EE", ukLightColors.chalk == Color(0xFFFFF8EE))
+        assertTrue("light page background must be #FFF4D4", ukLightColors.chalk == Color(0xFFFFF4D4))
         assertTrue("dark page background must be #1A1208", ukDarkColors.chalk == Color(0xFF1A1208))
-        assertTrue("light primary must remain #FB9600", ukLightColors.primary == Color(0xFFFB9600))
-        assertTrue("dark primary must remain #FB9600", ukDarkColors.primary == Color(0xFFFB9600))
+        assertTrue("light primary must remain #00AD5E", ukLightColors.primary == Color(0xFF00AD5E))
+        assertTrue("dark primary must remain #2FBF71", ukDarkColors.primary == Color(0xFF2FBF71))
         assertTrue("light card surface must differ from page background", ukLightColors.surface != ukLightColors.chalk)
         assertTrue("dark card surface must differ from page background", ukDarkColors.surface != ukDarkColors.chalk)
         assertTrue("dark raised surface must differ from regular surface", ukDarkColors.surfaceRaised != ukDarkColors.surface)

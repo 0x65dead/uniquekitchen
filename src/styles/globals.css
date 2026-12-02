@@ -162,7 +162,7 @@ h4 {
 }
 
 ::selection {
-  background: var(--uk-brass-soft);
+  background: var(--uk-cd-yellow);
   color: var(--uk-ink-strong);
 }
 
@@ -253,7 +253,7 @@ h4 {
   min-height: 44px;
   padding: var(--uk-space-3) var(--uk-space-5);
   border: 1px solid var(--_border);
-  border-radius: var(--uk-radius-md);
+  border-radius: var(--uk-radius-pill);
   background: var(--_bg);
   color: var(--_fg);
   font-size: var(--uk-text-sm);

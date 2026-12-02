@@ -452,7 +452,7 @@
 .brandLogo { background: var(--uk-cd-green); color: var(--uk-on-dark); padding: .55rem 1rem; border-radius: var(--uk-radius-pill); }
 .brandI::after { background: var(--uk-cd-yellow); }
 .search { background: var(--uk-surface); box-shadow: var(--uk-shadow-sm); }
-.searchButton { background: var(--uk-cd-green-bright); color: var(--uk-on-dark); }
+.searchButton { background: var(--uk-cd-green); color: var(--uk-on-dark); }
 .strip { background: transparent; border-top: 0; }
 .stripInner a { border-radius: var(--uk-radius-pill); }
 .stripInner a:hover { background: var(--uk-surface); border-bottom-color: transparent; }

@@ -6,7 +6,7 @@
 .leadActions { display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; }
 .leadSearch { display: flex; align-items: center; gap: .6rem; width: min(100%, 34rem); margin: 1.1rem auto 0; padding: .3rem .3rem .3rem 1.1rem; border-radius: var(--uk-radius-pill); background: var(--uk-surface); color: var(--uk-ink-muted); box-shadow: var(--uk-shadow-md); text-decoration: none; }
 .leadSearchText { flex: 1; text-align: left; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.leadSearchButton { flex: 0 0 auto; padding: .7rem 1.2rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green-bright); color: var(--uk-on-dark); font-size: .85rem; font-weight: 800; }
+.leadSearchButton { flex: 0 0 auto; padding: .7rem 1.2rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-size: .85rem; font-weight: 800; }
 .designHint { margin: 0; color: var(--uk-ink-muted); font-size: .72rem; line-height: 1.35; }
 .leadLink { display: inline-flex; align-items: center; min-height: 44px; flex: 0 0 auto; padding: 0 1.1rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-size: .8rem; font-weight: 800; text-decoration: none; }
 .departments { padding-block: 2rem; background: var(--uk-surface); border-block: 0; }
