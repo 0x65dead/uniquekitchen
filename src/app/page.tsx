@@ -3,14 +3,9 @@ import Link from 'next/link';
 import { ProductGrid } from '@/components/ProductGrid';
 import { RecommendedGrid } from '@/components/RecommendedGrid';
 import { SiteFooter } from '@/components/SiteFooter';
-import { CategoryIllustration } from '@/components/CategoryIllustration';
-import { CATEGORY_TAXONOMY } from '@/lib/taxonomy';
 import {
   listBestSellers,
-  listCategories,
-  listInStockCategoryCounts,
   listRecommendedProducts,
-  type CategorySummary,
   type ProductSummary,
 } from '@/server/catalogue';
 import { readCatalogue } from '@/server/health';
@@ -20,45 +15,13 @@ import styles from './marketplace-page.module.css';
 export const dynamic = 'force-dynamic';
 
 const NO_PRODUCTS: ProductSummary[] = [];
-const NO_CATEGORIES: CategorySummary[] = [];
-const NO_IN_STOCK_COUNTS = new Map<string, number>();
-const MADE_TO_ORDER_DEPARTMENTS = new Set(['kitchens-cabinets']);
 const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
 
-async function readInStockCountsSafely(): Promise<Map<string, number> | null> {
-  try {
-    return await readCatalogue(NO_IN_STOCK_COUNTS, () => listInStockCategoryCounts());
-  } catch (error) {
-    console.error(
-      '[home] in-stock department counts failed:',
-      error instanceof Error ? error.message : 'Unknown error',
-    );
-    // Department counts are a visibility hint, never a reason to hide a tile.
-    return null;
-  }
-}
-
 export default async function HomePage() {
-  const [categories, inStockCounts, bestSellers, recommendations] = await Promise.all([
-    readCatalogue(NO_CATEGORIES, () => listCategories()),
-    readInStockCountsSafely(),
+  const [bestSellers, recommendations] = await Promise.all([
     readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
     readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
   ]);
-
-  const bySlug = new Map(categories.map((category) => [category.slug, category]));
-  const departments = CATEGORY_TAXONOMY.map((seed) => ({
-    slug: seed.slug,
-    name: seed.name,
-    count: bySlug.get(seed.slug)?.productCount ?? 0,
-    hasCategory: bySlug.has(seed.slug),
-    inStockCount: inStockCounts?.get(seed.slug),
-  })).filter((department) =>
-    !department.hasCategory ||
-    department.inStockCount === undefined ||
-    department.inStockCount !== 0 ||
-    MADE_TO_ORDER_DEPARTMENTS.has(department.slug),
-  );
 
   return (
     <>
@@ -77,30 +40,6 @@ export default async function HomePage() {
           <img className={styles.heroArt} src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
         </div>
       </section>
-
-      {departments.length > 0 ? (
-        <section className={styles.departments} aria-labelledby="departments-title">
-          <div className="uk-container">
-            <div className={styles.sectionHead}>
-              <h2 id="departments-title">What’s in store?</h2>
-              <Link href="/shop">All products →</Link>
-            </div>
-            <ul className={styles.departmentGrid}>
-              {departments.map((department) => (
-                <li key={department.slug}>
-                  <Link href={'/c/' + department.slug} className={styles.department}>
-                    <span className={styles.departmentArt}>
-                      <CategoryIllustration slug={department.slug} />
-                    </span>
-                    <span className={styles.departmentName}>{department.name}</span>
-                    {department.count > 0 ? <span className={styles.departmentCount}>{department.count.toLocaleString('en-NG')} items</span> : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
 
       <section className={styles.features}>
         <div className="uk-container">
