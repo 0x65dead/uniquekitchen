@@ -18,7 +18,7 @@ export default function TrackPage() {
     <div className={styles.page}>
       <div className="uk-container">
         <section className={styles.card}>
-          <img className={styles.art} src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
+          <img className={styles.art} src="/images/scene-rider.svg" alt="" aria-hidden="true" />
           <h1>Track your order</h1>
           <p>Enter the order number from your confirmation email on the device used to place it.</p>
           <form className={styles.form} action={action}>

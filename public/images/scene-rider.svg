@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="A Unique Kitchen delivery rider on a scooter, waving, with a big delivery box on the back">
+  <rect width="480" height="320" rx="24" fill="#FFF4D4"/>
+  <path d="M318 22c52-8 104 18 128 58 22 37 16 86-10 120-27 36-73 55-120 50-43-4-82-30-98-66-16-35-8-82 21-114 24-27 44-44 79-48z" fill="#FFC501" opacity=".45"/>
+  <circle cx="56" cy="52" r="22" fill="#FFC501"/>
+  <path d="M392 44c8-11 27-13 35-2 13-5 26 3 27 14 1 10-8 16-19 16h-35c-11 0-16-6-14-14 0-6 3-11 6-14z" fill="#FFFFFF" opacity=".85"/>
+  <!-- houses and tree backdrop -->
+  <g opacity=".9">
+    <path d="M28 218v-52l26-20 26 20v52z" fill="#00AD5E"/>
+    <rect x="46" y="188" width="16" height="30" rx="3" fill="#FFF4D4"/>
+    <path d="M96 218v-40l22-16 22 16v40z" fill="#FFC501"/>
+    <rect x="110" y="192" width="13" height="26" rx="3" fill="#0C513F"/>
+    <rect x="404" y="168" width="14" height="50" fill="#0C513F"/>
+    <circle cx="411" cy="146" r="30" fill="#00AD5E"/>
+    <circle cx="388" cy="160" r="18" fill="#00AD5E"/>
+    <circle cx="434" cy="160" r="18" fill="#0C513F" opacity=".35"/>
+  </g>
+  <!-- road -->
+  <rect x="0" y="238" width="480" height="82" fill="#0C513F"/>
+  <path d="M0 280h64 M104 280h64 M208 280h64 M312 280h64 M416 280h64" stroke="#FFC501" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="238" cy="252" rx="150" ry="10" fill="#000000" opacity=".18"/>
+  <!-- speed lines -->
+  <path d="M28 168h52 M16 194h64 M36 220h44" stroke="#0C513F" stroke-width="7" stroke-linecap="round" opacity=".4"/>
+  <!-- scooter -->
+  <g>
+    <circle cx="156" cy="238" r="27" fill="#20211F"/>
+    <circle cx="156" cy="238" r="12" fill="#FFF4D4"/>
+    <circle cx="330" cy="238" r="27" fill="#20211F"/>
+    <circle cx="330" cy="238" r="12" fill="#FFF4D4"/>
+    <path d="M156 238c10-26 34-40 62-42l14-22c3-5 10-6 14-2l8 8c28 2 52 14 64 34 6 10 2 24-8 24h-28c-8-16-24-26-42-26s-34 10-42 26z" fill="#FFC501"/>
+    <path d="M196 190c22-4 44 0 60 10l-6 12c-16-8-34-10-50-6z" fill="#0C513F"/>
+    <path d="M238 174l16-30" stroke="#0C513F" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="258" cy="140" r="8" fill="#0C513F"/>
+    <path d="M250 148c10 2 16 8 18 16" fill="none" stroke="#0C513F" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <!-- delivery box -->
+  <g>
+    <rect x="98" y="96" width="76" height="70" rx="12" fill="#0C513F"/>
+    <rect x="98" y="96" width="76" height="16" rx="8" fill="#093E30"/>
+    <path d="M122 148v-14c0-3 2-5 5-5h18c3 0 5 2 5 5v14z" fill="#FFF4D4"/>
+    <path d="M118 124c14-5 22-5 36 0 3 1 3 5 0 6-2 1-4 1-6 1h-24c-2 0-4 0-6-1-3-1-3-5 0-6z" fill="#FFC501"/>
+    <path d="M128 118c-2-5 2-6 0-11 M144 118c-2-5 2-6 0-11" stroke="#FFF4D4" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- rider -->
+  <g>
+    <path d="M206 178c14 12 20 28 22 48" stroke="#FFF4D4" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M188 128c0-9 7-16 16-16h26c9 0 16 7 16 16v40c0 10-8 18-18 18h-22c-10 0-18-8-18-18z" fill="#0C513F"/>
+    <path d="M192 150h50v10h-50z" fill="#FFC501"/>
+    <path d="M242 138c12-8 18-18 20-32" stroke="#7A4A21" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M196 142c-10 10-14 22-14 36" stroke="#7A4A21" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M182 178c14 2 26-2 36-10" stroke="#7A4A21" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="217" cy="86" r="24" fill="#7A4A21"/>
+    <path d="M193 84c0-15 11-26 24-26s24 11 24 26c0 3-2 5-5 5h-38c-3 0-5-2-5-5z" fill="#FFC501"/>
+    <rect x="190" y="82" width="54" height="9" rx="4.5" fill="#FFC501"/>
+    <path d="M236 74l16 4-3 8-14-3z" fill="#0C513F"/>
+    <circle cx="208" cy="88" r="3.2" fill="#20211F"/>
+    <circle cx="226" cy="88" r="3.2" fill="#20211F"/>
+    <path d="M209 99c5 4 12 4 16 0" stroke="#20211F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- floating parcel -->
+  <g>
+    <ellipse cx="404" cy="238" rx="30" ry="6" fill="#000000" opacity=".12"/>
+    <rect x="378" y="196" width="52" height="42" rx="8" fill="#FFC501"/>
+    <path d="M378 210h52 M404 196v42" stroke="#0C513F" stroke-width="5"/>
+    <path d="M404 182l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#00AD5E"/>
+  </g>
+  <path d="M66 96l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#00AD5E"/>
+  <path d="M330 66l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#0C513F" opacity=".5"/>
+</svg>

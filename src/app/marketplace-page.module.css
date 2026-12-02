@@ -126,54 +126,91 @@
 .roomChip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); color: var(--uk-ink); font-weight: 800; font-size: .88rem; text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-spring), background var(--uk-duration-fast) var(--uk-ease-out); }
 .roomChip:hover { transform: translateY(-2px) rotate(-1deg); background: var(--uk-cd-yellow); }
 
-/* Motion pass — the Chowdeck/Glovo feeling: floating art, ticker, springy cards.
-   The global reduced-motion guard in globals.css stills all of this. */
+/* Motion — replacement pass: the Chowdeck/Glovo feeling, richer and slower.
+   Layered floats with varied timing, a gentle drift on the big scenes,
+   staggered entrance rises per section, the perks ticker, and springy
+   hovers. The global reduced-motion guard in globals.css stills all of
+   this; the local guard at the bottom repeats it for this module. */
 @keyframes uk-float {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-14px) rotate(3deg); }
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  30% { transform: translateY(-11px) rotate(1.5deg) scale(1.02); }
+  55% { transform: translateY(-17px) rotate(3.5deg) scale(1.03); }
+  78% { transform: translateY(-7px) rotate(-1deg) scale(1.01); }
+}
+@keyframes uk-drift {
+  0%, 100% { transform: translate(0, 0) rotate(-.6deg); }
+  35% { transform: translate(7px, -10px) rotate(.8deg); }
+  70% { transform: translate(-5px, -5px) rotate(-1.2deg); }
 }
 @keyframes uk-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-9px) scale(1.012); }
+}
+@keyframes uk-sway {
+  0%, 100% { transform: rotate(-2.6deg) translateY(0); }
+  50% { transform: rotate(2.6deg) translateY(-6px); }
+}
+@keyframes uk-spin-bob {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-13px) rotate(90deg); }
+  50% { transform: translateY(0) rotate(180deg); }
+  75% { transform: translateY(-13px) rotate(270deg); }
+  100% { transform: translateY(0) rotate(360deg); }
 }
 @keyframes uk-ticker {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
 @keyframes uk-rise {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(30px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .marketplaceLead { position: relative; overflow: hidden; }
-.leadRow { animation: uk-rise .7s var(--uk-ease-out) both; }
-.heroArt { animation: uk-bob 5s ease-in-out infinite; }
-.heroSpot { position: absolute; z-index: 1; pointer-events: none; animation: uk-float 6s ease-in-out infinite; }
-.spotA { width: 92px; top: 9%; left: 4%; }
-.spotB { width: 84px; top: 12%; right: 5%; animation-delay: -2s; }
-.spotC { width: 44px; top: 46%; left: 9%; animation-delay: -4s; }
-.spotD { width: 34px; top: 40%; right: 10%; animation-delay: -1s; }
+.leadRow { animation: uk-rise .85s var(--uk-ease-out) both; }
+.heroArt { animation: uk-bob 6.5s ease-in-out infinite; will-change: transform; }
+.heroSpot { position: absolute; z-index: 1; pointer-events: none; will-change: transform; }
+.spotA { width: 96px; top: 8%; left: 3.5%; animation: uk-float 7.5s ease-in-out infinite; }
+.spotB { width: 88px; top: 11%; right: 4.5%; animation: uk-float 8.5s ease-in-out -2.4s infinite; }
+.spotC { width: 52px; top: 45%; left: 8.5%; animation: uk-sway 6s ease-in-out -3.8s infinite; transform-origin: 50% 12%; }
+.spotD { width: 40px; top: 39%; right: 9.5%; animation: uk-spin-bob 18s linear -1.2s infinite; }
 @media (max-width: 639px) {
-  .spotA { width: 58px; top: 4%; left: 2%; }
-  .spotB { width: 52px; top: 5%; right: 2%; }
+  .spotA { width: 60px; top: 4%; left: 2%; }
+  .spotB { width: 54px; top: 5%; right: 2%; }
   .spotC, .spotD { display: none; }
 }
 .ticker { overflow: hidden; background: var(--uk-cd-green); color: var(--uk-on-dark); padding-block: .65rem; }
-.tickerTrack { display: flex; width: max-content; animation: uk-ticker 26s linear infinite; }
+.tickerTrack { display: flex; width: max-content; animation: uk-ticker 32s linear infinite; }
+.ticker:hover .tickerTrack { animation-duration: 55s; }
 .tickerChunk { display: inline-flex; align-items: center; gap: 1.4rem; padding-right: 1.4rem; font-weight: 800; font-size: .85rem; white-space: nowrap; }
 .tickerChunk span:nth-child(even) { color: var(--uk-cd-yellow); }
+/* Staggered entrance rises, one beat per section down the page. */
+.features { animation: uk-rise .8s var(--uk-ease-out) .1s both; }
+.collections { animation: uk-rise .8s var(--uk-ease-out) .18s both; }
+.catalogueSections { animation: uk-rise .8s var(--uk-ease-out) .26s both; }
+.steps { animation: uk-rise .8s var(--uk-ease-out) .34s both; }
+.promo { animation: uk-rise .8s var(--uk-ease-out) .42s both; }
+.appPromo { animation: uk-rise .8s var(--uk-ease-out) .5s both; }
+.join { animation: uk-rise .8s var(--uk-ease-out) .58s both; }
+.faq { animation: uk-rise .8s var(--uk-ease-out) .66s both; }
 .featureCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
-.featureCard:hover { transform: translateY(-5px); box-shadow: var(--uk-shadow-md); }
+.featureCard:hover { transform: translateY(-6px) rotate(-.4deg); box-shadow: var(--uk-shadow-md); }
 .featureCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
-.featureCard:hover img { transform: scale(1.03) rotate(-1deg); }
-.promoArt { animation: uk-bob 4.5s ease-in-out infinite; }
-.appArt { animation: uk-float 7s ease-in-out infinite; }
+.featureCard:hover img { transform: scale(1.045) rotate(-1.2deg); }
+.collectionCard:hover .collectionArt { animation-duration: 2.4s; }
+.promoArt { animation: uk-drift 7.5s ease-in-out infinite; will-change: transform; }
+.appArt { animation: uk-float 9s ease-in-out infinite; will-change: transform; }
 .joinCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
-.joinCard:hover { transform: translateY(-5px); box-shadow: var(--uk-shadow-md); }
+.joinCard:hover { transform: translateY(-6px) rotate(.4deg); box-shadow: var(--uk-shadow-md); }
 .joinCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
-.joinCard:hover img { transform: scale(1.04); }
+.joinCard:hover img { transform: scale(1.05) rotate(.6deg); }
 .stepCard { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
-.stepCard:hover { transform: translateY(-4px); }
-.stepCard:hover .stepNumber { animation: uk-bob 1.2s ease-in-out infinite; }
+.stepCard:hover { transform: translateY(-5px); }
+.stepCard:hover .stepNumber { animation: uk-bob 1.1s ease-in-out infinite; }
 .promoCta, .appCta { transition: transform var(--uk-duration-fast) var(--uk-ease-out), box-shadow var(--uk-duration-fast) var(--uk-ease-out); }
-.promoCta:hover, .appCta:hover { transform: translateY(-2px); box-shadow: var(--uk-shadow-md); }
-.promoCta:active, .appCta:active { transform: scale(.97); }
+.promoCta:hover, .appCta:hover { transform: translateY(-2px) scale(1.02); box-shadow: var(--uk-shadow-md); }
+.promoCta:active, .appCta:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .leadRow, .features, .collections, .catalogueSections, .steps, .promo, .appPromo, .join, .faq,
+  .heroArt, .heroSpot, .promoArt, .appArt, .collectionArt, .tickerTrack { animation: none; }
+  .featureCard, .featureCard img, .joinCard, .joinCard img, .stepCard, .promoCta, .appCta { transition: none; }
+}

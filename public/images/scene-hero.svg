@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-label="A busy Unique Kitchen scene: a chef stirring a big pot while a happy shopper waves, with cookware floating around them">
+  <rect width="720" height="420" rx="28" fill="#FFF4D4"/>
+  <path d="M392 34c74-14 150 22 184 84 30 55 22 128-14 178-38 53-104 84-172 78-62-5-118-42-142-96C226 228 240 160 282 112 316 73 348 42 392 34z" fill="#FFC501" opacity=".45"/>
+  <path d="M-30 330c60-26 150-20 210 8 46 22 60 52 44 82H-30z" fill="#0C513F" opacity=".10"/>
+  <circle cx="88" cy="66" r="30" fill="#FFC501"/>
+  <circle cx="88" cy="66" r="42" fill="none" stroke="#FFC501" stroke-width="4" opacity=".5"/>
+  <path d="M560 58c10-14 34-16 44-2 16-6 32 4 34 18 1 12-10 20-24 20h-44c-14 0-20-8-18-18 1-8 4-14 8-18z" fill="#FFFFFF" opacity=".85"/>
+  <path d="M96 128c8-11 27-13 35-2 13-5 26 3 27 14 1 10-8 16-19 16H104c-11 0-16-6-14-14 0-6 3-11 6-14z" fill="#FFFFFF" opacity=".7"/>
+  <!-- back shelf with jars and hanging utensils -->
+  <rect x="56" y="150" width="216" height="10" rx="5" fill="#0C513F"/>
+  <g>
+    <rect x="72" y="106" width="34" height="44" rx="8" fill="#00AD5E"/>
+    <rect x="72" y="98" width="34" height="10" rx="5" fill="#0C513F"/>
+    <rect x="118" y="114" width="28" height="36" rx="8" fill="#FFC501"/>
+    <rect x="118" y="106" width="28" height="10" rx="5" fill="#0C513F"/>
+    <rect x="158" y="100" width="38" height="50" rx="9" fill="#FFFFFF"/>
+    <rect x="158" y="92" width="38" height="10" rx="5" fill="#0C513F"/>
+    <circle cx="177" cy="126" r="10" fill="#FFC501"/>
+    <path d="M222 108v26 M222 134l-8 16 M222 134l8 16" stroke="#0C513F" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M248 108v20" stroke="#0C513F" stroke-width="6" stroke-linecap="round"/>
+    <path d="M240 128h16l-2 22h-12z" fill="#00AD5E"/>
+  </g>
+  <!-- pendant lamps -->
+  <path d="M330 30v34 M520 22v30" stroke="#0C513F" stroke-width="5" stroke-linecap="round"/>
+  <path d="M306 64h48l-8 26h-32z" fill="#0C513F"/>
+  <circle cx="330" cy="98" r="7" fill="#FFC501"/>
+  <path d="M496 52h48l-8 26h-32z" fill="#00AD5E"/>
+  <circle cx="520" cy="86" r="7" fill="#FFC501"/>
+  <!-- floor shadows -->
+  <ellipse cx="200" cy="382" rx="86" ry="12" fill="#0C513F" opacity=".14"/>
+  <ellipse cx="352" cy="384" rx="120" ry="12" fill="#0C513F" opacity=".14"/>
+  <ellipse cx="556" cy="382" rx="82" ry="12" fill="#0C513F" opacity=".14"/>
+  <!-- counter -->
+  <rect x="52" y="300" width="616" height="58" rx="12" fill="#0C513F"/>
+  <rect x="40" y="286" width="640" height="18" rx="9" fill="#093E30"/>
+  <rect x="86" y="318" width="54" height="26" rx="6" fill="#FFF4D4" opacity=".22"/>
+  <rect x="580" y="318" width="54" height="26" rx="6" fill="#FFF4D4" opacity=".22"/>
+  <!-- plant on counter -->
+  <path d="M600 286l6-22h36l6 22z" fill="#FFC501"/>
+  <path d="M624 264c-2-16-12-24-24-28 2 14 10 24 24 28zm0 0c2-18 14-26 26-28-2 16-12 26-26 28zm0 0c0-16-2-26 0-38 8 10 10 24 0 38z" fill="#00AD5E"/>
+  <!-- jug on counter -->
+  <path d="M96 286v-34c0-6 4-10 10-10h22c6 0 10 4 10 10v34z" fill="#00AD5E"/>
+  <path d="M138 252c12 2 16 10 14 18-2 7-8 10-14 10" fill="none" stroke="#00AD5E" stroke-width="7" stroke-linecap="round"/>
+  <rect x="92" y="238" width="50" height="8" rx="4" fill="#0C513F"/>
+  <!-- big pot centre -->
+  <g>
+    <path d="M282 236h136v22c0 16-12 28-28 28h-80c-16 0-28-12-28-28z" fill="#0C513F"/>
+    <path d="M272 220c52-14 104-14 156 0 8 2 10 12 2 16-4 2-8 2-12 2H282c-4 0-8 0-12-2-8-4-6-14 2-16z" fill="#FFC501"/>
+    <circle cx="350" cy="206" r="11" fill="#0C513F"/>
+    <path d="M282 252c-16 2-24 10-22 20 2 9 12 12 22 10 M418 252c16 2 24 10 22 20-2 9-12 12-22 10" fill="none" stroke="#0C513F" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="318" cy="262" r="8" fill="#00AD5E"/>
+    <circle cx="356" cy="272" r="8" fill="#FFC501"/>
+    <circle cx="388" cy="260" r="8" fill="#00AD5E"/>
+    <path d="M312 196c-6-12 6-16 0-28 M350 192c-6-12 6-16 0-28 M388 196c-6-12 6-16 0-28" stroke="#00AD5E" stroke-width="6" fill="none" stroke-linecap="round" opacity=".75"/>
+  </g>
+  <!-- chef, left, stirring the pot -->
+  <g>
+    <path d="M168 356l-4 22 M214 356l6 22" stroke="#20211F" stroke-width="13" stroke-linecap="round"/>
+    <ellipse cx="158" cy="382" rx="15" ry="5" fill="#20211F"/>
+    <ellipse cx="226" cy="382" rx="15" ry="5" fill="#20211F"/>
+    <path d="M150 268c0-10 8-18 18-18h44c10 0 18 8 18 18v66c0 14-10 24-24 24h-32c-14 0-24-10-24-24z" fill="#FFFFFF"/>
+    <path d="M162 300h56v58c0 2-2 4-4 4h-48c-2 0-4-2-4-4z" fill="#0C513F"/>
+    <path d="M190 252l-12 14h24z" fill="#FFC501"/>
+    <circle cx="182" cy="282" r="4" fill="#0C513F"/>
+    <circle cx="198" cy="282" r="4" fill="#0C513F"/>
+    <path d="M228 272c18 4 34 2 50-8" stroke="#9C6642" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M276 264l34-30" stroke="#0C513F" stroke-width="7" stroke-linecap="round"/>
+    <path d="M152 276c-14 8-22 20-24 36" stroke="#9C6642" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <circle cx="190" cy="216" r="27" fill="#9C6642"/>
+    <path d="M163 210c0-16 12-28 27-28s27 12 27 28c0 4-3 7-7 7h-40c-4 0-7-3-7-7z" fill="#FFFFFF"/>
+    <rect x="158" y="206" width="64" height="12" rx="6" fill="#FFFFFF"/>
+    <circle cx="180" cy="218" r="3.4" fill="#20211F"/>
+    <circle cx="200" cy="218" r="3.4" fill="#20211F"/>
+    <path d="M181 230c5 5 13 5 18 0" stroke="#20211F" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <circle cx="168" cy="228" r="5" fill="#FFC501" opacity=".65"/>
+    <circle cx="212" cy="228" r="5" fill="#FFC501" opacity=".65"/>
+  </g>
+  <!-- shopper, right, waving with a full bag -->
+  <g>
+    <path d="M528 350l-6 26 M566 350l8 26" stroke="#20211F" stroke-width="13" stroke-linecap="round"/>
+    <ellipse cx="516" cy="380" rx="15" ry="5" fill="#20211F"/>
+    <ellipse cx="580" cy="380" rx="15" ry="5" fill="#20211F"/>
+    <path d="M512 262c0-10 8-18 18-18h34c10 0 18 8 18 18l6 66c1 12-8 22-20 22h-42c-12 0-21-10-20-22z" fill="#FFC501"/>
+    <path d="M506 306h82l4 44c0 4-3 6-6 6h-78c-3 0-6-2-6-6z" fill="#0C513F"/>
+    <path d="M584 268c12-12 16-26 14-42" stroke="#7A4A21" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M510 276c-14 6-24 16-30 30" stroke="#7A4A21" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <g>
+      <path d="M446 306h44l-4 52c0 4-3 6-6 6h-30c-3 0-6-2-6-6z" fill="#00AD5E"/>
+      <path d="M456 306c0-12 6-18 12-18s12 6 12 18" fill="none" stroke="#0C513F" stroke-width="6"/>
+      <path d="M468 322l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFF4D4"/>
+    </g>
+    <circle cx="547" cy="212" r="26" fill="#7A4A21"/>
+    <path d="M521 208c2-18 14-28 26-28s24 10 26 28c1 8-2 12-6 12-2-10-8-16-20-16s-18 6-20 16c-4 0-7-4-6-12z" fill="#20211F"/>
+    <circle cx="547" cy="176" r="10" fill="#20211F"/>
+    <circle cx="537" cy="214" r="3.4" fill="#20211F"/>
+    <circle cx="557" cy="214" r="3.4" fill="#20211F"/>
+    <path d="M538 226c5 5 13 5 18 0" stroke="#20211F" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <circle cx="525" cy="224" r="5" fill="#FFC501" opacity=".7"/>
+    <circle cx="569" cy="224" r="5" fill="#FFC501" opacity=".7"/>
+  </g>
+  <!-- floating cookware with soft shadows -->
+  <g>
+    <ellipse cx="646" cy="196" rx="34" ry="7" fill="#0C513F" opacity=".12"/>
+    <circle cx="646" cy="168" r="27" fill="#0C513F"/>
+    <circle cx="646" cy="168" r="18" fill="#FFF4D4"/>
+    <circle cx="646" cy="168" r="8" fill="#FFC501"/>
+    <path d="M646 141v-24" stroke="#0C513F" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g>
+    <ellipse cx="66" cy="252" rx="26" ry="6" fill="#0C513F" opacity=".12"/>
+    <path d="M52 196h28l-3 34c0 5-4 8-8 8h-6c-4 0-8-3-8-8z" fill="#FFC501"/>
+    <path d="M48 188h36v10H48z" fill="#0C513F"/>
+    <path d="M58 214h16 M58 224h16" stroke="#FFF4D4" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- sparkles and dots -->
+  <path d="M452 84l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#00AD5E"/>
+  <path d="M262 60l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#FFC501"/>
+  <path d="M668 268l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#FFC501"/>
+  <path d="M36 300l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#00AD5E"/>
+  <circle cx="486" cy="140" r="6" fill="#0C513F" opacity=".35"/>
+  <circle cx="238" cy="140" r="6" fill="#FFC501"/>
+  <circle cx="640" cy="316" r="6" fill="#00AD5E" opacity=".5"/>
+</svg>

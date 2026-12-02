@@ -38,11 +38,11 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-          <img className={`${styles.heroSpot} ${styles.spotA}`} src="/images/spot-pot.svg" alt="" aria-hidden="true" />
-          <img className={`${styles.heroSpot} ${styles.spotB}`} src="/images/spot-bag.svg" alt="" aria-hidden="true" />
-          <img className={`${styles.heroSpot} ${styles.spotC}`} src="/images/spot-star.svg" alt="" aria-hidden="true" />
-          <img className={`${styles.heroSpot} ${styles.spotD}`} src="/images/spot-star.svg" alt="" aria-hidden="true" />
-          <img className={styles.heroArt} src="/images/char-hero.svg" alt="" aria-hidden="true" />
+          <img className={`${styles.heroSpot} ${styles.spotA}`} src="/images/float-pot.svg" alt="" aria-hidden="true" />
+          <img className={`${styles.heroSpot} ${styles.spotB}`} src="/images/float-pan.svg" alt="" aria-hidden="true" />
+          <img className={`${styles.heroSpot} ${styles.spotC}`} src="/images/float-whisk.svg" alt="" aria-hidden="true" />
+          <img className={`${styles.heroSpot} ${styles.spotD}`} src="/images/float-star.svg" alt="" aria-hidden="true" />
+          <img className={styles.heroArt} src="/images/scene-hero.svg" alt="" aria-hidden="true" />
         </div>
       </section>
 
@@ -64,17 +64,17 @@ export default async function HomePage() {
         <div className="uk-container">
           <ul className={styles.featureGrid}>
             <li className={styles.featureCard}>
-              <img src="/images/char-rider.svg" alt="" aria-hidden="true" />
+              <img src="/images/scene-rider.svg" alt="" aria-hidden="true" />
               <h3>Fast delivery</h3>
               <p>Order from anywhere in Nigeria and get it to your door — delivery is quoted by state at checkout, before you pay.</p>
             </li>
             <li className={styles.featureCard}>
-              <img src="/images/char-cook.svg" alt="" aria-hidden="true" />
+              <img src="/images/scene-chef.svg" alt="" aria-hidden="true" />
               <h3>Everything for your kitchen</h3>
               <p>Cookware, appliances, cabinets and fitted pieces in one store — priced in naira, no dollar surprises.</p>
             </li>
             <li className={styles.featureCard}>
-              <img src="/images/char-shopper.svg" alt="" aria-hidden="true" />
+              <img src="/images/scene-home.svg" alt="" aria-hidden="true" />
               <h3>More than kitchens</h3>
               <p>Bedroom, décor, fashion and electronics too — the whole home, in one checkout.</p>
             </li>
@@ -90,7 +90,7 @@ export default async function HomePage() {
           </p>
           <ul className={styles.collectionGrid}>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/char-shopper.svg" alt="" aria-hidden="true" />
+              <img className={styles.collectionArt} src="/images/scene-home.svg" alt="" aria-hidden="true" />
               <h3>Under ₦100,000</h3>
               <p>Lovely pieces that keep your wallet smiling.</p>
               <Link className={styles.collectionCta} href="/shop?maxPrice=100000">
@@ -98,7 +98,7 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/char-rider.svg" alt="" aria-hidden="true" />
+              <img className={styles.collectionArt} src="/images/scene-rider.svg" alt="" aria-hidden="true" />
               <h3>Ready to deliver</h3>
               <p>In stock right now and ready to roll to your door.</p>
               <Link className={styles.collectionCta} href="/shop?inStock=true">
@@ -106,7 +106,7 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/char-cook.svg" alt="" aria-hidden="true" />
+              <img className={styles.collectionArt} src="/images/scene-chef.svg" alt="" aria-hidden="true" />
               <h3>Customer picks</h3>
               <p>Ranked by real orders, not by us.</p>
               <Link className={styles.collectionCta} href="/shop?sort=best-selling">
@@ -178,7 +178,7 @@ export default async function HomePage() {
               <p>Pots, cookware and home pieces delivered across Nigeria — priced in naira and tracked from checkout to your doorstep.</p>
               <Link href="/shop" className={styles.promoCta}>Start shopping</Link>
             </div>
-            <img className={styles.promoArt} src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
+            <img className={styles.promoArt} src="/images/scene-promo.svg" alt="" aria-hidden="true" />
           </div>
         </div>
       </section>
@@ -186,7 +186,7 @@ export default async function HomePage() {
       <section className={styles.appPromo}>
         <div className="uk-container">
           <div className={styles.appCard}>
-            <img className={styles.appArt} src="/images/app-phone.svg" alt="" aria-hidden="true" />
+            <img className={styles.appArt} src="/images/scene-app.svg" alt="" aria-hidden="true" />
             <div className={styles.appText}>
               <h2>Place your order in seconds</h2>
               <p>The full store in your pocket — browse, pay in naira and track your order from one place.</p>
@@ -201,19 +201,19 @@ export default async function HomePage() {
           <h2>Let’s do it together</h2>
           <ul className={styles.joinGrid}>
             <li className={styles.joinCard}>
-              <img src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
+              <img src="/images/scene-sell.svg" alt="" aria-hidden="true" />
               <h3>Start selling</h3>
               <p>Make or sell kitchen and home pieces? Talk to us about reaching customers on Unique Kitchen.</p>
               <Link href="/contact">Talk to us →</Link>
             </li>
             <li className={styles.joinCard}>
-              <img src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
+              <img src="/images/scene-rider.svg" alt="" aria-hidden="true" />
               <h3>Deliver with us</h3>
               <p>Ride or run deliveries in your city? Get in touch and let’s talk about working together.</p>
               <Link href="/contact">Get in touch →</Link>
             </li>
             <li className={styles.joinCard}>
-              <img src="/images/char-rider.svg" alt="" aria-hidden="true" />
+              <img src="/images/scene-track.svg" alt="" aria-hidden="true" />
               <h3>Track your order</h3>
               <p>Already ordered? Follow your delivery with the order number on your receipt.</p>
               <Link href="/track">Track it →</Link>
