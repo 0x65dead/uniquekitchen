@@ -8,6 +8,7 @@ import { pruneExpiredRateLimits } from '@/server/rate-limit';
 import { pruneExpiredAuthTokens } from '@/server/account';
 import { pruneExpiredSessions } from '@/server/session';
 import { pruneExpiredHandoffs } from '@/server/mobile-auth';
+import { pruneExpiredLoginCodes } from '@/server/phone-otp';
 
 /**
  * The expiry sweep, over HTTP, for platform schedulers that have no shell.
@@ -61,6 +62,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   // lives ninety seconds; without a sweep the table grows by one row for every
   // Google sign-in from the Android app, forever.
   const handoffsPruned = await pruneExpiredHandoffs();
+  // Spent and expired phone login codes. Each row holds only a hash, but the
+  // table still grows by one row per code request without a sweep.
+  const loginCodesPruned = await pruneExpiredLoginCodes();
   if (result.expired > 0 || result.rescued > 0 || result.failed > 0) {
     console.warn(
       `[tasks] expiry sweep: scanned ${result.scanned}, expired ${result.expired}, ` +
@@ -68,7 +72,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
   return NextResponse.json(
-    { ok: true, ...result, cartsPruned, rateLimitsPruned, authTokensPruned, sessionsPruned, handoffsPruned },
+    { ok: true, ...result, cartsPruned, rateLimitsPruned, authTokensPruned, sessionsPruned, handoffsPruned, loginCodesPruned },
     { status: 200 },
   );
 }

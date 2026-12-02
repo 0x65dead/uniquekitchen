@@ -535,6 +535,30 @@ data class SignUpRequest(
 @Serializable
 data class MessageResponse(val message: String = "")
 
+/**
+ * Ask for a login code by SMS or WhatsApp. `channel` is the server's enum,
+ * `"sms"` or `"whatsapp"` — the type that carries it is [PhoneChannel] in the
+ * account feature, which is the only place the string is chosen.
+ */
+@Serializable
+data class PhoneCodeRequest(val phone: String, val channel: String)
+
+/**
+ * The answer to asking for a code. Identical whether or not the number has
+ * an account — anything else would make the endpoint a test for whose
+ * numbers shop here, so there is nothing in here to branch on.
+ */
+@Serializable
+data class PhoneCodeResponse(
+    val message: String = "",
+    val channel: String = "sms",
+    val expiresInMinutes: Int = 10,
+)
+
+/** Trade a login code for a session. The answer is a plain [SignInResponse]. */
+@Serializable
+data class PhoneVerifyRequest(val phone: String, val code: String)
+
 /* ---------------------------------------------------------------- delivery */
 
 @Serializable

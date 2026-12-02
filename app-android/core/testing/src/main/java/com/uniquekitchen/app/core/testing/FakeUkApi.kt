@@ -16,6 +16,9 @@ import com.uniquekitchen.app.core.network.dto.MessageResponse
 import com.uniquekitchen.app.core.network.dto.OrderDetailResponse
 import com.uniquekitchen.app.core.network.dto.OrdersResponse
 import com.uniquekitchen.app.core.network.dto.PaymentStatusResponse
+import com.uniquekitchen.app.core.network.dto.PhoneCodeRequest
+import com.uniquekitchen.app.core.network.dto.PhoneCodeResponse
+import com.uniquekitchen.app.core.network.dto.PhoneVerifyRequest
 import com.uniquekitchen.app.core.network.dto.PlaceOrderRequest
 import com.uniquekitchen.app.core.network.dto.PlaceOrderResponse
 import com.uniquekitchen.app.core.network.dto.ProductDeliveryResponse
@@ -167,6 +170,14 @@ open class FakeUkApi : UkApi {
     override suspend fun requestPasswordReset(
         body: Map<String, String>,
     ): Response<MessageResponse> = notStubbed("requestPasswordReset")
+
+    override suspend fun requestPhoneCode(
+        body: PhoneCodeRequest,
+    ): Response<PhoneCodeResponse> = notStubbed("requestPhoneCode")
+
+    override suspend fun verifyPhoneCode(
+        body: PhoneVerifyRequest,
+    ): Response<SignInResponse> = notStubbed("verifyPhoneCode")
 
     override suspend fun addresses(): Response<AddressesResponse> = notStubbed("addresses")
 

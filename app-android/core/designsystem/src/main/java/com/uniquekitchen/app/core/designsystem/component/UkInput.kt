@@ -58,6 +58,9 @@ fun UkTextField(
     imeAction: ImeAction = ImeAction.Next,
     isPassword: Boolean = false,
     placeholder: String? = null,
+    /** When [isPassword], whether the password is currently shown in plain text. */
+    passwordVisible: Boolean = false,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
@@ -71,11 +74,12 @@ fun UkTextField(
             enabled = enabled,
             singleLine = singleLine,
             minLines = minLines,
-            visualTransformation = if (isPassword) {
+            visualTransformation = if (isPassword && !passwordVisible) {
                 PasswordVisualTransformation()
             } else {
                 VisualTransformation.None
             },
+            trailingIcon = trailingIcon,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 keyboardType = keyboardType,
                 imeAction = imeAction,

@@ -24,6 +24,9 @@ vi.mock('@/server/session', () => ({
 vi.mock('@/server/mobile-auth', () => ({
   pruneExpiredHandoffs: vi.fn(),
 }));
+vi.mock('@/server/phone-otp', () => ({
+  pruneExpiredLoginCodes: vi.fn(),
+}));
 vi.mock('@/server/refunds', () => ({
   reconcilePendingRefunds: vi.fn(),
 }));
@@ -39,6 +42,7 @@ const { pruneExpiredRateLimits } = await import('@/server/rate-limit');
 const { pruneExpiredAuthTokens } = await import('@/server/account');
 const { pruneExpiredSessions } = await import('@/server/session');
 const { pruneExpiredHandoffs } = await import('@/server/mobile-auth');
+const { pruneExpiredLoginCodes } = await import('@/server/phone-otp');
 const { reconcilePendingRefunds } = await import('@/server/refunds');
 const { deliverPending } = await import('@/server/notifications');
 
@@ -67,6 +71,7 @@ beforeEach(() => {
   vi.mocked(pruneExpiredAuthTokens).mockResolvedValue(3);
   vi.mocked(pruneExpiredSessions).mockResolvedValue(4);
   vi.mocked(pruneExpiredHandoffs).mockResolvedValue(0);
+  vi.mocked(pruneExpiredLoginCodes).mockResolvedValue(0);
   vi.mocked(reconcilePendingRefunds).mockResolvedValue({
     checked: 1, settled: 1, stillPending: 0, unresolved: 0,
   });

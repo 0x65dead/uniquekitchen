@@ -262,6 +262,37 @@ export function emailConfig(): EmailConfig {
   };
 }
 
+/* ----------------------------------------------------------------- sms -- */
+
+export interface SmsConfig {
+  configured: boolean;
+  /** Termii API key. Server-only: it is never sent to the browser. */
+  apiKey: string | null;
+  /** Registered sender ID the login codes arrive from. */
+  senderId: string | null;
+}
+
+/**
+ * SMS and WhatsApp login codes, through Termii — a Nigerian provider that
+ * bills in naira and speaks to both channels through one endpoint.
+ *
+ * Mirrors `emailConfig`'s honesty rule. When either value is unset the
+ * provider is NOT configured: a code row is still recorded (with its
+ * delivery status marked NOT_CONFIGURED and an owed-message row in the
+ * notifications table), but no message is sent and nothing anywhere reports
+ * one as sent. A customer in that state simply never receives a code, which
+ * is visible and fixable, rather than receiving a fake success.
+ */
+export function smsConfig(): SmsConfig {
+  const apiKey = optional('TERMII_API_KEY');
+  const senderId = optional('TERMII_SENDER_ID');
+  return {
+    configured: apiKey !== null && senderId !== null,
+    apiKey,
+    senderId,
+  };
+}
+
 /* --------------------------------------------------------------- media -- */
 
 export interface PinataConfig {

@@ -179,7 +179,7 @@ fun PasswordResetScreen(
         modifier = Modifier.fillMaxSize().padding(UkTheme.space.gutter),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {
-        Text("Password & security", style = UkTheme.type.displaySmall, color = UkTheme.colors.ink)
+        Text("Forgot your password?", style = UkTheme.type.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black), color = UkTheme.colors.ink)
         Text(
             "Enter your account email and we’ll request a password reset link.",
             style = UkTheme.type.body,
@@ -292,86 +292,44 @@ private fun SignedInView(
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {
         item(key = "profile-header") {
-            UkCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(UkTheme.space.step4),
-                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = UkTheme.space.step3),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .background(UkTheme.colors.primarySoft, CircleShape),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(58.dp)
-                                .background(UkTheme.colors.brassSoft, CircleShape)
-                                .border(1.dp, UkTheme.colors.brass, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = initials,
-                                style = UkTheme.type.titleLarge,
-                                color = UkTheme.colors.brassInk,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("MY ACCOUNT", style = UkTheme.type.eyebrow, color = UkTheme.colors.brassInk)
-                            Text(
-                                text = "Welcome, $userName",
-                                style = UkTheme.type.displaySmall,
-                                color = UkTheme.colors.ink,
-                            )
-                            Text(
-                                text = userEmail,
-                                style = UkTheme.type.bodySmall,
-                                color = UkTheme.colors.inkMuted,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = if (emailVerified) "✓ Email verified" else "Email not verified",
-                                style = UkTheme.type.labelSmall,
-                                color = if (emailVerified) UkTheme.colors.brassInk else UkTheme.colors.warning,
-                            )
-                        }
+                        Text(
+                            text = initials,
+                            style = UkTheme.type.titleLarge,
+                            color = UkTheme.colors.primaryInk,
+                            textAlign = TextAlign.Center,
+                        )
                     }
-
-                    UkButton(
-                        text = "Account menu",
-                        onClick = onOpenOrders,
-                        tone = UkButtonTone.Secondary,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2)) {
-                        SummaryTile(
-                            icon = Icons.Default.ShoppingBag,
-                            value = state.orderCount.toString(),
-                            label = "Orders",
-                            modifier = Modifier.weight(1f),
-                            onClick = onOpenOrders,
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = userName,
+                            style = UkTheme.type.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black),
+                            color = UkTheme.colors.ink,
                         )
-                        SummaryTile(
-                            icon = Icons.Default.FavoriteBorder,
-                            value = if (wishlistEnabled) state.wishlist.size.toString() else "—",
-                            label = "Wishlist",
-                            modifier = Modifier.weight(1f),
-                            onClick = { if (wishlistEnabled && state.wishlist.isNotEmpty()) onOpenProduct(state.wishlist.first().slug) else onStartShopping() },
+                        Text(
+                            text = userEmail,
+                            style = UkTheme.type.bodySmall,
+                            color = UkTheme.colors.inkMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        SummaryTile(
-                            icon = Icons.Default.LocationOn,
-                            value = state.addressCount.toString(),
-                            label = "Addresses",
-                            modifier = Modifier.weight(1f),
-                            onClick = onManageAddressesClick,
-                        )
-                        SummaryTile(
-                            icon = Icons.Default.LocalShipping,
-                            value = "Track",
-                            label = "Order status",
-                            modifier = Modifier.weight(1f),
-                            onClick = onOpenOrders,
+                        Text(
+                            text = if (emailVerified) "✓ Email verified" else "Email not verified",
+                            style = UkTheme.type.labelSmall,
+                            color = if (emailVerified) UkTheme.colors.primaryInk else UkTheme.colors.warning,
                         )
                     }
                 }
@@ -531,12 +489,14 @@ private fun SignedInView(
         }
 
         item(key = "profile-actions") {
-            UkCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
-                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
-                ) {
-                    Text("Profile & sign-in", style = UkTheme.type.titleMedium, color = UkTheme.colors.ink)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
+                    .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+            ) {
+                    Text("Account details", style = UkTheme.type.titleMedium, color = UkTheme.colors.ink)
                     Row(horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2)) {
                         ProfileDatum("NAME", userName, Modifier.weight(1f))
                         ProfileDatum("EMAIL", userEmail, Modifier.weight(1.25f))
@@ -545,7 +505,7 @@ private fun SignedInView(
                     UkDivider()
                     AccountActionRow(
                         icon = Icons.Default.ShoppingBag,
-                        title = "My orders",
+                        title = "Order history",
                         subtitle = "Track and review every order",
                         onClick = onOpenOrders,
                     )
@@ -602,9 +562,9 @@ private fun SignedInView(
                             Icon(Icons.Default.Logout, contentDescription = null, tint = UkTheme.colors.danger)
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Sign out", style = UkTheme.type.titleSmall, color = UkTheme.colors.danger)
+                            Text("Log out", style = UkTheme.type.titleSmall, color = UkTheme.colors.danger)
                             Text(
-                                if (state.signingOut) "Signing out…" else "End this session on this device",
+                                if (state.signingOut) "Logging out…" else "End this session on this device",
                                 style = UkTheme.type.bodySmall,
                                 color = UkTheme.colors.inkMuted,
                             )
@@ -615,8 +575,6 @@ private fun SignedInView(
                             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = UkTheme.colors.inkSubtle)
                         }
                     }
-
-                }
             }
         }
 
@@ -657,38 +615,6 @@ private fun SignedInView(
 }
 
 @Composable
-private fun SummaryTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .heightIn(min = 78.dp)
-            .clip(RoundedCornerShape(UkTheme.radii.md))
-            .background(UkTheme.colors.surfaceSunken)
-            .border(1.dp, UkTheme.colors.lineStrong, RoundedCornerShape(UkTheme.radii.md))
-            .clickable(onClick = onClick)
-            .padding(horizontal = UkTheme.space.step1, vertical = UkTheme.space.step2),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
-    ) {
-        Icon(icon, contentDescription = null, tint = UkTheme.colors.ink, modifier = Modifier.size(18.dp))
-        Text(value, style = UkTheme.type.titleSmall, color = UkTheme.colors.ink, maxLines = 1)
-        Text(
-            label,
-            style = UkTheme.type.labelSmall,
-            color = UkTheme.colors.inkMuted,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
 private fun ProfileDatum(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1)) {
         Text(label, style = UkTheme.type.labelSmall, color = UkTheme.colors.inkMuted, maxLines = 1)
@@ -720,10 +646,10 @@ private fun AccountActionRow(
         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {
         Box(
-            modifier = Modifier.size(36.dp).background(UkTheme.colors.surfaceSunken, CircleShape),
+            modifier = Modifier.size(40.dp).background(UkTheme.colors.primarySoft, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = UkTheme.colors.inkMuted, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = UkTheme.colors.primaryInk, modifier = Modifier.size(19.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = UkTheme.type.titleSmall, color = UkTheme.colors.ink)

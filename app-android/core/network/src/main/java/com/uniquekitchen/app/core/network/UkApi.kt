@@ -15,6 +15,9 @@ import com.uniquekitchen.app.core.network.dto.MessageResponse
 import com.uniquekitchen.app.core.network.dto.OrderDetailResponse
 import com.uniquekitchen.app.core.network.dto.OrdersResponse
 import com.uniquekitchen.app.core.network.dto.PaymentStatusResponse
+import com.uniquekitchen.app.core.network.dto.PhoneCodeRequest
+import com.uniquekitchen.app.core.network.dto.PhoneCodeResponse
+import com.uniquekitchen.app.core.network.dto.PhoneVerifyRequest
 import com.uniquekitchen.app.core.network.dto.PlaceOrderRequest
 import com.uniquekitchen.app.core.network.dto.PlaceOrderResponse
 import com.uniquekitchen.app.core.network.dto.ProductDeliveryResponse
@@ -165,6 +168,26 @@ interface UkApi {
 
     @POST("api/mobile/v1/auth/password-reset")
     suspend fun requestPasswordReset(@Body body: Map<String, String>): Response<MessageResponse>
+
+    /**
+     * Ask for a login code by SMS or WhatsApp.
+     *
+     * The answer is deliberately the same for a number with an account and a
+     * number without one. A 429 is the rate limiter's own wording and is
+     * shown as sent.
+     */
+    @POST("api/mobile/v1/auth/phone/request-code")
+    suspend fun requestPhoneCode(@Body body: PhoneCodeRequest): Response<PhoneCodeResponse>
+
+    /**
+     * Trade a login code for the same `uk_session` sign-in sets.
+     *
+     * Wrong, expired and exhausted codes are one 401 with one message: the
+     * server does not say which, because each distinction is an oracle and
+     * none of them changes what the customer does next.
+     */
+    @POST("api/mobile/v1/auth/phone/verify")
+    suspend fun verifyPhoneCode(@Body body: PhoneVerifyRequest): Response<SignInResponse>
 
     @GET("api/mobile/v1/addresses")
     suspend fun addresses(): Response<AddressesResponse>
