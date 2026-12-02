@@ -1,4 +1,7 @@
+/* Glovo/Chowdeck pattern: cream page; the flow itself carries the yellow
+   band, white sheet and soft cards (see AuthFlow.module.css). */
 .page {
+  background: var(--uk-cd-cream);
   padding-block: var(--uk-space-10) var(--uk-space-12);
 }
 
@@ -8,16 +11,22 @@
   max-width: 26rem;
   margin-inline: auto;
   padding: var(--uk-space-6);
+  border: 0;
+  border-radius: var(--uk-radius-xl);
+  background: var(--uk-surface);
+  box-shadow: var(--uk-shadow-md);
 }
 
 .title {
   margin: 0;
-  font-family: var(--uk-font-display);
+  font-family: var(--uk-font-sans);
+  font-weight: 900;
+  letter-spacing: -0.03em;
   font-size: var(--uk-text-2xl);
-  letter-spacing: -0.01em;
 }
 
-/* Glovo/Chowdeck pattern pass: cream page, soft card, bold title. */
-.page { background: var(--uk-cd-cream); }
-.card { border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-surface); box-shadow: var(--uk-shadow-md); }
-.title { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.03em; }
+.guestHint {
+  max-width: 26rem;
+  margin: var(--uk-space-6) auto 0;
+  text-align: center;
+}
