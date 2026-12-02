@@ -211,7 +211,6 @@ describe('private media', () => {
     expect(response.status).toBe(403);
     expect(uploadToPinata).not.toHaveBeenCalled();
   });
-});
 
   it('refuses private media that belongs to nothing', async () => {
     vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
