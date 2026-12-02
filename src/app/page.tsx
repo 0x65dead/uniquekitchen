@@ -104,7 +104,9 @@ export default async function HomePage() {
 
       <section className={styles.catalogueSections}>
         <div className="uk-container">
-          {recommendations.items.length ? (
+          {bestSellers.length ? (
+            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
+          ) : recommendations.items.length ? (
             <section className={styles.recommended} aria-labelledby="recommended-title">
               <div className={styles.sectionHead}>
                 <h2 id="recommended-title">Recommended for you</h2>
@@ -116,9 +118,20 @@ export default async function HomePage() {
                 initialPageCount={recommendations.pageCount}
               />
             </section>
-          ) : (
-            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
-          )}
+          ) : null}
+        </div>
+      </section>
+
+      <section className={styles.promo}>
+        <div className="uk-container">
+          <div className={styles.promoCard}>
+            <div className={styles.promoText}>
+              <h2>From our store to your door</h2>
+              <p>Pots, cookware and home pieces delivered across Nigeria — priced in naira and tracked from checkout to your doorstep.</p>
+              <Link href="/shop" className={styles.promoCta}>Start shopping</Link>
+            </div>
+            <img className={styles.promoArt} src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
+          </div>
         </div>
       </section>
 
