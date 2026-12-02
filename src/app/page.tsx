@@ -83,7 +83,7 @@ export default async function HomePage() {
                 <span className={styles.leadSearchButton}>Shop now</span>
               </Link>
             </div>
-            <div className={styles.leadActions}><p className={styles.designHint}>Need a fitted kitchen? Start with eight short questions.</p><Link href="/kitchen-design" className={styles.leadLink}>Design your kitchen <span aria-hidden="true">→</span></Link></div>
+            
           </div>
           <img className={styles.heroArt} src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
         </div>
@@ -147,18 +147,6 @@ export default async function HomePage() {
           ) : null}
         </div>
       </section>
-      <section className={styles.promo} aria-labelledby="promo-title">
-        <div className="uk-container">
-          <div className={styles.promoCard}>
-            <div>
-              <h2 id="promo-title">Need a fitted kitchen?</h2>
-              <p>Answer eight short questions and get a measured concept and a written quote for your room.</p>
-            </div>
-            <Link href="/kitchen-design" className={styles.promoLink}>Start a design <span aria-hidden="true">→</span></Link>
-            <img className={styles.promoArt} src="/images/delivery-rider.svg" alt="" aria-hidden="true" />
-          </div>
-        </div>
-      </section>
 
       <section className={styles.faq} aria-labelledby="faq-title">
         <div className="uk-container">
@@ -176,10 +164,6 @@ export default async function HomePage() {
               {
                 q: 'Can I check on my order afterwards?',
                 a: 'Yes. Your receipt carries your order number and a QR code you can use to verify the order and follow its progress.',
-              },
-              {
-                q: 'Do you design fitted kitchens?',
-                a: 'Yes — start with the eight-question design brief and we come back with a measured concept and a written quote.',
               },
             ].map((item) => (
               <details key={item.q} className={styles.faqItem}>

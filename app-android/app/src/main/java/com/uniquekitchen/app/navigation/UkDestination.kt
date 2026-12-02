@@ -121,11 +121,6 @@ sealed interface UkDestination {
         const val PATTERN = "wishlist"
     }
 
-    data object KitchenDesign : UkDestination {
-        override val route: String = PATTERN
-        const val PATTERN = "kitchen-design"
-    }
-
     companion object {
         /** RFC 3986 unreserved: everything else is escaped. */
         private const val UNRESERVED =

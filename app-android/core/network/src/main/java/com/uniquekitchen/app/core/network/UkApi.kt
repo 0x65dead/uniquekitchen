@@ -7,8 +7,6 @@ import com.uniquekitchen.app.core.network.dto.CategoriesResponse
 import com.uniquekitchen.app.core.network.dto.CheckoutQuoteRequest
 import com.uniquekitchen.app.core.network.dto.CheckoutQuoteResponse
 import com.uniquekitchen.app.core.network.dto.ConfigResponse
-import com.uniquekitchen.app.core.network.dto.KitchenEnquiryRequest
-import com.uniquekitchen.app.core.network.dto.KitchenEnquiryResponse
 import com.uniquekitchen.app.core.network.dto.DeliveryZonesResponse
 import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
 import com.uniquekitchen.app.core.network.dto.HomeResponse
@@ -200,9 +198,4 @@ interface UkApi {
 
     @POST("api/mobile/v1/reviews")
     suspend fun createReview(@Body body: ReviewRequest): Response<MessageResponse>
-
-    @POST("api/mobile/v1/kitchen/enquiry")
-    suspend fun submitKitchenEnquiry(
-        @Body body: KitchenEnquiryRequest,
-    ): Response<KitchenEnquiryResponse>
 }

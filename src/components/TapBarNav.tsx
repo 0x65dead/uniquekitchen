@@ -4,13 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { CartBadge } from './CartBadge';
-import { CartIcon, GridIcon, HomeIcon, RulerIcon, UserIcon } from './icons';
+import { CartIcon, GridIcon, HomeIcon, UserIcon } from './icons';
 import styles from './TapBarNav.module.css';
 
 const TABS = [
   { href: '/', label: 'Home', Icon: HomeIcon },
   { href: '/shop', label: 'Shop', Icon: GridIcon },
-  { href: '/kitchen-design', label: 'Design', Icon: RulerIcon },
   { href: '/cart', label: 'Cart', Icon: CartIcon },
   { href: '/account', label: 'Account', Icon: UserIcon },
 ] as const;

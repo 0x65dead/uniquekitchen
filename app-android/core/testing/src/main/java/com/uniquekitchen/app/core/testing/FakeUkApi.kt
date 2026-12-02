@@ -11,8 +11,6 @@ import com.uniquekitchen.app.core.network.dto.ConfigResponse
 import com.uniquekitchen.app.core.network.dto.DeliveryZonesResponse
 import com.uniquekitchen.app.core.network.dto.HomeResponse
 import com.uniquekitchen.app.core.network.dto.GoogleTokenRequest
-import com.uniquekitchen.app.core.network.dto.KitchenEnquiryRequest
-import com.uniquekitchen.app.core.network.dto.KitchenEnquiryResponse
 import com.uniquekitchen.app.core.network.dto.MeResponse
 import com.uniquekitchen.app.core.network.dto.MessageResponse
 import com.uniquekitchen.app.core.network.dto.OrderDetailResponse
@@ -185,8 +183,4 @@ open class FakeUkApi : UkApi {
 
     override suspend fun createReview(body: ReviewRequest): Response<MessageResponse> =
         notStubbed("createReview")
-
-    override suspend fun submitKitchenEnquiry(
-        body: KitchenEnquiryRequest,
-    ): Response<KitchenEnquiryResponse> = notStubbed("submitKitchenEnquiry")
 }

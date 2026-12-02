@@ -87,7 +87,7 @@ export function apiOk<T>(data: T, cacheControl = PRIVATE_NO_STORE): NextResponse
  * available", which only the server knows. `code` is what the app branches on.
  *
  * `fields` is present only where a form can highlight its own inputs: the
- * checkout address, sign-up, the kitchen enquiry. Its keys are the schema's own
+ * checkout address, sign-up. Its keys are the schema's own
  * paths (`deliveryAddress.state`), so the app looks up an error by the same
  * name it sent the value under and needs no translation table.
  */
@@ -108,7 +108,7 @@ export function apiError(
   );
 }
 
-/** 8 KB is more than any payload here; a kitchen enquiry is the largest. */
+/** 8 KB is more than any payload here. */
 const MAX_BODY_BYTES = 16 * 1024;
 
 /**

@@ -211,7 +211,7 @@ describe('POST /api/media/complete', () => {
     expect(deletePinataUpload).not.toHaveBeenCalled();
   });
 
-  it('accepts a private duplicate the same customer uploaded before', async () => {
+  it('accepts a private duplicate the same staff member uploaded before', async () => {
     const own = intent({ visibility: 'PRIVATE', entity_type: 'kitchen_request', entity_id: KITCHEN_ID });
     vi.mocked(queryMaybe).mockResolvedValueOnce(own).mockResolvedValueOnce({ id: KITCHEN_ID });
     txMock.queryMaybe.mockReset()
@@ -240,7 +240,7 @@ describe('POST /api/media/complete', () => {
     expect(deletePinataUpload).not.toHaveBeenCalled();
   });
 
-  it('refuses a private duplicate that belongs to another customer, and keeps their file', async () => {
+  it('refuses a private duplicate that belongs to another user, and keeps their file', async () => {
     vi.mocked(queryMaybe).mockResolvedValueOnce(
       intent({ visibility: 'PRIVATE', entity_type: 'kitchen_request', entity_id: KITCHEN_ID }),
     );
@@ -263,7 +263,7 @@ describe('POST /api/media/complete', () => {
     }));
 
     // This is the case the ownership check exists for: presenting somebody
-    // else's private file id must not attach their photograph to your request.
+    // else's private file id must not attach their file to your request.
     expect(response.status).toBe(403);
     expect(validatePinnedMediaBytes).not.toHaveBeenCalled();
     expect(withTransaction).not.toHaveBeenCalled();

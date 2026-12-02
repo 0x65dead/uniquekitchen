@@ -27,7 +27,6 @@ import com.uniquekitchen.app.feature.account.PasswordResetScreen
 import com.uniquekitchen.app.feature.account.SignInScreen
 import com.uniquekitchen.app.feature.cart.CartScreen
 import com.uniquekitchen.app.feature.checkout.CheckoutScreen
-import com.uniquekitchen.app.feature.design.KitchenDesignScreen
 import com.uniquekitchen.app.feature.home.HomeScreen
 import com.uniquekitchen.app.feature.orders.OrderDetailScreen
 import com.uniquekitchen.app.feature.orders.OrdersScreen
@@ -273,7 +272,6 @@ fun UkNavGraph(
                 onSignIn = { navController.go(UkDestination.SignIn) },
                 onOpenOrders = { navController.go(UkDestination.Orders) },
                 onOpenProduct = { navController.go(UkDestination.Product(it)) },
-                onOpenKitchenDesign = { navController.go(UkDestination.KitchenDesign) },
                 onStartShopping = { navController.goHome() },
                 onManageAddressesClick = { navController.go(UkDestination.ManageAddresses) },
                 onPasswordResetClick = { navController.go(UkDestination.PasswordReset) },
@@ -299,13 +297,6 @@ fun UkNavGraph(
                 // Back to wherever the customer was when they were asked to
                 // sign in — the cart, the orders list — rather than to home.
                 onSignedIn = { navController.popBackStackOrHome() },
-            )
-        }
-
-        composable(UkDestination.KitchenDesign.PATTERN) {
-            KitchenDesignScreen(
-                onBack = { navController.popBackStack() },
-                onFinished = { navController.goHome() },
             )
         }
     }

@@ -218,7 +218,6 @@ data class CapabilitiesDto(
     val stockNotifications: Boolean = false,
     val wishlist: Boolean = false,
     val reviews: Boolean = false,
-    val kitchenDesign: Boolean = false,
 )
 
 /* -------------------------------------------------------------------- cart */
@@ -614,54 +613,4 @@ data class ReviewRequest(
     val rating: Int,
     val title: String? = null,
     val body: String? = null,
-)
-
-/* -------------------------------------------------------- kitchen enquiry */
-
-/**
- * The fitted-kitchen questionnaire, in the shape `kitchenEnquirySchema` reads.
- *
- * Money is naira here, not kobo — the one place in this file that is true —
- * because that is what the schema's `budgetMinNaira` / `budgetMaxNaira` take;
- * the server converts. Renaming them to match the rest of the app would mean
- * sending a field the server does not have.
- *
- * `mediaIds` is always empty from the app today: `POST /api/media/signed-url`
- * requires a session and the enquiry is deliberately open to guests, so a
- * guest can obtain no media id at all (BACKEND_GAP.md §4). The photo step says
- * photos need an account rather than offering an upload that cannot work.
- */
-@Serializable
-data class KitchenEnquiryRequest(
-    val layout: String,
-    val lengthMm: Int? = null,
-    val widthMm: Int? = null,
-    val heightMm: Int? = null,
-    val style: String? = null,
-    val material: String? = null,
-    val budgetMinNaira: Int? = null,
-    val budgetMaxNaira: Int? = null,
-    val timeline: String? = null,
-    val appliances: List<String> = emptyList(),
-    val mediaIds: List<String> = emptyList(),
-    val contactName: String,
-    val contactPhone: String,
-    val contactEmail: String? = null,
-    val state: String? = null,
-    val city: String? = null,
-    val notes: String? = null,
-)
-
-/**
- * The stored enquiry.
- *
- * `reused` is true when the server matched this submission to one it already
- * has — the same questionnaire sent twice is one enquiry, so the screen says
- * "we already have this" and shows the original reference rather than claiming
- * a second one was created.
- */
-@Serializable
-data class KitchenEnquiryResponse(
-    val reference: String = "",
-    val reused: Boolean = false,
 )

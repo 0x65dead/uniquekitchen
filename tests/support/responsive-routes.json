@@ -14,7 +14,6 @@
     { "id": "product", "path": "/p/9l-electric-oven" },
     { "id": "cart-empty", "path": "/cart" },
     { "id": "checkout", "path": "/checkout" },
-    { "id": "kitchen-design", "path": "/kitchen-design" },
     { "id": "contact", "path": "/contact" },
     { "id": "track", "path": "/track" },
     { "id": "sign-in", "path": "/sign-in" },

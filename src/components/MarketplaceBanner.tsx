@@ -3,7 +3,6 @@ import Link from 'next/link';
 import styles from './MarketplaceBanner.module.css';
 
 const BANNERS = [
-  { eyebrow: 'Kitchen design', title: 'Design your kitchen', body: 'Tell us about your room and get a measured concept and written quote.', href: '/kitchen-design', action: 'Start a design' },
   { eyebrow: 'Shop the home', title: 'Everything for the room', body: 'Browse furniture, décor, fashion, electronics and everyday essentials.', href: '/shop', action: 'Shop everything' },
   { eyebrow: 'Made for Nigeria', title: 'Delivery by state', body: 'See your delivery options before checkout, with pay on delivery where supported.', href: '/shop', action: 'Browse products' },
 ] as const;

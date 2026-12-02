@@ -184,8 +184,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
             <EmptyState
               title={`${category.name} is being stocked`}
               description="Nothing is listed in this department yet. Tell us what you are looking for and we will source or build it."
-              actionHref="/kitchen-design"
-              actionLabel="Request a design"
+              actionHref="/shop"
+              actionLabel="Browse everything"
             />
           )}
         </section>

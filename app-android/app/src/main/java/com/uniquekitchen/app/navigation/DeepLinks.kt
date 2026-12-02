@@ -111,8 +111,6 @@ object DeepLinks {
 
             segments[0] == "signin" -> UkDestination.SignIn
 
-            segments[0] == "kitchen-design" -> UkDestination.KitchenDesign
-
             else -> null
         }
     }

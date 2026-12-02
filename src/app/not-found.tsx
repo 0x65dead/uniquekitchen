@@ -20,9 +20,6 @@ export default function NotFound() {
         <Link className="uk-button" href="/shop">
           Browse everything
         </Link>
-        <Link className="uk-button uk-button--ghost" href="/kitchen-design">
-          Design a kitchen
-        </Link>
       </div>
 
       <ul className={styles.links}>
