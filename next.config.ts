@@ -108,6 +108,24 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   /**
+   * Standalone output, opt-in only.
+   *
+   * `UK_STANDALONE=1` makes `next build` emit `.next/standalone/server.js`
+   * with a pruned copy of node_modules beside it — a single directory a
+   * host can run with nothing but Node.js, which is what cPanel's
+   * "Setup Node.js App" needs (see docs/cpanel/ and
+   * deploy/cpanel/build-cpanel.sh).
+   *
+   * It is deliberately not the default. Vercel ignores `output` either way,
+   * but the VPS release flow (deploy/build-release.sh) serves a full
+   * `.next` build with `next start`, and switching that output shape
+   * unconditionally would change what every existing deployment produces
+   * for the sake of one new host. Opt-in keeps the existing flows
+   * byte-identical; the cPanel build script is the only thing that sets it.
+   */
+  output: process.env.UK_STANDALONE === '1' ? 'standalone' : undefined,
+
+  /**
    * Route-level shared-element transitions are intentionally not enabled.
    * The installed Next.js 16 config API does not expose a supported flag for
    * this app's current transition experiment, so keep the related CSS inert

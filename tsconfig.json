@@ -45,10 +45,15 @@
     ".next-s1/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next-prod/types/**/*.ts",
-    ".next-prod/dev/types/**/*.ts"
+    ".next-prod/dev/types/**/*.ts",
+    ".next-cpanel-backend/types/**/*.ts",
+    ".next-cpanel-backend/dev/types/**/*.ts",
+    ".next-cpanel-frontend/types/**/*.ts",
+    ".next-cpanel-frontend/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "tests/e2e"
+    "tests/e2e",
+    "dist-cpanel"
   ]
 }

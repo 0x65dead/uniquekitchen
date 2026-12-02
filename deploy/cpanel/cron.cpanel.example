@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------------------
+# cPanel Cron Jobs for Unique Kitchen — adapted from deploy/cron.example.
+#
+# In cPanel: "Cron Jobs" (under Advanced). Add one job per line below.
+# cPanel asks for the schedule as five fields (Minute, Hour, Day, Month,
+# Weekday) above a single Command box — the schedules here are written in
+# that same order, then the command to paste.
+#
+# These replace the systemd timers the VPS deployment uses. There must be
+# exactly ONE scheduler driving these sweeps: if the shop also still runs
+# anywhere else (Vercel/VPS), turn its timers/crons OFF — two schedulers
+# race over the same order rows.
+#
+# Three of the four tasks are HTTP endpoints on the BACKEND app, protected
+# by CRON_SECRET (set in the backend's environment — see
+# deploy/cpanel/backend.env.example). They are called on the api subdomain
+# directly, not through the frontend: same handlers, one less hop.
+# Replace api.uniquekitchen.ng and PASTE_YOUR_CRON_SECRET before saving.
+#
+# The fourth task has no HTTP endpoint (see docs/ENVIRONMENT.md, "Scheduled
+# tasks") and must run as a shell command inside the backend app.
+# ---------------------------------------------------------------------------
+
+# 1. Expiry sweep — every 5 minutes. Cancels unpaid orders past their TTL
+#    and releases the stock they reserved. Without it the shop gradually
+#    reports itself out of stock.
+#    Minute: */5   Hour: *   Day: *   Month: *   Weekday: *
+curl -fsS -X POST -H "Authorization: Bearer PASTE_YOUR_CRON_SECRET" "https://api.uniquekitchen.ng/api/tasks/expire-orders" >/dev/null
+
+# 2. Email drain — every 5 minutes. Sends the queued transactional email.
+#    Without it, a message the post-response hook drops is never retried.
+#    Minute: */5   Hour: *   Day: *   Month: *   Weekday: *
+curl -fsS -X POST -H "Authorization: Bearer PASTE_YOUR_CRON_SECRET" "https://api.uniquekitchen.ng/api/tasks/send-emails" >/dev/null
+
+# 3. Refund reconciliation — every 10 minutes (dLocal payins refunds).
+#    Minute: */10   Hour: *   Day: *   Month: *   Weekday: *
+curl -fsS -X POST -H "Authorization: Bearer PASTE_YOUR_CRON_SECRET" "https://api.uniquekitchen.ng/api/tasks/reconcile-refunds" >/dev/null
+
+# 4. dLocal Go payment reconciliation — shell only, no HTTP endpoint.
+#    Run it inside the backend app so DATABASE_URL and the other backend
+#    variables are in the environment. The command below enters the app's
+#    Node.js virtual environment exactly as cPanel's Node selector creates
+#    it (~/nodevenv/<app root path>/<node version>/bin/activate) — replace
+#    the path with the one "Setup Node.js App" shows for YOUR backend app,
+#    and replace USER with your cPanel username. Only needed when
+#    PAYMENT_PROVIDER=dlocal_go and a payment is marked for manual
+#    reconciliation (docs/DLOCAL-GO.md section 4) — it is an operator tool,
+#    not a sweep, so the schedule here is hourly as a safety net.
+#    Minute: 17   Hour: *   Day: *   Month: *   Weekday: *
+# /bin/bash -lc 'source /home/USER/nodevenv/home/USER/api.uniquekitchen.ng/20/bin/activate && cd /home/USER/api.uniquekitchen.ng && npm run task:reconcile-go-payment'
+
+# ---------------------------------------------------------------------------
+# Migrations are NOT a cron job. They run once per release, by hand, from
+# cPanel "Terminal" (or SSH) inside the backend app root:
+#
+#   cd /home/USER/api.uniquekitchen.ng
+#   source /home/USER/nodevenv/home/USER/api.uniquekitchen.ng/20/bin/activate
+#   npm run db:migrate
+#
+# See docs/cpanel/INSTALL.md step 7. Re-running is a no-op.
+#
+# PostgreSQL backup is likewise a shell job, not an endpoint — see
+# deploy/cron.example and deploy/backup-postgres.sh.
+# ---------------------------------------------------------------------------
