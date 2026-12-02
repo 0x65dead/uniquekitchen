@@ -12,7 +12,11 @@ import { QuickAddToCart } from './QuickAddToCart';
 import styles from './RecommendedGrid.module.css';
 
 function RecommendedCard({ product }: { product: ProductSummary }) {
-  const badges = getProductCardBadgeState(product, Date.now());
+  // The clock is read once, when the card mounts, and kept in state: badge
+  // state (only `liveDeal` depends on it) is then stable across re-renders
+  // instead of being recomputed — and potentially flipping — on every one.
+  const [now] = useState(() => Date.now());
+  const badges = getProductCardBadgeState(product, now);
   const soldOut = badges.soldOut;
   const canQuickAdd = !soldOut && !product.requiresQuote && product.variantCount <= 1;
   const discounted = badges.discounted;

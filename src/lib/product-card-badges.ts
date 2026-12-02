@@ -1,25 +1,32 @@
-import type { ProductSummary } from '@/server/catalogue';
-
 /** Match the stock notice already used on product cards. */
 export const LOW_STOCK_THRESHOLD = 5;
 
 /** Hold social-proof counts off until the owner approves trustworthy order data. */
 export const SHOW_SOLD_COUNT = false;
 
-export type ProductCardBadgeInput = Pick<
-  ProductSummary,
-  | 'priceKobo'
-  | 'compareAtKobo'
-  | 'discountPercent'
-  | 'availableQuantity'
-  | 'inStock'
-  | 'requiresQuote'
-  | 'isNewArrival'
-  | 'isBestseller'
-  | 'ratingCount'
-  | 'dealEndsAt'
-  | 'soldCount'
->;
+/**
+ * The product fields the badge decisions read, declared structurally.
+ *
+ * This module is in `src/lib` — the pure, client-safe layer — so it must
+ * not import from `src/server` (enforced by no-restricted-imports), not
+ * even for a type. The shape mirrors the same fields on
+ * `ProductSummary` in `src/server/catalogue.ts`; a `ProductSummary` is
+ * assignable to this interface field-for-field, so callers pass products
+ * unchanged. If a field's type changes there, change it here too.
+ */
+export interface ProductCardBadgeInput {
+  priceKobo: number;
+  compareAtKobo: number | null;
+  discountPercent: number | null;
+  availableQuantity: number | null;
+  inStock: boolean;
+  requiresQuote: boolean;
+  isNewArrival: boolean;
+  isBestseller: boolean;
+  ratingCount: number;
+  dealEndsAt: string | null;
+  soldCount: number;
+}
 
 export interface ProductCardBadgeState {
   discounted: boolean;

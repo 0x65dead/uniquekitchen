@@ -484,38 +484,54 @@ export async function searchProducts(input: SearchInput): Promise<ProductPage> {
  * categories' counts, which is what makes a filter panel usable.
  */
 export async function catalogueFacets(input: SearchInput): Promise<CatalogueFacets> {
-  const priceBase = await buildProductWhere({ ...input, minPrice: undefined, maxPrice: undefined });
-  const priceRows = await query<{
-    min_price: string | null;
-    max_price: string | null;
-    rated: string;
-  }>(
-    `SELECT min(p.price_kobo) AS min_price, max(p.price_kobo) AS max_price,
+  // The three facet aggregates are independent — each builds its own WHERE
+  // (own clauses/params arrays) and reads only its own rows — so they run
+  // concurrently instead of paying three sequential round-trips. Result
+  // assembly below is unchanged. One behavioural note: previously the first
+  // failing query prevented the later ones from running; now a rejection
+  // still propagates to the caller, but sibling queries may already have
+  // completed. No caller depends on which query fails first: every call
+  // site lets a database error propagate identically (the readCatalogue
+  // fallback covers only the unconfigured-database case, before any query
+  // runs).
+  const [priceRows, categoryRows, tagRows] = await Promise.all([
+    (async () => {
+      const priceBase = await buildProductWhere({ ...input, minPrice: undefined, maxPrice: undefined });
+      return query<{
+        min_price: string | null;
+        max_price: string | null;
+        rated: string;
+      }>(
+        `SELECT min(p.price_kobo) AS min_price, max(p.price_kobo) AS max_price,
             count(*) FILTER (WHERE p.rating_count > 0) AS rated
        FROM products p WHERE ${priceBase.clauses.join(' AND ')}`,
-    priceBase.params,
-  );
-
-  const categoryBase = await buildProductWhere({ ...input, category: undefined });
-  const categoryRows = await query<{ id: string; name: string; slug: string; count: string }>(
-    `SELECT c.id, c.name, c.slug, count(*) AS count
+        priceBase.params,
+      );
+    })(),
+    (async () => {
+      const categoryBase = await buildProductWhere({ ...input, category: undefined });
+      return query<{ id: string; name: string; slug: string; count: string }>(
+        `SELECT c.id, c.name, c.slug, count(*) AS count
        FROM products p JOIN categories c ON c.id = p.category_id
       WHERE ${categoryBase.clauses.join(' AND ')}
       GROUP BY c.id, c.name, c.slug
       ORDER BY count DESC, c.name`,
-    categoryBase.params,
-  );
-
-  const tagBase = await buildProductWhere({ ...input, tags: undefined });
-  const tagRows = await query<{ tag: string; count: string }>(
-    `SELECT tag, count(*) AS count
+        categoryBase.params,
+      );
+    })(),
+    (async () => {
+      const tagBase = await buildProductWhere({ ...input, tags: undefined });
+      return query<{ tag: string; count: string }>(
+        `SELECT tag, count(*) AS count
        FROM products p, unnest(p.tags) AS tag
       WHERE ${tagBase.clauses.join(' AND ')}
       GROUP BY tag
       ORDER BY count DESC, tag
       LIMIT 24`,
-    tagBase.params,
-  );
+        tagBase.params,
+      );
+    })(),
+  ]);
 
   const first = priceRows[0];
   return {

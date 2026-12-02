@@ -23,6 +23,11 @@ const config = [
       // unignored they contribute thousands of errors from code nobody wrote,
       // which is enough noise to hide a real one in source.
       '.next*/**',
+      // The cPanel packaging output (deploy/cpanel/build-cpanel.sh): two
+      // assembled standalone builds, i.e. generated bundles plus copies of
+      // source the task scripts need. Same reasoning as the `.next*` trees
+      // above — linting it reports errors against code nobody wrote here.
+      'dist-cpanel/**',
       'node_modules/**',
       'coverage/**',
       'playwright-report/**',

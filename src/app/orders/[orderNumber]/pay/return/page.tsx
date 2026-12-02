@@ -172,33 +172,38 @@ export default async function PaymentReturnPage({ params, searchParams }: PagePr
     const token = singlePaymentReturnToken(query.rt);
     if (token === null) return <UnverifiedReturnState />;
 
+    // The try/catch guards the data calls only; the JSX is built from the
+    // resulting value afterwards. Constructing an element inside the try
+    // would not catch its render errors anyway (elements render later),
+    // which is what the error-boundaries lint rule enforces.
+    let scoped: {
+      payment: NonNullable<
+        Awaited<ReturnType<typeof refreshPaymentStatusFromProvider>>['payment']
+      >;
+      answered: boolean;
+    } | null = null;
     try {
       const attempt = await latestPayment(order.orderNumber);
       if (
-        attempt === null ||
-        attempt.orderId !== order.id ||
-        !verifyPaymentReturnToken(token, order.id, attempt.id, sessionSecret())
+        attempt !== null &&
+        attempt.orderId === order.id &&
+        verifyPaymentReturnToken(token, order.id, attempt.id, sessionSecret())
       ) {
-        return <UnverifiedReturnState />;
+        // Refresh the specific attempt that was signed into the capability, not
+        // whichever payment may have been opened later in another browser tab.
+        const refresh = await refreshPaymentStatusFromProvider(order.orderNumber, attempt.id);
+        const payment = refresh.payment;
+        if (payment !== null && payment.id === attempt.id && payment.orderId === order.id) {
+          scoped = { payment, answered: refresh.answered };
+        }
       }
-
-      // Refresh the specific attempt that was signed into the capability, not
-      // whichever payment may have been opened later in another browser tab.
-      const refresh = await refreshPaymentStatusFromProvider(order.orderNumber, attempt.id);
-      const payment = refresh.payment;
-      if (
-        payment === null ||
-        payment.id !== attempt.id ||
-        payment.orderId !== order.id
-      ) {
-        return <UnverifiedReturnState />;
-      }
-      return (
-        <ScopedPaymentStatus payment={payment} verificationAvailable={refresh.answered} />
-      );
     } catch {
-      return <UnverifiedReturnState />;
+      scoped = null;
     }
+    if (scoped === null) return <UnverifiedReturnState />;
+    return (
+      <ScopedPaymentStatus payment={scoped.payment} verificationAvailable={scoped.answered} />
+    );
   }
 
   const orderHref = `/orders/${encodeURIComponent(order.orderNumber)}`;
