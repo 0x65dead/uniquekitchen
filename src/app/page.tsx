@@ -147,29 +147,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={styles.steps}>
-        <div className="uk-container">
-          <h2>Get started in 3</h2>
-          <ol className={styles.stepGrid}>
-            <li className={styles.stepCard}>
-              <span className={styles.stepNumber}>1</span>
-              <h3>Browse &amp; pick</h3>
-              <p>Shop the departments and add your pieces to the cart.</p>
-            </li>
-            <li className={styles.stepCard}>
-              <span className={styles.stepNumber}>2</span>
-              <h3>Pay in naira</h3>
-              <p>Check out online — delivery for your state is shown before you pay.</p>
-            </li>
-            <li className={styles.stepCard}>
-              <span className={styles.stepNumber}>3</span>
-              <h3>We deliver</h3>
-              <p>Your receipt carries your order number — track it to your doorstep.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
       <section className={styles.promo}>
         <div className="uk-container">
           <div className={styles.promoCard}>
@@ -196,32 +173,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={styles.join}>
-        <div className="uk-container">
-          <h2>Let’s do it together</h2>
-          <ul className={styles.joinGrid}>
-            <li className={styles.joinCard}>
-              <img src="/images/scene-sell.svg" alt="" aria-hidden="true" />
-              <h3>Start selling</h3>
-              <p>Make or sell kitchen and home pieces? Talk to us about reaching customers on Unique Kitchen.</p>
-              <Link href="/contact">Talk to us →</Link>
-            </li>
-            <li className={styles.joinCard}>
-              <img src="/images/scene-rider.svg" alt="" aria-hidden="true" />
-              <h3>Deliver with us</h3>
-              <p>Ride or run deliveries in your city? Get in touch and let’s talk about working together.</p>
-              <Link href="/contact">Get in touch →</Link>
-            </li>
-            <li className={styles.joinCard}>
-              <img src="/images/scene-track.svg" alt="" aria-hidden="true" />
-              <h3>Track your order</h3>
-              <p>Already ordered? Follow your delivery with the order number on your receipt.</p>
-              <Link href="/track">Track it →</Link>
-            </li>
-          </ul>
-        </div>
-      </section>
-
       <section className={styles.mapSection} aria-labelledby="kano-map-title">
         <div className="uk-container">
           <h2 id="kano-map-title">We deliver across Kano</h2>
@@ -235,32 +186,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={styles.faq} aria-labelledby="faq-title">
-        <div className="uk-container">
-          <h2 id="faq-title">Questions?</h2>
-          <div className={styles.faqPanel}>
-            {[
-              {
-                q: 'How is delivery charged?',
-                a: 'Delivery is quoted by state at checkout, before you pay — so the total you see is the total you are charged.',
-              },
-              {
-                q: 'How do I pay?',
-                a: 'Pay online at checkout. Your order is only marked paid once the payment provider verifies it, never just because a page says so.',
-              },
-              {
-                q: 'Can I check on my order afterwards?',
-                a: 'Yes. Your receipt carries your order number and a QR code you can use to verify the order and follow its progress.',
-              },
-            ].map((item) => (
-              <details key={item.q} className={styles.faqItem}>
-                <summary>{item.q}</summary>
-                <p className={styles.faqAnswer}><strong>Ans.</strong> {item.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
       <SiteFooter />
     </>
   );

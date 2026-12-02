@@ -71,7 +71,7 @@ const PROFILE_NAV: readonly AccountNavItem[] = [
   { href: '#profile-details', label: 'Account', hint: 'Your name, email and phone', Icon: UserIcon },
   { href: '/cart', label: 'Promo codes', hint: 'Apply a code in your cart, before checkout', Icon: TagIcon },
   { href: '/account/appearance', label: 'Appearance', hint: 'Light, dark or system theme', Icon: ThemeIcon },
-  { href: '/#faq-title', label: 'FAQ', hint: 'Delivery, payment and order questions', Icon: HelpIcon },
+  { href: '/faq', label: 'FAQ', hint: 'Delivery, payment and order questions', Icon: HelpIcon },
   {
     href: '/account/delete',
     label: 'Delete my account and data',

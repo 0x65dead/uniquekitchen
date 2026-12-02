@@ -47,16 +47,11 @@
 .leadLink { margin-top: -.2rem; } .sectionHead { align-items: start; flex-direction: column; gap: .25rem; } .sectionHead > a, .sectionHead > span { align-self: start; } }
 @media (prefers-reduced-motion: reduce) { .department { transition: none; } }
 
-/* Chowdeck fidelity pass: illustrated hero strip, wide first category,
-   dark-green promo card and the black FAQ section with yellow answers. */
+/* Chowdeck fidelity pass: illustrated hero strip, wide first category
+   and the dark-green promo card. */
 .heroArt { display: block; width: 100%; height: auto; margin-top: 1.4rem; border-radius: var(--uk-radius-xl); }
 .departmentGrid > li:first-child .department { background: var(--uk-cd-yellow); }
 @media (min-width: 64rem) { .departmentGrid > li:first-child { grid-column: span 2; } }
-.faq { background: var(--uk-on-primary); padding-block: 2.2rem 2.6rem; }
-.faq h2 { margin: 0 0 1rem; color: var(--uk-on-dark); }
-.faqPanel { display: grid; gap: .6rem; padding: 1rem; border-radius: var(--uk-radius-xl); background: var(--uk-surface); }
-.faqItem summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: .9rem; cursor: pointer; }
-.faqAnswer { margin: 0 0 .4rem; padding: .8rem; border-radius: var(--uk-radius-lg); background: var(--uk-cd-yellow); color: var(--uk-ink); font-size: .85rem; line-height: 1.5; }
 
 /* Preview match: dark-green promo card with the delivery rider. */
 .promo { background: var(--uk-surface); padding-block: 0 2.5rem; }
@@ -67,7 +62,7 @@
 .promoArt { width: 100%; max-width: 320px; height: auto; justify-self: center; }
 @media (min-width: 48rem) { .promoCard { grid-template-columns: 1.2fr .8fr; padding: 2.2rem; } }
 
-/* Glovo/Chowdeck pattern: illustrated feature cards, steps, app and join rows. */
+/* Glovo/Chowdeck pattern: illustrated feature cards and the app row. */
 .features { background: var(--uk-surface); padding-block: 0 .5rem; }
 .featureGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
 .featureCard { padding: 1.1rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
@@ -75,14 +70,6 @@
 .featureCard h3 { margin: .9rem 0 0; font-family: var(--uk-font-sans); font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
 .featureCard p { margin: .4rem 0 0; color: var(--uk-ink-muted); font-size: .92rem; line-height: 1.55; }
 @media (min-width: 48rem) { .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.steps { background: var(--uk-surface); padding-block: 1rem 2.5rem; }
-.steps h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; text-align: center; }
-.stepGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
-.stepCard { padding: 1.2rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); text-align: center; }
-.stepNumber { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--uk-cd-yellow); color: var(--uk-ink); font-family: var(--uk-font-sans); font-size: 1.5rem; font-weight: 900; }
-.stepCard h3 { margin: .7rem 0 0; font-size: 1.05rem; font-weight: 900; }
-.stepCard p { margin: .35rem 0 0; color: var(--uk-ink-muted); font-size: .9rem; line-height: 1.5; }
-@media (min-width: 48rem) { .stepGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .appPromo { background: var(--uk-surface); padding-block: 0 2.5rem; }
 .appCard { display: grid; gap: 1rem; align-items: center; padding: 1.6rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-yellow); color: var(--uk-ink); overflow: hidden; }
 .appArt { width: 100%; max-width: 380px; height: auto; justify-self: center; }
@@ -90,16 +77,6 @@
 .appText p { margin: .6rem 0 0; max-width: 46ch; line-height: 1.55; }
 .appCta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.1rem; padding: 0 1.4rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 800; font-size: .9rem; text-decoration: none; }
 @media (min-width: 48rem) { .appCard { grid-template-columns: .9fr 1.1fr; padding: 2.2rem; } }
-.join { background: var(--uk-surface); padding-block: 0 3rem; }
-.join h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
-.joinGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
-.joinCard { padding: 1.1rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
-.joinCard img { display: block; width: 100%; height: 150px; object-fit: cover; border-radius: var(--uk-radius-lg); }
-.joinCard h3 { margin: .9rem 0 0; font-size: 1.15rem; font-weight: 900; }
-.joinCard p { margin: .4rem 0 0; color: var(--uk-ink-muted); font-size: .9rem; line-height: 1.55; }
-.joinCard a { display: inline-block; margin-top: .7rem; color: var(--uk-cd-green); font-weight: 800; font-size: .9rem; text-decoration: none; }
-@media (min-width: 48rem) { .joinGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
 /* Discovery collections: playful shortcuts into the shop, plus shop-by-room
    chips. Deliberately NOT the old "What's in store?" department tiles — these
    are missions (a budget, ready stock, favourites), not a category grid. */
@@ -187,11 +164,8 @@
 .features { animation: uk-rise .8s var(--uk-ease-out) .1s both; }
 .collections { animation: uk-rise .8s var(--uk-ease-out) .18s both; }
 .catalogueSections { animation: uk-rise .8s var(--uk-ease-out) .26s both; }
-.steps { animation: uk-rise .8s var(--uk-ease-out) .34s both; }
 .promo { animation: uk-rise .8s var(--uk-ease-out) .42s both; }
 .appPromo { animation: uk-rise .8s var(--uk-ease-out) .5s both; }
-.join { animation: uk-rise .8s var(--uk-ease-out) .58s both; }
-.faq { animation: uk-rise .8s var(--uk-ease-out) .66s both; }
 .featureCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
 .featureCard:hover { transform: translateY(-6px) rotate(-.4deg); box-shadow: var(--uk-shadow-md); }
 .featureCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
@@ -199,26 +173,19 @@
 .collectionCard:hover .collectionArt { animation-duration: 2.4s; }
 .promoArt { animation: uk-drift 7.5s ease-in-out infinite; will-change: transform; }
 .appArt { animation: uk-float 9s ease-in-out infinite; will-change: transform; }
-.joinCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
-.joinCard:hover { transform: translateY(-6px) rotate(.4deg); box-shadow: var(--uk-shadow-md); }
-.joinCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
-.joinCard:hover img { transform: scale(1.05) rotate(.6deg); }
-.stepCard { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
-.stepCard:hover { transform: translateY(-5px); }
-.stepCard:hover .stepNumber { animation: uk-bob 1.1s ease-in-out infinite; }
 .promoCta, .appCta { transition: transform var(--uk-duration-fast) var(--uk-ease-out), box-shadow var(--uk-duration-fast) var(--uk-ease-out); }
 .promoCta:hover, .appCta:hover { transform: translateY(-2px) scale(1.02); box-shadow: var(--uk-shadow-md); }
 .promoCta:active, .appCta:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) {
-  .leadRow, .features, .collections, .catalogueSections, .steps, .promo, .appPromo, .join, .faq,
+  .leadRow, .features, .collections, .catalogueSections, .promo, .appPromo,
   .heroArt, .heroSpot, .promoArt, .appArt, .collectionArt, .tickerTrack { animation: none; }
-  .featureCard, .featureCard img, .joinCard, .joinCard img, .stepCard, .promoCta, .appCta { transition: none; }
+  .featureCard, .featureCard img, .promoCta, .appCta { transition: none; }
 }
 
 /* Kano delivery map, Chowdeck-style map card. */
 .mapSection { background: var(--uk-surface); padding-block: 2rem .5rem; }
 .mapSection h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
-.mapCard { display: block; overflow: hidden; border: 3px solid #14231C; border-radius: 28px; background: var(--uk-surface); box-shadow: var(--uk-shadow-md); text-decoration: none; transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.mapCard { display: block; overflow: hidden; border: 3px solid var(--uk-cd-green); border-radius: 28px; background: var(--uk-surface); box-shadow: var(--uk-shadow-md); text-decoration: none; transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
 .mapCard:hover { transform: translateY(-3px); box-shadow: var(--uk-shadow-lg, var(--uk-shadow-md)); }
 .mapCard img { display: block; width: 100%; height: auto; }
 .mapCaption { display: flex; gap: .6rem; align-items: flex-start; padding: 1rem 1.1rem 1.1rem; color: var(--uk-ink); font-size: .98rem; line-height: 1.45; }
