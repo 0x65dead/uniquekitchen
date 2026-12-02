@@ -37,9 +37,27 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
+          <img className={`${styles.heroSpot} ${styles.spotA}`} src="/images/spot-pot.svg" alt="" aria-hidden="true" />
+          <img className={`${styles.heroSpot} ${styles.spotB}`} src="/images/spot-bag.svg" alt="" aria-hidden="true" />
+          <img className={`${styles.heroSpot} ${styles.spotC}`} src="/images/spot-star.svg" alt="" aria-hidden="true" />
+          <img className={`${styles.heroSpot} ${styles.spotD}`} src="/images/spot-star.svg" alt="" aria-hidden="true" />
           <img className={styles.heroArt} src="/images/hero-kitchen.svg" alt="" aria-hidden="true" />
         </div>
       </section>
+
+      <div className={styles.ticker} aria-hidden="true">
+        <div className={styles.tickerTrack}>
+          {[0, 1].map((copy) => (
+            <span key={copy} className={styles.tickerChunk}>
+              <span>Delivered across Nigeria</span><span>✦</span>
+              <span>Pay in naira</span><span>✦</span>
+              <span>Track your order live</span><span>✦</span>
+              <span>Cookware, décor &amp; more</span><span>✦</span>
+              <span>Prices shown before you pay</span><span>✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
       <section className={styles.features}>
         <div className="uk-container">

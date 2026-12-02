@@ -99,3 +99,55 @@
 .joinCard p { margin: .4rem 0 0; color: var(--uk-ink-muted); font-size: .9rem; line-height: 1.55; }
 .joinCard a { display: inline-block; margin-top: .7rem; color: var(--uk-cd-green); font-weight: 800; font-size: .9rem; text-decoration: none; }
 @media (min-width: 48rem) { .joinGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Motion pass — the Chowdeck/Glovo feeling: floating art, ticker, springy cards.
+   The global reduced-motion guard in globals.css stills all of this. */
+@keyframes uk-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+@keyframes uk-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes uk-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes uk-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.marketplaceLead { position: relative; overflow: hidden; }
+.leadRow { animation: uk-rise .7s var(--uk-ease-out) both; }
+.heroArt { animation: uk-bob 5s ease-in-out infinite; }
+.heroSpot { position: absolute; z-index: 1; pointer-events: none; animation: uk-float 6s ease-in-out infinite; }
+.spotA { width: 92px; top: 9%; left: 4%; }
+.spotB { width: 84px; top: 12%; right: 5%; animation-delay: -2s; }
+.spotC { width: 44px; top: 46%; left: 9%; animation-delay: -4s; }
+.spotD { width: 34px; top: 40%; right: 10%; animation-delay: -1s; }
+@media (max-width: 639px) {
+  .spotA { width: 58px; top: 4%; left: 2%; }
+  .spotB { width: 52px; top: 5%; right: 2%; }
+  .spotC, .spotD { display: none; }
+}
+.ticker { overflow: hidden; background: var(--uk-cd-green); color: var(--uk-on-dark); padding-block: .65rem; }
+.tickerTrack { display: flex; width: max-content; animation: uk-ticker 26s linear infinite; }
+.tickerChunk { display: inline-flex; align-items: center; gap: 1.4rem; padding-right: 1.4rem; font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.tickerChunk span:nth-child(even) { color: var(--uk-cd-yellow); }
+.featureCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.featureCard:hover { transform: translateY(-5px); box-shadow: var(--uk-shadow-md); }
+.featureCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
+.featureCard:hover img { transform: scale(1.03) rotate(-1deg); }
+.promoArt { animation: uk-bob 4.5s ease-in-out infinite; }
+.appArt { animation: uk-float 7s ease-in-out infinite; }
+.joinCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.joinCard:hover { transform: translateY(-5px); box-shadow: var(--uk-shadow-md); }
+.joinCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
+.joinCard:hover img { transform: scale(1.04); }
+.stepCard { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
+.stepCard:hover { transform: translateY(-4px); }
+.stepCard:hover .stepNumber { animation: uk-bob 1.2s ease-in-out infinite; }
+.promoCta, .appCta { transition: transform var(--uk-duration-fast) var(--uk-ease-out), box-shadow var(--uk-duration-fast) var(--uk-ease-out); }
+.promoCta:hover, .appCta:hover { transform: translateY(-2px); box-shadow: var(--uk-shadow-md); }
+.promoCta:active, .appCta:active { transform: scale(.97); }

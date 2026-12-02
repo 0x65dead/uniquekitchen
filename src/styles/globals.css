@@ -880,3 +880,12 @@ tbody tr:hover {
 
 
 /* Persistent web theme control, placed in the shared header. */
+
+/* Motion pass: springy buttons everywhere. */
+.uk-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--uk-shadow-sm);
+}
+.uk-button:active:not(:disabled) {
+  transform: scale(.98);
+}

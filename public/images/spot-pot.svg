@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Cooking pot">
+  <path d="M38 30 q-6 -10 0 -18 M60 32 q-6 -10 0 -18 M82 30 q-6 -10 0 -18" stroke="#00AD5E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M22 58 h76 v10 q0 30 -30 30 h-16 q-30 0 -30 -30z" fill="#0C513F"/>
+  <path d="M16 48 q44 -12 88 0 q6 2 4 8 q-2 5 -8 5 H20 q-6 0 -8 -5 q-2 -6 4 -8z" fill="#FFC501"/>
+  <circle cx="60" cy="40" r="6" fill="#0C513F"/>
+  <path d="M22 66 q-12 2 -11 11 q1 8 11 7 M98 66 q12 2 11 11 q-1 8 -11 7" stroke="#0C513F" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>
