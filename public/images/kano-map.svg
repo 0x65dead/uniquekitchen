@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="Stylised map of Kano with delivery areas" font-family="Arial, Helvetica, sans-serif">
+  <rect width="400" height="440" fill="#FCEFB8"/>
+  <ellipse cx="52" cy="392" rx="70" ry="34" fill="#BFE3C0"/>
+  <ellipse cx="356" cy="70" rx="58" ry="30" fill="#BFE3C0"/>
+  <ellipse cx="330" cy="330" rx="64" ry="30" fill="#BFE3C0"/>
+  <path d="M-10 96 C90 130 150 90 240 118 C310 140 360 120 410 138" stroke="#A8CFF0" stroke-width="15" fill="none" stroke-linecap="round"/>
+  <path d="M118 -10 C128 110 108 300 138 450" stroke="#E8E3D8" stroke-width="11" fill="none"/>
+  <path d="M118 -10 C128 110 108 300 138 450" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+  <path d="M262 -10 C250 120 276 300 258 450" stroke="#E8E3D8" stroke-width="11" fill="none"/>
+  <path d="M262 -10 C250 120 276 300 258 450" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+  <path d="M-10 210 C120 196 280 224 410 200" stroke="#E8E3D8" stroke-width="11" fill="none"/>
+  <path d="M-10 210 C120 196 280 224 410 200" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+  <path d="M-10 330 C130 350 260 318 410 344" stroke="#E8E3D8" stroke-width="11" fill="none"/>
+  <path d="M-10 330 C130 350 260 318 410 344" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+  <path d="M60 -10 C120 130 90 280 160 450" stroke="#FFC93F" stroke-width="13" fill="none"/>
+  <path d="M-10 150 C140 168 260 130 410 168" stroke="#FFC93F" stroke-width="13" fill="none"/>
+  <path d="M410 30 C320 140 330 260 380 450" stroke="#FFC93F" stroke-width="13" fill="none"/>
+  <path d="M196 128 a86 74 0 1 1 -0.1 0" stroke="#D9B380" stroke-width="5" fill="none" stroke-dasharray="10 7"/>
+  <g transform="translate(196 178)">
+    <path d="M0 26 C-13 8 -18 0 -18 -10 A18 18 0 1 1 18 -10 C18 0 13 8 0 26Z" fill="#00AD5E" stroke="#14231C" stroke-width="2.5"/>
+    <circle cy="-10" r="7" fill="#FFF4D4"/>
+  </g>
+  <g transform="translate(292 84)">
+    <path d="M0 22 C-11 7 -15 0 -15 -8 A15 15 0 1 1 15 -8 C15 0 11 7 0 22Z" fill="#FFC501" stroke="#14231C" stroke-width="2.5"/>
+    <circle cy="-8" r="5.5" fill="#14231C"/>
+  </g>
+  <g transform="translate(66 116)">
+    <path d="M0 22 C-11 7 -15 0 -15 -8 A15 15 0 1 1 15 -8 C15 0 11 7 0 22Z" fill="#B8A9E8" stroke="#14231C" stroke-width="2.5"/>
+    <circle cy="-8" r="5.5" fill="#14231C"/>
+  </g>
+  <g transform="translate(316 236)">
+    <path d="M0 22 C-11 7 -15 0 -15 -8 A15 15 0 1 1 15 -8 C15 0 11 7 0 22Z" fill="#FF8A5B" stroke="#14231C" stroke-width="2.5"/>
+    <circle cy="-8" r="5.5" fill="#14231C"/>
+  </g>
+  <g transform="translate(140 366)">
+    <path d="M0 22 C-11 7 -15 0 -15 -8 A15 15 0 1 1 15 -8 C15 0 11 7 0 22Z" fill="#7FB5E8" stroke="#14231C" stroke-width="2.5"/>
+    <circle cy="-8" r="5.5" fill="#14231C"/>
+  </g>
+  <g transform="translate(268 30)"><rect width="80" height="27" rx="9" fill="#FFC501" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Hotoro</text></g>
+  <g transform="translate(28 62)"><rect width="64" height="27" rx="9" fill="#B8A9E8" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Dala</text></g>
+  <g transform="translate(140 96)"><rect width="68" height="27" rx="9" fill="#FF8A5B" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Fagge</text></g>
+  <g transform="translate(30 158)"><rect width="72" height="27" rx="9" fill="#00AD5E" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#FFF4D4"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#FFF4D4">Gwale</text></g>
+  <g transform="translate(258 128)"><rect width="108" height="27" rx="9" fill="#7FB5E8" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Nassarawa</text></g>
+  <g transform="translate(126 176)"><rect width="136" height="27" rx="9" fill="#F6A8C1" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Kano Municipal</text></g>
+  <g transform="translate(282 200)"><rect width="100" height="27" rx="9" fill="#FFC501" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Sabon Gari</text></g>
+  <g transform="translate(112 240)"><rect width="116" height="27" rx="9" fill="#B8A9E8" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Kurmi Market</text></g>
+  <g transform="translate(292 272)"><rect width="80" height="27" rx="9" fill="#FF8A5B" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Bompai</text></g>
+  <g transform="translate(196 296)"><rect width="82" height="27" rx="9" fill="#7FB5E8" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Tarauni</text></g>
+  <g transform="translate(88 330)"><rect width="86" height="27" rx="9" fill="#00AD5E" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#FFF4D4"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#FFF4D4">Sharada</text></g>
+  <g transform="translate(222 372)"><rect width="100" height="27" rx="9" fill="#F6A8C1" stroke="#14231C" stroke-width="2.2"/><circle cx="13" cy="13.5" r="3.6" fill="#14231C"/><text x="23" y="18.5" font-size="13.5" font-weight="800" fill="#14231C">Kumbotso</text></g>
+</svg>

@@ -214,3 +214,13 @@
   .heroArt, .heroSpot, .promoArt, .appArt, .collectionArt, .tickerTrack { animation: none; }
   .featureCard, .featureCard img, .joinCard, .joinCard img, .stepCard, .promoCta, .appCta { transition: none; }
 }
+
+/* Kano delivery map, Chowdeck-style map card. */
+.mapSection { background: var(--uk-surface); padding-block: 2rem .5rem; }
+.mapSection h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
+.mapCard { display: block; overflow: hidden; border: 3px solid #14231C; border-radius: 28px; background: var(--uk-surface); box-shadow: var(--uk-shadow-md); text-decoration: none; transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
+.mapCard:hover { transform: translateY(-3px); box-shadow: var(--uk-shadow-lg, var(--uk-shadow-md)); }
+.mapCard img { display: block; width: 100%; height: auto; }
+.mapCaption { display: flex; gap: .6rem; align-items: flex-start; padding: 1rem 1.1rem 1.1rem; color: var(--uk-ink); font-size: .98rem; line-height: 1.45; }
+.mapCaption svg { flex: 0 0 auto; margin-top: .1rem; }
+@media (min-width: 64rem) { .mapCard { max-width: 560px; margin-inline: auto; } }
