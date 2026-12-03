@@ -2,25 +2,28 @@ package com.uniquekitchen.app.feature.account
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material.icons.filled.Sms
@@ -44,10 +47,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -89,6 +98,12 @@ import com.uniquekitchen.app.core.designsystem.theme.UkTheme
  *
  * The Google Credential Manager flow below is unchanged from the previous
  * single-form screen; only where its button sits has moved.
+ *
+ * The Welcome and Code steps are dressed as the owner's onboarding video
+ * has them (logo lockup on yellow, banner with its yellow strip, flag
+ * phone field, WhatsApp/SMS side by side; a yellow "Verify Code" bar and
+ * six digit boxes on Code). That is presentation only — every method,
+ * field and step below is the real flow the video was made from.
  *
  * After registering, the flow returns to the password step in sign-in mode
  * and says to check the inbox. That is not an oversight: `registerCustomer`
@@ -172,6 +187,9 @@ fun SignInScreen(
 
             AuthStep.Email, AuthStep.Password, AuthStep.Forgot, AuthStep.CheckEmail, AuthStep.Code -> StepScaffold(
                 onStepBack = { if (!viewModel.navigateBack()) onBack() },
+                // The Code step alone gets the onboarding video's yellow bar
+                // ("Verify Code"); the other steps keep the quiet back circle.
+                topBarTitle = if (state.step == AuthStep.Code) "Verify Code" else null,
             ) {
                 when (state.step) {
                     AuthStep.Email -> EmailStep(state = state, viewModel = viewModel)
@@ -200,16 +218,16 @@ private fun WelcomeStep(
     onSmsClick: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().background(UkTheme.colors.brandYellow)) {
-        // Yellow top area with the wordmark centred.
+        // Yellow top area with the logo lockup centred, as the onboarding
+        // video shows it. The video's lockup is the owner's logo image;
+        // here it is a drawn lockup (see LogoLockup) because the exact
+        // logo is a raster and this change ships as text — the raster is
+        // prepared and can take this composable's place unchanged.
         Box(
-            modifier = Modifier.fillMaxWidth().padding(top = 56.dp, bottom = 28.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = "Unique Kitchen",
-                style = UkTheme.type.displayMedium.copy(fontWeight = FontWeight.Black),
-                color = UkTheme.colors.onBrandYellow,
-            )
+            LogoLockup()
         }
 
         // White rounded sheet.
@@ -223,36 +241,41 @@ private fun WelcomeStep(
                 .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step6),
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step4),
         ) {
-            // Cream banner card: rider mark + a truthful Unique line.
-            Row(
+            // Banner, as the onboarding video frames it: a kitchenware
+            // banner over a yellow strip carrying the line. The banner is
+            // a vector recreation of the video's (welcome_banner.xml — the
+            // approved raster illustration can replace that one file when
+            // a binary-capable push route exists). The old cream card's
+            // second line ("Pots, appliances and more…") goes with the
+            // card — the video's banner carries the one line, and the
+            // strip is real text, not baked into the image, so it stays
+            // legible and readable by a screen reader.
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(UkTheme.colors.chalk, RoundedCornerShape(UkTheme.radii.lg))
-                    .padding(UkTheme.space.step4),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+                    .clip(RoundedCornerShape(UkTheme.radii.lg)),
             ) {
+                Image(
+                    painter = painterResource(id = R.drawable.welcome_banner),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(118.dp),
+                )
                 Box(
-                    modifier = Modifier.size(52.dp).background(UkTheme.colors.primaryInk, CircleShape),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(UkTheme.colors.brandYellow)
+                        .padding(
+                            horizontal = UkTheme.space.step3,
+                            vertical = UkTheme.space.step2,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.LocalShipping,
-                        contentDescription = null,
-                        tint = UkTheme.colors.onDark,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Kitchenware delivered to your door",
-                        style = UkTheme.type.titleSmall,
-                        color = UkTheme.colors.ink,
-                    )
-                    Text(
-                        text = "Pots, appliances and more, delivered across Kano and other states.",
-                        style = UkTheme.type.bodySmall,
-                        color = UkTheme.colors.inkMuted,
+                        style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = UkTheme.colors.onBrandYellow,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -260,10 +283,10 @@ private fun WelcomeStep(
             Text(
                 text = "Welcome!",
                 style = UkTheme.type.displayLarge.copy(fontWeight = FontWeight.Black),
-                color = UkTheme.colors.ink,
+                color = UkTheme.colors.primaryInk,
             )
             Text(
-                text = "Sign in to track your orders, save addresses and check out faster.",
+                text = "Sign in to continue shopping with Unique Kitchen.",
                 style = UkTheme.type.body,
                 color = UkTheme.colors.inkMuted,
             )
@@ -272,31 +295,57 @@ private fun WelcomeStep(
 
             // The phone block, first — Glovo's order, and the fastest way in
             // for a customer who knows their number but not their password.
-            UkTextField(
+            // The field is the video's: flag at the left, "+234" at the
+            // right, "Phone Number" as the placeholder. It drives the same
+            // state the UkTextField drove; only the dressing is its own.
+            WelcomePhoneField(
                 value = state.loginPhone,
                 onValueChange = onPhoneChange,
-                label = "Phone number",
-                supporting = "+234 · Nigeria",
-                keyboardType = KeyboardType.Phone,
-                imeAction = ImeAction.Done,
                 error = state.fieldErrors["phone"],
             )
 
-            DeepGreenPillButton(
-                text = "WhatsApp",
-                onClick = onWhatsAppClick,
-                enabled = !state.busy && !state.phoneBusy,
-                loading = state.phoneBusy && state.phoneChannel == PhoneChannel.WhatsApp,
-            )
-
-            UkButton(
-                text = "SMS",
-                onClick = onSmsClick,
-                tone = UkButtonTone.Secondary,
-                enabled = !state.busy && !state.phoneBusy,
-                loading = state.phoneBusy && state.phoneChannel == PhoneChannel.Sms,
+            // WhatsApp and SMS side by side, as the video has them: green
+            // WhatsApp pill, brand-yellow SMS pill. The palette has no
+            // orange token and the video's orange is its yellow warmed —
+            // brandYellow is that yellow, with the dark foreground the
+            // palette pairs with it.
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-            )
+                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            ) {
+                ChannelPillButton(
+                    text = "WhatsApp",
+                    onClick = onWhatsAppClick,
+                    enabled = !state.busy && !state.phoneBusy,
+                    loading = state.phoneBusy && state.phoneChannel == PhoneChannel.WhatsApp,
+                    containerColor = UkTheme.colors.primary,
+                    contentColor = UkTheme.colors.onDark,
+                    modifier = Modifier.weight(1f),
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_whatsapp),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                )
+                ChannelPillButton(
+                    text = "SMS",
+                    onClick = onSmsClick,
+                    enabled = !state.busy && !state.phoneBusy,
+                    loading = state.phoneBusy && state.phoneChannel == PhoneChannel.Sms,
+                    containerColor = UkTheme.colors.brandYellow,
+                    contentColor = UkTheme.colors.onBrandYellow,
+                    modifier = Modifier.weight(1f),
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Filled.Sms,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -340,6 +389,175 @@ private fun WelcomeStep(
     }
 }
 
+/** Nigeria's flag green. No palette token carries it, and a flag should be its own colours. */
+private val NgFlagGreen = Color(0xFF008751)
+
+/**
+ * The logo lockup for the Welcome header: "Unique" in the deep green,
+ * "Kitchen" in gold under its right half, the chef-hat cart emblem beside
+ * them — the shape of the owner's logo, drawn with the app's type and a
+ * vector emblem. The exact logo is a raster image; until a push route
+ * that carries binaries exists, this stands in for it. Swapping in the
+ * raster later is this one composable.
+ */
+@Composable
+private fun LogoLockup() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+    ) {
+        Column {
+            Text(
+                text = "Unique",
+                style = UkTheme.type.displayMedium.copy(fontWeight = FontWeight.Black),
+                color = UkTheme.colors.primaryInk,
+            )
+            Text(
+                text = "Kitchen",
+                style = UkTheme.type.titleLarge.copy(fontWeight = FontWeight.Black),
+                color = UkTheme.colors.brassInk,
+                modifier = Modifier.padding(start = 30.dp),
+            )
+        }
+        Image(
+            painter = painterResource(id = R.drawable.ic_logo_emblem),
+            contentDescription = null,
+            modifier = Modifier.size(54.dp),
+        )
+    }
+}
+
+/**
+ * The Welcome phone field, dressed as the onboarding video's: a Nigerian
+ * flag at the left, "+234" at the right, "Phone Number" as the placeholder
+ * instead of a floating label. The colours and shape are UkTextField's own,
+ * copied the way the code step's field copies them, and the error sits
+ * underneath for UkTextField's reason: a replaced label stops saying which
+ * field it is. What the field drives is unchanged — the number as typed,
+ * validated by the ViewModel and the server exactly as before.
+ */
+@Composable
+private fun WelcomePhoneField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    error: String?,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = {
+                Text(
+                    text = "Phone Number",
+                    style = UkTheme.type.body,
+                    color = UkTheme.colors.inkSubtle,
+                )
+            },
+            isError = error != null,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Phone,
+                imeAction = ImeAction.Done,
+            ),
+            textStyle = UkTheme.type.body,
+            shape = RoundedCornerShape(UkTheme.radii.md),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = UkTheme.colors.primary,
+                unfocusedBorderColor = UkTheme.colors.lineControl,
+                errorBorderColor = UkTheme.colors.danger,
+                focusedLabelColor = UkTheme.colors.primaryInk,
+                unfocusedLabelColor = UkTheme.colors.inkMuted,
+                errorLabelColor = UkTheme.colors.danger,
+                focusedTextColor = UkTheme.colors.ink,
+                unfocusedTextColor = UkTheme.colors.ink,
+                cursorColor = UkTheme.colors.primary,
+            ),
+            leadingIcon = { NigerianFlag() },
+            trailingIcon = {
+                Text(
+                    text = "+234",
+                    style = UkTheme.type.body,
+                    color = UkTheme.colors.inkMuted,
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (error != null) {
+            Text(
+                text = error,
+                style = UkTheme.type.bodySmall,
+                color = UkTheme.colors.danger,
+                modifier = Modifier.padding(
+                    start = UkTheme.space.step4,
+                    top = UkTheme.space.step1,
+                ),
+            )
+        }
+    }
+}
+
+/** The Nigerian flag as three stripes — drawn, so it is crisp at any density and needs no asset. */
+@Composable
+private fun NigerianFlag() {
+    Row(
+        modifier = Modifier
+            .size(width = 26.dp, height = 18.dp)
+            .border(0.5.dp, UkTheme.colors.line, RoundedCornerShape(3.dp))
+            .clip(RoundedCornerShape(3.dp)),
+    ) {
+        Box(modifier = Modifier.weight(1f).fillMaxHeight().background(NgFlagGreen))
+        Box(
+            modifier = Modifier.weight(1f).fillMaxHeight()
+                .background(UkTheme.colors.surface),
+        )
+        Box(modifier = Modifier.weight(1f).fillMaxHeight().background(NgFlagGreen))
+    }
+}
+
+/**
+ * One of the Welcome step's two channel pills. [DeepGreenPillButton] is the
+ * full-width step CTA and forces its own width and colours; the video's
+ * WhatsApp/SMS pair sit side by side at half width each in their own
+ * colours, so they take this smaller sibling instead. Same 56dp pill, same
+ * disabled treatment, same spinner-while-sending behaviour.
+ */
+@Composable
+private fun ChannelPillButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    loading: Boolean = false,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !loading,
+        shape = RoundedCornerShape(UkTheme.radii.pill),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+            disabledContainerColor = UkTheme.colors.surfaceSunken,
+            disabledContentColor = UkTheme.colors.inkSubtle,
+        ),
+        modifier = modifier.height(56.dp),
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                strokeWidth = 2.dp,
+                color = contentColor,
+                modifier = Modifier.size(18.dp),
+            )
+        } else {
+            icon()
+        }
+        Spacer(modifier = Modifier.width(UkTheme.space.step2))
+        Text(text = text, style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Bold))
+    }
+}
+
 @Composable
 private fun TermsLine() {
     val text = buildAnnotatedString {
@@ -361,32 +579,84 @@ private fun TermsLine() {
 /* -------------------------------------------------------------------- steps */
 
 @Composable
-private fun StepScaffold(onStepBack: () -> Unit, content: @Composable () -> Unit) {
+private fun StepScaffold(
+    onStepBack: () -> Unit,
+    topBarTitle: String? = null,
+    content: @Composable () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(UkTheme.colors.surface)
             .verticalScroll(rememberScrollState())
-            .imePadding()
-            .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step4),
+            .imePadding(),
     ) {
-        // Back arrow in a light circle, top-left.
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .background(UkTheme.colors.surfaceSunken, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            IconButton(onClick = onStepBack, modifier = Modifier.size(44.dp)) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
-                    tint = UkTheme.colors.ink,
+        if (topBarTitle != null) {
+            // The onboarding video's Code-step chrome: a full-width yellow
+            // bar, back arrow at the left, the step's name centred. Only the
+            // Code step passes a title — the other steps keep the quiet
+            // back circle below, so the flow does not change its header
+            // language halfway through.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(UkTheme.colors.brandYellow)
+                    .padding(
+                        horizontal = UkTheme.space.step2,
+                        vertical = UkTheme.space.step2,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                IconButton(
+                    onClick = onStepBack,
+                    modifier = Modifier.align(Alignment.CenterStart).size(44.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Back",
+                        tint = UkTheme.colors.onBrandYellow,
+                    )
+                }
+                Text(
+                    text = topBarTitle,
+                    style = UkTheme.type.titleLarge.copy(fontWeight = FontWeight.Black),
+                    color = UkTheme.colors.onBrandYellow,
                 )
             }
+        } else {
+            // Back arrow in a light circle, top-left.
+            Box(
+                modifier = Modifier
+                    .padding(
+                        start = UkTheme.space.gutter,
+                        top = UkTheme.space.step4,
+                    )
+                    .size(44.dp)
+                    .background(UkTheme.colors.surfaceSunken, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                IconButton(onClick = onStepBack, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Back",
+                        tint = UkTheme.colors.ink,
+                    )
+                }
+            }
         }
-        Spacer(modifier = Modifier.height(UkTheme.space.step5))
-        content()
+        Column(
+            modifier = Modifier
+                .padding(horizontal = UkTheme.space.gutter)
+                .padding(
+                    top = if (topBarTitle != null) UkTheme.space.step4 else 0.dp,
+                    bottom = UkTheme.space.step4,
+                ),
+        ) {
+            if (topBarTitle == null) {
+                Spacer(modifier = Modifier.height(UkTheme.space.step5))
+            }
+            content()
+        }
     }
 }
 
@@ -680,7 +950,9 @@ private fun CodeStep(state: SignInUiState, viewModel: SignInViewModel) {
     }
     val canResend = resendSecondsLeft == 0 && !state.busy && !state.phoneBusy
 
-    StepIllustration(Icons.Filled.Sms)
+    // No illustration circle here: under the yellow "Verify Code" bar the
+    // video goes straight to the headline, and the bar already carries the
+    // step's identity.
     StepHeadline("Enter the code")
     StepSubtitle(
         "We sent a 6-digit code by ${state.phoneChannel.label} to ${state.normalisedLoginPhone}. " +
@@ -689,44 +961,20 @@ private fun CodeStep(state: SignInUiState, viewModel: SignInViewModel) {
     Spacer(modifier = Modifier.height(UkTheme.space.step5))
     state.error?.let { ErrorBanner(it); Spacer(modifier = Modifier.height(UkTheme.space.step3)) }
 
-    // Not UkTextField: a code wants big, letter-spaced, centred digits, and
-    // that is a text style the shared field does not carry. The colours and
-    // shape are UkTextField's own, copied so the two fields read as one set.
-    OutlinedTextField(
-        value = state.code,
-        onValueChange = viewModel::updateCode,
-        label = { Text(text = "6-digit code", style = UkTheme.type.label) },
+    // Six separate boxes, as the video shows them — but one field, not six:
+    // the state is a single string the ViewModel already owns (digits only,
+    // six at most), and the boxes are only how that string is drawn. See
+    // CodeDigitBoxes.
+    CodeDigitBoxes(
+        code = state.code,
         isError = state.error != null,
         enabled = !state.busy,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.NumberPassword,
-            imeAction = ImeAction.Done,
-        ),
-        textStyle = TextStyle(
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 10.sp,
-            textAlign = TextAlign.Center,
-        ),
-        shape = RoundedCornerShape(UkTheme.radii.md),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = UkTheme.colors.primary,
-            unfocusedBorderColor = UkTheme.colors.lineControl,
-            errorBorderColor = UkTheme.colors.danger,
-            focusedLabelColor = UkTheme.colors.primaryInk,
-            unfocusedLabelColor = UkTheme.colors.inkMuted,
-            errorLabelColor = UkTheme.colors.danger,
-            focusedTextColor = UkTheme.colors.ink,
-            unfocusedTextColor = UkTheme.colors.ink,
-            cursorColor = UkTheme.colors.primary,
-        ),
-        modifier = Modifier.fillMaxWidth(),
+        onValueChange = viewModel::updateCode,
     )
 
     Spacer(modifier = Modifier.height(UkTheme.space.step6))
     DeepGreenPillButton(
-        text = "Verify",
+        text = "VERIFY",
         onClick = viewModel::verifyPhoneCode,
         enabled = state.canVerifyCode,
         loading = state.busy,
@@ -769,4 +1017,96 @@ private fun CodeStep(state: SignInUiState, viewModel: SignInViewModel) {
             enabled = canResend,
         )
     }
+}
+
+/**
+ * The code as six boxes, drawn over one invisible [BasicTextField].
+ *
+ * The field itself is laid over the boxes at full size with transparent
+ * text and no cursor, so a tap anywhere on the row focuses it and the
+ * number keyboard opens, while what the customer sees is only the boxes:
+ * each filled digit in its own cell, the next cell ringed as the active
+ * one. The value is the ViewModel's single code string, unchanged —
+ * [SignInViewModel.updateCode] still strips non-digits and caps it at six,
+ * and `canVerifyCode` still reads its length, so nothing about how the
+ * code is checked has moved.
+ */
+@Composable
+private fun CodeDigitBoxes(
+    code: String,
+    isError: Boolean,
+    enabled: Boolean,
+    onValueChange: (String) -> Unit,
+) {
+    BasicTextField(
+        value = code,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.NumberPassword,
+            imeAction = ImeAction.Done,
+        ),
+        cursorBrush = SolidColor(Color.Transparent),
+        textStyle = TextStyle(color = Color.Transparent),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = "6-digit code" },
+        decorationBox = { innerTextField ->
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                ) {
+                    repeat(6) { index ->
+                        val digit = code.getOrNull(index)
+                        val active = enabled && index == code.length
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp)
+                                .border(
+                                    width = if (active) 2.dp else 1.5.dp,
+                                    color = when {
+                                        isError -> UkTheme.colors.danger
+                                        active -> UkTheme.colors.primaryInk
+                                        else -> UkTheme.colors.lineControl
+                                    },
+                                    shape = RoundedCornerShape(UkTheme.radii.md),
+                                )
+                                .background(
+                                    UkTheme.colors.surfaceSunken,
+                                    RoundedCornerShape(UkTheme.radii.md),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = digit?.toString() ?: "–",
+                                style = TextStyle(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                                color = if (digit == null) {
+                                    UkTheme.colors.inkSubtle
+                                } else {
+                                    UkTheme.colors.ink
+                                },
+                            )
+                        }
+                    }
+                }
+                // The real field, transparent and laid over the boxes so it
+                // takes the taps and the typing; the boxes above are what
+                // is seen.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .alpha(0f),
+                ) {
+                    innerTextField()
+                }
+            }
+        },
+    )
 }
