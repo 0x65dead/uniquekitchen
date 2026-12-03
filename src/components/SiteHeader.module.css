@@ -474,3 +474,6 @@
 .strip { background: transparent; }
 .stripInner { background: var(--uk-surface); border-radius: var(--uk-radius-pill); box-shadow: var(--uk-shadow-sm); margin-top: .5rem; }
 .stripInner a:hover { background: var(--uk-primary-soft); }
+
+.brandLogoImg { display: block; height: 46px; width: auto; }
+@media (max-width: 767px) { .brandLogoImg { height: 38px; } }

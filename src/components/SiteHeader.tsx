@@ -86,9 +86,8 @@ export function SiteHeader() {
       <div className={styles.bar}>
         <div className={`uk-container ${styles.barInner}`}>
           <Link className={styles.brand} href="/" aria-label={`${brand.name} — home`}>
-            <span className={styles.brandLogo} aria-label="Unique">
-              Un<span className={styles.brandI}>i</span>que
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- brand asset, fixed height */}
+            <img className={styles.brandLogoImg} src="/brand/logo.svg" alt="" />
           </Link>
 
           {/* Renders the same inline form; on a phone it opens a sheet instead. */}

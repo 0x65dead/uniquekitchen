@@ -23,9 +23,8 @@ export function SiteFooter() {
       <div className={`uk-container ${styles.inner}`}>
         <div className={styles.brandColumn}>
           <div className={styles.brand}>
-            <BrandMark size={32} />
             <span>
-              <strong>{brand.name}</strong>
+              <BrandMark height={48} />
               <span className={styles.tagline}>{brand.tagline}</span>
             </span>
           </div>
