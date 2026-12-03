@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Welcome banner, drawn as a vector: a flat Koto-style kitchen scene
+  (whisk, lidded pot, pan, sparkles and leaves over gold wave rows on
+  cream) in the brand palette. It recreates the onboarding video's
+  kitchenware banner as text so it can ship with the code — the approved
+  raster illustration is prepared separately and can replace this file
+  unchanged when a binary-capable push route exists (see the PR notes).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="120dp"
+    android:viewportWidth="360"
+    android:viewportHeight="120">
+    <!-- Cream ground. -->
+    <path android:fillColor="#FFF4D4" android:pathData="M0,0h360v120H0z" />
+    <!-- Gold wave rows along the bottom. -->
+    <path
+        android:strokeColor="#B08240"
+        android:strokeWidth="2"
+        android:pathData="M-15,102a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0" />
+    <path
+        android:strokeColor="#B08240"
+        android:strokeWidth="2"
+        android:pathData="M-15,113a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0a15,12 0 0,1 30,0" />
+    <!-- Whisk, left. -->
+    <path android:fillColor="#B08240" android:pathData="M49,26h6v24h-6z" />
+    <path
+        android:strokeColor="#0C513F"
+        android:strokeWidth="2.5"
+        android:pathData="M52,50c-8,7 -8,19 0,30 8,-11 8,-23 0,-30z" />
+    <path
+        android:strokeColor="#0C513F"
+        android:strokeWidth="2"
+        android:pathData="M52,50c-3.5,8 -3.5,20 0,30 3.5,-10 3.5,-22 0,-30z" />
+    <!-- Big lidded pot, centre. -->
+    <path android:fillColor="#0C513F" android:pathData="M120,44a30,11 0 0,1 60,0z" />
+    <path android:fillColor="#FFC501" android:pathData="M150,29m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+    <path android:fillColor="#FFC501" android:pathData="M102,50h96a6,6 0 0,1 -6,6h-84a6,6 0 0,1 -6,-6z" />
+    <path android:fillColor="#0C513F" android:pathData="M106,56h88v22a14,14 0 0,1 -14,14h-60a14,14 0 0,1 -14,-14z" />
+    <path
+        android:strokeColor="#0C513F"
+        android:strokeWidth="3.5"
+        android:pathData="M100,66m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path
+        android:strokeColor="#0C513F"
+        android:strokeWidth="3.5"
+        android:pathData="M200,66m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <!-- Pan, right. -->
+    <path android:fillColor="#0C513F" android:pathData="M276,48l24,-15a5.5,5.5 0 0,1 5,9l-21,13z" />
+    <path android:fillColor="#0C513F" android:pathData="M258,68m-25,0a25,25 0,1 1,50 0a25,25 0,1 1,-50 0" />
+    <path android:fillColor="#FFC501" android:pathData="M258,68m-15,0a15,15 0,1 1,30 0a15,15 0,1 1,-30 0" />
+    <!-- Leaf, bottom right. -->
+    <path android:fillColor="#00AD5E" android:pathData="M312,92c9,-2 15,-9 16,-19 -9,2 -15,9 -16,19z" />
+    <!-- Sparkles. -->
+    <group android:translateX="38" android:translateY="24">
+        <path android:fillColor="#B08240" android:pathData="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2 Z" />
+    </group>
+    <group android:translateX="226" android:translateY="22">
+        <path android:fillColor="#B08240" android:pathData="M0,-6 L1.5,-1.5 L6,0 L1.5,1.5 L0,6 L-1.5,1.5 L-6,0 L-1.5,-1.5 Z" />
+    </group>
+    <group android:translateX="330" android:translateY="46">
+        <path android:fillColor="#B08240" android:pathData="M0,-6 L1.5,-1.5 L6,0 L1.5,1.5 L0,6 L-1.5,1.5 L-6,0 L-1.5,-1.5 Z" />
+    </group>
+</vector>
