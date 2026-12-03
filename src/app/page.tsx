@@ -6,6 +6,7 @@ import { RecommendedGrid } from '@/components/RecommendedGrid';
 import { SiteFooter } from '@/components/SiteFooter';
 import {
   listBestSellers,
+  listFreeDeliveryPicks,
   listRecommendedProducts,
   type ProductSummary,
 } from '@/server/catalogue';
@@ -23,8 +24,9 @@ const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20,
 const NO_REVIEWS: RecentReviewRow[] = [];
 
 export default async function HomePage() {
-  const [bestSellers, recommendations, reviews] = await Promise.all([
+  const [bestSellers, freeDeliveryPicks, recommendations, reviews] = await Promise.all([
     readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
+    readCatalogue(NO_PRODUCTS, () => listFreeDeliveryPicks(12)),
     readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
     readCatalogue(NO_REVIEWS, () => recentApprovedReviews(3)),
   ]);
@@ -70,6 +72,14 @@ export default async function HomePage() {
         <section className={styles.picksLead}>
           <div className="uk-container">
             <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
+          </div>
+        </section>
+      ) : null}
+
+      {freeDeliveryPicks.length ? (
+        <section className={styles.picksLead}>
+          <div className="uk-container">
+            <ProductGrid title="Free-delivery picks" products={freeDeliveryPicks} href="/shop?tags=free-delivery" hrefLabel="View free-delivery picks" />
           </div>
         </section>
       ) : null}
