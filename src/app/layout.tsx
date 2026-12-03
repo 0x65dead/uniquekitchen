@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     template: `%s · ${brand.name}`,
   },
   description:
-    'Fitted kitchens and cabinetry, beds, room décor, fabrics and home electronics for Nigerian homes. Prices in naira, delivery quoted by state.',
+    'Fitted kitchens and cabinetry, beds, room décor, fabrics and home electronics for Nigerian homes. Prices in naira; delivery confirmed by our partner after you order.',
   applicationName: brand.name,
   formatDetection: { telephone: false },
   openGraph: {

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { CategoryTile } from '@/components/CategoryTile';
 import { ProductGrid } from '@/components/ProductGrid';
 import { RecentlyViewed } from '@/components/RecentlyViewed';
 import { RecommendedGrid } from '@/components/RecommendedGrid';
@@ -10,7 +9,6 @@ import {
   listRecommendedProducts,
   type ProductSummary,
 } from '@/server/catalogue';
-import { featuredCategories } from '@/lib/taxonomy';
 import { readCatalogue } from '@/server/health';
 import { recentApprovedReviews, type RecentReviewRow } from '@/server/reviews';
 
@@ -28,7 +26,6 @@ export default async function HomePage() {
     readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
     readCatalogue(NO_REVIEWS, () => recentApprovedReviews(3)),
   ]);
-  const departments = featuredCategories();
 
   return (
     <>
@@ -79,26 +76,13 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className={styles.departments} aria-labelledby="departments-title">
-        <div className="uk-container">
-          <h2 id="departments-title">Shop by department</h2>
-          <ul className={styles.departmentGrid}>
-            {departments.map((category) => (
-              <li key={category.slug}>
-                <CategoryTile name={category.name} slug={category.slug} blurb={category.description} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       <section className={styles.features}>
         <div className="uk-container">
           <ul className={styles.featureGrid}>
             <li className={styles.featureCard}>
               <img src="/images/scene-rider.svg" alt="" aria-hidden="true" />
               <h3>Fast delivery</h3>
-              <p>Order from anywhere in Nigeria and get it to your door — delivery is quoted by state at checkout, before you pay.</p>
+              <p>Order from anywhere in Nigeria and get it to your door — our delivery partner confirms the delivery fee with you after you order, before anything is dispatched.</p>
             </li>
             <li className={styles.featureCard}>
               <img src="/images/scene-chef.svg" alt="" aria-hidden="true" />
@@ -122,7 +106,7 @@ export default async function HomePage() {
           </p>
           <ul className={styles.collectionGrid}>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/scene-home.svg" alt="" aria-hidden="true" />
+              <img className={styles.collectionArt} src="/images/scene-sell.svg" alt="" aria-hidden="true" />
               <h3>Under ₦100,000</h3>
               <p>Lovely pieces that keep your wallet smiling.</p>
               <Link className={styles.collectionCta} href="/shop?maxPrice=100000">
@@ -130,7 +114,7 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/scene-rider.svg" alt="" aria-hidden="true" />
+              <img className={styles.collectionArt} src="/images/scene-track.svg" alt="" aria-hidden="true" />
               <h3>Ready to deliver</h3>
               <p>In stock right now and ready to roll to your door.</p>
               <Link className={styles.collectionCta} href="/shop?inStock=true">
@@ -138,7 +122,7 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/scene-chef.svg" alt="" aria-hidden="true" />
+              <img className={styles.collectionArt} src="/images/scene-app.svg" alt="" aria-hidden="true" />
               <h3>Customer picks</h3>
               <p>Ranked by real orders, not by us.</p>
               <Link className={styles.collectionCta} href="/shop?sort=best-selling">

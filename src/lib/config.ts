@@ -122,7 +122,7 @@ export function tasksConfig() {
 export function brandConfig() {
   return {
     name: optional('APP_NAME') ?? 'Unique Kitchen',
-    tagline: optional('APP_TAGLINE') ?? 'Home • Living • Fashion • More',
+    tagline: optional('APP_TAGLINE') ?? 'Kitchen • Home • Living • More',
     /**
      * Null when unset, and every surface then omits the contact line rather
      * than printing an address nobody reads. An invented inbox is worse than

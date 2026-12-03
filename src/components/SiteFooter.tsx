@@ -90,7 +90,7 @@ export function SiteFooter() {
             </>
           )}
           <p className={styles.note}>
-            Prices are in Nigerian naira (₦). Delivery is quoted by state at checkout.
+            Prices are in Nigerian naira (₦). Delivery is confirmed by our delivery partner after you order, before dispatch.
           </p>
         </div>
       </div>

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: 'How is delivery charged?',
-    a: 'Delivery is quoted by state at checkout, before you pay — so the total you see is the total you are charged.',
+    a: 'You pay for your items online at checkout. The delivery fee itself is confirmed by our delivery partner after you order and before dispatch, so you know it before your order leaves us.',
   },
   {
     q: 'How do I pay?',

@@ -146,11 +146,11 @@
 .leadRow { animation: uk-rise .85s var(--uk-ease-out) both; }
 .heroArt { animation: uk-bob 6.5s ease-in-out infinite; will-change: transform; }
 .heroSpot { position: absolute; z-index: 1; pointer-events: none; will-change: transform; }
-.spotA { width: 96px; top: 2%; left: 46%; animation: uk-float 7.5s ease-in-out infinite; }
+.spotA { width: 84px; top: 10%; left: 1.5%; animation: uk-float 7.5s ease-in-out infinite; }
 .spotB { width: 88px; top: 11%; right: 4.5%; animation: uk-float 8.5s ease-in-out -2.4s infinite; }
 .spotC { width: 52px; top: 45%; left: 8.5%; animation: uk-sway 6s ease-in-out -3.8s infinite; transform-origin: 50% 12%; }
 .spotD { width: 40px; top: 39%; right: 9.5%; animation: uk-spin-bob 18s linear -1.2s infinite; }
-@media (max-width: 639px) {
+@media (max-width: 64rem) {
   .spotA { display: none; }
   .spotB { width: 54px; top: 5%; right: 2%; }
   .spotC, .spotD { display: none; }
@@ -197,10 +197,6 @@
 .leadChip { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1rem; border: 2px solid var(--uk-cd-green); border-radius: 999px; color: var(--uk-cd-green); font-weight: 800; font-size: .88rem; text-decoration: none; background: transparent; transition: transform var(--uk-duration-base) var(--uk-ease-out), background var(--uk-duration-base) var(--uk-ease-out); }
 .leadChip:hover { background: var(--uk-cd-yellow); transform: translateY(-2px); }
 .picksLead { background: var(--uk-surface); padding-block: 1.6rem .4rem; }
-.departments h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
-.departmentGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; list-style: none; margin: 0; padding: 0; }
-@media (min-width: 48rem) { .departmentGrid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 64rem) { .departmentGrid { grid-template-columns: repeat(4, 1fr); } }
 .reviews { background: var(--uk-surface); padding-block: 1.6rem .6rem; }
 .reviews h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
 .reviewGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
