@@ -32,6 +32,19 @@ export function SiteFooter() {
             Cabinetry, bedrooms, décor and fabrics for Nigerian homes — sold ready to deliver, or
             measured and built to your room.
           </p>
+          {brand.supportPhone ? (
+            <p className={styles.contactLines}>
+              <a href={`tel:${brand.supportPhone.replace(/\s+/g, '')}`}>Call us: {brand.supportPhone}</a>
+              <a
+                href={`https://wa.me/${brand.supportPhone.replace(/\D/g, '').replace(/^0/, '234')}?text=${encodeURIComponent('Hi Unique Kitchen, I have a question.')}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp us
+              </a>
+              <span>Kurmi Market, Kano, Nigeria</span>
+            </p>
+          ) : null}
         </div>
 
         <nav className={styles.column} aria-label="Departments">

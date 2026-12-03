@@ -86,7 +86,7 @@ export function appConfig() {
     url: required('APP_URL').replace(/\/+$/, ''),
     name: optional('APP_NAME') ?? 'Unique Kitchen',
     supportEmail: optional('SUPPORT_EMAIL'),
-    supportPhone: optional('SUPPORT_PHONE'),
+    supportPhone: (optional('SUPPORT_PHONE') ?? '07059518771') as string | null,
   };
 }
 
@@ -130,7 +130,7 @@ export function brandConfig() {
      * about a real order bounces or vanishes.
      */
     supportEmail: optional('SUPPORT_EMAIL'),
-    supportPhone: optional('SUPPORT_PHONE'),
+    supportPhone: (optional('SUPPORT_PHONE') ?? '07059518771') as string | null,
     /** Absolute origin when it is known, else null. Never throws. */
     url: optional('APP_URL')?.replace(/\/+$/, '') ?? null,
   };

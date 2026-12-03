@@ -8,7 +8,6 @@ import { shellCartCount, shellUser } from '@/server/storefront';
 import { CartDrawerTrigger } from './CartDrawer';
 import { CartIcon, UserIcon } from './icons';
 import { SearchSheet } from './SearchSheet';
-import { ThemeToggle } from './ThemeToggle';
 import styles from './SiteHeader.module.css';
 
 /**
@@ -94,7 +93,6 @@ export function SiteHeader() {
           <SearchSheet departments={strip.map((c) => ({ slug: c.slug, name: c.name }))} />
 
           <div className={styles.headerActions}>
-            <ThemeToggle />
             <nav className={styles.actions} aria-label="Account and cart">
               <Suspense
                 fallback={

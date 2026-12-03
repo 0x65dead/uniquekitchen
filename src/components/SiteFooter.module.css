@@ -106,7 +106,7 @@
 .footer {
   position: relative;
   overflow: hidden;
-  margin-top: clamp(4rem, 9vw, 8rem);
+  margin-top: clamp(2rem, 5vw, 3rem);
   border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
   box-shadow: 0 -20px 60px color-mix(in srgb, var(--uk-on-primary) 10%, transparent);
 }
@@ -139,3 +139,7 @@
     border-radius: var(--uk-radius-xl) var(--uk-radius-xl) 0 0;
   }
 }
+
+.contactLines { display: grid; gap: .4rem; margin: 1rem 0 0; font-size: .92rem; }
+.contactLines a { color: var(--uk-on-dark-accent); font-weight: 700; text-decoration: none; }
+.contactLines a:hover { text-decoration: underline; }

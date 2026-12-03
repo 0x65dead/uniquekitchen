@@ -68,7 +68,7 @@
 .featureCard { padding: 1.1rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); }
 .featureCard img { display: block; width: 100%; height: auto; border-radius: var(--uk-radius-lg); }
 .featureCard h3 { margin: .9rem 0 0; font-family: var(--uk-font-sans); font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
-.featureCard p { margin: .4rem 0 0; color: var(--uk-ink-muted); font-size: .92rem; line-height: 1.55; }
+.featureCard p { margin: .4rem 0 0; color: var(--uk-ink); font-size: .92rem; line-height: 1.55; }
 @media (min-width: 48rem) { .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .appPromo { background: var(--uk-surface); padding-block: 0 2.5rem; }
 .appCard { display: grid; gap: 1rem; align-items: center; padding: 1.6rem; border-radius: var(--uk-radius-xl); background: var(--uk-cd-yellow); color: var(--uk-ink); overflow: hidden; }
@@ -206,3 +206,19 @@
 .reviewCard p { margin: 0; line-height: 1.5; font-size: .94rem; }
 .reviewCard small { color: var(--uk-ink-muted); font-size: .8rem; }
 .reviewCard small a { color: var(--uk-cd-green); font-weight: 700; }
+
+/* Teardown round 2: hero eyebrow + single CTA, product photos, custom-made steps. */
+.leadEyebrow { display: inline-block; margin: 0 0 .7rem; padding: .35rem .9rem; border-radius: 999px; background: var(--uk-cd-yellow); color: var(--uk-cd-green); font-weight: 800; font-size: .85rem; }
+.leadCta { display: inline-flex; align-items: center; min-height: 54px; margin-top: 1.1rem; padding: 0 1.7rem; border-radius: 999px; background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 900; font-size: 1.02rem; text-decoration: none; box-shadow: var(--uk-shadow-md); transition: transform var(--uk-duration-base) var(--uk-ease-out); }
+.leadCta:hover { transform: translateY(-2px) scale(1.02); }
+.collectionPhoto { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--uk-radius-lg); }
+.custom { background: var(--uk-cd-cream); padding-block: 2.2rem 2.4rem; }
+.custom h2 { margin: 0 0 .5rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
+.customLede { margin: 0 0 1.2rem; max-width: 56ch; line-height: 1.55; }
+.customGrid { display: grid; gap: .8rem; list-style: none; margin: 0 0 1.3rem; padding: 0; }
+@media (min-width: 48rem) { .customGrid { grid-template-columns: repeat(3, 1fr); } }
+.customStep { position: relative; padding: 1.1rem; border: 2.5px solid var(--uk-cd-green); border-radius: 22px; background: var(--uk-surface); }
+.customStep h3 { margin: .5rem 0 0; font-size: 1.12rem; font-weight: 900; letter-spacing: -.01em; }
+.customStep p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.55; }
+.customNum { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--uk-cd-yellow); color: var(--uk-cd-green); font-weight: 900; }
+.customCta { display: inline-flex; align-items: center; min-height: 50px; padding: 0 1.4rem; border-radius: 999px; background: var(--uk-primary); color: var(--uk-on-dark); font-weight: 900; text-decoration: none; box-shadow: var(--uk-shadow-md); }
