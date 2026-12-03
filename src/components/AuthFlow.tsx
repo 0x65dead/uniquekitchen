@@ -214,7 +214,7 @@ export default function AuthFlow({
           </header>
           <section className={styles.sheet}>
             <div className={styles.banner}>
-              <img src="/images/delivery-rider.svg" alt="" aria-hidden="true" className={styles.bannerArt} />
+              <img src="/images/scene-rider.svg" alt="" aria-hidden="true" className={styles.bannerArt} />
               <p>
                 <strong>Kitchenware delivered to your door</strong>
                 <span>Delivered across Kano and other states.</span>

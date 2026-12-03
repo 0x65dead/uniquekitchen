@@ -88,9 +88,9 @@
 .collectionCard:nth-child(2) { background: var(--uk-cd-cream-light); }
 .collectionCard:nth-child(3) { background: var(--uk-cd-green); color: var(--uk-on-dark); }
 .collectionCard:hover { transform: translateY(-5px) rotate(-.5deg); box-shadow: var(--uk-shadow-md); }
-.collectionArt { display: block; width: 100%; height: auto; border-radius: var(--uk-radius-lg); animation: uk-bob 5s ease-in-out infinite; }
-.collectionCard:nth-child(2) .collectionArt { animation-delay: -1.6s; }
-.collectionCard:nth-child(3) .collectionArt { animation-delay: -3.2s; }
+.collectionArt { display: block; width: 100%; height: auto; border-radius: var(--uk-radius-lg); animation: uk-pop .8s var(--uk-ease-out) both; transition: transform var(--uk-duration-base) var(--uk-ease-out); }
+.collectionCard:nth-child(2) .collectionArt { animation-delay: .12s; }
+.collectionCard:nth-child(3) .collectionArt { animation-delay: .24s; }
 .collectionCard h3 { margin: .9rem 0 0; font-family: var(--uk-font-sans); font-size: 1.3rem; font-weight: 900; letter-spacing: -.02em; }
 .collectionCard p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.55; opacity: .85; }
 .collectionCta { display: inline-flex; align-items: center; min-height: 44px; margin-top: .9rem; padding: 0 1.2rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 800; font-size: .9rem; text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-out); }
@@ -103,11 +103,17 @@
 .roomChip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); color: var(--uk-ink); font-weight: 800; font-size: .88rem; text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-spring), background var(--uk-duration-fast) var(--uk-ease-out); }
 .roomChip:hover { transform: translateY(-2px) rotate(-1deg); background: var(--uk-cd-yellow); }
 
-/* Motion — replacement pass: the Chowdeck/Glovo feeling, richer and slower.
-   Layered floats with varied timing, a gentle drift on the big scenes,
-   staggered entrance rises per section, the perks ticker, and springy
-   hovers. The global reduced-motion guard in globals.css stills all of
+/* Motion — Koto ident pass: the big scenes no longer bob forever; they
+   pop/slide in once, the way the brand ident's pieces snap into place.
+   The small floating spots keep their gentle layered floats, sections
+   keep their staggered entrance rises, and the perks ticker keeps
+   rolling. The global reduced-motion guard in globals.css stills all of
    this; the local guard at the bottom repeats it for this module. */
+@keyframes uk-pop {
+  from { opacity: 0; transform: translateY(26px) scale(.94); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.015); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes uk-float {
   0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
   30% { transform: translateY(-11px) rotate(1.5deg) scale(1.02); }
@@ -144,7 +150,7 @@
 }
 .marketplaceLead { position: relative; overflow: hidden; }
 .leadRow { animation: uk-rise .85s var(--uk-ease-out) both; }
-.heroArt { animation: uk-bob 6.5s ease-in-out infinite; will-change: transform; }
+.heroArt { animation: uk-pop .9s var(--uk-ease-out) .15s both; }
 .heroSpot { position: absolute; z-index: 1; pointer-events: none; will-change: transform; }
 .spotA { width: 84px; top: 10%; left: 1.5%; animation: uk-float 7.5s ease-in-out infinite; }
 .spotB { width: 88px; top: 11%; right: 4.5%; animation: uk-float 8.5s ease-in-out -2.4s infinite; }
@@ -170,7 +176,7 @@
 .featureCard:hover { transform: translateY(-6px) rotate(-.4deg); box-shadow: var(--uk-shadow-md); }
 .featureCard img { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
 .featureCard:hover img { transform: scale(1.045) rotate(-1.2deg); }
-.collectionCard:hover .collectionArt { animation-duration: 2.4s; }
+.collectionCard:hover .collectionArt { transform: scale(1.03) rotate(-.6deg); }
 .promoArt { animation: uk-drift 7.5s ease-in-out infinite; will-change: transform; }
 .appArt { animation: uk-float 9s ease-in-out infinite; will-change: transform; }
 .promoCta, .appCta { transition: transform var(--uk-duration-fast) var(--uk-ease-out), box-shadow var(--uk-duration-fast) var(--uk-ease-out); }
