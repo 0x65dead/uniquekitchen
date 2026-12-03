@@ -273,9 +273,16 @@
 
 @media (max-width: 767px) {
   .barInner {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     min-height: 60px;
   }
+
+  /*
+   * Cart, account and the theme toggle leave the phone header: the tap bar
+   * already carries Cart and Account, and Appearance lives in the account
+   * pages. What the freed space buys is a search field wide enough to read.
+   */
+  .headerActions { display: none; }
 
   .search { width: 100%; padding-left: .7rem; }
   .searchButton { display: none; }

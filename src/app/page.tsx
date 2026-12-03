@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { CategoryTile } from '@/components/CategoryTile';
 import { ProductGrid } from '@/components/ProductGrid';
 import { RecentlyViewed } from '@/components/RecentlyViewed';
 import { RecommendedGrid } from '@/components/RecommendedGrid';
@@ -9,7 +10,9 @@ import {
   listRecommendedProducts,
   type ProductSummary,
 } from '@/server/catalogue';
+import { featuredCategories } from '@/lib/taxonomy';
 import { readCatalogue } from '@/server/health';
+import { recentApprovedReviews, type RecentReviewRow } from '@/server/reviews';
 
 import styles from './marketplace-page.module.css';
 
@@ -17,12 +20,15 @@ export const dynamic = 'force-dynamic';
 
 const NO_PRODUCTS: ProductSummary[] = [];
 const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
+const NO_REVIEWS: RecentReviewRow[] = [];
 
 export default async function HomePage() {
-  const [bestSellers, recommendations] = await Promise.all([
+  const [bestSellers, recommendations, reviews] = await Promise.all([
     readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
     readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
+    readCatalogue(NO_REVIEWS, () => recentApprovedReviews(3)),
   ]);
+  const departments = featuredCategories();
 
   return (
     <>
@@ -31,11 +37,16 @@ export default async function HomePage() {
           <div className={styles.leadRow}>
             <div>
               <h1>You need a <em>new kitchen?</em></h1>
-              <p>Kitchen, bedroom, décor, fashion, electronics and everyday pieces — priced in naira and delivered across Nigeria.</p>
+              <p>Cookware, appliances, dining and everything for a kitchen that works — priced in naira. Plus bedroom, décor and everyday essentials, delivered across Nigeria.</p>
               <Link href="/shop" className={styles.leadSearch}>
-                <span className={styles.leadSearchText}>Enter a delivery address</span>
-                <span className={styles.leadSearchButton}>Shop now</span>
+                <span className={styles.leadSearchText}>Search pots, cookers, dining sets…</span>
+                <span className={styles.leadSearchButton}>Search</span>
               </Link>
+              <div className={styles.leadChips}>
+                <Link className={styles.leadChip} href="/c/cookware">Shop cookware</Link>
+                <Link className={styles.leadChip} href="/c/tableware">Dining &amp; tableware</Link>
+                <Link className={styles.leadChip} href="/c/kitchens-cabinets">Kitchens &amp; cabinets</Link>
+              </div>
             </div>
           </div>
           <img className={`${styles.heroSpot} ${styles.spotA}`} src="/images/float-pot.svg" alt="" aria-hidden="true" />
@@ -59,6 +70,27 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
+
+      {bestSellers.length ? (
+        <section className={styles.picksLead}>
+          <div className="uk-container">
+            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
+          </div>
+        </section>
+      ) : null}
+
+      <section className={styles.departments} aria-labelledby="departments-title">
+        <div className="uk-container">
+          <h2 id="departments-title">Shop by department</h2>
+          <ul className={styles.departmentGrid}>
+            {departments.map((category) => (
+              <li key={category.slug}>
+                <CategoryTile name={category.name} slug={category.slug} blurb={category.description} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section className={styles.features}>
         <div className="uk-container">
@@ -128,9 +160,7 @@ export default async function HomePage() {
 
       <section className={styles.catalogueSections}>
         <div className="uk-container">
-          {bestSellers.length ? (
-            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
-          ) : recommendations.items.length ? (
+          {recommendations.items.length ? (
             <section className={styles.recommended} aria-labelledby="recommended-title">
               <div className={styles.sectionHead}>
                 <h2 id="recommended-title">Recommended for you</h2>
@@ -146,6 +176,30 @@ export default async function HomePage() {
           <RecentlyViewed />
         </div>
       </section>
+
+      {reviews.length ? (
+        <section className={styles.reviews} aria-labelledby="reviews-title">
+          <div className="uk-container">
+            <h2 id="reviews-title">What customers say</h2>
+            <ul className={styles.reviewGrid}>
+              {reviews.map((review) => (
+                <li key={review.id} className={styles.reviewCard}>
+                  <span className={styles.reviewStars} aria-label={`Rated ${review.rating} out of 5`}>
+                    {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+                  </span>
+                  {review.title ? <strong>{review.title}</strong> : null}
+                  {review.body ? <p>{review.body}</p> : null}
+                  <small>
+                    {review.full_name}
+                    {review.verified_purchase ? ' · Verified purchase' : ''} · on{' '}
+                    <Link href={`/p/${review.product_slug}`}>{review.product_name}</Link>
+                  </small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.promo}>
         <div className="uk-container">

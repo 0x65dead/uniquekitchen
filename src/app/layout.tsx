@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 
 import { MobileTapBar } from '@/components/MobileTapBar';
-import { PromoBar } from '@/components/MarketplaceChrome';
+import { WhatsAppFloat } from '@/components/WhatsAppFloat';
 import { RouteProgress } from '@/components/RouteProgress';
 import { ScrollChrome } from '@/components/ScrollChrome';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
@@ -122,12 +122,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               Skip to content
             </a>
             <SetupNotice />
-            <PromoBar />
             <SiteHeader />
             <main id="main" className={styles.main}>
               {children}
             </main>
             <MobileTapBar />
+            <WhatsAppFloat />
           </ToastProvider>
       </body>
     </html>

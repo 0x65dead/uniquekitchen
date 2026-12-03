@@ -123,17 +123,6 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <nav className={styles.strip} aria-label="Departments">
-        <div className={`uk-container ${styles.stripInner}`}>
-          <ul className="uk-scroll-x">
-            {strip.map((category) => (
-              <li key={category.slug}>
-                <Link href={`/c/${category.slug}`}>{category.name}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
     </header>
   );
 }

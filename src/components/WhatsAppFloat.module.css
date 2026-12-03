@@ -1,0 +1,38 @@
+.float {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .65rem 1.05rem;
+  border: 2.5px solid var(--uk-cd-green);
+  border-radius: 999px;
+  background: var(--uk-primary);
+  color: var(--uk-on-dark);
+  font-weight: 800;
+  font-size: .92rem;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(20, 35, 28, .28);
+  transition: transform .18s ease-out, box-shadow .18s ease-out;
+}
+
+.float:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(20, 35, 28, .32);
+}
+
+.float:active { transform: scale(.97); }
+
+/* On phones the tap bar owns the bottom edge — float above it. */
+@media (max-width: 767px) {
+  .float {
+    bottom: calc(var(--uk-tapbar-height) + env(safe-area-inset-bottom, 0px) + .8rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float { transition: none; }
+}
