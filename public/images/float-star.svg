@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Smiling star">
-  <ellipse cx="60" cy="106" rx="28" ry="5.4" fill="#0C513F" opacity=".14"/>
-  <path d="M60 10l13.4 29.6 32.3 3.6-24 22 6.6 31.8L60 81.4 31.7 97l6.6-31.8-24-22 32.3-3.6z" fill="#FFC501"/>
-  <path d="M60 10l13.4 29.6 32.3 3.6-24 22 6.6 31.8L60 81.4 31.7 97l6.6-31.8-24-22 32.3-3.6z" fill="none" stroke="#0C513F" stroke-width="4" stroke-linejoin="round" opacity=".18"/>
-  <circle cx="50" cy="56" r="4" fill="#20211F"/>
-  <circle cx="70" cy="56" r="4" fill="#20211F"/>
-  <path d="M51 68c5 5 13 5 18 0" stroke="#20211F" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-  <circle cx="38" cy="66" r="5" fill="#00AD5E" opacity=".45"/>
-  <circle cx="82" cy="66" r="5" fill="#00AD5E" opacity=".45"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-hidden="true"><path d="M50 4 L59 36 L94 50 L59 64 L50 96 L41 64 L6 50 L41 36 Z" fill="#FFC501" stroke="#0C513F" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="7" fill="#0C513F"/><path d="M78 10 L80 16 L86 18 L80 20 L78 26 L76 20 L70 18 L76 16 Z" fill="#C9A227"/><circle cx="18" cy="82" r="3" fill="#0C513F"/></svg>

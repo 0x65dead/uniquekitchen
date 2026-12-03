@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Whisk with a green handle">
-  <ellipse cx="60" cy="108" rx="26" ry="5.4" fill="#0C513F" opacity=".14"/>
-  <rect x="52" y="8" width="16" height="34" rx="8" fill="#00AD5E"/>
-  <rect x="52" y="8" width="16" height="10" rx="5" fill="#0C513F"/>
-  <path d="M60 42c-16 14-18 38 0 56 18-18 16-42 0-56z" fill="none" stroke="#0C513F" stroke-width="5" stroke-linecap="round"/>
-  <path d="M60 42c-7 16-7 38 0 56 M60 42c7 16 7 38 0 56" fill="none" stroke="#0C513F" stroke-width="4" stroke-linecap="round" opacity=".65"/>
-  <path d="M24 30l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z" fill="#FFC501"/>
-  <path d="M94 62l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#FFC501"/>
-  <circle cx="94" cy="26" r="4.6" fill="#00AD5E" opacity=".6"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-hidden="true"><rect x="43" y="4" width="14" height="30" rx="7" fill="#FFC501" stroke="#0C513F" stroke-width="3"/><path d="M50 34 C30 48 28 72 38 88 q5 8 12 8 q7 0 12 -8 C72 72 70 48 50 34 Z" fill="none" stroke="#0C513F" stroke-width="4"/><path d="M50 34 C40 50 38 74 44 92 M50 34 C60 50 62 74 56 92 M50 36 L50 94" fill="none" stroke="#0C513F" stroke-width="2.5"/><path d="M16 22 L18 29 L25 31 L18 33 L16 40 L14 33 L7 31 L14 29 Z" fill="#FFC501" stroke="#0C513F" stroke-width="2" stroke-linejoin="round"/><circle cx="82" cy="60" r="3.5" fill="#C9A227"/><circle cx="16" cy="66" r="2.5" fill="#C9A227"/></svg>
