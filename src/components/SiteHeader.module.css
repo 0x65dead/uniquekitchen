@@ -41,7 +41,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(.75rem, 2vw, 2rem);
-  min-height: 68px;
+  min-height: 78px;
 }
 
 .brand {
@@ -475,5 +475,5 @@
 .stripInner { background: var(--uk-surface); border-radius: var(--uk-radius-pill); box-shadow: var(--uk-shadow-sm); margin-top: .5rem; }
 .stripInner a:hover { background: var(--uk-primary-soft); }
 
-.brandLogoImg { display: block; height: 46px; width: auto; }
-@media (max-width: 767px) { .brandLogoImg { height: 38px; } }
+.brandLogoImg { display: block; height: 62px; width: auto; }
+@media (max-width: 767px) { .brandLogoImg { height: 52px; } }

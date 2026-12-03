@@ -24,7 +24,7 @@ export function SiteFooter() {
         <div className={styles.brandColumn}>
           <div className={styles.brand}>
             <span>
-              <BrandMark height={48} />
+              <BrandMark height={88} />
               <span className={styles.tagline}>{brand.tagline}</span>
             </span>
           </div>
