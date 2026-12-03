@@ -8,7 +8,6 @@ import { shellCartCount, shellUser } from '@/server/storefront';
 import { CartDrawerTrigger } from './CartDrawer';
 import { CartIcon, UserIcon } from './icons';
 import { SearchSheet } from './SearchSheet';
-import { ThemeToggle } from './ThemeToggle';
 import styles from './SiteHeader.module.css';
 
 /**
@@ -86,16 +85,14 @@ export function SiteHeader() {
       <div className={styles.bar}>
         <div className={`uk-container ${styles.barInner}`}>
           <Link className={styles.brand} href="/" aria-label={`${brand.name} — home`}>
-            <span className={styles.brandLogo} aria-label="Unique">
-              Un<span className={styles.brandI}>i</span>que
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- brand asset, fixed height */}
+            <img className={styles.brandLogoImg} src="/brand/logo.svg" alt="" />
           </Link>
 
           {/* Renders the same inline form; on a phone it opens a sheet instead. */}
           <SearchSheet departments={strip.map((c) => ({ slug: c.slug, name: c.name }))} />
 
           <div className={styles.headerActions}>
-            <ThemeToggle />
             <nav className={styles.actions} aria-label="Account and cart">
               <Suspense
                 fallback={
@@ -123,17 +120,6 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <nav className={styles.strip} aria-label="Departments">
-        <div className={`uk-container ${styles.stripInner}`}>
-          <ul className="uk-scroll-x">
-            {strip.map((category) => (
-              <li key={category.slug}>
-                <Link href={`/c/${category.slug}`}>{category.name}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
     </header>
   );
 }

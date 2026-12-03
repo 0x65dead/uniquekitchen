@@ -86,7 +86,7 @@ export function appConfig() {
     url: required('APP_URL').replace(/\/+$/, ''),
     name: optional('APP_NAME') ?? 'Unique Kitchen',
     supportEmail: optional('SUPPORT_EMAIL'),
-    supportPhone: optional('SUPPORT_PHONE'),
+    supportPhone: (optional('SUPPORT_PHONE') ?? '07059518771') as string | null,
   };
 }
 
@@ -122,7 +122,7 @@ export function tasksConfig() {
 export function brandConfig() {
   return {
     name: optional('APP_NAME') ?? 'Unique Kitchen',
-    tagline: optional('APP_TAGLINE') ?? 'Home • Living • Fashion • More',
+    tagline: optional('APP_TAGLINE') ?? 'Kitchen • Home • Living • More',
     /**
      * Null when unset, and every surface then omits the contact line rather
      * than printing an address nobody reads. An invented inbox is worse than
@@ -130,7 +130,7 @@ export function brandConfig() {
      * about a real order bounces or vanishes.
      */
     supportEmail: optional('SUPPORT_EMAIL'),
-    supportPhone: optional('SUPPORT_PHONE'),
+    supportPhone: (optional('SUPPORT_PHONE') ?? '07059518771') as string | null,
     /** Absolute origin when it is known, else null. Never throws. */
     url: optional('APP_URL')?.replace(/\/+$/, '') ?? null,
   };

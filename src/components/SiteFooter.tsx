@@ -23,9 +23,8 @@ export function SiteFooter() {
       <div className={`uk-container ${styles.inner}`}>
         <div className={styles.brandColumn}>
           <div className={styles.brand}>
-            <BrandMark size={32} />
             <span>
-              <strong>{brand.name}</strong>
+              <BrandMark height={88} />
               <span className={styles.tagline}>{brand.tagline}</span>
             </span>
           </div>
@@ -33,6 +32,19 @@ export function SiteFooter() {
             Cabinetry, bedrooms, décor and fabrics for Nigerian homes — sold ready to deliver, or
             measured and built to your room.
           </p>
+          {brand.supportPhone ? (
+            <p className={styles.contactLines}>
+              <a href={`tel:${brand.supportPhone.replace(/\s+/g, '')}`}>Call us: {brand.supportPhone}</a>
+              <a
+                href={`https://wa.me/${brand.supportPhone.replace(/\D/g, '').replace(/^0/, '234')}?text=${encodeURIComponent('Hi Unique Kitchen, I have a question.')}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp us
+              </a>
+              <span>Kurmi Market, Kano, Nigeria</span>
+            </p>
+          ) : null}
         </div>
 
         <nav className={styles.column} aria-label="Departments">
@@ -90,7 +102,7 @@ export function SiteFooter() {
             </>
           )}
           <p className={styles.note}>
-            Prices are in Nigerian naira (₦). Delivery is quoted by state at checkout.
+            Prices are in Nigerian naira (₦). Delivery is confirmed by our delivery partner after you order, before dispatch.
           </p>
         </div>
       </div>

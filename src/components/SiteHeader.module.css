@@ -41,7 +41,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(.75rem, 2vw, 2rem);
-  min-height: 68px;
+  min-height: 78px;
 }
 
 .brand {
@@ -273,9 +273,16 @@
 
 @media (max-width: 767px) {
   .barInner {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     min-height: 60px;
   }
+
+  /*
+   * Cart, account and the theme toggle leave the phone header: the tap bar
+   * already carries Cart and Account, and Appearance lives in the account
+   * pages. What the freed space buys is a search field wide enough to read.
+   */
+  .headerActions { display: none; }
 
   .search { width: 100%; padding-left: .7rem; }
   .searchButton { display: none; }
@@ -467,3 +474,6 @@
 .strip { background: transparent; }
 .stripInner { background: var(--uk-surface); border-radius: var(--uk-radius-pill); box-shadow: var(--uk-shadow-sm); margin-top: .5rem; }
 .stripInner a:hover { background: var(--uk-primary-soft); }
+
+.brandLogoImg { display: block; height: 62px; width: auto; }
+@media (max-width: 767px) { .brandLogoImg { height: 52px; } }

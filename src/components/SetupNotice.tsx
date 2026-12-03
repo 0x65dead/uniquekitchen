@@ -13,6 +13,9 @@ import styles from './SetupNotice.module.css';
  * sees it.
  */
 export function SetupNotice() {
+  // A setup aid for local development only. A production build never shows
+  // visitors the shop's wiring instructions, configured or not.
+  if (process.env.NODE_ENV === 'production') return null;
   if (isDatabaseConfigured()) return null;
 
   return (

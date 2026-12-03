@@ -9,7 +9,10 @@ import {
   listRecommendedProducts,
   type ProductSummary,
 } from '@/server/catalogue';
+import { brandConfig } from '@/lib/config';
+import { publicImageUrl } from '@/lib/media';
 import { readCatalogue } from '@/server/health';
+import { recentApprovedReviews, type RecentReviewRow } from '@/server/reviews';
 
 import styles from './marketplace-page.module.css';
 
@@ -17,12 +20,26 @@ export const dynamic = 'force-dynamic';
 
 const NO_PRODUCTS: ProductSummary[] = [];
 const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
+const NO_REVIEWS: RecentReviewRow[] = [];
 
 export default async function HomePage() {
-  const [bestSellers, recommendations] = await Promise.all([
+  const [bestSellers, recommendations, reviews] = await Promise.all([
     readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
     readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
+    readCatalogue(NO_REVIEWS, () => recentApprovedReviews(3)),
   ]);
+  const brand = brandConfig();
+  const waDigits = (brand.supportPhone ?? '').replace(/\D/g, '');
+  const waIntl = waDigits.startsWith('0') ? `234${waDigits.slice(1)}` : waDigits;
+  const quoteHref = waIntl
+    ? `https://wa.me/${waIntl}?text=${encodeURIComponent('Hi Unique Kitchen, I want something made to measure for my room.')}`
+    : '/contact';
+  const cardImages = [0, 1, 2].map((i) => {
+    const product = bestSellers[i];
+    return product
+      ? publicImageUrl(product.primaryImageCid, { width: 640, format: 'auto', fit: 'cover' })
+      : null;
+  });
 
   return (
     <>
@@ -30,12 +47,15 @@ export default async function HomePage() {
         <div className="uk-container">
           <div className={styles.leadRow}>
             <div>
+              <p className={styles.leadEyebrow}>Barka da zuwa — welcome to Unique Kitchen</p>
               <h1>You need a <em>new kitchen?</em></h1>
-              <p>Kitchen, bedroom, décor, fashion, electronics and everyday pieces — priced in naira and delivered across Nigeria.</p>
-              <Link href="/shop" className={styles.leadSearch}>
-                <span className={styles.leadSearchText}>Enter a delivery address</span>
-                <span className={styles.leadSearchButton}>Shop now</span>
-              </Link>
+              <p>Cookware, appliances, dining and everything for a kitchen that works — priced in naira, from our store in Kano and delivered across Nigeria. Plus bedroom, décor and everyday essentials.</p>
+              <Link href="/shop" className={styles.leadCta}>Start shopping →</Link>
+              <div className={styles.leadChips}>
+                <Link className={styles.leadChip} href="/c/cookware">Shop cookware</Link>
+                <Link className={styles.leadChip} href="/c/tableware">Dining &amp; tableware</Link>
+                <Link className={styles.leadChip} href="/c/kitchens-cabinets">Kitchens &amp; cabinets</Link>
+              </div>
             </div>
           </div>
           <img className={`${styles.heroSpot} ${styles.spotA}`} src="/images/float-pot.svg" alt="" aria-hidden="true" />
@@ -46,19 +66,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className={styles.ticker} aria-hidden="true">
-        <div className={styles.tickerTrack}>
-          {[0, 1].map((copy) => (
-            <span key={copy} className={styles.tickerChunk}>
-              <span>Delivered across Nigeria</span><span>✦</span>
-              <span>Pay in naira</span><span>✦</span>
-              <span>Track your order live</span><span>✦</span>
-              <span>Cookware, décor &amp; more</span><span>✦</span>
-              <span>Prices shown before you pay</span><span>✦</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      {bestSellers.length ? (
+        <section className={styles.picksLead}>
+          <div className="uk-container">
+            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.features}>
         <div className="uk-container">
@@ -66,7 +80,7 @@ export default async function HomePage() {
             <li className={styles.featureCard}>
               <img src="/images/scene-rider.svg" alt="" aria-hidden="true" />
               <h3>Fast delivery</h3>
-              <p>Order from anywhere in Nigeria and get it to your door — delivery is quoted by state at checkout, before you pay.</p>
+              <p>Order from anywhere in Nigeria and get it to your door — our delivery partner confirms the delivery fee with you after you order, before anything is dispatched.</p>
             </li>
             <li className={styles.featureCard}>
               <img src="/images/scene-chef.svg" alt="" aria-hidden="true" />
@@ -90,7 +104,7 @@ export default async function HomePage() {
           </p>
           <ul className={styles.collectionGrid}>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/scene-home.svg" alt="" aria-hidden="true" />
+              {cardImages[0] ? (<img className={styles.collectionPhoto} src={cardImages[0]} alt="" loading="lazy" />) : (<img className={styles.collectionArt} src="/images/scene-sell.svg" alt="" aria-hidden="true" />)}
               <h3>Under ₦100,000</h3>
               <p>Lovely pieces that keep your wallet smiling.</p>
               <Link className={styles.collectionCta} href="/shop?maxPrice=100000">
@@ -98,7 +112,7 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/scene-rider.svg" alt="" aria-hidden="true" />
+              {cardImages[1] ? (<img className={styles.collectionPhoto} src={cardImages[1]} alt="" loading="lazy" />) : (<img className={styles.collectionArt} src="/images/scene-track.svg" alt="" aria-hidden="true" />)}
               <h3>Ready to deliver</h3>
               <p>In stock right now and ready to roll to your door.</p>
               <Link className={styles.collectionCta} href="/shop?inStock=true">
@@ -106,9 +120,9 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              <img className={styles.collectionArt} src="/images/scene-chef.svg" alt="" aria-hidden="true" />
+              {cardImages[2] ? (<img className={styles.collectionPhoto} src={cardImages[2]} alt="" loading="lazy" />) : (<img className={styles.collectionArt} src="/images/scene-app.svg" alt="" aria-hidden="true" />)}
               <h3>Customer picks</h3>
-              <p>Ranked by real orders, not by us.</p>
+              <p>The pieces shoppers reach for most often.</p>
               <Link className={styles.collectionCta} href="/shop?sort=best-selling">
                 Meet the picks →
               </Link>
@@ -128,9 +142,7 @@ export default async function HomePage() {
 
       <section className={styles.catalogueSections}>
         <div className="uk-container">
-          {bestSellers.length ? (
-            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
-          ) : recommendations.items.length ? (
+          {recommendations.items.length ? (
             <section className={styles.recommended} aria-labelledby="recommended-title">
               <div className={styles.sectionHead}>
                 <h2 id="recommended-title">Recommended for you</h2>
@@ -147,31 +159,59 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={styles.promo}>
+      <section className={styles.custom} aria-labelledby="custom-title">
         <div className="uk-container">
-          <div className={styles.promoCard}>
-            <div className={styles.promoText}>
-              <h2>From our store to your door</h2>
-              <p>Pots, cookware and home pieces delivered across Nigeria — priced in naira and tracked from checkout to your doorstep.</p>
-              <Link href="/shop" className={styles.promoCta}>Start shopping</Link>
-            </div>
-            <img className={styles.promoArt} src="/images/scene-promo.svg" alt="" aria-hidden="true" />
-          </div>
+          <h2 id="custom-title">Made to measure, built for your room</h2>
+          <p className={styles.customLede}>
+            Fitted kitchens, cabinets and wardrobes are not shelf items — here is how a custom piece
+            goes from your room to your home.
+          </p>
+          <ol className={styles.customGrid}>
+            <li className={styles.customStep}>
+              <span className={styles.customNum}>1</span>
+              <h3>Share your room</h3>
+              <p>Send us photos of the space and rough sizes on WhatsApp — that is enough to start.</p>
+            </li>
+            <li className={styles.customStep}>
+              <span className={styles.customNum}>2</span>
+              <h3>We measure and quote</h3>
+              <p>We confirm the measurements and give you one clear price in naira before any work begins.</p>
+            </li>
+            <li className={styles.customStep}>
+              <span className={styles.customNum}>3</span>
+              <h3>We build and deliver</h3>
+              <p>Your piece is built, delivered and fitted — and you follow it the whole way.</p>
+            </li>
+          </ol>
+          <a className={styles.customCta} href={quoteHref} target={quoteHref.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
+            Get a quote on WhatsApp
+          </a>
         </div>
       </section>
 
-      <section className={styles.appPromo}>
-        <div className="uk-container">
-          <div className={styles.appCard}>
-            <img className={styles.appArt} src="/images/scene-app.svg" alt="" aria-hidden="true" />
-            <div className={styles.appText}>
-              <h2>Place your order in seconds</h2>
-              <p>The full store in your pocket — browse, pay in naira and track your order from one place.</p>
-              <Link href="/shop" className={styles.appCta}>Start shopping</Link>
-            </div>
+      {reviews.length ? (
+        <section className={styles.reviews} aria-labelledby="reviews-title">
+          <div className="uk-container">
+            <h2 id="reviews-title">What customers say</h2>
+            <ul className={styles.reviewGrid}>
+              {reviews.map((review) => (
+                <li key={review.id} className={styles.reviewCard}>
+                  <span className={styles.reviewStars} aria-label={`Rated ${review.rating} out of 5`}>
+                    {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+                  </span>
+                  {review.title ? <strong>{review.title}</strong> : null}
+                  {review.body ? <p>{review.body}</p> : null}
+                  <small>
+                    {review.full_name}
+                    {review.verified_purchase ? ' · Verified purchase' : ''} · on{' '}
+                    <Link href={`/p/${review.product_slug}`}>{review.product_name}</Link>
+                  </small>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className={styles.mapSection} aria-labelledby="kano-map-title">
         <div className="uk-container">
