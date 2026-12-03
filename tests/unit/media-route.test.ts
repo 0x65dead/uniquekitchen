@@ -141,8 +141,6 @@ describe('authorization', () => {
   });
 
   it('turns away a signed-in customer asking to publish catalogue media', async () => {
-    // The admin UI does not show this control to a customer, but the UI is not
-    // on the code path when someone posts the multipart body by hand.
     vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
     const response = await POST(upload({ file: image(), visibility: 'PUBLIC' }));
 
@@ -152,8 +150,6 @@ describe('authorization', () => {
   });
 
   it('treats a missing visibility field as public, and so still requires staff', async () => {
-    // The default has to be the guarded one. If an absent field meant private,
-    // omitting it would be the way around the check above.
     vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
     expect((await POST(upload({ file: image() }))).status).toBe(403);
     expect(uploadToPinata).not.toHaveBeenCalled();
@@ -198,6 +194,7 @@ describe('private media', () => {
 
   it('refuses private uploads from customers', async () => {
     vi.mocked(currentUser).mockResolvedValue(CUSTOMER);
+    vi.mocked(queryMaybe).mockResolvedValue({ id: PRODUCT_ID });
 
     const response = await POST(
       upload({
