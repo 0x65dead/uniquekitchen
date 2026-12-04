@@ -6,7 +6,7 @@
       around the artwork, and changing it would change the icon on every
       installed device for no reason.
     -->
-    <color name="ic_launcher_background">#FB9600</color>
+    <color name="ic_launcher_background">#FFF4D4</color>
 
     <!--
       The window ground, before Compose paints anything. `uk-chalk` from

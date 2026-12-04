@@ -63,7 +63,9 @@ fun UkPrice(
         Text(
             text = price,
             style = if (large) UkTheme.type.priceLarge else UkTheme.type.price,
-            color = UkTheme.colors.inkStrong,
+            // The deep green, as prices are drawn throughout the owner's
+            // demo video — on cards, the product page and the cart alike.
+            color = UkTheme.colors.primaryInk,
         )
         if (was != null) {
             Text(

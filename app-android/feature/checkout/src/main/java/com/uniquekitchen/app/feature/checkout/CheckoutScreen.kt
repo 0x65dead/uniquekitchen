@@ -142,6 +142,7 @@ fun CheckoutScreen(
                                 viewModel.update { it.copy(contactName = value) }
                             },
                             label = "Full name",
+                            placeholder = "Enter full name",
                             error = state.fieldErrors["contactName"]
                                 ?: state.fieldErrors["deliveryAddress.fullName"],
                         )
@@ -152,6 +153,7 @@ fun CheckoutScreen(
                                 viewModel.update { it.copy(contactPhone = value) }
                             },
                             label = "Phone",
+                            placeholder = "Enter phone number",
                             // The server normalises to +234XXXXXXXXXX and
                             // accepts 0803…, 803… and +234803…; the hint says
                             // so rather than rejecting a form people can type.
@@ -167,6 +169,7 @@ fun CheckoutScreen(
                                 viewModel.update { it.copy(contactEmail = value) }
                             },
                             label = "Email",
+                            placeholder = "Enter email address",
                             supporting = "Your receipt and order updates go here.",
                             keyboardType = KeyboardType.Email,
                             error = state.fieldErrors["contactEmail"],
@@ -175,31 +178,10 @@ fun CheckoutScreen(
                 }
 
                 item(key = "address") {
+                    // State first, then city, street, area — the order the
+                    // demo video's address form runs in. The fields and the
+                    // state they drive are unchanged; only the sequence moved.
                     Section(title = "Where are we delivering?") {
-                        UkTextField(
-                            value = state.form.street,
-                            onValueChange = { value ->
-                                viewModel.clearFieldError("deliveryAddress.street")
-                                viewModel.update { it.copy(street = value) }
-                            },
-                            label = "Street address",
-                            error = state.fieldErrors["deliveryAddress.street"],
-                        )
-                        UkTextField(
-                            value = state.form.area,
-                            onValueChange = { value -> viewModel.update { it.copy(area = value) } },
-                            label = "Area (optional)",
-                            error = state.fieldErrors["deliveryAddress.area"],
-                        )
-                        UkTextField(
-                            value = state.form.city,
-                            onValueChange = { value ->
-                                viewModel.clearFieldError("deliveryAddress.city")
-                                viewModel.update { it.copy(city = value) }
-                            },
-                            label = "City or town",
-                            error = state.fieldErrors["deliveryAddress.city"],
-                        )
                         StatePicker(
                             states = states,
                             selected = state.form.state,
@@ -208,6 +190,32 @@ fun CheckoutScreen(
                                 viewModel.clearFieldError("deliveryAddress.state")
                                 viewModel.update { it.copy(state = value) }
                             },
+                        )
+                        UkTextField(
+                            value = state.form.city,
+                            onValueChange = { value ->
+                                viewModel.clearFieldError("deliveryAddress.city")
+                                viewModel.update { it.copy(city = value) }
+                            },
+                            label = "City or town",
+                            placeholder = "Enter city or town",
+                            error = state.fieldErrors["deliveryAddress.city"],
+                        )
+                        UkTextField(
+                            value = state.form.street,
+                            onValueChange = { value ->
+                                viewModel.clearFieldError("deliveryAddress.street")
+                                viewModel.update { it.copy(street = value) }
+                            },
+                            label = "Street address",
+                            placeholder = "Enter street address",
+                            error = state.fieldErrors["deliveryAddress.street"],
+                        )
+                        UkTextField(
+                            value = state.form.area,
+                            onValueChange = { value -> viewModel.update { it.copy(area = value) } },
+                            label = "Area (optional)",
+                            error = state.fieldErrors["deliveryAddress.area"],
                         )
                     }
                 }
@@ -267,7 +275,9 @@ fun CheckoutScreen(
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3)) {
-        Text(text = title, style = UkTheme.type.titleMedium, color = UkTheme.colors.ink)
+        // Section headings wear the deep green, large — as the demo
+        // video heads "Who is it for?" and "Where are we delivering?".
+        Text(text = title, style = UkTheme.type.titleLarge, color = UkTheme.colors.primaryInk)
         content()
     }
 }
@@ -366,7 +376,7 @@ private fun SummaryPanel(summary: CheckoutSummary?, quoting: Boolean) {
             .padding(UkTheme.space.step4),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
     ) {
-        Text(text = "Order summary", style = UkTheme.type.titleMedium, color = UkTheme.colors.ink)
+        Text(text = "Order summary", style = UkTheme.type.titleLarge, color = UkTheme.colors.primaryInk)
 
         if (summary == null) {
             Text(
@@ -414,7 +424,7 @@ private fun SummaryPanel(summary: CheckoutSummary?, quoting: Boolean) {
             Text(
                 text = Money.formatNaira(summary.totalKobo),
                 style = UkTheme.type.priceLarge,
-                color = UkTheme.colors.inkStrong,
+                color = UkTheme.colors.primaryInk,
             )
         }
 

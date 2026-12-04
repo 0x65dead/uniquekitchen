@@ -530,11 +530,12 @@ private fun SignedInView(
         }
 
         item(key = "profile-list") {
+            // Each row is its own white card, as the demo video lists the
+            // profile — not one grouped panel with dividers.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
-                    .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
+                    .padding(vertical = UkTheme.space.step1),
                 verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
             ) {
                     // Glovo's profile order first: Order history, Account,
@@ -640,21 +641,20 @@ private fun SignedInView(
                         subtitle = "Reach a person about an order",
                         onClick = onHelpClick,
                     )
-                    UkDivider()
                     AccountActionRow(
                         icon = Icons.Default.DeleteOutline,
                         title = "Delete my account and data",
                         subtitle = "Remove your account and personal data",
                         onClick = onDeleteAccountClick,
                     )
-                    UkDivider()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(UkTheme.radii.md))
+                            .clip(RoundedCornerShape(UkTheme.radii.lg))
+                            .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
                             .clickable(onClick = onSignOut)
                             .heightIn(min = UkTheme.space.minTouchTarget)
-                            .padding(vertical = UkTheme.space.step2),
+                            .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step2),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
                     ) {
@@ -755,10 +755,11 @@ private fun AccountActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(UkTheme.radii.md))
+            .clip(RoundedCornerShape(UkTheme.radii.lg))
+            .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
             .clickable(onClick = onClick)
             .heightIn(min = UkTheme.space.minTouchTarget)
-            .padding(vertical = UkTheme.space.step2),
+            .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {

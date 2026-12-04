@@ -41,12 +41,14 @@ fun UkChip(
         shape = RoundedCornerShape(UkTheme.radii.pill),
         border = BorderStroke(
             width = 1.dp,
-            color = if (selected) UkTheme.colors.inkMuted else UkTheme.colors.line,
+            color = if (selected) UkTheme.colors.primaryInk else UkTheme.colors.line,
         ),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = UkTheme.colors.surface,
             labelColor = UkTheme.colors.ink,
-            selectedContainerColor = UkTheme.colors.onPrimary,
+            // Selected is the deep green with cream text — the paint the
+            // owner's demo video gives a chosen option chip.
+            selectedContainerColor = UkTheme.colors.primaryInk,
             selectedLabelColor = UkTheme.colors.onDark,
             disabledContainerColor = UkTheme.colors.surfaceSunken,
             disabledLabelColor = UkTheme.colors.inkSubtle,

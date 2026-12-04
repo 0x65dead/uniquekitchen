@@ -1,7 +1,5 @@
 package com.uniquekitchen.app.feature.shop
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Search
@@ -38,6 +35,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -119,7 +117,6 @@ fun ShopScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             SortAndFilterRow(
-                sortLabel = state.query.sort.label,
                 filterCount = state.query.activeFilterCount(),
                 total = if (state.loading) null else state.total,
                 onSort = { showSort = true },
@@ -194,15 +191,17 @@ fun ShopScreen(
 }
 
 /**
- * The sort and filter controls, with the real result count beside them.
+ * The filter and sort pills at the left, the real result count at the
+ * right — the order the owner's demo video gives the shop toolbar.
  *
  * The count is the server's `total`, and it is omitted while loading rather
  * than shown as 0 — "0 results" that becomes "24 results" half a second later
- * is the screen telling the customer something false first.
+ * is the screen telling the customer something false first. The sort pill
+ * says "Sort by" as the video labels it; the current ordering is stated
+ * inside the sheet it opens, where the choice is made.
  */
 @Composable
 private fun SortAndFilterRow(
-    sortLabel: String,
     filterCount: Int,
     total: Int?,
     onSort: () -> Unit,
@@ -215,37 +214,6 @@ private fun SortAndFilterRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
     ) {
-        if (total != null) {
-            // The count as an outlined pill, as in the Shop flow video — the
-            // figure is still the server's real total for this query.
-            Box(modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .border(
-                            width = 1.dp,
-                            color = UkTheme.colors.lineControl,
-                            shape = RoundedCornerShape(UkTheme.radii.pill),
-                        )
-                        .background(
-                            color = UkTheme.colors.surface,
-                            shape = RoundedCornerShape(UkTheme.radii.pill),
-                        )
-                        .padding(
-                            horizontal = UkTheme.space.step3,
-                            vertical = UkTheme.space.step1,
-                        ),
-                ) {
-                    Text(
-                        text = if (total == 1) "1 product" else "$total products",
-                        style = UkTheme.type.bodySmall,
-                        color = UkTheme.colors.inkMuted,
-                    )
-                }
-            }
-        } else {
-            Box(modifier = Modifier.weight(1f))
-        }
-
         UkButton(
             text = if (filterCount > 0) "Filters ($filterCount)" else "Filters",
             onClick = onFilter,
@@ -259,7 +227,7 @@ private fun SortAndFilterRow(
             },
         )
         UkButton(
-            text = sortLabel,
+            text = "Sort by",
             onClick = onSort,
             tone = UkButtonTone.Secondary,
             leading = {
@@ -270,6 +238,18 @@ private fun SortAndFilterRow(
                 )
             },
         )
+
+        if (total != null) {
+            Text(
+                text = if (total == 1) "1 result" else "$total results",
+                style = UkTheme.type.titleSmall,
+                color = UkTheme.colors.ink,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            Box(modifier = Modifier.weight(1f))
+        }
     }
 }
 

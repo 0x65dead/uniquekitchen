@@ -90,7 +90,7 @@ fun AppearanceScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.lg))
                         .border(
                             width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) UkTheme.colors.ink else UkTheme.colors.line,
+                            color = if (selected) UkTheme.colors.primaryInk else UkTheme.colors.line,
                             shape = RoundedCornerShape(UkTheme.radii.lg),
                         )
                         .clickable { preference.setMode(value) }
