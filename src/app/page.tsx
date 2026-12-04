@@ -234,7 +234,7 @@ export default async function HomePage() {
           <Link href="/shop" className={styles.mapCard}>
             <img src="/images/kano-map.svg" alt="Map of Kano showing delivery areas: Sabon Gari, Fagge, Nassarawa, Tarauni, Gwale, Dala, Hotoro, Bompai, Sharada, Kumbotso and Kurmi Market" />
             <span className={styles.mapCaption}>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22 C5 14 2 10 2 6.5 A10 10 0 1 1 22 6.5 C22 10 19 14 12 22Z" fill="#00AD5E"/><circle cx="12" cy="7" r="3.6" fill="#fff"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22 C5 14 2 10 2 6.5 A10 10 0 1 1 22 6.5 C22 10 19 14 12 22Z" fill="#0C513F"/><circle cx="12" cy="7" r="3.6" fill="#fff"/></svg>
               <span>Tap your area to start shopping — we deliver to homes and businesses all across Kano and other states.</span>
             </span>
           </Link>

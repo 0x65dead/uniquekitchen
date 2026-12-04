@@ -36,12 +36,19 @@
   color-scheme: light;
 
   /* ---- Brand ---- */
-  /* Primary brand tokens: Chowdeck-style green since the 2026-12 redesign.
-   * Contrast re-measured: --uk-on-primary on --uk-primary 6.28:1,
-   * --uk-primary-ink on --uk-surface 9.27:1, on --uk-chalk 8.45:1. */
-  --uk-primary: #00AD5E;
-  --uk-primary-hover: #12B76A;
-  --uk-primary-active: #00915F;
+  /* Primary brand tokens: the demo video's deep green since the 2026-12
+   * video rebrand. The primary itself is now --uk-cd-green / --uk-primary-ink's
+   * #0C513F, with darker hover/active shades.
+   * Contrast re-measured: --uk-on-dark on --uk-primary 8.68:1 (hover 10.40:1,
+   * active 12.23:1), --uk-primary-ink on --uk-surface 9.27:1, on --uk-chalk
+   * 8.45:1. Button foregrounds therefore take --uk-on-dark, NOT
+   * --uk-on-primary: that token stays #171310 because ~30 surfaces use it as
+   * a dark ground/scrim tint and the contrast suite pairs the --uk-on-dark
+   * trio against it as a background (17.28:1). On the deep green it would
+   * read at 1.99:1. */
+  --uk-primary: #0C513F;
+  --uk-primary-hover: #0A4434;
+  --uk-primary-active: #073829;
   --uk-primary-ink: #0C513F;
   --uk-on-primary: #171310;
   --uk-primary-soft: #DFF5E9;

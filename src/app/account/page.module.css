@@ -31,7 +31,7 @@
       color-mix(in srgb, var(--uk-brass) 30%, transparent) 0%,
       transparent 58%
     ),
-    linear-gradient(160deg, var(--uk-on-primary) 0%, var(--uk-on-primary) 100%);
+    linear-gradient(160deg, var(--uk-cd-green) 0%, var(--uk-cd-green) 100%);
   border-radius: var(--uk-radius-xl);
   box-shadow: var(--uk-shadow-lg);
 }

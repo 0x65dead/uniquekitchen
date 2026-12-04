@@ -241,7 +241,7 @@ h4 {
 
 .uk-button {
   --_bg: var(--uk-primary);
-  --_fg: var(--uk-on-primary);
+  --_fg: var(--uk-on-dark);
   --_border: transparent;
 
   display: inline-flex;
@@ -257,7 +257,7 @@ h4 {
   background: var(--_bg);
   color: var(--_fg);
   font-size: var(--uk-text-sm);
-  font-weight: var(--uk-weight-semibold);
+  font-weight: var(--uk-weight-bold);
   letter-spacing: 0.01em;
   cursor: pointer;
   text-align: center;
@@ -293,12 +293,12 @@ h4 {
 
 .uk-button--brass {
   --_bg: var(--uk-primary);
-  --_fg: var(--uk-on-primary);
+  --_fg: var(--uk-on-dark);
 }
 
 .uk-button--brass:hover:not(:disabled) {
   background: var(--uk-primary-hover);
-  color: var(--uk-on-primary);
+  color: var(--uk-on-dark);
 }
 
 .uk-button--ghost {
