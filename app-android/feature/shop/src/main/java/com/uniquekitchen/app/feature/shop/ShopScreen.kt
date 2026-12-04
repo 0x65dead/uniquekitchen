@@ -1,5 +1,7 @@
 package com.uniquekitchen.app.feature.shop
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Search
@@ -140,7 +143,11 @@ fun ShopScreen(
                             "We could not find anything for that. Try a shorter search."
                         },
                         actionLabel = if (state.query.hasFilters) "Clear filters" else "Search again",
-                        onAction = if (state.query.hasFilters) viewModel::clearFilters else onOpenSearch,
+                        onAction = if (state.query.hasFilters) {
+                            { viewModel.clearFilters() }
+                        } else {
+                            onOpenSearch
+                        },
                     )
 
                     else -> ProductGrid(
@@ -171,12 +178,14 @@ fun ShopScreen(
         FilterSheet(
             facets = state.facets,
             query = state.query,
-            onApply = { min, max, tags, inStock ->
-                viewModel.applyFilters(min, max, tags, inStock)
+            onApply = { min, max, tags, inStock, category ->
+                viewModel.applyFilters(min, max, tags, inStock, category)
                 showFilters = false
             },
             onClear = {
-                viewModel.clearFilters()
+                // The sheet's Clear also resets its Department section to
+                // all departments (see ShopViewModel.clearFilters).
+                viewModel.clearFilters(clearCategory = true)
                 showFilters = false
             },
             onDismiss = { showFilters = false },
@@ -207,12 +216,32 @@ private fun SortAndFilterRow(
         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
     ) {
         if (total != null) {
-            Text(
-                text = if (total == 1) "1 product" else "$total products",
-                style = UkTheme.type.bodySmall,
-                color = UkTheme.colors.inkMuted,
-                modifier = Modifier.weight(1f),
-            )
+            // The count as an outlined pill, as in the Shop flow video — the
+            // figure is still the server's real total for this query.
+            Box(modifier = Modifier.weight(1f)) {
+                Box(
+                    modifier = Modifier
+                        .border(
+                            width = 1.dp,
+                            color = UkTheme.colors.lineControl,
+                            shape = RoundedCornerShape(UkTheme.radii.pill),
+                        )
+                        .background(
+                            color = UkTheme.colors.surface,
+                            shape = RoundedCornerShape(UkTheme.radii.pill),
+                        )
+                        .padding(
+                            horizontal = UkTheme.space.step3,
+                            vertical = UkTheme.space.step1,
+                        ),
+                ) {
+                    Text(
+                        text = if (total == 1) "1 product" else "$total products",
+                        style = UkTheme.type.bodySmall,
+                        color = UkTheme.colors.inkMuted,
+                    )
+                }
+            }
         } else {
             Box(modifier = Modifier.weight(1f))
         }

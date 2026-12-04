@@ -137,6 +137,7 @@ class ShopViewModel @Inject constructor(
         maxPriceKobo: Long?,
         tags: List<String>,
         inStockOnly: Boolean,
+        categorySlug: String?,
     ) {
         applyQuery(
             uiState.value.query.copy(
@@ -144,17 +145,31 @@ class ShopViewModel @Inject constructor(
                 maxPriceKobo = maxPriceKobo,
                 tags = tags,
                 inStockOnly = inStockOnly,
+                // A department picked in the filter sheet is a new listing,
+                // not a narrowing of the old one: the query restarts on that
+                // category (null is all departments), at page 1.
+                categorySlug = categorySlug,
                 page = 1,
             ),
         )
     }
 
-    fun clearFilters() {
+    /**
+     * Clear the sheet's filters, keeping the search term and the sort.
+     *
+     * The category survives by default — the empty state's "Clear filters"
+     * sits on category pages, where dropping the category would strand the
+     * customer on a different listing than the one they navigated to. The
+     * filter sheet itself passes [clearCategory] = true: its Department
+     * section is one of the filters it owns, so its Clear returns the
+     * listing to all departments as well.
+     */
+    fun clearFilters(clearCategory: Boolean = false) {
         val current = uiState.value.query
         applyQuery(
             ProductQuery(
                 term = current.term,
-                categorySlug = current.categorySlug,
+                categorySlug = if (clearCategory) null else current.categorySlug,
                 sort = current.sort,
             ),
         )

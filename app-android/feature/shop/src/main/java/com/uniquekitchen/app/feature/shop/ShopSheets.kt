@@ -114,6 +114,11 @@ internal fun SortSheet(
  * slider with invented bounds, or a tag list of things nothing is tagged with,
  * produces empty results and looks like a bug.
  *
+ * The Department section at the top is built from the same facet categories:
+ * choosing one and tapping "Show results" restarts the listing on that
+ * category (the query's `categorySlug`), and "Clear" returns it to all
+ * departments along with the other filters.
+ *
  * Prices are typed in **naira** and converted to kobo on the way out, because
  * nobody filters a kitchen by kobo.
  */
@@ -122,7 +127,7 @@ internal fun SortSheet(
 internal fun FilterSheet(
     facets: CatalogueFacets?,
     query: ProductQuery,
-    onApply: (minKobo: Long?, maxKobo: Long?, tags: List<String>, inStockOnly: Boolean) -> Unit,
+    onApply: (minKobo: Long?, maxKobo: Long?, tags: List<String>, inStockOnly: Boolean, categorySlug: String?) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -136,6 +141,10 @@ internal fun FilterSheet(
     }
     var selectedTags by remember { mutableStateOf(query.tags.toSet()) }
     var inStockOnly by remember { mutableStateOf(query.inStockOnly) }
+    // The department the listing is currently on: null is "All departments".
+    // On a category page this starts as that page's category, so the section
+    // opens with the current department selected rather than "All".
+    var selectedCategorySlug by remember { mutableStateOf(query.categorySlug) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -150,6 +159,53 @@ internal fun FilterSheet(
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step4),
         ) {
             Text(text = "Filters", style = UkTheme.type.titleLarge, color = UkTheme.colors.ink)
+
+            // Department first, as in the Shop flow video: the widest cut a
+            // customer can make, before price narrows it further. The list is
+            // the facets' own categories — the same figures the web shop's
+            // Department filter is built from, counts included.
+            val categories = facets?.categories.orEmpty()
+            if (categories.isNotEmpty() || selectedCategorySlug != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2)) {
+                    Text(
+                        text = "Department",
+                        style = UkTheme.type.titleSmall,
+                        color = UkTheme.colors.ink,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                        verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                    ) {
+                        UkChip(
+                            text = "All departments",
+                            selected = selectedCategorySlug == null,
+                            onClick = { selectedCategorySlug = null },
+                        )
+                        // The current category may not be one of the facet
+                        // rows (a department page's slug is a parent of the
+                        // leaf categories products attach to). It still has
+                        // to render as the selected one, so it gets its own
+                        // chip rather than leaving "All departments" lit.
+                        val current = selectedCategorySlug
+                        if (current != null && categories.none { it.slug == current }) {
+                            UkChip(
+                                text = current.replace('-', ' ')
+                                    .replaceFirstChar { it.uppercase() },
+                                selected = true,
+                                onClick = { },
+                            )
+                        }
+                        categories.forEach { category ->
+                            UkChip(
+                                text = "${category.name} (${category.count})",
+                                selected = category.slug == selectedCategorySlug,
+                                onClick = { selectedCategorySlug = category.slug },
+                            )
+                        }
+                    }
+                }
+                UkDivider()
+            }
 
             if (facets != null && facets.maxPriceKobo > 0) {
                 Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2)) {
@@ -255,6 +311,7 @@ internal fun FilterSheet(
                             maxNaira.toLongOrNull()?.times(100),
                             selectedTags.toList(),
                             inStockOnly,
+                            selectedCategorySlug,
                         )
                     },
                     modifier = Modifier.weight(1f),

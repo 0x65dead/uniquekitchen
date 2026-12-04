@@ -22,6 +22,33 @@
 .button:disabled { opacity: .5; cursor: not-allowed; }
 
 /*
+ * The labelled pill for a product card's buy row: yellow, with the words
+ * beside the cart icon, so the control reads as what it does (the Shop
+ * flow video's card) instead of a glyph to guess at. Same 44px height and
+ * the same confirmed-add celebration as the round button.
+ */
+.button.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  width: auto;
+  height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-cd-yellow);
+  color: var(--uk-ink);
+  box-shadow: var(--uk-shadow-sm);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.button.pill:hover { border-color: transparent; }
+
+/*
  * The confirmed-add celebration: yellow fill, a tick, and one springy
  * bounce. Applied only after the server confirms (see QuickAddToCart.tsx),
  * and stilled for reduced motion — the tick and colour still say "added".

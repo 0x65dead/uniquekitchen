@@ -173,23 +173,37 @@
 .ratingCount { color: var(--uk-ink-subtle); }
 .sold { color: var(--uk-ink-muted); }
 
+/* Price and action side by side, at the bottom of the card body. */
+.buyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .15rem;
+}
+
+.buyRow .quote {
+  margin: 0;
+}
+
+/* The options counterpart of the quick-add pill: same shape, same height,
+   a link to the product page where the choice is made. */
 .quickOptions {
-  position: absolute;
-  z-index: 5;
-  right: .45rem;
-  bottom: .45rem;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1rem;
   border: 1px solid var(--uk-line-control);
-  border-radius: 50%;
+  border-radius: var(--uk-radius-pill);
   background: var(--uk-surface);
   color: var(--uk-ink);
   box-shadow: var(--uk-shadow-xs);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: .8rem;
+  font-weight: 800;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 @media (min-width: 48rem) {
@@ -226,6 +240,8 @@
 .card:hover { transform: translateY(-4px); box-shadow: var(--uk-shadow-md); }
 .media :global(img) { transition: transform var(--uk-duration-base) var(--uk-ease-out); }
 .card:hover .media :global(img) { transform: scale(1.05); }
+/* The pill lifts a touch instead of the old "+" glyph's spin — rotating a
+   labelled pill would turn its words sideways. */
 .quickOptions { transition: transform var(--uk-duration-fast) var(--uk-ease-out), background var(--uk-duration-fast) var(--uk-ease-out); }
-.quickOptions:hover { transform: scale(1.1) rotate(90deg); }
-.quickOptions:active { transform: scale(.94); }
+.quickOptions:hover { transform: translateY(-1px); }
+.quickOptions:active { transform: scale(.97); }

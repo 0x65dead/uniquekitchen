@@ -12,10 +12,17 @@ import styles from './QuickAddToCart.module.css';
 function SubmitButton({
   disabled,
   lastSuccessAt,
+  pill = false,
 }: {
   disabled: boolean;
   /** Epoch ms of the last confirmed add, stamped by the server action. */
   lastSuccessAt: number | null;
+  /**
+   * The labelled yellow pill used in a product card's buy row (the Shop
+   * flow video's card), instead of the round icon button the rails use.
+   * The accessible name is the same either way.
+   */
+  pill?: boolean;
 }) {
   const { pending } = useFormStatus();
   // The tick shows for a beat after a confirmed add, then the button goes
@@ -33,13 +40,16 @@ function SubmitButton({
 
   return (
     <button
-      className={`${styles.button}${added ? ` ${styles.added}` : ''}`}
+      className={`${styles.button}${pill ? ` ${styles.pill}` : ''}${added ? ` ${styles.added}` : ''}`}
       type="submit"
       aria-label={pending ? 'Adding to cart' : added ? 'Added to cart' : 'Add to cart'}
       title={pending ? 'Adding to cart' : added ? 'Added to cart' : 'Add to cart'}
       disabled={disabled || pending}
     >
       {added ? <span aria-hidden="true">✓</span> : <CartIcon size={17} />}
+      {pill ? (
+        <span aria-hidden="true">{pending ? 'Adding…' : added ? 'Added' : 'Add to cart'}</span>
+      ) : null}
     </button>
   );
 }
@@ -48,10 +58,12 @@ export function QuickAddToCart({
   productId,
   variantId,
   disabled = false,
+  pill = false,
 }: {
   productId: string;
   variantId?: string | null;
   disabled?: boolean;
+  pill?: boolean;
 }) {
   const [state, formAction] = useActionState(addToCartAction, IDLE_ACTION_STATE);
   const announced = useRef<number | null>(null);
@@ -76,7 +88,7 @@ export function QuickAddToCart({
       {/* The celebration is honest: `lastSuccessAt` only exists once the
           server has confirmed the add — never on the tap itself, for the
           same reason the cart badge does not predict counts (CartBadge). */}
-      <SubmitButton disabled={disabled} lastSuccessAt={state.ok ? state.at : null} />
+      <SubmitButton disabled={disabled} lastSuccessAt={state.ok ? state.at : null} pill={pill} />
     </form>
   );
 }
