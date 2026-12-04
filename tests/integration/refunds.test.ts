@@ -60,9 +60,6 @@ function signBody(rawBody: string): string {
   return paystackSignature(rawBody, SECRET);
 }
 
-/** The transaction the payment double currently holds. */
-let currentTx: Record<string, unknown> | null = null;
-
 function providerTransaction(amountKobo: number): Record<string, unknown> {
   return {
     id: 409_000_000 + Math.floor(Math.random() * 999_999),
@@ -84,7 +81,6 @@ async function makePaidOrder(): Promise<{
 }> {
   const { orderNumber, totalKobo } = await makeOrder();
   const tx = providerTransaction(totalKobo);
-  currentTx = tx;
 
   call.mockImplementation(async (options) => {
     if (options.method === 'POST' && options.path === '/transaction/initialize') {
@@ -250,7 +246,6 @@ async function resetOrders(): Promise<void> {
 
 beforeEach(async () => {
   call.mockReset();
-  currentTx = null;
   await resetOrders();
 });
 

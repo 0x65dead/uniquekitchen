@@ -37,11 +37,7 @@ import { appConfig, paystackConfig, walletConfig } from '@/lib/config';
 import { isPgError, PG_ERROR, query, queryMaybe, queryOne, withTransaction, type Tx } from '@/lib/db';
 import { koboFromDb } from '@/lib/money';
 
-import {
-  PaystackApiError,
-  PaystackNotConfiguredError,
-  PaystackTransportError,
-} from './paystack/client';
+import { PaystackApiError, PaystackNotConfiguredError } from './paystack/client';
 import {
   createCustomer,
   createDedicatedAccount,
