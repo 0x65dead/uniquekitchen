@@ -105,9 +105,7 @@ jobs:
           PINATA_JWT: ci-pinata-secret-placeholder-20261009
           SMTP_PASSWORD: ci-smtp-secret-placeholder-20261009
           SMTP_USER: ci-smtp-user-placeholder-20261009
-          DLOCAL_X_LOGIN: ci-dlocal-login-placeholder
-          DLOCAL_TRANS_KEY: ci-dlocal-trans-placeholder
-          DLOCAL_SECRET_KEY: ci-dlocal-secret-placeholder-20261009
+          PAYSTACK_SECRET_KEY: ci-paystack-secret-placeholder-20261009
         run: node scripts/scan-bundles-for-secrets.mjs .next
 
       - name: Refresh browser-test catalogue
