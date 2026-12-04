@@ -166,7 +166,7 @@ test.describe('purchase journey', () => {
     // asserting rather than dropping — if a future change silently starts
     // pricing delivery at checkout again, this line is what notices.
     await page.getByLabel('State', { exact: true }).selectOption(BUYER.state);
-    await expect(page.getByText('To be confirmed', { exact: true })).toBeVisible();
+    await expect(page.getByText('Not charged online', { exact: true })).toBeVisible();
 
     const summaryTotal = totalOf(page);
     await expect(summaryTotal).toBeVisible();
