@@ -83,6 +83,6 @@ Deployed. Two things are only correct once the domain is final:
      and receipts, QR codes and payment callbacks are built from them.
      Set the same value on the VPS, then: systemctl restart uniquekitchen
   2. Register https://<that origin>/api/auth/google/callback as an authorised
-     redirect URI in the Google Cloud console, and give dLocal the same origin
+     redirect URI in the Google Cloud console, and give Paystack the same origin
      for its webhook. Both land on Vercel and are forwarded to the VPS.
 OUT

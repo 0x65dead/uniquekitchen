@@ -2,6 +2,16 @@ package com.uniquekitchen.app.core.testing
 
 import com.uniquekitchen.app.core.network.UkApi
 import com.uniquekitchen.app.core.network.dto.AddToCartRequest
+import com.uniquekitchen.app.core.network.dto.AddBankAccountRequest
+import com.uniquekitchen.app.core.network.dto.AddBankAccountResponse
+import com.uniquekitchen.app.core.network.dto.BankListResponse
+import com.uniquekitchen.app.core.network.dto.WalletPayRequest
+import com.uniquekitchen.app.core.network.dto.WalletPayResponse
+import com.uniquekitchen.app.core.network.dto.WalletResponse
+import com.uniquekitchen.app.core.network.dto.WalletTopUpRequest
+import com.uniquekitchen.app.core.network.dto.WalletTopUpResponse
+import com.uniquekitchen.app.core.network.dto.WithdrawRequest
+import com.uniquekitchen.app.core.network.dto.WithdrawResponse
 import com.uniquekitchen.app.core.network.dto.AddressesResponse
 import com.uniquekitchen.app.core.network.dto.CartResponse
 import com.uniquekitchen.app.core.network.dto.CategoriesResponse
@@ -146,6 +156,24 @@ open class FakeUkApi : UkApi {
 
     override suspend fun order(orderNumber: String): Response<OrderDetailResponse> =
         notStubbed("order")
+
+    override suspend fun wallet(): Response<WalletResponse> =
+        notStubbed("wallet")
+
+    override suspend fun walletTopUp(body: WalletTopUpRequest): Response<WalletTopUpResponse> =
+        notStubbed("walletTopUp")
+
+    override suspend fun walletBanks(): Response<BankListResponse> =
+        notStubbed("walletBanks")
+
+    override suspend fun walletAddBank(body: AddBankAccountRequest): Response<AddBankAccountResponse> =
+        notStubbed("walletAddBank")
+
+    override suspend fun walletWithdraw(body: WithdrawRequest): Response<WithdrawResponse> =
+        notStubbed("walletWithdraw")
+
+    override suspend fun walletPay(body: WalletPayRequest): Response<WalletPayResponse> =
+        notStubbed("walletPay")
 
     override suspend fun paymentStatus(orderNumber: String): Response<PaymentStatusResponse> =
         notStubbed("paymentStatus")

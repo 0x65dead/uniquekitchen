@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  * mocked those would pass while the thing customers use was broken.
  *
  * The provider boundary is the one place a mock will be allowed, once the
- * payment specs exist: dLocal's HTTP API is somebody else's uptime, and a
+ * payment specs exist: Paystack's HTTP API is somebody else's uptime, and a
  * suite that depended on it would fail for reasons that are not this
  * application's. Nothing below that line gets stubbed.
  */

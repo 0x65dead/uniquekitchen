@@ -38,7 +38,7 @@ import {
   PAYMENT_STATE_TONES,
   type StateTone,
 } from '@/lib/order-state';
-import type { RefundStatus } from '@/server/dlocal/refunds';
+import type { RefundStatus } from '@/server/paystack/refunds';
 import { isDatabaseConfigured } from '@/server/health';
 import { orderTimeline } from '@/server/order-events';
 import { findOrder, type OrderAddress } from '@/server/order-view';
@@ -72,13 +72,13 @@ function addressLines(address: OrderAddress): string[] {
 /**
  * Refund status, in the desk's words.
  *
- * Deliberately not dLocal's vocabulary verbatim. "SUCCESS" on a refund means
- * dLocal accepted and sent it, which is not the same as the customer having
+ * Deliberately not the provider's vocabulary verbatim. "SUCCESS" on a refund means
+ * Paystack accepted and sent it, which is not the same as the customer having
  * the money — so it reads "Sent", and the pending case says what is being
  * waited on rather than just "Pending".
  */
 const REFUND_STATUS_LABELS: Record<RefundStatus, string> = {
-  PENDING: 'With dLocal',
+  PENDING: 'With Paystack',
   SUCCESS: 'Sent',
   REJECTED: 'Rejected',
   CANCELLED: 'Cancelled',
@@ -345,7 +345,7 @@ export default async function AdminOrderPage({ params }: PageProps) {
                         {refund.reason === null ? null : (
                           <p className={styles.refundReason}>{refund.reason}</p>
                         )}
-                        {/* dLocal's own words, when it gave any. The desk
+                        {/* Paystack's own words, when it gave any. The desk
                             needs these verbatim to quote them to support. */}
                         {refund.providerStatusDetail === null ? null : (
                           <p className={styles.refundDetail}>{refund.providerStatusDetail}</p>

@@ -430,7 +430,7 @@ export function serialiseOrder(order: OrderView) {
  * Carrying it on every read would invite the app to cache a checkout URL and
  * re-open a stale attempt.
  *
- * `bankTransfer` is dLocal's own instruction set, passed through verbatim
+ * `bankTransfer` would be the provider's own instruction set, passed through verbatim. Paystack's standard checkout issues none, so it is null in practice
  * because the app prints it and must not paraphrase account numbers.
  */
 export function serialisePayment(payment: PaymentView) {

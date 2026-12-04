@@ -204,7 +204,7 @@ export function commerceConfig() {
     unpaidOrderTtlHours: optionalNumber('UNPAID_ORDER_TTL_HOURS', 24),
     /**
      * How long an order awaiting a bank transfer stays live. Longer than the
-     * card window on purpose: a customer who takes a dLocal bank-transfer
+     * card window on purpose: a customer who takes a provider bank-transfer
      * ticket to their bank is at the mercy of settlement times and weekends,
      * and expiring that order on the same 24-hour clock as an abandoned card
      * payment would release stock somebody is in the middle of paying for.
@@ -318,127 +318,96 @@ export function pinataConfig(): PinataConfig {
   };
 }
 
-/* -------------------------------------------------------------- dlocal -- */
+/* ------------------------------------------------------------ paystack -- */
 
-export type DlocalEnvironment = 'sandbox' | 'production';
+export type PaystackEnvironment = 'test' | 'live';
 
-export interface DlocalConfig {
+export interface PaystackConfig {
   configured: boolean;
-  environment: DlocalEnvironment;
-  /** Base URL for every payins call. Derived from `environment`, never set directly. */
+  /** Derived from the secret key prefix: sk_test_ keys are test mode, sk_live_ live. */
+  environment: PaystackEnvironment;
+  /** Base URL for every Paystack call. One host for both modes; the key decides. */
   baseUrl: string;
-  xLogin: string | null;
-  transKey: string | null;
+  /** Server-only. Never sent to the browser, never in a NEXT_PUBLIC_ variable. */
   secretKey: string | null;
+  /** Publishable key. Only needed by browser-side Paystack widgets; the redirect checkout does not use it. */
+  publicKey: string | null;
+  /** Host a Paystack-returned checkout URL may point at. */
+  checkoutHost: string;
   /** ISO 3166 country the payer is charged in. Nigeria only, for now. */
   country: string;
   currency: string;
 }
 
 /**
- * dLocal payin credentials.
+ * Paystack credentials — the shop's only payment provider.
  *
- * Variable names follow dLocal's own worked example on the signature page,
- * which reads `process.env.DLOCAL_X_LOGIN` and `process.env.DLOCAL_SECRET_KEY`
- * (see docs/dlocal-reference/archived-generate-signature.txt). Matching their
- * naming means an operator copying credentials out of the Merchant Dashboard
- * under Settings > Integration does not have to translate three labels.
+ * `PAYSTACK_SECRET_KEY` is the whole integration: it authenticates initialize,
+ * verify and refund calls, and it is the HMAC key the webhook signature is
+ * checked with, so it is server-only and protected by the same eslint boundary
+ * that kept the previous provider's secret out of client bundles. A leaked
+ * secret key would let anyone forge both requests and webhooks.
  *
- * All three are server-only. None is exposed through a NEXT_PUBLIC_ variable,
- * and the eslint config boundary keeps this module out of client bundles — a
- * leaked secret key would let anyone forge both requests and webhooks, since
- * dLocal signs in both directions with the same key.
- *
- * The base URL is derived rather than configured. Hosts and credentials are
- * environment-paired: sandbox keys fail against production and vice versa, so
- * letting them be set independently only creates a way to point live
- * credentials at the sandbox and wonder why nothing settles.
+ * The environment is derived from the key itself rather than configured
+ * separately. Test and live keys are prefixed (`sk_test_` / `sk_live_`), and a
+ * separately set environment flag could only disagree with the key in use —
+ * pointing live keys at a "test" label while real money moves. When no key is
+ * set the environment follows NODE_ENV so diagnostics stay sensible.
  */
-export function dlocalConfig(): DlocalConfig {
-  const xLogin = optional('DLOCAL_X_LOGIN');
-  const transKey = optional('DLOCAL_TRANS_KEY');
-  const secretKey = optional('DLOCAL_SECRET_KEY');
+/* -------------------------------------------------------------- wallet -- */
 
-  const raw = optional('DLOCAL_ENVIRONMENT') ?? (isProduction() ? 'production' : 'sandbox');
-  if (raw !== 'sandbox' && raw !== 'production') {
-    throw new ConfigError(`DLOCAL_ENVIRONMENT must be "sandbox" or "production", received "${raw}"`);
-  }
-
-  return {
-    configured: xLogin !== null && transKey !== null && secretKey !== null,
-    environment: raw,
-    baseUrl: raw === 'production' ? 'https://api.dlocal.com' : 'https://sandbox.dlocal.com',
-    xLogin,
-    transKey,
-    secretKey,
-    country: 'NG',
-    currency: 'NGN',
-  };
-}
-
-/* ----------------------------------------------------------- dLocal Go -- */
-
-export interface DlocalGoConfig {
-  configured: boolean;
-  environment: DlocalEnvironment;
-  /** Base URL for every Go call. Derived from `environment`, never set directly. */
-  baseUrl: string;
-  apiKey: string | null;
-  secretKey: string | null;
+export interface WalletConfig {
+  /** Refund-to-bank floor: ₦100. Below this a transfer fee eats the point of it. */
+  withdrawMinKobo: number;
+  /** Most that may leave one wallet in a day: ₦200,000 by default. */
+  withdrawDailyLimitKobo: number;
+  /** Most that may leave one wallet in a calendar month: ₦500,000 by default. */
+  withdrawMonthlyLimitKobo: number;
   /**
-   * Hosts a provider-returned `redirect_url` may point at.
-   *
-   * Always includes `dlocalgo.com` and its subdomains; `DLOCAL_GO_CHECKOUT_HOSTS`
-   * appends to that list rather than replacing it. See `isGoCheckoutUrl`.
+   * The bank Paystack provisions dedicated virtual accounts with. Titan is
+   * the default — it is the "Paystack-Titan" account Chowdeck-style wallets
+   * show the customer. Must be a provider slug Paystack has enabled on the
+   * business account; DVA itself must be enabled by Paystack.
    */
-  checkoutHosts: readonly string[];
-  country: string;
-  currency: string;
+  dvaPreferredBank: string;
 }
 
 /**
- * dLocal **Go** credentials — a different product from the payins API above,
- * with a different host, a different authentication scheme and a different
- * notification signature. The two are deliberately kept apart: mixing their
- * credentials produces a 403 at best and a silently unsigned webhook at worst.
- *
- * Go authenticates with a single header, `Authorization: Bearer <key>:<secret>`,
- * and signs its notifications over `apiKey + rawBody`. Neither value is sent to
- * the browser, and the same eslint boundary that protects the payins secret
- * protects these.
- *
- * The base URL is derived from `environment` for the same reason it is for
- * payins: Go sandbox keys do not authenticate against the production host, so a
- * separately configurable URL would only create a way to point live credentials
- * at the sandbox. `DLOCAL_GO_ENVIRONMENT` defaults the same way
- * `DLOCAL_ENVIRONMENT` does — sandbox unless NODE_ENV is production — so a
- * production deployment that forgets it fails loudly against the production
- * host rather than quietly collecting nothing in the sandbox.
+ * Wallet money-movement limits, read from the environment so the operator
+ * can tighten them without a deploy. They bound Refund-to-Bank only: a
+ * customer's own money coming IN (transfers to their dedicated account,
+ * card top-ups) is never limited here, and neither is spending the balance
+ * on orders — the risk these numbers manage is money leaving the platform.
  */
-export function dlocalGoConfig(): DlocalGoConfig {
-  const apiKey = optional('DLOCAL_GO_API_KEY');
-  const secretKey = optional('DLOCAL_GO_SECRET_KEY');
+export function walletConfig(): WalletConfig {
+  return {
+    withdrawMinKobo: optionalNumber('WALLET_WITHDRAW_MIN_KOBO', 10_000),
+    withdrawDailyLimitKobo: optionalNumber('WALLET_WITHDRAW_DAILY_LIMIT_KOBO', 20_000_000),
+    withdrawMonthlyLimitKobo: optionalNumber('WALLET_WITHDRAW_MONTHLY_LIMIT_KOBO', 50_000_000),
+    dvaPreferredBank: optional('PAYSTACK_DVA_BANK') ?? 'titan-paystack',
+  };
+}
 
-  const raw = optional('DLOCAL_GO_ENVIRONMENT') ?? (isProduction() ? 'production' : 'sandbox');
-  if (raw !== 'sandbox' && raw !== 'production') {
-    throw new ConfigError(
-      `DLOCAL_GO_ENVIRONMENT must be "sandbox" or "production", received "${raw}"`,
-    );
-  }
+export function paystackConfig(): PaystackConfig {
+  const secretKey = optional('PAYSTACK_SECRET_KEY');
+  const publicKey = optional('NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY') ?? optional('PAYSTACK_PUBLIC_KEY');
 
-  const extraHosts = (optional('DLOCAL_GO_CHECKOUT_HOSTS') ?? '')
-    .split(',')
-    .map((host) => host.trim().toLowerCase())
-    .filter((host) => host.length > 0);
+  const environment: PaystackEnvironment =
+    secretKey !== null
+      ? secretKey.startsWith('sk_live_')
+        ? 'live'
+        : 'test'
+      : isProduction()
+        ? 'live'
+        : 'test';
 
   return {
-    configured: apiKey !== null && secretKey !== null,
-    environment: raw,
-    baseUrl:
-      raw === 'production' ? 'https://api.dlocalgo.com' : 'https://api-sbx.dlocalgo.com',
-    apiKey,
+    configured: secretKey !== null,
+    environment,
+    baseUrl: 'https://api.paystack.co',
     secretKey,
-    checkoutHosts: extraHosts,
+    publicKey,
+    checkoutHost: 'checkout.paystack.com',
     country: 'NG',
     currency: 'NGN',
   };
@@ -446,13 +415,12 @@ export function dlocalGoConfig(): DlocalGoConfig {
 
 /* ------------------------------------------------------ provider choice -- */
 
-export const PAYMENT_PROVIDERS = ['dlocal', 'dlocal_go'] as const;
+export const PAYMENT_PROVIDERS = ['paystack'] as const;
 
 export type PaymentProviderId = (typeof PAYMENT_PROVIDERS)[number];
 
 export const PAYMENT_PROVIDER_LABELS: Record<PaymentProviderId, string> = {
-  dlocal: 'dLocal',
-  dlocal_go: 'dLocal Go',
+  paystack: 'Paystack',
 };
 
 /** A label safe to render when the provider is unknown or unresolved. */
@@ -465,7 +433,7 @@ export type PaymentProviderSource = 'explicit' | 'inferred' | 'default';
 
 interface PaymentProviderShared {
   source: PaymentProviderSource;
-  environment: DlocalEnvironment;
+  environment: PaystackEnvironment;
   country: string;
   currency: string;
 }
@@ -490,122 +458,41 @@ export type PaymentProviderSelection =
     });
 
 /**
- * Resolve the payment provider, explicitly and predictably.
+ * Resolve the payment provider.
  *
- * `PAYMENT_PROVIDER` is the control. It is read first and it is final: a
- * deployment that names a provider gets that provider, and if its credentials
- * are incomplete the answer is "not configured", never a quiet fall back to
- * the other one. Falling back would be the worst possible behaviour here —
- * credentials are environment- and product-paired, so a fallback either fails
- * authentication or, if both sets happen to be present, charges the customer
- * through a provider the operator did not choose and cannot reconcile.
- *
- * With `PAYMENT_PROVIDER` unset the selection is inferred, but only from an
- * unambiguous signal: credentials present for exactly one of the two products.
- * Note what is being inferred — *which product the operator was configuring*,
- * not whether it is usable. A deployment with `DLOCAL_GO_API_KEY` and no secret
- * key selects Go and then reports Go as misconfigured, naming the missing
- * variable. It does not silently become a standard-dLocal deployment.
- *
- * Credentials for both products with no explicit choice is the one case with no
- * safe answer, so it gets none: `provider` is null, `configured` is false, and
- * the issue says which variable to set. Guessing would mean money moving
- * through a provider nobody selected.
+ * Paystack is the only provider, so there is nothing to choose and nothing to
+ * fall back to: the answer is Paystack, configured exactly when
+ * `PAYSTACK_SECRET_KEY` is present. A legacy `PAYMENT_PROVIDER` variable naming
+ * anything else is rejected loudly rather than silently ignored, because an
+ * operator who set it believes it does something.
  */
 export function paymentProviderConfig(): PaymentProviderSelection {
-  const standard = dlocalConfig();
-  const go = dlocalGoConfig();
-
-  const standardPresent =
-    standard.xLogin !== null || standard.transKey !== null || standard.secretKey !== null;
-  const goPresent = go.apiKey !== null || go.secretKey !== null;
+  const paystack = paystackConfig();
 
   const requested = optional('PAYMENT_PROVIDER')?.toLowerCase() ?? null;
-  if (requested !== null && !PAYMENT_PROVIDERS.includes(requested as PaymentProviderId)) {
+  if (requested !== null && !(PAYMENT_PROVIDERS as readonly string[]).includes(requested)) {
     throw new ConfigError(
       `PAYMENT_PROVIDER must be one of ${PAYMENT_PROVIDERS.join(' | ')}, received "${requested}"`,
     );
   }
 
-  let provider: PaymentProviderId | null;
-  let source: PaymentProviderSource;
-
-  if (requested !== null) {
-    provider = requested as PaymentProviderId;
-    source = 'explicit';
-  } else if (goPresent && !standardPresent) {
-    provider = 'dlocal_go';
-    source = 'inferred';
-  } else if (standardPresent && !goPresent) {
-    provider = 'dlocal';
-    source = 'inferred';
-  } else if (goPresent && standardPresent) {
-    provider = null;
-    source = 'default';
-  } else {
-    // Nothing is configured at all. The nominal provider keeps the "payments
-    // are not configured" messaging concrete rather than abstract.
-    provider = 'dlocal';
-    source = 'default';
-  }
-
-  if (provider === null) {
-    return {
-      configured: false,
-      provider: null,
-      source,
-      environment: go.environment,
-      country: go.country,
-      currency: go.currency,
-      issue: {
-        variable: 'PAYMENT_PROVIDER',
-        message:
-          'Credentials are present for both dLocal and dLocal Go, and no provider is selected. ' +
-          'Set PAYMENT_PROVIDER=dlocal or PAYMENT_PROVIDER=dlocal_go — a payment will not be ' +
-          'created through a provider that was not chosen.',
-        severity: 'error',
-      },
-    };
-  }
-
   const shared: PaymentProviderShared = {
-    source,
-    environment: provider === 'dlocal_go' ? go.environment : standard.environment,
-    country: provider === 'dlocal_go' ? go.country : standard.country,
-    currency: provider === 'dlocal_go' ? go.currency : standard.currency,
+    source: 'explicit',
+    environment: paystack.environment,
+    country: paystack.country,
+    currency: paystack.currency,
   };
 
-  if (provider === 'dlocal_go') {
-    if (go.configured) return { ...shared, configured: true, provider, issue: null };
-    return {
-      ...shared,
-      configured: false,
-      provider,
-      issue: {
-        variable: go.apiKey === null ? 'DLOCAL_GO_API_KEY' : 'DLOCAL_GO_SECRET_KEY',
-        message:
-          'dLocal Go is the selected payment provider but its credentials are incomplete. ' +
-          'Set DLOCAL_GO_API_KEY and DLOCAL_GO_SECRET_KEY. Online payment is unavailable at ' +
-          'checkout until they are set; nothing falls back to standard dLocal.',
-        severity: isProduction() ? 'error' : 'warning',
-      },
-    };
-  }
-
-  if (standard.configured) return { ...shared, configured: true, provider, issue: null };
+  if (paystack.configured) return { ...shared, configured: true, provider: 'paystack', issue: null };
   return {
     ...shared,
     configured: false,
-    provider,
+    provider: 'paystack',
     issue: {
-      variable:
-        standard.xLogin === null
-          ? 'DLOCAL_X_LOGIN'
-          : standard.transKey === null
-            ? 'DLOCAL_TRANS_KEY'
-            : 'DLOCAL_SECRET_KEY',
+      variable: 'PAYSTACK_SECRET_KEY',
       message:
-        'dLocal is not configured. Online payment is unavailable at checkout.',
+        'Paystack is not configured. Set PAYSTACK_SECRET_KEY. Online payment is unavailable at ' +
+        'checkout until it is set.',
       severity: isProduction() ? 'error' : 'warning',
     },
   };
@@ -720,17 +607,13 @@ export function inspectConfig(): ConfigIssue[] {
     });
   }
 
-  // Payments are reported against the *selected* provider. Naming
-  // DLOCAL_X_LOGIN on a deployment that pays through dLocal Go would send an
-  // operator to set a variable this server never reads, while the real problem
-  // — an unset PAYMENT_PROVIDER, or a missing Go secret — went unmentioned.
+  // Payments are reported against Paystack, the only provider. The issue a
+  // misconfiguration produces names the variable that is actually wrong.
   let payments: PaymentProviderSelection | null = null;
   try {
     payments = paymentProviderConfig();
   } catch (error) {
-    // Resolving the provider reads both products' configuration, so this throw
-    // may be about `DLOCAL_GO_ENVIRONMENT` or `DLOCAL_ENVIRONMENT` rather than
-    // about the selection itself. Every `ConfigError` in this module opens with
+    // Every `ConfigError` in this module opens with
     // the name of the variable at fault ("NAME must be ..."), so the first word
     // is the right thing to file it under — sending an operator to the variable
     // that is actually wrong, rather than to the one that merely asked.
@@ -744,10 +627,10 @@ export function inspectConfig(): ConfigIssue[] {
 
   if (payments !== null && !payments.configured) {
     issues.push(payments.issue);
-  } else if (payments !== null && payments.environment === 'sandbox' && isProduction()) {
+  } else if (payments !== null && payments.environment === 'test' && isProduction()) {
     issues.push({
-      variable: payments.provider === 'dlocal_go' ? 'DLOCAL_GO_ENVIRONMENT' : 'DLOCAL_ENVIRONMENT',
-      message: `Running in production against the ${paymentProviderLabel(payments.provider)} sandbox. No real payment will settle.`,
+      variable: 'PAYSTACK_SECRET_KEY',
+      message: `Running in production against ${paymentProviderLabel(payments.provider)} test keys. No real payment will settle.`,
       severity: 'error',
     });
   }
@@ -858,7 +741,7 @@ export function inspectConfig(): ConfigIssue[] {
 
     const attestations: Array<[string, Date | null, string]> = [
       ['BACKUP_RESTORE_VERIFIED_AT', readiness.backupRestoreVerifiedAt, 'A real production backup restore test is required.'],
-      ['PAYMENT_SANDBOX_VERIFIED_AT', readiness.paymentSandboxVerifiedAt, 'A dLocal sandbox payment round-trip is required.'],
+      ['PAYMENT_SANDBOX_VERIFIED_AT', readiness.paymentSandboxVerifiedAt, 'A Paystack test-mode payment round-trip is required.'],
       ['PAYMENT_PRODUCTION_VERIFIED_AT', readiness.paymentProductionVerifiedAt, 'A low-value production payment and webhook round-trip is required.'],
       ['EMAIL_DELIVERY_VERIFIED_AT', readiness.emailDeliveryVerifiedAt, 'A real transactional email delivery test is required.'],
       ['MEDIA_UPLOAD_VERIFIED_AT', readiness.mediaUploadVerifiedAt, 'A real Pinata upload and retrieval test is required.'],

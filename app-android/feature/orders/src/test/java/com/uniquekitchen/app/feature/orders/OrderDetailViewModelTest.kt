@@ -2,6 +2,7 @@ package com.uniquekitchen.app.feature.orders
 
 import com.uniquekitchen.app.core.data.ConfigRepository
 import com.uniquekitchen.app.core.data.OrdersRepository
+import com.uniquekitchen.app.core.data.WalletRepository
 import com.uniquekitchen.app.core.network.dto.AddressDto
 import com.uniquekitchen.app.core.network.dto.OrderDetailResponse
 import com.uniquekitchen.app.core.network.dto.OrderDto
@@ -64,6 +65,7 @@ class OrderDetailViewModelTest {
     private fun model(api: FakeUkApi) = OrderDetailViewModel(
         OrdersRepository(api),
         ConfigRepository(api),
+        WalletRepository(api),
     )
 
     @Test
@@ -109,7 +111,7 @@ class OrderDetailViewModelTest {
                     body: StartPaymentRequest,
                 ) = Response.success(
                     StartPaymentResponse(
-                        redirectUrl = "https://checkout.dlocal.com/abc",
+                        redirectUrl = "https://checkout.paystack.com/abc",
                         payment = PaymentDto(
                             state = StateDto("PROCESSING", "Payment processing", "detail"),
                         ),
@@ -120,10 +122,10 @@ class OrderDetailViewModelTest {
         view.load("UK-14102026-1")
         advanceUntilIdle()
 
-        view.startPayment(methodId = "CARD", nin = "12345678901")
+        view.startPayment()
         advanceUntilIdle()
 
-        assertEquals("https://checkout.dlocal.com/abc", view.paymentUrl.value)
+        assertEquals("https://checkout.paystack.com/abc", view.paymentUrl.value)
         assertEquals(PaymentUiState.Verifying, view.paymentState.value)
         assertNotEquals(PaymentUiState.Settled, view.paymentState.value)
     }
@@ -136,7 +138,7 @@ class OrderDetailViewModelTest {
                 override suspend fun startPayment(orderNumber: String, body: StartPaymentRequest) =
                     Response.success(
                         StartPaymentResponse(
-                            redirectUrl = "https://checkout.dlocal.com/abc",
+                            redirectUrl = "https://checkout.paystack.com/abc",
                             payment = PaymentDto(state = StateDto("PROCESSING", "x", "y")),
                         ),
                     )
@@ -144,7 +146,7 @@ class OrderDetailViewModelTest {
         )
         view.load("UK-14102026-1")
         advanceUntilIdle()
-        view.startPayment("CARD", "12345678901")
+        view.startPayment()
         advanceUntilIdle()
 
         view.consumePaymentUrl()
@@ -282,7 +284,7 @@ class OrderDetailViewModelTest {
         view.load("UK-14102026-1")
         advanceUntilIdle()
 
-        view.startPayment("CARD", "12345678901")
+        view.startPayment()
         advanceUntilIdle()
 
         assertEquals(1, attempts)
@@ -320,7 +322,7 @@ class OrderDetailViewModelTest {
                 override suspend fun startPayment(orderNumber: String, body: StartPaymentRequest) =
                     Response.success(
                         StartPaymentResponse(
-                            redirectUrl = "https://checkout.dlocal.com/abc",
+                            redirectUrl = "https://checkout.paystack.com/abc",
                             payment = PaymentDto(state = StateDto("PROCESSING", "x", "y")),
                             reused = true,
                         ),
@@ -330,7 +332,7 @@ class OrderDetailViewModelTest {
         view.load("UK-14102026-1")
         advanceUntilIdle()
 
-        view.startPayment("CARD", "12345678901")
+        view.startPayment()
         advanceUntilIdle()
 
         assertTrue(view.message.value?.contains("already started") == true)

@@ -3,7 +3,7 @@
  *
  * Orders here are made PAID the way the application makes them PAID — a real
  * `startPayment` followed by a real signed webhook, with the mock at
- * `dlocalCall` and nothing above it. That matters more than usual for this
+ * `paystackCall` and nothing above it. That matters more than usual for this
  * file: half of what it asserts is about stock, and stock only reaches the
  * state these tests reason about because `commit_stock` ran on the paid path.
  * An order hand-written into `payment_state = 'PAID'` would have its units
@@ -23,13 +23,13 @@ import { addToCart, getOrCreateCartId } from '@/server/cart';
 import { createOrder, type CreateOrderInput } from '@/server/orders';
 import type { CartOwner, SessionUser } from '@/server/session';
 
-vi.mock('@/server/dlocal/client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/server/dlocal/client')>();
-  return { ...actual, dlocalCall: vi.fn() };
+vi.mock('@/server/paystack/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/server/paystack/client')>();
+  return { ...actual, paystackCall: vi.fn() };
 });
 
-const { dlocalCall, DlocalApiError } = await import('@/server/dlocal/client');
-const { dlocalSignature, dlocalAuthorization } = await import('@/server/dlocal/signature');
+const { paystackCall } = await import('@/server/paystack/client');
+const { paystackSignature } = await import('@/server/paystack/signature');
 const { handleNotification, startPayment } = await import('@/server/payments');
 const { advanceFulfilment, listOrders } = await import('@/server/admin-orders');
 
@@ -41,71 +41,59 @@ const CUSTOMER_EMAIL = 'zztest-adm-customer@uniquekitchen.test';
 const PRICE_KOBO = 2_000_000;
 const STARTING_STOCK = 500;
 
-const LOGIN = 'zztest_login';
-const SECRET = 'zztest_secret_key';
+const SECRET = 'sk_test_zztest_secret_key';
 
 let productId: string;
 let staff: SessionUser;
 let customer: SessionUser;
 
-const call = vi.mocked(dlocalCall);
+const call = vi.mocked(paystackCall);
 
 /* ----------------------------------------------------------- fixtures -- */
 
-function providerPayment(amountNaira: number, over: Record<string, unknown> = {}) {
+function providerTransaction(amountKobo: number): Record<string, unknown> {
   return {
-    id: `D-${crypto.randomUUID()}`,
-    amount: amountNaira,
+    id: 409_000_000 + Math.floor(Math.random() * 999_999),
+    reference: '',
+    amount: amountKobo,
     currency: 'NGN',
-    country: 'NG',
-    status: 'PENDING',
-    status_code: '100',
-    status_detail: 'The payment is pending.',
-    payment_method_id: 'CARD',
-    payment_method_type: 'CARD',
-    payment_method_flow: 'REDIRECT',
-    redirect_url: 'https://sandbox.dlocal.com/collect/pay/abc123',
-    created_date: '2026-09-23T10:15:30.000Z',
-    ...over,
+    status: 'pending',
+    gateway_response: 'Pending',
+    channel: 'card',
+    paid_at: null,
   };
 }
 
-function mockProvider(payment: Record<string, unknown>): void {
-  const created = new Set<string>();
+/** One stateful transaction: initialize records the reference, verify reads it. */
+function mockProvider(tx: Record<string, unknown>): void {
   call.mockImplementation(async (options) => {
-    if (options.method === 'POST' && options.path === '/payments') {
-      const body = options.body as { order_id?: string };
-      if (body.order_id) created.add(body.order_id);
-      return { data: payment, status: 200, environment: 'sandbox' as const };
-    }
-    if (options.path.startsWith('/orders/')) {
-      const key = decodeURIComponent(options.path.slice('/orders/'.length));
-      if (!created.has(key)) {
-        throw new DlocalApiError({ status: 404, code: 4000, detail: 'Payment not found' });
-      }
+    if (options.method === 'POST' && options.path === '/transaction/initialize') {
+      const body = options.body as { reference?: string };
+      tx.reference = body.reference ?? '';
       return {
-        data: { payment_id: String(payment.id), status: String(payment.status) },
+        data: {
+          authorization_url: 'https://checkout.paystack.com/abc123',
+          access_code: 'access_test',
+          reference: body.reference ?? '',
+        },
         status: 200,
-        environment: 'sandbox' as const,
+        environment: 'test' as const,
       };
     }
-    if (options.path.startsWith('/payments/')) {
-      return { data: payment, status: 200, environment: 'sandbox' as const };
+    if (options.method === 'GET' && options.path.startsWith('/transaction/verify/')) {
+      return { data: tx, status: 200, environment: 'test' as const };
     }
     throw new Error(`unexpected provider call: ${options.method} ${options.path}`);
   });
 }
 
-function signedNotification(payload: Record<string, unknown>) {
-  const rawBody = JSON.stringify(payload);
-  const date = new Date().toISOString();
-  return {
-    rawBody,
-    date,
-    authorization: dlocalAuthorization(
-      dlocalSignature({ xLogin: LOGIN, date, body: rawBody, secretKey: SECRET }),
-    ),
-  };
+function signedChargeEvent(reference: string) {
+  const rawBody = JSON.stringify({ event: 'charge.success', data: { reference } });
+  return { rawBody, signature: signBody(rawBody) };
+}
+
+function signBody(rawBody: string): string {
+  return paystackSignature(rawBody, SECRET);
 }
 
 async function makeOrder(quantity = 1): Promise<{ orderNumber: string; totalNaira: number }> {
@@ -146,14 +134,14 @@ async function makePaidOrder(quantity = 1): Promise<string> {
   // order arriving at the desk is already CONFIRMED and the customer has
   // already had `payment.succeeded`. Every expectation below starts there.
   const { orderNumber, totalNaira } = await makeOrder(quantity);
-  const payment = providerPayment(totalNaira);
-  mockProvider(payment);
-  const started = await startPayment({ orderNumber, paymentMethodId: 'CARD' });
+  const tx = providerTransaction(totalNaira * 100);
+  mockProvider(tx);
+  const started = await startPayment({ orderNumber });
   if (!started.ok) throw new Error(`fixture setup failed: ${started.reason}`);
 
-  const paid = providerPayment(totalNaira, { id: payment.id, status: 'PAID', status_code: '200' });
-  mockProvider(paid);
-  await handleNotification(signedNotification({ ...paid, order_id: orderNumber }));
+  tx.status = 'success';
+  tx.paid_at = new Date().toISOString();
+  await handleNotification(signedChargeEvent(orderNumber));
 
   const state = await orderRow(orderNumber);
   if (state.payment_state !== 'PAID') {
@@ -210,18 +198,8 @@ async function eventsFor(orderId: string) {
 }
 
 beforeAll(async () => {
-  // The provider is named explicitly. A developer's .env.local may hold dLocal
-  // Go credentials, and credentials for both products with no explicit choice
-  // is — correctly — refused as ambiguous by `paymentProviderConfig`. Naming
-  // payins here is what keeps this a payins test wherever it runs; the Go keys
-  // are removed so nothing in this file can reach them either.
-  process.env.PAYMENT_PROVIDER = 'dlocal';
-  delete process.env.DLOCAL_GO_API_KEY;
-  delete process.env.DLOCAL_GO_SECRET_KEY;
-  process.env.DLOCAL_X_LOGIN = LOGIN;
-  process.env.DLOCAL_TRANS_KEY = 'zztest_trans_key';
-  process.env.DLOCAL_SECRET_KEY = SECRET;
-  process.env.DLOCAL_ENVIRONMENT = 'sandbox';
+  process.env.PAYSTACK_SECRET_KEY = SECRET;
+  delete process.env.PAYMENT_PROVIDER;
 
   await cleanup();
 
@@ -301,10 +279,7 @@ async function cleanup(): Promise<void> {
 
 afterAll(async () => {
   await cleanup();
-  delete process.env.PAYMENT_PROVIDER;
-  delete process.env.DLOCAL_X_LOGIN;
-  delete process.env.DLOCAL_TRANS_KEY;
-  delete process.env.DLOCAL_SECRET_KEY;
+  delete process.env.PAYSTACK_SECRET_KEY;
 });
 
 /* ------------------------------------------------------ authorisation -- */
@@ -546,7 +521,7 @@ describe('stock corrections', () => {
     expect((await stock()).quantity).toBe(before.quantity);
     // RETURNED restocks and says nothing to the customer about money. The
     // refund flow exists now, but it is a separate action: `order.refunded` is
-    // queued by `settleRefund` when dLocal confirms the money went back, not
+    // queued by `settleRefund` when Paystack confirms the money went back, not
     // by a staff member moving a warehouse state. Sending it here would tell
     // the customer they had been refunded before any refund existed.
     expect(await emailsFor(orderNumber)).not.toContain('order.refunded');

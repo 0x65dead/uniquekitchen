@@ -9,12 +9,11 @@
  * Four rules hold everything else together.
  *
  *  1. **The provider decides, never the request.** `startRefund` records an
- *     intention and calls dLocal. It does not move `orders.payment_state` by
+ *     intention and calls Paystack. It does not move `orders.payment_state` by
  *     one step. Only `settleRefund` does that, and only from a server-to-server
  *     provider statement — a signed notification, a synchronous response body,
- *     or a read we initiated. dLocal's own documentation is explicit that a
- *     refund may return `PENDING` and settle days later after it has emailed
- *     the buyer for their bank details.
+ *     or a read we initiated. A Paystack refund may sit at `processing` and
+ *     settle later, so a synchronous answer is a beginning, not an ending.
  *
  *  2. **`settleRefund` is the only writer of `orders.refunded_kobo`,
  *     `orders.refunded_at` and the refunded payment states.** It is called from
@@ -24,11 +23,12 @@
  *     returns early unless it is still `PENDING`, which is what makes a
  *     redelivered notification free.
  *
- *  3. **Our key is written before the call.** `POST /refunds` is not retryable,
+ *  3. **Our key is written before the call.** `POST /refund` is not retryable,
  *     so a lost response is ambiguous: re-sending could pay the customer twice.
- *     `order_refund_id` is committed first, which turns the ambiguity into a
- *     question — `GET /orders/refunds/{order_refund_id}` — instead of a
- *     gamble. This is the refund analogue of `providerOrderIdFor`.
+ *     `order_refund_id` is committed first, and Paystack's refund id is stored
+ *     the moment it is known. A creation whose answer was lost is recovered by
+ *     listing the transaction's refunds and matching the amount, instead of
+ *     by re-sending. This is the refund analogue of `providerOrderIdFor`.
  *
  *  4. **The ceiling is money actually received, not the order total.** An order
  *     with two `PAID` attempts really has been paid twice, and capping refunds
@@ -41,41 +41,38 @@
  * come back through the fulfilment path (`RETURNED` → `return_stock`), which
  * may happen before a refund, after one, or not at all.
  *
- * And what it does not do *yet*: refund a dLocal **Go** payment. Everything
- * here is written against the payins refund API — `POST /refunds`,
- * `GET /refunds/{id}`, `GET /orders/refunds/{our key}` — and no Go refund
- * endpoint appears in any documentation this repository holds. Rather than
- * guess at one, `reserveRefund` refuses a Go payment outright with a message
- * the order desk can act on, and the reconciler below only ever polls payins
- * refunds. `docs/DLOCAL-GO.md` records the limitation and the manual procedure.
+ * And what it cannot do: refund a payment taken through a provider other
+ * than Paystack. Rows written before the provider switch may name a retired
+ * provider; `reserveRefund` refuses those outright with a message the order
+ * desk can act on (refund in that provider's own dashboard, then record it),
+ * and the reconciler below only ever polls Paystack refunds.
  */
 
 import { randomUUID } from 'node:crypto';
 
-import { appConfig, dlocalConfig, paymentProviderLabel } from '@/lib/config';
+import { paystackConfig, paymentProviderLabel, type PaymentProviderId } from '@/lib/config';
 import { isPgError, PG_ERROR, query, queryMaybe, withTransaction, type Tx } from '@/lib/db';
 import { EMAIL_TEMPLATE } from '@/lib/email';
-import { koboFromDb, providerAmountToKobo } from '@/lib/money';
+import { koboFromDb } from '@/lib/money';
 import { canTransitionPayment, type PaymentState } from '@/lib/order-state';
 
 import {
-  DlocalApiError,
-  DlocalNotConfiguredError,
-  DlocalTransportError,
-} from './dlocal/client';
+  PaystackApiError,
+  PaystackNotConfiguredError,
+  PaystackTransportError,
+} from './paystack/client';
 import {
   classifyRefundStatus,
   createRefund,
-  getOrderRefund,
+  findRefundForTransaction,
   getRefund,
-  parseRefundNotification,
+  parsePaystackRefund,
   REFUND_STATUS,
-  snapshotFromOrderRefund,
   snapshotFromRefund,
   type RefundSnapshot,
   type RefundStatus,
   type RefundStatusClass,
-} from './dlocal/refunds';
+} from './paystack/refunds';
 import { queueOrderEmail } from './notifications';
 import { recordOrderEvent, type EventActor } from './order-events';
 import { findOrder } from './order-view';
@@ -92,7 +89,7 @@ export const REFUND_EVENT = {
   UNMATCHED: 'refund.unmatched',
   /** The provider echoed an amount that is not the one we asked for. */
   AMOUNT_MISMATCH: 'refund.amount_mismatch',
-  /** dLocal refused the request outright. */
+  /** Paystack refused the request outright. */
   FAILED_TO_CREATE: 'refund.create_failed',
 } as const;
 
@@ -129,10 +126,10 @@ export type RefundFailureReason =
   | 'REFUND_IN_FLIGHT'
   | 'METHOD_UNSUPPORTED'
   /**
-   * The payment was taken through a provider whose refund API this integration
-   * does not implement — dLocal Go. Deliberately distinct from
-   * `METHOD_UNSUPPORTED`: that is about a payment method within payins, this is
-   * about the provider itself, and the order desk's next step differs.
+   * The payment was taken through a provider other than Paystack — a row
+   * written before the provider switch. Deliberately distinct from
+   * `METHOD_UNSUPPORTED`: that is about a payment method, this is about the
+   * provider itself, and the order desk's next step differs.
    */
   | 'PROVIDER_UNSUPPORTED'
   | 'PROVIDER_ERROR'
@@ -197,15 +194,15 @@ function toView(row: RefundRow): RefundView {
 /* ------------------------------------------------------------- our keys --- */
 
 /**
- * The key we send as `order_refund_id`, and the only handle we have on a refund
- * whose creation response was lost.
+ * Our own key for a refund, recorded on the row before the provider call.
  *
- * Shaped like `providerOrderIdFor` so a dLocal dashboard reads the same way for
- * both: `UK-23092026-4-RF1`. The counter is the number of refunds already
- * recorded against the order, so it is unique per order without a round trip,
- * and the database's UNIQUE constraint on `order_refund_id` is what makes that
- * true under concurrency rather than merely likely. dLocal's documented limit
- * is 125 characters; an order number is 14 and the suffix is single digits.
+ * Paystack's refund API takes no merchant key, so this is never sent; it is
+ * our correlation and audit handle, shaped like `providerOrderIdFor` so a
+ * dashboard or a log reads the same way for both: `UK-23092026-4-RF1`. The
+ * counter is the number of refunds already recorded against the order, so it
+ * is unique per order without a round trip, and the database's UNIQUE
+ * constraint on `order_refund_id` is what makes that true under concurrency
+ * rather than merely likely.
  */
 export function refundOrderIdFor(orderNumber: string, sequence: number): string {
   return `${orderNumber}-RF${sequence}`;
@@ -249,24 +246,6 @@ export async function refundableKobo(exec: Pick<Tx, 'query'>, orderId: string): 
   return koboFromDb(rows[0]?.total ?? '0');
 }
 
-/**
- * Methods whose refund support dLocal's Nigeria capability table states
- * explicitly as "Refunds: Yes".
- *
- * `NG` — Bank Transfer (Direct Debit) — is absent, and that absence is the
- * point: its capability table has an "Enrollment Cancellation" row where every
- * other method has a "Refunds" row. Nothing in any document we hold says
- * whether a Direct Debit mandate payment can be refunded through the refunds
- * API. So the order desk is told that plainly instead of being given a button
- * that might fail after the customer has been promised their money.
- *
- * A null or unrecognised method is allowed through: the vast majority of
- * payments are cards, where refunds are documented, and refusing on an
- * unfamiliar code would block a legitimate refund on a method dLocal added
- * after this was written. A provider refusal is handled as `REJECTED`.
- */
-const REFUND_UNSUPPORTED_METHODS: readonly string[] = ['NG'];
-
 /* --------------------------------------------------------- starting one --- */
 
 interface OrderRefundRow {
@@ -297,10 +276,11 @@ type Reservation =
  * the evidence that we asked must exist before we can lose the answer.
  */
 export async function startRefund(input: StartRefundInput): Promise<RefundResult> {
-  // Note what is *not* checked here: whether payins is configured. That check
-  // belongs after the payment row has been read, inside `reserveRefund`, so
-  // that a dLocal Go payment is refused for being a Go payment rather than for
-  // a missing payins credential it would never have used.
+  // Note what is *not* checked here: whether Paystack is configured. That
+  // check belongs after the payment row has been read, inside
+  // `reserveRefund`, so that a payment taken through a retired provider is
+  // refused for being that provider's payment rather than for a missing
+  // Paystack credential it would never have used.
   const reserved = await reserveRefund(input);
   if (!reserved.ok) return reserved;
 
@@ -310,11 +290,9 @@ export async function startRefund(input: StartRefundInput): Promise<RefundResult
   try {
     snapshot = snapshotFromRefund(
       await createRefund({
-        paymentId: providerPaymentId,
-        orderRefundId: refund.order_refund_id,
+        transactionId: providerPaymentId,
         amountKobo: koboFromDb(refund.amount_kobo),
-        currency: refund.currency,
-        notificationUrl: notificationUrl(),
+        reason: input.reason,
       }),
     );
   } catch (error) {
@@ -326,43 +304,32 @@ export async function startRefund(input: StartRefundInput): Promise<RefundResult
 
   const view = applied.refund;
 
-  // dLocal answered, and the answer was no. That is a failure of *this*
+  // Paystack answered, and the answer was no. That is a failure of *this*
   // refund even though the HTTP call succeeded, and it has to be reported as
   // one: `ok: true` here would reach the order desk as "Refund sent. The
   // customer has been emailed." for money that never moved. The row stays in
-  // the history, carrying dLocal's own words about why.
+  // the history, carrying Paystack's own words about why.
   if (view.status === REFUND_STATUS.REJECTED || view.status === REFUND_STATUS.CANCELLED) {
     return {
       ok: false,
       reason: 'PROVIDER_ERROR',
       message: view.providerStatusDetail
-        ? `dLocal refused this refund: ${view.providerStatusDetail}`
-        : 'dLocal refused this refund. Check the refund history for what it said.',
+        ? `Paystack refused this refund: ${view.providerStatusDetail}`
+        : 'Paystack refused this refund. Check the refund history for what it said.',
     };
   }
 
   // `settled` means the money went back, which is only true of SUCCESS. A
-  // PENDING refund is a real refund on its way, and the reconciler owns it
+  // pending refund is a real refund on its way, and the reconciler owns it
   // from here.
   return { ok: true, refund: view, settled: view.status === REFUND_STATUS.SUCCESS };
-}
-
-/**
- * The URL dLocal notifies about this refund.
- *
- * The same endpoint payments use. One route, two body shapes, told apart by
- * `isRefundNotification` — which is why there is no second webhook route and no
- * second environment variable to configure and get wrong.
- */
-function notificationUrl(): string {
-  return `${appConfig().url}/api/webhooks/dlocal`;
 }
 
 /**
  * Take the locks, check every precondition, write the intention.
  *
  * All of this is one transaction that commits *before* the provider call, so a
- * refund that dLocal accepts and never tells us about is still visible to the
+ * refund that Paystack accepts and never tells us about is still visible to the
  * reconciler. The alternative — holding the transaction across the HTTP call —
  * would keep a row lock open for the duration of a third party's latency.
  */
@@ -395,8 +362,8 @@ async function reserveRefund(input: StartRefundInput): Promise<Reservation> {
     }
 
     // The payment the money came in on. `provider_payment_id` must be present:
-    // it is what dLocal's refund endpoint keys on, and a paid payment without
-    // one cannot be refunded through the API at all.
+    // it is what Paystack's refund endpoint keys on, and a paid payment
+    // without one cannot be refunded through the API at all.
     //
     // `PARTIALLY_REFUNDED` is in the state list for the same reason those
     // states stay in `refundableKobo`'s sum: `settleRefund` mirrors the new
@@ -407,7 +374,7 @@ async function reserveRefund(input: StartRefundInput): Promise<Reservation> {
     //
     // The ordering prefers an untouched payment over a partially refunded one,
     // which only matters for an order paid more than once: refunding against
-    // the attempt that still holds its full amount is the one dLocal is most
+    // the attempt that still holds its full amount is the one Paystack is most
     // likely to accept.
     const payment = await tx.queryMaybe<PaidPaymentRow>(
       `SELECT id, provider, provider_payment_id, payment_method_id, currency
@@ -424,45 +391,38 @@ async function reserveRefund(input: StartRefundInput): Promise<Reservation> {
       return {
         ok: false as const,
         reason: 'NOT_REFUNDABLE' as const,
-        message: 'No settled dLocal payment is recorded against this order.',
+        message: 'No settled Paystack payment is recorded against this order.',
       };
     }
 
-    // The provider gate, before every other refund check and before any row is
-    // written. Everything below is written against the payins refund API,
-    // whose `POST /refunds` keys on a payins payment id; handing it a `DP-…`
-    // id from dLocal Go would at best 404 and at worst, if the id spaces ever
-    // overlapped, refund somebody else's payment. No Go refund endpoint exists
-    // in any documentation this repository holds, so nothing is guessed — the
-    // order desk is told, and `docs/DLOCAL-GO.md` has the manual procedure.
-    if (payment.provider !== 'dlocal') {
+    // The provider gate, before every other refund check and before any row
+    // is written. Everything below is written against Paystack's refund API,
+    // whose `POST /refund` keys on a Paystack transaction id; handing it an
+    // id from a retired provider would at best 404 and at worst, if the id
+    // spaces ever overlapped, refund somebody else's payment. So nothing is
+    // guessed — the order desk is told, and refunds the old payment in that
+    // provider's own dashboard.
+    if (payment.provider !== 'paystack') {
+      const known: Record<string, PaymentProviderId> = { paystack: 'paystack' };
       return {
         ok: false as const,
         reason: 'PROVIDER_UNSUPPORTED' as const,
         message:
           `This payment was taken through ${paymentProviderLabel(
-            payment.provider === 'dlocal_go' ? 'dlocal_go' : null,
-          )}, so it cannot be refunded from here. Refund it in the provider's own dashboard, ` +
+            known[payment.provider] ?? null,
+          )}, so it cannot be refunded from here. Refund it in that provider's own dashboard, ` +
           'then record the refund against this order manually.',
       };
     }
 
-    // payins credentials are what actually send a refund. Checked here, after
-    // the provider gate, so the reasons are reported in the order they matter.
-    if (!dlocalConfig().configured) {
+    // Paystack credentials are what actually send a refund. Checked here,
+    // after the provider gate, so the reasons are reported in the order
+    // they matter.
+    if (!paystackConfig().configured) {
       return {
         ok: false as const,
         reason: 'NOT_CONFIGURED' as const,
-        message: 'dLocal is not configured on this server, so no refund can be sent.',
-      };
-    }
-
-    if (payment.payment_method_id && REFUND_UNSUPPORTED_METHODS.includes(payment.payment_method_id)) {
-      return {
-        ok: false as const,
-        reason: 'METHOD_UNSUPPORTED' as const,
-        message:
-          'Refunds are not confirmed as supported for this payment method. Arrange the refund with dLocal directly and record it here afterwards.',
+        message: 'Paystack is not configured on this server, so no refund can be sent.',
       };
     }
 
@@ -557,17 +517,17 @@ async function reserveRefund(input: StartRefundInput): Promise<Reservation> {
 }
 
 /**
- * dLocal refused, or we never heard back.
+ * Paystack refused, or we never heard back.
  *
  * The distinction matters and is the only place in this module where it does.
  * An API *refusal* is an answer: no refund exists, and the row can be closed so
  * the order desk can try again. A *transport* failure is not an answer: the
  * refund may well have been created, so the row stays `PENDING` and the
- * reconciler asks `GET /orders/refunds/{order_refund_id}`. Closing it here
+ * reconciler finds it by listing the transaction's refunds. Closing it here
  * would hide a refund that is on its way to the customer.
  */
 async function handleCreateFailure(refund: RefundRow, error: unknown): Promise<RefundResult> {
-  if (error instanceof DlocalTransportError) {
+  if (error instanceof PaystackTransportError) {
     await withTransaction(async (tx) => {
       await recordPaymentEvent(tx, {
         paymentId: refund.payment_id,
@@ -587,22 +547,22 @@ async function handleCreateFailure(refund: RefundRow, error: unknown): Promise<R
     };
   }
 
-  if (error instanceof DlocalNotConfiguredError) {
-    await closeRefund(refund, REFUND_STATUS.REJECTED, null, 'dLocal is not configured.');
-    return { ok: false, reason: 'NOT_CONFIGURED', message: 'dLocal is not configured on this server.' };
+  if (error instanceof PaystackNotConfiguredError) {
+    await closeRefund(refund, REFUND_STATUS.REJECTED, null, 'Paystack is not configured.');
+    return { ok: false, reason: 'NOT_CONFIGURED', message: 'Paystack is not configured on this server.' };
   }
 
-  if (error instanceof DlocalApiError) {
+  if (error instanceof PaystackApiError) {
     await closeRefund(
       refund,
       REFUND_STATUS.REJECTED,
-      error.code === null ? null : String(error.code),
+      String(error.status),
       error.message.slice(0, 500),
     );
     return {
       ok: false,
       reason: 'PROVIDER_ERROR',
-      message: `dLocal refused the refund: ${error.message}`,
+      message: `Paystack refused the refund: ${error.message}`,
     };
   }
 
@@ -699,8 +659,8 @@ async function applySnapshot(
     signatureVerified,
   });
 
-  // Learn dLocal's id the first time we see it — the reconciler prefers it over
-  // our key, and a transport-failed create has none until now.
+  // Learn Paystack's id the first time we see it — the reconciler prefers it
+  // over every other handle, and a transport-failed create has none until now.
   if (snapshot.providerRefundId && row.provider_refund_id !== snapshot.providerRefundId) {
     await tx.query(`UPDATE refunds SET provider_refund_id = $2, updated_at = now() WHERE id = $1`, [
       row.id,
@@ -746,9 +706,10 @@ function ourStatusFor(classification: RefundStatusClass, providerStatus: string)
     case 'succeeded':
       return REFUND_STATUS.SUCCESS;
     case 'failed':
-      // `classifyRefundStatus` only answers 'failed' for these two, so this is
-      // a narrowing rather than a guess — and it keeps the distinction the
-      // order desk cares about: refused by the bank versus called off.
+      // Paystack's failed refunds carry no cancelled/refused distinction of
+      // their own, so a failed classification lands on REJECTED; the
+      // CANCELLED branch is kept for a provider status string that says so
+      // outright, which is how the reconciler's phantom closure reads.
       return providerStatus === REFUND_STATUS.CANCELLED
         ? REFUND_STATUS.CANCELLED
         : REFUND_STATUS.REJECTED;
@@ -757,7 +718,7 @@ function ourStatusFor(classification: RefundStatusClass, providerStatus: string)
       // An unrecognised status leaves the refund open. It must not become
       // SUCCESS (money we have not confirmed left) nor REJECTED (a refund the
       // customer may yet receive), and it must not throw — a throw inside the
-      // webhook would make dLocal retry for four days over a string.
+      // webhook would make Paystack retry over a string.
       return REFUND_STATUS.PENDING;
   }
 }
@@ -798,32 +759,30 @@ async function settleRefund(
 
   const amountKobo = koboFromDb(refund.amount_kobo);
 
-  // If dLocal echoed an amount, it must be the one we asked for. A mismatch is
-  // recorded and the refund still settles for the amount *they* report, because
-  // that is the money that actually moved — but it is flagged loudly, because
-  // a provider refunding a different figure than requested is the kind of thing
-  // that must never be discovered from a customer complaint.
+  // If Paystack echoed an amount, it must be the one we asked for. A mismatch
+  // is recorded and the refund still settles for the amount *they* report,
+  // because that is the money that actually moved — but it is flagged loudly,
+  // because a provider refunding a different figure than requested is the
+  // kind of thing that must never be discovered from a customer complaint.
+  // Paystack amounts are kobo, like ours, so no conversion stands between
+  // the two figures.
   let ledgerKobo = amountKobo;
-  const echoed = typeof snapshot.raw.amount === 'number' ? snapshot.raw.amount : null;
-  if (echoed !== null) {
-    const echoedKobo = providerAmountToKobo(echoed);
-    if (echoedKobo !== amountKobo) {
-      ledgerKobo = echoedKobo;
-      await recordPaymentEvent(tx, {
-        paymentId: refund.payment_id,
-        eventId: `refund:${refund.order_refund_id}:mismatch:${echoedKobo}`,
-        eventType: REFUND_EVENT.AMOUNT_MISMATCH,
-        status: snapshot.status,
-        statusCode: snapshot.statusCode,
-        payload: { requested_kobo: amountKobo, provider_kobo: echoedKobo },
-        signatureVerified: true,
-      });
-      await recordOrderEvent(tx, refund.order_id, REFUND_EVENT.AMOUNT_MISMATCH, null, null, {
-        refund_id: refund.id,
-        requested_kobo: amountKobo,
-        provider_kobo: echoedKobo,
-      });
-    }
+  if (snapshot.amountKobo !== null && snapshot.amountKobo !== amountKobo) {
+    ledgerKobo = snapshot.amountKobo;
+    await recordPaymentEvent(tx, {
+      paymentId: refund.payment_id,
+      eventId: `refund:${refund.order_refund_id}:mismatch:${ledgerKobo}`,
+      eventType: REFUND_EVENT.AMOUNT_MISMATCH,
+      status: snapshot.status,
+      statusCode: snapshot.statusCode,
+      payload: { requested_kobo: amountKobo, provider_kobo: ledgerKobo },
+      signatureVerified: true,
+    });
+    await recordOrderEvent(tx, refund.order_id, REFUND_EVENT.AMOUNT_MISMATCH, null, null, {
+      refund_id: refund.id,
+      requested_kobo: amountKobo,
+      provider_kobo: ledgerKobo,
+    });
   }
 
   await tx.query(
@@ -907,22 +866,22 @@ async function settleRefund(
 /* --------------------------------------------------------- notifications -- */
 
 /**
- * Handle a refund notification whose signature has already been verified by
+ * Handle a refund webhook event whose signature has already been verified by
  * `handleNotification`.
  *
- * Correlation is `order_refund_id` first — our own key, which we chose and
- * which cannot be anything else — then dLocal's `id`. The notification's
- * `order_id` is deliberately never matched on: dLocal's own example gives it a
- * value byte-identical to `transaction_id` while the Refund Object documents it
- * as the merchant's payment id, and a field whose meaning is contradicted by
- * its own example is not something to route money on.
+ * The body is the event's `data` — a Paystack refund object. Correlation is
+ * `provider_refund_id` only: it is Paystack's id, returned by the create call
+ * and stored on the row before anything could be lost, and it cannot be
+ * anything else. A refund raised in Paystack's dashboard against one of our
+ * transactions has an id we never stored; it matches nothing here, and the
+ * reconciler — which only reads rows we created — will not invent it either.
  */
 export async function handleRefundNotification(
   body: unknown,
 ): Promise<{ ok: boolean; status: 200 | 400 | 404; note: string }> {
   let refund;
   try {
-    refund = parseRefundNotification(body);
+    refund = parsePaystackRefund(body);
   } catch {
     return { ok: false, status: 400, note: 'Unrecognised refund notification body.' };
   }
@@ -930,18 +889,15 @@ export async function handleRefundNotification(
   const snapshot = snapshotFromRefund(refund);
 
   const row = await queryMaybe<{ id: string }>(
-    `SELECT id FROM refunds
-      WHERE order_refund_id = $1 OR provider_refund_id = $2
-      ORDER BY (order_refund_id = $1) DESC LIMIT 1`,
-    [refund.order_refund_id ?? '', refund.id],
+    `SELECT id FROM refunds WHERE provider_refund_id = $1 LIMIT 1`,
+    [String(refund.id)],
   );
 
   if (!row) {
     // A signed notification for a refund we have no record of. Possible in
-    // sandbox after a database reset, or if a refund was raised in dLocal's
-    // dashboard rather than here. 404 tells dLocal to stop retrying something
-    // we can never reconcile; the event is still worth recording, but there is
-    // no payment row to hang it on, so the note is the record.
+    // test mode after a database reset, or if a refund was raised in
+    // Paystack's dashboard rather than here. 404 tells Paystack to stop
+    // retrying something we can never reconcile; the note is the record.
     return { ok: false, status: 404, note: 'No matching refund.' };
   }
 
@@ -962,35 +918,42 @@ export interface RefundSweepResult {
 }
 
 /**
- * Ask dLocal about every refund we still think is open.
+ * Ask Paystack about every refund we still think is open.
  *
  * This is what makes the webhook non-load-bearing for correctness. A dropped
- * notification, a deploy during a redelivery window, a `POST /refunds` whose
+ * notification, a deploy during a redelivery window, a `POST /refund` whose
  * response was lost — all of them end here, and all of them are answered by a
  * read we initiate rather than by waiting.
  *
- * `provider_refund_id` is preferred when known because `GET /refunds/{id}` is
- * the simpler endpoint; the merchant-keyed lookup is the fallback for exactly
- * the case where we never learned dLocal's id.
+ * `provider_refund_id` is preferred when known because `GET /refund/{id}` is
+ * the direct read; the transaction's refund list is the fallback for exactly
+ * the case where we never learned Paystack's id.
  */
 export async function reconcilePendingRefunds(options: { olderThanMinutes?: number } = {}): Promise<RefundSweepResult> {
   const olderThan = options.olderThanMinutes ?? 5;
   const result: RefundSweepResult = { checked: 0, settled: 0, stillPending: 0, unresolved: 0 };
 
-  const config = dlocalConfig();
+  const config = paystackConfig();
   if (!config.configured) return result;
 
-  const rows = await query<{ id: string; provider_refund_id: string | null; order_refund_id: string }>(
-    `SELECT r.id, r.provider_refund_id, r.order_refund_id
+  const rows = await query<{
+    id: string;
+    provider_refund_id: string | null;
+    order_refund_id: string;
+    provider_payment_id: string | null;
+    amount_kobo: string;
+  }>(
+    `SELECT r.id, r.provider_refund_id, r.order_refund_id,
+            p.provider_payment_id, r.amount_kobo::text AS amount_kobo
        FROM refunds r
        JOIN payments p ON p.id = r.payment_id
       WHERE r.status = 'PENDING'
-        -- payins refunds only. A refund row against another provider cannot be
-        -- read back through these endpoints, and polling payins for it would
-        -- be asking the wrong company about an id it has never issued. No such
-        -- row can exist today (reserveRefund refuses to create one) and this
-        -- join is what keeps that true if Go ever gains refund support.
-        AND p.provider = 'dlocal'
+        -- Paystack refunds only. A refund row against another provider
+        -- cannot be read back through these endpoints, and polling Paystack
+        -- for it would be asking the wrong company about an id it has never
+        -- issued. No such row can exist today (reserveRefund refuses to
+        -- create one) and this join is what keeps that true.
+        AND p.provider = 'paystack'
         AND r.created_at < now() - ($1 || ' minutes')::interval
       ORDER BY r.created_at ASC
       LIMIT 100`,
@@ -1004,18 +967,26 @@ export async function reconcilePendingRefunds(options: { olderThanMinutes?: numb
     try {
       if (row.provider_refund_id) {
         snapshot = snapshotFromRefund(await getRefund(row.provider_refund_id));
-      } else {
-        const found = await getOrderRefund(row.order_refund_id);
+      } else if (row.provider_payment_id) {
+        const found = await findRefundForTransaction(
+          row.provider_payment_id,
+          koboFromDb(row.amount_kobo),
+        );
         if (found === null) {
-          // A definite 404 on our own key: dLocal never created this refund, so
-          // the request was lost on the way out rather than the reply on the way
-          // back. Closing it frees the payment for another attempt — which the
-          // partial unique index would otherwise refuse forever.
+          // No refund of this amount exists against the transaction:
+          // Paystack never created this refund, so the request was lost on
+          // the way out rather than the reply on the way back. Closing it
+          // frees the payment for another attempt — which the partial
+          // unique index would otherwise refuse forever.
           await closePhantom(row.id);
           result.settled += 1;
           continue;
         }
-        snapshot = snapshotFromOrderRefund(found);
+        snapshot = snapshotFromRefund(found);
+      } else {
+        // No handle at all to ask with. Leave it open and count it honestly.
+        result.unresolved += 1;
+        continue;
       }
     } catch (error) {
       // A transport failure or an API error here is not an answer. Leave the
@@ -1029,9 +1000,8 @@ export async function reconcilePendingRefunds(options: { olderThanMinutes?: numb
 
     // Per-row isolation, matching the expiry sweep. This loop is the only
     // thing that rescues a dropped notification, and a single row that throws
-    // — a provider id colliding with one already recorded, a payload the
-    // schema cannot take — must not stop every refund behind it from being
-    // reconciled. It counts as unresolved, which is what it is.
+    // must not stop every refund behind it from being reconciled. It counts
+    // as unresolved, which is what it is.
     try {
       const applied = await withTransaction((tx) => applySnapshot(tx, row.id, snapshot, true));
       if (applied.ok && applied.settled) result.settled += 1;
@@ -1047,7 +1017,7 @@ export async function reconcilePendingRefunds(options: { olderThanMinutes?: numb
   return result;
 }
 
-/** dLocal has no record of a refund we asked for. Close it so a retry is possible. */
+/** Paystack has no record of a refund we asked for. Close it so a retry is possible. */
 async function closePhantom(refundId: string): Promise<void> {
   await withTransaction(async (tx) => {
     const row = await tx.queryMaybe<RefundRow>(
@@ -1063,7 +1033,7 @@ async function closePhantom(refundId: string): Promise<void> {
         WHERE id = $1`,
       [
         row.id,
-        'dLocal has no record of this refund, so the request never arrived. Safe to raise again.',
+        'Paystack has no record of this refund, so the request never arrived. Safe to raise again.',
       ],
     );
     await recordOrderEvent(tx, row.order_id, REFUND_EVENT.REJECTED, null, null, {

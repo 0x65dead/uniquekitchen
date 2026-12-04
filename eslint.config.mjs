@@ -40,10 +40,9 @@ const config = [
       '*-backup-*/**',
       '.*-backup-*/**',
       '.*-fix-*/**',
-      // Vendored primary-source evidence, not project source. These are
-      // dLocal's own published samples, kept byte-for-byte so the record of
-      // what the provider actually documents stays checkable. Linting them
-      // would invite "fixing" them, which would destroy their only purpose.
+      // Vendored primary-source evidence and dated records, not project
+      // source. Linting them would invite "fixing" them, which would
+      // destroy their only purpose.
       'docs/**',
     ],
   },

@@ -163,13 +163,11 @@ storefront that cannot quote delivery cannot quote a total.
   your email" and a sign-in form rather than dropping the new customer straight
   into the shop. That is the correct trade; it is listed so it is not mistaken
   for a bug.
-- **No payment-method list from the provider.** The three payins options the
-  app offers are a list mirrored from
-  `src/app/orders/[orderNumber]/pay/page.tsx` and verified in
-  `docs/DLOCAL-VERIFIED.md`. dLocal is not asked what it has enabled, so a
-  method disabled merchant-side fails at the provider rather than being hidden.
-  For dLocal Go the app shows no chooser at all, which is correct — Go takes no
-  method id.
+- **No payment-method list from the provider.** There is no method chooser
+  anywhere: Paystack is the only provider, and card, bank transfer or USSD is
+  chosen on Paystack's hosted page. The mobile payment endpoint returns a
+  single "Pay with Paystack" entry so the app's payment-status shape is
+  unchanged.
 
 ---
 

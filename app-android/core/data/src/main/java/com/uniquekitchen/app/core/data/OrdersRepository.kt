@@ -42,7 +42,7 @@ class OrdersRepository @Inject constructor(private val api: UkApi) {
      *
      * The server asks the provider and re-reads the order, so `settled` here is
      * a confirmed fact. **The app never infers payment from the return itself**
-     * — a customer coming back from dLocal's page means they came back.
+     * — a customer coming back from Paystack's page means they came back.
      */
     suspend fun paymentStatus(orderNumber: String): UkResult<PaymentStatus> =
         ApiCall.execute { api.paymentStatus(orderNumber) }.map { it.toModel() }
@@ -50,10 +50,9 @@ class OrdersRepository @Inject constructor(private val api: UkApi) {
     /**
      * Open a payment attempt and get the URL to hand to a Custom Tab.
      *
-     * [nin] is the 11-digit National Identification Number dLocal requires for
-     * Nigeria. It is passed straight through and **never logged, stored or kept
-     * in saved state**: the only copy is the one in the text field the customer
-     * is looking at.
+     * The request carries nothing: no amount, no method, no identity number.
+     * The server prices from the order row, and how to pay is chosen on
+     * Paystack's page.
      *
      * Not retried automatically. A `PROVIDER_AMBIGUOUS` attempt is one whose
      * outcome we never learned, and re-sending it could charge somebody twice;
@@ -61,15 +60,7 @@ class OrdersRepository @Inject constructor(private val api: UkApi) {
      */
     suspend fun startPayment(
         orderNumber: String,
-        paymentMethodId: String?,
-        nin: String,
     ): UkResult<PaymentHandoff> = ApiCall.execute {
-        api.startPayment(
-            orderNumber,
-            StartPaymentRequest(
-                paymentMethodId = paymentMethodId?.takeIf { it.isNotBlank() },
-                nin = nin.filter { it.isDigit() },
-            ),
-        )
+        api.startPayment(orderNumber, StartPaymentRequest())
     }.map { it.toModel() }
 }

@@ -28,8 +28,18 @@ import com.uniquekitchen.app.core.network.dto.ProductRefRequest
 import com.uniquekitchen.app.core.network.dto.QuantityRequest
 import com.uniquekitchen.app.core.network.dto.ReviewRequest
 import com.uniquekitchen.app.core.network.dto.SavedAddressDto
+import com.uniquekitchen.app.core.network.dto.AddBankAccountRequest
+import com.uniquekitchen.app.core.network.dto.AddBankAccountResponse
+import com.uniquekitchen.app.core.network.dto.BankListResponse
 import com.uniquekitchen.app.core.network.dto.SignInRequest
 import com.uniquekitchen.app.core.network.dto.SignInResponse
+import com.uniquekitchen.app.core.network.dto.WalletPayRequest
+import com.uniquekitchen.app.core.network.dto.WalletPayResponse
+import com.uniquekitchen.app.core.network.dto.WalletResponse
+import com.uniquekitchen.app.core.network.dto.WalletTopUpRequest
+import com.uniquekitchen.app.core.network.dto.WalletTopUpResponse
+import com.uniquekitchen.app.core.network.dto.WithdrawRequest
+import com.uniquekitchen.app.core.network.dto.WithdrawResponse
 import com.uniquekitchen.app.core.network.dto.SignUpRequest
 import com.uniquekitchen.app.core.network.dto.StartPaymentRequest
 import com.uniquekitchen.app.core.network.dto.StartPaymentResponse
@@ -148,6 +158,26 @@ interface UkApi {
         @Path("orderNumber") orderNumber: String,
         @Body body: StartPaymentRequest,
     ): Response<StartPaymentResponse>
+
+    /* -------------------------------------------------------------- wallet */
+
+    @GET("api/mobile/v1/wallet")
+    suspend fun wallet(): Response<WalletResponse>
+
+    @POST("api/mobile/v1/wallet/topup")
+    suspend fun walletTopUp(@Body body: WalletTopUpRequest): Response<WalletTopUpResponse>
+
+    @GET("api/mobile/v1/wallet/banks")
+    suspend fun walletBanks(): Response<BankListResponse>
+
+    @POST("api/mobile/v1/wallet/banks")
+    suspend fun walletAddBank(@Body body: AddBankAccountRequest): Response<AddBankAccountResponse>
+
+    @POST("api/mobile/v1/wallet/withdraw")
+    suspend fun walletWithdraw(@Body body: WithdrawRequest): Response<WithdrawResponse>
+
+    @POST("api/mobile/v1/wallet/pay")
+    suspend fun walletPay(@Body body: WalletPayRequest): Response<WalletPayResponse>
 
     /* ------------------------------------------------------------- session */
 

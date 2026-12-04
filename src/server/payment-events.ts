@@ -1,7 +1,7 @@
 /**
  * The provider's side of the story.
  *
- * Every statement dLocal makes about money — a notification, a response to a
+ * Every statement Paystack makes about money — a notification, a response to a
  * request we sent, a status we polled for — is appended here before anything
  * acts on it. Between them these rows are the only answer to "why does this
  * order say PAID", and they are what an operator or an auditor reads when the
@@ -16,7 +16,7 @@
 
 import type { Tx } from '@/lib/db';
 
-import { sanitiseProviderPayload } from './dlocal/payments';
+import { sanitiseProviderPayload } from './paystack/payments';
 
 export interface PaymentEventInput {
   paymentId: string;
@@ -41,7 +41,7 @@ export interface PaymentEventInput {
 
 /**
  * Append-only, idempotent. `ON CONFLICT DO NOTHING` on the unique
- * `provider_event_id` is what makes a dLocal redelivery a no-op instead of a
+ * `provider_event_id` is what makes a webhook redelivery a no-op instead of a
  * second stock commit or a second refund.
  *
  * Returns false when the event was already recorded.

@@ -172,7 +172,7 @@ export function customerCanRetryPayment(paymentState: PaymentState): boolean {
  *
  * Wider than `customerCanRetryPayment`, and deliberately so. A PROCESSING
  * order must not be allowed to open a *second* payment, but the customer who
- * closed dLocal's tab by accident still needs the way back to the one that is
+ * closed the provider's tab by accident still needs the way back to the one that is
  * already open. Hiding the button in that state strands them with a live
  * payment and no link to it.
  */

@@ -89,7 +89,7 @@ class OrderStateTest {
      * Mirrors `customerCanActOnPayment`, which is wider than a retry.
      *
      * A PROCESSING order must not open a *second* payment, but the customer
-     * who closed dLocal's tab by accident still needs the way back to the one
+     * who closed Paystack's tab by accident still needs the way back to the one
      * already open. Hiding the control there strands them with a live payment
      * and no link to it.
      */
@@ -251,15 +251,6 @@ class OrderStateTest {
         assertFalse(AppConfig.FALLBACK.payments.configured)
         // And no state list, so no state picker is offered.
         assertTrue(AppConfig.FALLBACK.commerce.states.isEmpty())
-    }
-
-    /** dLocal Go takes no method id, so no chooser is offered for it. */
-    @Test
-    fun `dLocal Go offers no payment method choice`() {
-        assertFalse(PaymentsConfig(configured = true, provider = "dlocal-go").offersMethodChoice)
-        assertFalse(PaymentsConfig(configured = true, provider = "dLocal Go").offersMethodChoice)
-        assertTrue(PaymentsConfig(configured = true, provider = "dlocal").offersMethodChoice)
-        assertFalse(PaymentsConfig(configured = false, provider = "dlocal").offersMethodChoice)
     }
 
     /* ------------------------------------------------------------ delivery */

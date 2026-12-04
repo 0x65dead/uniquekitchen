@@ -20,10 +20,7 @@ function setProductionEnv(): void {
     EMAIL_FROM: 'orders@example.com',
     PINATA_JWT: 'pinata-test-token',
     PINATA_GATEWAY: 'gateway.mypinata.cloud',
-    DLOCAL_X_LOGIN: 'login',
-    DLOCAL_TRANS_KEY: 'trans',
-    DLOCAL_SECRET_KEY: 'secret',
-    DLOCAL_ENVIRONMENT: 'production',
+    PAYSTACK_SECRET_KEY: 'sk_live_zztest',
     TAX_PERCENT: '0',
     LEGAL_POLICIES_APPROVED: 'true',
     TAX_TREATMENT_CONFIRMED: 'true',
@@ -43,12 +40,21 @@ afterEach(() => {
 });
 
 describe('production configuration inspection', () => {
-  it('fails when dLocal credentials are missing', () => {
+  it('fails when the Paystack secret key is missing', () => {
     setProductionEnv();
-    delete process.env.DLOCAL_X_LOGIN;
+    delete process.env.PAYSTACK_SECRET_KEY;
     const issues = inspectConfig();
     expect(issues).toEqual(expect.arrayContaining([
-      expect.objectContaining({ variable: 'DLOCAL_X_LOGIN', severity: 'error' }),
+      expect.objectContaining({ variable: 'PAYSTACK_SECRET_KEY', severity: 'error' }),
+    ]));
+  });
+
+  it('fails when a Paystack test key is used in production', () => {
+    setProductionEnv();
+    process.env.PAYSTACK_SECRET_KEY = 'sk_test_zztest';
+    const issues = inspectConfig();
+    expect(issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ variable: 'PAYSTACK_SECRET_KEY', severity: 'error' }),
     ]));
   });
 

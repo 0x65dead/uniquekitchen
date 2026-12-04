@@ -3,7 +3,7 @@
  *
  * Nothing in this module accepts a price from the client. Callers resolve
  * products and variants from the database, pass them in here, and the result
- * is what gets written to the order and sent to dLocal. The checkout request
+ * is what gets written to the order and sent to Paystack. The checkout request
  * body carries product ids, quantities and a promotion code — never money.
  *
  * This is the single place order totals are computed, so the amount on the

@@ -139,7 +139,7 @@ describe('sessionCookieOptions', () => {
     expect(options.path).toBe('/');
   });
 
-  it('uses sameSite lax so the dLocal return redirect keeps the customer signed in', () => {
+  it('uses sameSite lax so the Paystack return redirect keeps the customer signed in', () => {
     expect(sessionCookieOptions(new Date(), true).sameSite).toBe('lax');
   });
 });

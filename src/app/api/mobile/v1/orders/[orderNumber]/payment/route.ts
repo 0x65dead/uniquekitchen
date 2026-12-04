@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ninSchema, orderNumberSchema } from '@/lib/validation';
+import { orderNumberSchema } from '@/lib/validation';
 import { customerCanActOnPayment, paymentMoneyArrived } from '@/lib/order-state';
 import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
@@ -17,25 +17,24 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 /**
- * dLocal payins methods this merchant has live for Nigeria, as verified in
- * `docs/DLOCAL-VERIFIED.md`. An empty id means "let dLocal show everything it
- * has enabled", which is the honest default — offering a method dLocal has not
- * enabled produces a rejected payment rather than a helpful error.
+ * The one payment option this shop offers, in the shape the app renders.
  *
- * dLocal Go takes no method id at all: its hosted checkout lists whatever the
- * account has live. For that provider the app shows no chooser, because a
- * chooser would be a promise the integration cannot keep.
+ * Paystack's hosted page is where the customer actually chooses how to pay —
+ * card, bank transfer or USSD — so the app shows no method chooser of its
+ * own, because a chooser here would be a promise the integration cannot
+ * keep: the choice is made on Paystack's page, not in the request.
  */
-const PAYINS_METHODS = [
-  { id: '', name: 'Show me every option', detail: 'dLocal lists the cards, transfers and wallets enabled for your account.' },
-  { id: 'CARD', name: 'Debit or credit card', detail: 'Verve, Mastercard and Visa. Entered on dLocal’s secure page.' },
-  { id: 'IO', name: 'Bank transfer', detail: 'dLocal issues the account details and confirms when the money lands.' },
+const PAYMENT_METHODS = [
+  { id: 'paystack', name: 'Pay with Paystack', detail: 'Card, bank transfer or USSD — on Paystack’s secure page.' },
 ] as const;
 
-const startBody = z.object({
-  paymentMethodId: z.string().trim().max(32).optional(),
-  nin: ninSchema,
-});
+/**
+ * Nothing the client sends can influence the payment: no amount, no method,
+ * no destination. Older app versions posted a method id and a NIN for the
+ * retired provider; both are ignored rather than rejected, so an app that
+ * has not updated yet can still pay. Zod strips unknown keys by default.
+ */
+const startBody = z.object({});
 
 async function authorisedOrder(orderNumber: string) {
   const parsed = orderNumberSchema.safeParse(orderNumber);
@@ -50,7 +49,7 @@ async function authorisedOrder(orderNumber: string) {
  * possible.
  *
  * **This is what the app polls after a payment return, and it is the only
- * thing that decides what the app says.** A return from dLocal's hosted page
+ * thing that decides what the app says.** A return from Paystack's hosted page
  * means the customer came back, not that money arrived: the state here moves
  * to PAID only when a verified webhook or a provider status lookup says so.
  * Until then the honest screen is "verifying", and the app shows exactly that.
@@ -76,23 +75,21 @@ export async function GET(
     paymentState: (fresh ?? order).paymentState,
     /** True once money has actually arrived. Never inferred from a redirect. */
     settled: paymentMoneyArrived((fresh ?? order).paymentState),
-    methods: PAYINS_METHODS,
+    methods: PAYMENT_METHODS,
   });
 }
 
 /**
  * Open a payment attempt and hand back where to send the customer.
  *
- * The body carries a method and the NIN dLocal requires for Nigeria. It
- * carries no amount: the figure comes from the order row, which the server
- * priced at checkout. There is no field a client could use to change what is
- * charged, and none to change where the customer is sent — the redirect comes
- * from the provider's authenticated response and is re-validated by
- * `paymentRedirectTarget` before it leaves this handler.
+ * The body carries nothing that can influence the payment: no amount (the
+ * figure comes from the order row, which the server priced at checkout), no
+ * method and no destination. The redirect comes from Paystack's
+ * authenticated response and is re-validated by `paymentRedirectTarget`
+ * before it leaves this handler.
  *
  * The app opens `redirectUrl` in a Chrome Custom Tab, never in a WebView it
- * owns: dLocal's page cannot be framed, and a third-party payment page must
- * not run anywhere near the session.
+ * owns: a third-party payment page must not run anywhere near the session.
  */
 export async function POST(
   request: Request,
@@ -110,7 +107,7 @@ export async function POST(
   if (!parsed.ok) {
     return apiError(
       'BAD_REQUEST',
-      firstIssueMessage(parsed.errors, 'Enter your valid 11-digit NIN to continue with dLocal.'),
+      firstIssueMessage(parsed.errors, 'That payment request could not be read.'),
       parsed.errors,
     );
   }
@@ -133,11 +130,8 @@ export async function POST(
     );
   }
 
-  const result = await startPayment({
-    orderNumber: order.orderNumber,
-    ...(parsed.data.paymentMethodId ? { paymentMethodId: parsed.data.paymentMethodId } : {}),
-    nin: parsed.data.nin,
-  });
+  void parsed.data;
+  const result = await startPayment({ orderNumber: order.orderNumber });
 
   if (!result.ok) {
     // PROVIDER_AMBIGUOUS is deliberately not retried by the app: an attempt

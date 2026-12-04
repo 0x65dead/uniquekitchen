@@ -59,7 +59,7 @@ describe('android shell configuration', () => {
   it('allows navigation to the storefront host and nothing else', async () => {
     process.env.MOBILE_APP_ORIGIN = 'https://shop.example';
     const config = await loadConfig();
-    // One host. Everything else — dLocal's payment page, Google's consent
+    // One host. Everything else — Paystack's checkout page, Google's consent
     // screen — leaves for a Custom Tab, so no third-party page ever runs in
     // the WebView that holds the session cookie.
     expect(config.server?.allowNavigation).toEqual(['shop.example']);

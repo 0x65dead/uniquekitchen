@@ -22,7 +22,7 @@ interface RefundFormProps {
   orderNumber: string;
   /** Money received against this order, less what has already gone back. */
   remainingKobo: number;
-  /** True while a refund is waiting on dLocal. One at a time, DB-enforced. */
+  /** True while a refund is waiting on Paystack. One at a time, DB-enforced. */
   refundPending: boolean;
 }
 
@@ -32,7 +32,7 @@ interface RefundFormProps {
  * Three things the copy has to say, because each one is a call the order desk
  * would otherwise field:
  *
- *  - **A refund is not instant.** dLocal may return PENDING and settle days
+ *  - **A refund is not instant.** Paystack may return a pending refund and settle days
  *    later, after contacting the buyer for bank details. The button says
  *    "Send refund", not "Refund", and the result message distinguishes sent
  *    from settled.
@@ -65,7 +65,7 @@ export default function RefundForm({
   if (refundPending) {
     return (
       <p className="uk-muted">
-        A refund on this order is still with dLocal. Nothing more can be sent until it
+        A refund on this order is still with Paystack. Nothing more can be sent until it
         settles or is rejected — the history below updates when it does.
       </p>
     );

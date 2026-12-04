@@ -103,53 +103,44 @@ launch, or the shop will sell things it does not have.
 
 ## 2. Payment provider — owner + engineer
 
-### 2.1 dLocal merchant account
+### 2.1 Paystack account
 
-Owner. Obtain `x-login`, `x-trans-key` and `secret key` from the Merchant
-Dashboard under *Settings → Integration*. Set them as `DLOCAL_X_LOGIN`,
-`DLOCAL_TRANS_KEY`, `DLOCAL_SECRET_KEY`.
+Owner. Obtain the secret key from the Dashboard under
+*Settings → API Keys & Webhooks*. Set it as `PAYSTACK_SECRET_KEY`. Test
+keys (`sk_test_…`) and live keys (`sk_live_…`) come from the same page;
+the key itself selects the mode.
 
-### 2.2 IP allow-listing
+### 2.2 Webhook reachability
 
-**Easy to miss, and it presents as a credential error.**
+Set the webhook URL in the Paystack dashboard to
+`{APP_URL}/api/webhooks/paystack`. It must be publicly reachable over
+HTTPS. If it is not, Paystack takes the customer's money and the order
+never becomes `PAID` — the browser redirect is never treated as proof of
+payment, by design. The handler additionally confirms every charge event
+with its own verify call before recording it.
 
-dLocal can require the calling server's IP to be allow-listed in the dashboard.
-When it is not, the API returns error `3001 invalid credential` — which reads
-like wrong keys and sends you looking in the wrong place.
+Verify after deploying: place a test-mode payment and confirm the order
+reaches `PAID` without anyone touching it manually.
 
-Add every egress IP the production deployment can call from. On a platform with
-dynamic egress addresses, use a static-IP egress option; a rotating IP will
-fail intermittently, which is worse than failing outright.
+### 2.3 A real test-mode transaction
 
-### 2.3 Webhook reachability
-
-The notification URL is sent per-payment as `notification_url`, derived from
-`APP_URL`. It must be publicly reachable over HTTPS. If it is not, dLocal takes
-the customer's money and the order never becomes `PAID` — the browser redirect
-is never treated as proof of payment, by design.
-
-Verify after deploying: place a sandbox payment and confirm the order reaches
-`PAID` without anyone touching it manually.
-
-### 2.4 A real sandbox transaction
-
-Before going live, run at least one end-to-end sandbox payment per method the
-shop will offer: card, and bank transfer at minimum. This repository contains
-no credentials, so no live round-trip has ever been made from it — first
-contact with the sandbox is the real test of the integration.
+Before going live, run at least one end-to-end test-mode payment per
+method the shop will offer: card, and bank transfer at minimum. This
+repository contains no credentials, so no live round-trip has ever been
+made from it — first contact with Paystack test mode is the real test of
+the integration.
 
 Confirm for each: order created with a `UK-DDMMYYYY-N` number *before* the
-payment, webhook received and signature-verified, order transitions to `PAID`,
-receipt PDF downloads, QR verifies.
+payment, webhook received and signature-verified, order transitions to
+`PAID`, receipt PDF downloads, QR verifies.
 
-### 2.5 Switch to production
+### 2.4 Switch to production
 
-Set `DLOCAL_ENVIRONMENT=production` and swap to production credentials — they
-are environment-paired, so sandbox keys fail against the production host.
+Swap `PAYSTACK_SECRET_KEY` to the live key (`sk_live_…`).
 
-`inspectConfig()` raises an **error** if `NODE_ENV=production` while
-`DLOCAL_ENVIRONMENT=sandbox`. Do not launch past that error: it means real
-customers are being taken through a checkout that will never settle.
+`inspectConfig()` raises an **error** if `NODE_ENV=production` while the
+key is a test key. Do not launch past that error: it means real customers
+are being taken through a checkout that will never settle real money.
 
 ---
 
@@ -181,7 +172,7 @@ authority for orders and payments; IPFS holds media only.
 Two, and both fail silently if you skip them.
 
 **Unpaid orders must expire**, or reserved stock is never released. **Pending
-refunds must be reconciled**, or a refund dLocal completed without a delivered
+refunds must be reconciled**, or a refund Paystack completed without a delivered
 notification stays open forever and the customer is never told.
 
 Preferred — system cron, with `CRON_SECRET` left unset:
@@ -192,7 +183,7 @@ Preferred — system cron, with `CRON_SECRET` left unset:
 ```
 
 The refund sweep is offset by five minutes so the two are not competing for the
-same pool connections and the same dLocal rate limit on the hour. Ten minutes is
+same pool connections and the same provider rate limits on the hour. Ten minutes is
 not impatience — a refund can legitimately sit pending for days; the cadence is
 about catching a *dropped notification* promptly.
 
@@ -205,7 +196,7 @@ secret is set, and 401 to a wrong one.
 simply stops being released and the shop gradually reports itself out of stock.
 `task:reconcile-refunds` exits non-zero when it finishes with unresolved rows,
 so a cron that mails on failure will tell you; the message names the
-`order_refund_id` to look up in the dLocal dashboard.
+`order_refund_id` to look up in the Paystack dashboard.
 
 ### 3.4 Email
 
@@ -319,7 +310,7 @@ confirm `/admin/orders` no longer resolves.
 ## 4. Security review before launch
 
 - [ ] No secret is prefixed `NEXT_PUBLIC_`. Run `node scripts/scan-bundles-for-secrets.mjs` against a production build.
-- [ ] `DLOCAL_SECRET_KEY`, `PINATA_JWT` and SMTP credentials appear in no log.
+- [ ] `PAYSTACK_SECRET_KEY`, `PINATA_JWT` and SMTP credentials appear in no log.
 - [ ] Webhook signatures are verified and replay is rejected.
 - [ ] Order status is server-authoritative; no browser redirect marks an order paid.
 - [ ] No card number, CVV or card authentication data is stored anywhere.
@@ -337,15 +328,15 @@ codebase, not remembered:
 
 | Area | State |
 | --- | --- |
-| Transactional email | **Implemented.** All ten render, are tested, and have a real trigger site: order created (`orders.ts`), payment succeeded / failed / awaiting-transfer (`payments.ts`), and confirmed / shipped / out-for-delivery / delivered / cancelled from the order desk (`admin-orders.ts`). Cancellation also fires from the expiry sweep. The tenth, `order.refunded`, is queued by `settleRefund` at the moment dLocal
+| Transactional email | **Implemented.** All ten render, are tested, and have a real trigger site: order created (`orders.ts`), payment succeeded / failed / awaiting-transfer (`payments.ts`), and confirmed / shipped / out-for-delivery / delivered / cancelled from the order desk (`admin-orders.ts`). Cancellation also fires from the expiry sweep. The tenth, `order.refunded`, is queued by `settleRefund` at the moment Paystack
 confirms the money went back — never by a staff member changing a warehouse
 state, which is why moving an order to `RETURNED` sends nothing. Delivery requires the `task:send-emails` cron in §3.4; failures retry on a backoff and stop after six attempts, so watch the dead-letter query there. |
 | Custom kitchen enquiry (Phase 6) | **Removed.** The `/kitchen-design` enquiry flow, its staff `/admin/kitchen` workflow and the Android design module were removed from the product on 2026-12-02 at the owner's request. Historical `KQ-…` references remain parseable, and the `kitchen_requests` table is left in place. |
 | Admin dashboard (Phase 14) | **Implemented.** Order desk, catalogue/inventory, reviews, customers, commerce settings (promotions/delivery zones), and system health are present and staff-gated server-side. Catalogue writes use schemas and transactional server services. |
 | Staff accounts | **Implemented.** `npm run create-admin` creates or promotes one; see §3.7. Sign in at `/signin` — rate limited per email and per address, with one answer for every kind of failure. Covered by `tests/integration/signin.test.ts`. |
-| Refunds | **Implemented.** Full and partial, from `/admin/orders/{number}`, through `POST /refunds`. The ceiling is money actually received, derived by one expression the form and the server both use, so the desk is never offered an amount the server will refuse. An order reaches `REFUNDED` or `PARTIALLY_REFUNDED` **only** from something dLocal itself said over an authenticated channel — the response to our own signed create, a signature-verified notification, or a status read we initiated — never from a browser, a form field, or a staff member asserting it. There is no code path that sets a refunded payment state by hand. Refunds are stock-neutral by design: `RETURNED` is the separate action that restores stock, because goods coming back and money going out are different facts. Covered by `tests/integration/refunds.test.ts` and `tests/unit/dlocal-refunds.test.ts`. Needs the `task:reconcile-refunds` cron in §3.3. Caveat: no refund has run against real sandbox credentials — see §5's note on dLocal below and `docs/DLOCAL-VERIFIED.md` §9 on the unverified status vocabulary. |
+| Refunds | **Implemented.** Full and partial, from `/admin/orders/{number}`, through the Paystack refund API. The ceiling is money actually received, derived by one expression the form and the server both use, so the desk is never offered an amount the server will refuse. An order reaches `REFUNDED` or `PARTIALLY_REFUNDED` **only** from something Paystack itself said over an authenticated channel — the response to our own authenticated create, a signature-verified webhook, or a status read we initiated — never from a browser, a form field, or a staff member asserting it. There is no code path that sets a refunded payment state by hand. Refunds are stock-neutral by design: `RETURNED` is the separate action that restores stock, because goods coming back and money going out are different facts. Covered by `tests/integration/refunds.test.ts` and `tests/unit/paystack-refunds.test.ts`. Needs the `task:reconcile-refunds` cron in §3.3. Caveat: no refund has run against real test-mode credentials yet. |
 
-Receipts, order numbering, cart, checkout, the dLocal client and webhook
+Receipts, order numbering, cart, checkout, the Paystack client and webhook
 handling, order tracking, the email queue, sign-in, the order desk and the
 storefront are implemented and tested.
 

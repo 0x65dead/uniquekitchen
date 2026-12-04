@@ -124,7 +124,7 @@ update to this listing again.
 
 ## App Links: the payment return depends on it
 
-dLocal's hosted payment page cannot be framed, and Google refuses OAuth in an
+Paystack's hosted payment page cannot be framed, and Google refuses OAuth in an
 embedded WebView outright (`disallowed_useragent`). Both therefore open in a
 Custom Tab, and both come back by redirecting to an `https://` URL on the
 storefront origin — `/orders/<number>/pay/return` for payment.

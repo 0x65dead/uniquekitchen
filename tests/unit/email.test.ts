@@ -281,7 +281,7 @@ describe('degraded inputs', () => {
 
 describe('template-specific content', () => {
   it('never puts bank details in the awaiting-transfer email', () => {
-    // dLocal issues per-payment account details whose shape is not fixed by us.
+    // A payment provider may issue per-payment account details whose shape is not fixed by us.
     // They are shown on the order page, which is authenticated; email is not.
     const mail = renderOrderEmail(
       EMAIL_TEMPLATE.AWAITING_TRANSFER,

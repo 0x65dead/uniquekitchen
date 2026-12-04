@@ -158,15 +158,15 @@ email is never retried; the admin panel shows the unsent queue growing.
 
 ## Payments take money but never confirm
 
-**Symptom.** A customer pays at dLocal; the order stays unpaid.
+**Symptom.** A customer pays at Paystack; the order stays unpaid.
 
-**Cause.** dLocal sends the confirmation to
-`{APP_URL}/api/webhooks/dlocal`. If `APP_URL` is wrong in either app
+**Cause.** Paystack sends the confirmation to the webhook URL set in
+its dashboard, `{APP_URL}/api/webhooks/paystack`. If `APP_URL` is wrong in either app
 (it must be the **main domain**, `https://uniquekitchen.ng`, in both), or
 the frontend is not forwarding (first entry in this file), the webhook
 never reaches the backend that can verify its signature. Check `APP_URL`
 in both environments, then the forwarding, then that
-`https://uniquekitchen.ng/api/webhooks/dlocal` is publicly reachable.
+`https://uniquekitchen.ng/api/webhooks/paystack` is publicly reachable.
 
 ## Google sign-in fails with a redirect error
 

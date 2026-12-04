@@ -3,7 +3,7 @@
 # Generate the Digital Asset Links file that makes Android App Links work.
 #
 # Without it, `android:autoVerify="true"` fails quietly: tapping a product link
-# or returning from the dLocal payment page opens the browser instead of the
+# or returning from the Paystack payment page opens the browser instead of the
 # app. Android does not warn anybody — it just does not use the app.
 #
 # The file states that this domain vouches for this app, identified by the

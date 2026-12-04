@@ -19,6 +19,11 @@ import com.uniquekitchen.app.core.model.FacetCategory
 import com.uniquekitchen.app.core.model.FacetTag
 import com.uniquekitchen.app.core.model.FulfilmentState
 import com.uniquekitchen.app.core.model.HomeFeed
+import com.uniquekitchen.app.core.model.Wallet
+import com.uniquekitchen.app.core.model.WalletBankAccount
+import com.uniquekitchen.app.core.model.WalletOverview
+import com.uniquekitchen.app.core.model.WalletTransaction
+import com.uniquekitchen.app.core.model.WalletWithdrawal
 import com.uniquekitchen.app.core.model.LabelledState
 import com.uniquekitchen.app.core.model.MeSnapshot
 import com.uniquekitchen.app.core.model.MediaConfig
@@ -541,4 +546,50 @@ fun ConfigResponse.toModel(): AppConfig = AppConfig(
         wishlist = capabilities.wishlist,
         reviews = capabilities.reviews,
     ),
+)
+
+/* ------------------------------------------------------------------ wallet */
+
+fun WalletResponse.toModel(): WalletOverview = WalletOverview(
+    wallet = wallet.toModel(),
+    transactions = transactions.map { it.toModel() },
+    bankAccounts = bankAccounts.map { it.toModel() },
+    withdrawals = withdrawals.map { it.toModel() },
+)
+
+fun WalletDto.toModel(): Wallet = Wallet(
+    balanceKobo = balanceKobo,
+    currency = currency,
+    configured = configured,
+    accountNumber = accountNumber,
+    accountName = accountName,
+    bankName = bankName,
+    dvaStatus = dvaStatus,
+)
+
+fun WalletTransactionDto.toModel(): WalletTransaction = WalletTransaction(
+    id = id,
+    kind = kind,
+    amountKobo = amountKobo,
+    balanceAfterKobo = balanceAfterKobo,
+    referenceId = referenceId,
+    note = note,
+    createdAt = createdAt,
+)
+
+fun WalletBankAccountDto.toModel(): WalletBankAccount = WalletBankAccount(
+    id = id,
+    bankCode = bankCode,
+    bankName = bankName,
+    accountNumber = accountNumber,
+    accountName = accountName,
+    isDefault = isDefault,
+)
+
+fun WalletWithdrawalDto.toModel(): WalletWithdrawal = WalletWithdrawal(
+    id = id,
+    amountKobo = amountKobo,
+    status = status,
+    reference = reference,
+    createdAt = createdAt,
 )

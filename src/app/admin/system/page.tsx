@@ -57,8 +57,8 @@ export default async function SystemPage() {
             </li>
             <li>
               Environment: <strong>{payments.environment}</strong>
-              {payments.environment === 'sandbox'
-                ? ' — no real money settles in sandbox'
+              {payments.environment === 'test'
+                ? ' — test mode: no real money settles'
                 : ' — live payments'}
             </li>
             <li>
