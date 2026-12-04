@@ -9,6 +9,7 @@ import com.uniquekitchen.app.core.database.CachedRail
 import com.uniquekitchen.app.core.database.CachedRailItem
 import com.uniquekitchen.app.core.database.CachedRailProduct
 import com.uniquekitchen.app.core.database.CatalogueDao
+import com.uniquekitchen.app.core.database.RecentlyViewedRow
 import com.uniquekitchen.app.core.network.dto.CategoriesResponse
 import com.uniquekitchen.app.core.network.dto.CategoryDto
 import com.uniquekitchen.app.core.network.dto.HomeResponse
@@ -102,6 +103,23 @@ class CatalogueRepositoryTest {
                 row.fetchedAt < cutoff && id !in referenced
             }
         }
+
+        val recentlyViewedRows = linkedMapOf<String, RecentlyViewedRow>()
+
+        override suspend fun recentlyViewed(limit: Int): List<RecentlyViewedRow> =
+            recentlyViewedRows.values.sortedByDescending { it.viewedAt }.take(limit)
+
+        override suspend fun upsertRecentlyViewed(row: RecentlyViewedRow) {
+            recentlyViewedRows[row.slug] = row
+        }
+
+        override suspend fun trimRecentlyViewed(keep: Int) {
+            val keepers = recentlyViewedRows.values.sortedByDescending { it.viewedAt }.take(keep)
+            recentlyViewedRows.clear()
+            keepers.forEach { recentlyViewedRows[it.slug] = it }
+        }
+
+        override suspend fun clearRecentlyViewed() = recentlyViewedRows.clear()
     }
 
     private fun summary(id: String = "p-1", slug: String = "lagos-oak-island") = ProductSummaryDto(

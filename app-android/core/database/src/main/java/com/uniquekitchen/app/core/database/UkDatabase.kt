@@ -26,8 +26,9 @@ import javax.inject.Singleton
         CachedRail::class,
         CachedRailItem::class,
         CachedHomeMeta::class,
+        RecentlyViewedRow::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class UkDatabase : RoomDatabase() {

@@ -124,6 +124,9 @@ class ProductViewModel @Inject constructor(
                 is UkResult.Success -> {
                     val detail = result.value
                     uiState.value = ProductUiState.Ready(detail)
+                    // The home screen's "Recently viewed" trail. A snapshot
+                    // write that cannot fail the page (see the repository).
+                    catalogue.recordRecentlyViewed(detail.product)
                     // Preselect only when the server resolved a quick-add
                     // variant, which is its way of saying "there is no choice
                     // left to make". Otherwise the customer chooses.
@@ -138,6 +141,10 @@ class ProductViewModel @Inject constructor(
                         cachedCard != null && result.error.isConnectionProblem() ->
                             ProductUiState.Offline(cachedCard)
                         else -> ProductUiState.Failed(result.error)
+                    }
+                    // The page was still opened, so it still joins the trail.
+                    if (cachedCard != null && result.error.isConnectionProblem()) {
+                        catalogue.recordRecentlyViewed(cachedCard)
                     }
                 }
             }

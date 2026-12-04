@@ -7,6 +7,7 @@ import com.uniquekitchen.app.core.common.UkResult
 import com.uniquekitchen.app.core.data.CartRepository
 import com.uniquekitchen.app.core.data.CatalogueRepository
 import com.uniquekitchen.app.core.model.HomeFeed
+import com.uniquekitchen.app.core.model.RecentlyViewedProduct
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -68,8 +69,26 @@ class HomeViewModel @Inject constructor(
     private val adding = MutableStateFlow<String?>(null)
     val addingProductId: StateFlow<String?> = adding.asStateFlow()
 
+    /**
+     * The on-device recently-viewed trail, newest first.
+     *
+     * Separate from the feed state on purpose: it is local, instant and
+     * unrelated to whether the network answered, so it must not wait for —
+     * or fail with — the home feed.
+     */
+    private val recent = MutableStateFlow<List<RecentlyViewedProduct>>(emptyList())
+    val recentlyViewed: StateFlow<List<RecentlyViewedProduct>> = recent.asStateFlow()
+
     init {
         load()
+        refreshRecentlyViewed()
+    }
+
+    /** Re-read the trail. Called on start and whenever home is refreshed. */
+    fun refreshRecentlyViewed() {
+        viewModelScope.launch {
+            recent.value = catalogue.recentlyViewed()
+        }
     }
 
     fun load() {
