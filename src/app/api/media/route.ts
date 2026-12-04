@@ -40,7 +40,7 @@ function describeUploadFailure(code: string): { status: number; text: string } {
     case 'UNSUPPORTED_VIDEO_CODEC':
       return { status: 400, text: 'That MP4 uses a video codec that is not reliable across browsers. Export it as H.264/AVC MP4 or VP8/VP9 WebM and try again.' };
     case 'UNSUPPORTED_MEDIA_MISMATCH':
-      return { status: 400, text: 'That file\u2019s contents do not match its name \u2014 a renamed file, most likely. Re-export it and try again.' };
+      return { status: 400, text: 'That file’s contents do not match its name — a renamed file, most likely. Re-export it and try again.' };
     case 'PINATA_UPLOAD_FAILED':
       return { status: 502, text: 'The media service rejected the upload. Try again in a moment.' };
     default:
@@ -136,6 +136,22 @@ export async function POST(request: Request) {
   const altText = String(form.get('altText') ?? '').trim().slice(0,240) || null;
   const sortOrder = Math.max(0, Math.min(9999, Number(form.get('sortOrder') ?? 0) || 0));
 
+  // Reject malformed private customer attachments before authorization. This
+  // distinguishes an invalid/orphan upload from a valid private upload that a
+  // customer is not permitted to create. Staff retain the ability to upload
+  // private assets without an entity association.
+  if (requestedVisibility === 'PRIVATE' && !isStaff(user)) {
+    if (!entityType || !entityId) {
+      return NextResponse.json({error:'Private media must belong to a valid record'},{status:400});
+    }
+    if (entityType === 'product') {
+      const product = await queryMaybe<{id:string}>('SELECT id FROM products WHERE id=$1',[entityId]);
+      if (!product) {
+        return NextResponse.json({error:'Private media must belong to a valid record'},{status:400});
+      }
+    }
+  }
+
   // Media is an administrative operation: staff only, public or private.
   // (Private uploads used to belong to customers' kitchen enquiries; that
   // feature has been removed, so no customer upload path remains.)
@@ -152,7 +168,7 @@ export async function POST(request: Request) {
   }
   try {
     const data = await uploadToPinata(file, requestedVisibility, {entity_type:entityType??'', entity_id:entityId??'', uploaded_by:user.id});
-    const media = await insertMedia({cid:data.cid!,providerFileId:data.id??null,filename:file.name,mimeType:data.mime_type ?? file.type,sizeBytes:file.size,visibility:requestedVisibility,uploadedBy:user.id,entityType,entityId,altText,sortOrder,checksum:await checksum(file),providerSizeBytes:data.size??null});
+    const media = await insertMedia({cid:data.cid!,providerFileId:data.id??null,filename:file.name,mimeType:data.mime_type ?? file.type,sizeBytes:file.size,visibility:requestedVisibility,uploadedBy:user.id,entityType,entityId,altText,sortOrder,checksum:await checksum(file)});
     if (requestedVisibility === 'PUBLIC' && entityType === 'product' && entityId) {
       await import('@/lib/db').then(({query})=>query(`INSERT INTO product_media(product_id,media_id,alt_text,position) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,[entityId,media.id,altText,sortOrder]));
     }

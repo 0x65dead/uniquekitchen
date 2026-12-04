@@ -189,9 +189,13 @@ async function clearLoginThrottle(email: string): Promise<void> {
 async function signInAsAdmin(page: Page, email: string): Promise<void> {
   await clearLoginThrottle(email);
   await page.goto('/signin?next=%2Fadmin%2Fcatalogue');
-  await page.getByLabel('Email address').fill(email);
+  // The sign-in page opens on the phone-code welcome step; email is one of
+  // its offered routes. Walk the same steps a staff member would.
+  await page.getByRole('button', { name: 'Continue with email' }).click();
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Password', { exact: true }).fill(ADMIN_PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Log in' }).click();
 
   // Named separately from the catalogue heading below, so a refusal reads as
   // itself instead of as a missing page.

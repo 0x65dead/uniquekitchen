@@ -145,7 +145,7 @@ export default async function CatalogueAdmin({
 
                     <td data-label="Media">
                       {media === 0 ? (
-                        <span className={styles.muted}>None</span>
+                        <span className={styles.muted}>0</span>
                       ) : (
                         <Link href={`/admin/catalogue/${product.id}#media`}>
                           {media} {media === 1 ? 'image' : 'images'}

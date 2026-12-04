@@ -75,6 +75,13 @@ class SignInViewModelTest {
             .toResponseBody("application/json".toMediaType()),
     )
 
+    /** The same 401 body FakeUkApi.unauthenticated builds, for use as a constructor argument. */
+    private fun unauthenticated(): Response<SignInResponse> = Response.error(
+        401,
+        """{"error":{"code":"UNAUTHENTICATED","message":"Sign in to continue."}}"""
+            .toResponseBody("application/json".toMediaType()),
+    )
+
     @Test
     fun `nigerian numbers validate and normalise the way the server does`() {
         assertTrue(isValidNgPhone("0803 123 4567"))

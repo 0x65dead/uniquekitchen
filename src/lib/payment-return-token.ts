@@ -1,13 +1,3 @@
-/**
- * Short-lived capability for the payment-provider return page.
- *
- * Order numbers are sequential and are not credentials. This token authorises
- * only a status view for one persisted payment attempt; it does not grant
- * access to the full order, and it is never evidence that the payment succeeded.
- *
- * Its signature uses SESSION_SECRET with a purpose-specific message. That keeps
- * it cryptographically separate from receipt QR tokens and order-grant cookies.
- */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const PURPOSE = 'unique-kitchen:payment-return:v1';
@@ -109,6 +99,6 @@ export function paymentReturnCallbackUrl(
 export function singlePaymentReturnToken(
   value: string | string[] | undefined,
 ): string | null {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 64) return null;
+  if (typeof value !== 'string' || value.length > 64 || !TOKEN_PATTERN.test(value)) return null;
   return value;
 }

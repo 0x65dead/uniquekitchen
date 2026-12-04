@@ -137,6 +137,8 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -152,11 +154,15 @@ jobs:
             app-android/gradle/**/*.toml
             app-android/gradle/wrapper/gradle-wrapper.properties
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # The hosted Ubuntu image already includes command-line tools. The
+      # setup-android action also requests the retired "tools" SDK package,
+      # which sdkmanager no longer provides.
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Run Android unit tests, lint, and debug build
         working-directory: app-android
