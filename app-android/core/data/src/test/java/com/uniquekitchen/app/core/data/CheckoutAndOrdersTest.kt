@@ -266,7 +266,7 @@ class CheckoutAndOrdersTest {
     }
 
     @Test
-    fun `the NIN is sent as digits only and nothing else is added`() = runTest {
+    fun `starting a payment sends an empty request - no amount, method or identity number`() = runTest {
         var sent: StartPaymentRequest? = null
         val api = object : FakeUkApi() {
             override suspend fun startPayment(orderNumber: String, body: StartPaymentRequest) =
@@ -276,26 +276,12 @@ class CheckoutAndOrdersTest {
                 }
         }
 
-        OrdersRepository(api).startPayment("UK-1-1", paymentMethodId = "CARD", nin = "123 4567 8901")
+        OrdersRepository(api).startPayment("UK-1-1")
 
-        assertEquals("12345678901", sent?.nin)
-        assertEquals("CARD", sent?.paymentMethodId)
-    }
-
-    @Test
-    fun `a blank payment method is sent as absent so dLocal lists everything`() = runTest {
-        var sent: StartPaymentRequest? = null
-        val api = object : FakeUkApi() {
-            override suspend fun startPayment(orderNumber: String, body: StartPaymentRequest) =
-                sent.let {
-                    sent = body
-                    refusal<com.uniquekitchen.app.core.network.dto.StartPaymentResponse>("stop")
-                }
-        }
-
-        OrdersRepository(api).startPayment("UK-1-1", paymentMethodId = "", nin = "12345678901")
-
-        assertNull(sent?.paymentMethodId)
+        // The body type has no fields at all: there is nothing a client
+        // could send that would change what is charged or where the
+        // customer is sent.
+        assertTrue(sent != null)
     }
 
     /* ------------------------------------------------------ order privacy */

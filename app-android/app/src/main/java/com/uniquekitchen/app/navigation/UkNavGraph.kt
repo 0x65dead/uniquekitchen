@@ -30,6 +30,7 @@ import com.uniquekitchen.app.feature.account.DeleteAccountScreen
 import com.uniquekitchen.app.feature.account.FaqScreen
 import com.uniquekitchen.app.feature.account.PasswordResetScreen
 import com.uniquekitchen.app.feature.account.SignInScreen
+import com.uniquekitchen.app.feature.account.WalletScreen
 import com.uniquekitchen.app.feature.cart.CartScreen
 import com.uniquekitchen.app.feature.checkout.CheckoutScreen
 import com.uniquekitchen.app.feature.home.HomeScreen
@@ -318,7 +319,15 @@ fun UkNavGraph(
                 onAppearanceClick = { navController.go(UkDestination.Appearance) },
                 onFaqClick = { navController.go(UkDestination.Faq) },
                 onDeleteAccountClick = { navController.go(UkDestination.DeleteAccount) },
+                onWalletClick = { navController.go(UkDestination.Wallet) },
                 appVersion = com.uniquekitchen.app.BuildConfig.VERSION_NAME,
+            )
+        }
+
+        composable(UkDestination.Wallet.PATTERN) {
+            WalletScreen(
+                onBack = { navController.popBackStack() },
+                onOpenPaymentPage = onOpenPaymentPage,
             )
         }
 

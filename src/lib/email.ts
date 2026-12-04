@@ -51,7 +51,7 @@ export const EMAIL_TEMPLATE = {
   /** Money confirmed by webhook. Never by a browser redirect. */
   PAYMENT_SUCCEEDED: 'payment.succeeded',
   PAYMENT_FAILED: 'payment.failed',
-  /** dLocal has issued transfer instructions and is waiting for the money. */
+  /** The provider has issued transfer instructions and is waiting for the money. */
   AWAITING_TRANSFER: 'payment.awaiting_transfer',
   /** The shop has accepted the order for fulfilment. */
   ORDER_CONFIRMED: 'order.confirmed',

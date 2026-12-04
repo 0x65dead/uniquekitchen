@@ -45,7 +45,7 @@ function mediaGatewayPattern(): { protocol: 'https'; hostname: string; pathname:
  * The backend origin, when this deployment does not own the data plane.
  *
  * The same checkout is deployed twice: once on the VPS, which owns PostgreSQL,
- * the dLocal webhook, the Pinata credentials, the mail queue and the scheduled
+ * the Paystack webhook, the Pinata credentials, the mail queue and the scheduled
  * sweeps; and once on Vercel, which owns the browser-facing frontend. Setting
  * `BACKEND_ORIGIN` is what tells a deployment it is the second kind, and every
  * `/api/*` request it receives is then forwarded to the first.

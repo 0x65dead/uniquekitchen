@@ -32,22 +32,22 @@ curl -fsS -X POST -H "Authorization: Bearer PASTE_YOUR_CRON_SECRET" "https://api
 #    Minute: */5   Hour: *   Day: *   Month: *   Weekday: *
 curl -fsS -X POST -H "Authorization: Bearer PASTE_YOUR_CRON_SECRET" "https://api.uniquekitchen.ng/api/tasks/send-emails" >/dev/null
 
-# 3. Refund reconciliation — every 10 minutes (dLocal payins refunds).
+# 3. Refund reconciliation — every 10 minutes (Paystack refunds).
 #    Minute: */10   Hour: *   Day: *   Month: *   Weekday: *
 curl -fsS -X POST -H "Authorization: Bearer PASTE_YOUR_CRON_SECRET" "https://api.uniquekitchen.ng/api/tasks/reconcile-refunds" >/dev/null
 
-# 4. dLocal Go payment reconciliation — shell only, no HTTP endpoint.
+# 4. Paystack payment reconciliation — shell only, no HTTP endpoint.
 #    Run it inside the backend app so DATABASE_URL and the other backend
 #    variables are in the environment. The command below enters the app's
 #    Node.js virtual environment exactly as cPanel's Node selector creates
 #    it (~/nodevenv/<app root path>/<node version>/bin/activate) — replace
 #    the path with the one "Setup Node.js App" shows for YOUR backend app,
 #    and replace USER with your cPanel username. Only needed when
-#    PAYMENT_PROVIDER=dlocal_go and a payment is marked for manual
-#    reconciliation (docs/DLOCAL-GO.md section 4) — it is an operator tool,
+#    a payment is marked for manual
+#    reconciliation — it is an operator tool,
 #    not a sweep, so the schedule here is hourly as a safety net.
 #    Minute: 17   Hour: *   Day: *   Month: *   Weekday: *
-# /bin/bash -lc 'source /home/USER/nodevenv/home/USER/api.uniquekitchen.ng/20/bin/activate && cd /home/USER/api.uniquekitchen.ng && npm run task:reconcile-go-payment'
+# /bin/bash -lc 'source /home/USER/nodevenv/home/USER/api.uniquekitchen.ng/20/bin/activate && cd /home/USER/api.uniquekitchen.ng && npm run task:reconcile-paystack-payment'
 
 # ---------------------------------------------------------------------------
 # Migrations are NOT a cron job. They run once per release, by hand, from

@@ -51,7 +51,7 @@ export const phoneSchema = z
 /**
  * NIN — the National Identification Number.
  *
- * dLocal's Nigeria country reference lists the document as NIN, 11 digits, and
+ * Nigeria's identity rules list the document as NIN, 11 digits, and
  * marks it required. It is collected at the payment step, not at registration,
  * and is passed straight through to the provider; we do not use it for
  * anything else.

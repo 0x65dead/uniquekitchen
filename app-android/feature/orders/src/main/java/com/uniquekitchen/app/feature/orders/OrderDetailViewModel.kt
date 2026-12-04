@@ -6,8 +6,8 @@ import com.uniquekitchen.app.core.common.UkError
 import com.uniquekitchen.app.core.common.UkResult
 import com.uniquekitchen.app.core.data.ConfigRepository
 import com.uniquekitchen.app.core.data.OrdersRepository
+import com.uniquekitchen.app.core.data.WalletRepository
 import com.uniquekitchen.app.core.model.OrderDetail
-import com.uniquekitchen.app.core.model.PaymentMethod
 import com.uniquekitchen.app.core.model.PaymentState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -42,7 +42,7 @@ sealed interface OrderDetailUiState {
  * Where the payment flow is.
  *
  * [Verifying] is the state the whole design turns on. A customer returning
- * from dLocal's hosted page means they came back — nothing more. The app shows
+ * from Paystack's hosted page means they came back — nothing more. The app shows
  * "verifying" and polls `GET /orders/{n}/payment`, which reports what the
  * provider and the webhook have actually confirmed. **No path in this file
  * sets [Settled] from a redirect, a deep link or an app resume.**
@@ -66,7 +66,12 @@ sealed interface PaymentUiState {
 class OrderDetailViewModel @Inject constructor(
     private val orders: OrdersRepository,
     private val config: ConfigRepository,
+    private val walletRepo: WalletRepository,
 ) : ViewModel() {
+
+    private val walletBalance = MutableStateFlow<Long?>(null)
+    /** The customer's wallet balance, when signed in and loaded. Null = unknown. */
+    val walletBalanceKobo: StateFlow<Long?> = walletBalance.asStateFlow()
 
     private val uiState = MutableStateFlow<OrderDetailUiState>(OrderDetailUiState.Loading)
     val state: StateFlow<OrderDetailUiState> = uiState.asStateFlow()
@@ -74,18 +79,12 @@ class OrderDetailViewModel @Inject constructor(
     private val payment = MutableStateFlow<PaymentUiState>(PaymentUiState.Idle)
     val paymentState: StateFlow<PaymentUiState> = payment.asStateFlow()
 
-    private val methodList = MutableStateFlow<List<PaymentMethod>>(emptyList())
-    val methods: StateFlow<List<PaymentMethod>> = methodList.asStateFlow()
-
     private val messages = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = messages.asStateFlow()
 
     /** The URL to hand to a Custom Tab. Consumed once, by `:app`. */
     private val handoff = MutableStateFlow<String?>(null)
     val paymentUrl: StateFlow<String?> = handoff.asStateFlow()
-
-    /** dLocal Go takes no method id, so no chooser is shown for it. */
-    val offersMethodChoice: Boolean get() = config.current().payments.offersMethodChoice
 
     private var orderNumber: String? = null
 
@@ -154,16 +153,15 @@ class OrderDetailViewModel @Inject constructor(
     /**
      * Open a payment attempt.
      *
-     * [nin] is dLocal's required Nigerian identity document. It is sent and
-     * **never kept**: not logged, not stored, not written to saved state. The
-     * only copy is the one in the field the customer typed it into.
+     * Nothing is collected from the customer first: Paystack's page is where
+     * a method is chosen and details are entered.
      *
      * A failure here is not retried automatically. The server distinguishes
      * "not payable" from "the provider did not answer", and an attempt whose
      * outcome we never learned must not be re-sent — the one thing worse than a
      * failed payment is two of them.
      */
-    fun startPayment(methodId: String?, nin: String) {
+    fun startPayment() {
         val number = orderNumber ?: return
         if (payment.value == PaymentUiState.Starting) return
         /*
@@ -175,7 +173,7 @@ class OrderDetailViewModel @Inject constructor(
         payment.value = PaymentUiState.Starting
 
         viewModelScope.launch {
-            when (val result = orders.startPayment(number, methodId, nin)) {
+            when (val result = orders.startPayment(number)) {
                 is UkResult.Success -> {
                     // Handing the URL out moves the screen to "verifying": the
                     // customer is about to leave, and when they come back the
@@ -228,7 +226,6 @@ class OrderDetailViewModel @Inject constructor(
                 when (val result = orders.paymentStatus(number)) {
                     is UkResult.Success -> {
                         val status = result.value
-                        methodList.value = status.methods
                         if (status.settled) {
                             refresh(showLoading = false, seedPayment = false)
                             payment.value = PaymentUiState.Settled
@@ -267,14 +264,47 @@ class OrderDetailViewModel @Inject constructor(
         }
     }
 
-    /** Load the method list without opening an attempt. */
+    /**
+     * Pay this order from the wallet balance.
+     *
+     * Atomic on the server — the debit and the PAID transition commit
+     * together — so a success here is a settled order, and the screen is
+     * re-read to show it. A refusal is shown in the server's wording.
+     */
+    fun payFromWallet() {
+        val number = orderNumber ?: return
+        if (payment.value == PaymentUiState.Starting) return
+        payment.value = PaymentUiState.Starting
+        viewModelScope.launch {
+            when (val result = walletRepo.payOrder(number)) {
+                is UkResult.Success -> {
+                    payment.value = PaymentUiState.Settled
+                    messages.value = "Paid from your wallet."
+                }
+                is UkResult.Failure -> {
+                    val wording = when (val error = result.error) {
+                        is UkError.Refused -> error.message
+                        else -> "We could not pay from your wallet. Your balance is unchanged."
+                    }
+                    payment.value = PaymentUiState.Failed(wording)
+                    messages.value = wording
+                }
+            }
+            refresh(showLoading = false, seedPayment = false)
+        }
+    }
+
+    /** Re-read the payment state without opening an attempt. */
     fun loadPaymentMethods() {
         val number = orderNumber ?: return
         viewModelScope.launch {
             val result = orders.paymentStatus(number)
             if (result is UkResult.Success) {
-                methodList.value = result.value.methods
                 if (result.value.settled) payment.value = PaymentUiState.Settled
+            }
+            val walletResult = walletRepo.overview()
+            if (walletResult is UkResult.Success) {
+                walletBalance.value = walletResult.value.wallet.balanceKobo
             }
         }
     }

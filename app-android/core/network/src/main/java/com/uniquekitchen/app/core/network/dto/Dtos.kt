@@ -468,7 +468,7 @@ data class PaymentDto(
     val state: StateDto,
     val amountKobo: Long = 0,
     val currency: String = "NGN",
-    /** dLocal's bank-transfer instructions, verbatim. Printed, never paraphrased. */
+    /** The provider's bank-transfer instructions, verbatim. Printed, never paraphrased. */
     val bankTransfer: Map<String, String>? = null,
     val providerStatusDetail: String? = null,
     val expiresAt: String? = null,
@@ -494,8 +494,15 @@ data class PaymentStatusResponse(
     val methods: List<PaymentMethodDto> = emptyList(),
 )
 
+/**
+ * The start-payment body is deliberately empty: nothing the client sends may
+ * influence the payment — no amount, no method, no destination. The server
+ * prices from the order row and Paystack's page is where a method is chosen.
+ * (Older app versions sent a method id and a NIN for the retired provider;
+ * the server ignores unknown fields, so this stays compatible both ways.)
+ */
 @Serializable
-data class StartPaymentRequest(val paymentMethodId: String? = null, val nin: String)
+class StartPaymentRequest
 
 @Serializable
 data class StartPaymentResponse(
@@ -646,3 +653,87 @@ data class ReviewRequest(
     val title: String? = null,
     val body: String? = null,
 )
+
+/* ------------------------------------------------------------------ wallet */
+
+@Serializable
+data class WalletDto(
+    val balanceKobo: Long,
+    val currency: String = "NGN",
+    val configured: Boolean = false,
+    val accountNumber: String? = null,
+    val accountName: String? = null,
+    val bankName: String? = null,
+    val dvaStatus: String = "NONE",
+)
+
+@Serializable
+data class WalletTransactionDto(
+    val id: String,
+    val kind: String,
+    val amountKobo: Long,
+    val balanceAfterKobo: Long,
+    val referenceId: String? = null,
+    val note: String? = null,
+    val createdAt: String,
+)
+
+@Serializable
+data class WalletBankAccountDto(
+    val id: String,
+    val bankCode: String,
+    val bankName: String,
+    val accountNumber: String,
+    val accountName: String,
+    val isDefault: Boolean = false,
+)
+
+@Serializable
+data class WalletWithdrawalDto(
+    val id: String,
+    val amountKobo: Long,
+    val status: String,
+    val reference: String,
+    val createdAt: String,
+)
+
+@Serializable
+data class WalletResponse(
+    val wallet: WalletDto,
+    val transactions: List<WalletTransactionDto> = emptyList(),
+    val bankAccounts: List<WalletBankAccountDto> = emptyList(),
+    val withdrawals: List<WalletWithdrawalDto> = emptyList(),
+)
+
+@Serializable
+data class WalletTopUpRequest(val amountKobo: Long)
+
+@Serializable
+data class WalletTopUpResponse(val authorizationUrl: String, val reference: String)
+
+@Serializable
+data class BankOptionDto(val name: String, val code: String)
+
+@Serializable
+data class BankListResponse(val banks: List<BankOptionDto> = emptyList())
+
+@Serializable
+data class AddBankAccountRequest(val bankCode: String, val bankName: String, val accountNumber: String)
+
+@Serializable
+data class AddBankAccountResponse(val account: WalletBankAccountDto)
+
+@Serializable
+data class WithdrawRequest(val bankAccountId: String, val amountKobo: Long)
+
+@Serializable
+data class WithdrawResponse(val transfer: WalletWithdrawalDto)
+
+@Serializable
+data class WalletPayRequest(val orderNumber: String)
+
+@Serializable
+data class WalletPayResponse(val payment: WalletPayPaymentDto)
+
+@Serializable
+data class WalletPayPaymentDto(val id: String, val state: String)

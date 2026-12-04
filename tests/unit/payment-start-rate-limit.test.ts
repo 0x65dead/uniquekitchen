@@ -38,8 +38,6 @@ const IP = '203.0.113.7';
 function paymentForm(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
   data.set('orderNumber', ORDER_NUMBER);
-  data.set('paymentMethodId', 'CARD');
-  data.set('nin', '12345678901');
   for (const [key, value] of Object.entries(overrides)) data.set(key, value);
   return data;
 }
@@ -73,12 +71,10 @@ describe('beginPayment provider-call rate limits', () => {
     });
     expect(startPayment).toHaveBeenCalledWith({
       orderNumber: ORDER_NUMBER,
-      paymentMethodId: 'CARD',
-      nin: '12345678901',
     });
   });
 
-  it('does not call dLocal after the per-order limit is exceeded', async () => {
+  it('does not call the provider after the per-order limit is exceeded', async () => {
     vi.mocked(hitRateLimit)
       .mockResolvedValueOnce({ allowed: false, count: 11, remaining: 0 })
       .mockResolvedValueOnce({ allowed: true, count: 1, remaining: 29 });
@@ -90,7 +86,7 @@ describe('beginPayment provider-call rate limits', () => {
     expect(startPayment).not.toHaveBeenCalled();
   });
 
-  it('does not call dLocal after the source-IP limit is exceeded', async () => {
+  it('does not call Paystack after the source-IP limit is exceeded', async () => {
     vi.mocked(hitRateLimit)
       .mockResolvedValueOnce({ allowed: true, count: 1, remaining: 9 })
       .mockResolvedValueOnce({ allowed: false, count: 31, remaining: 0 });

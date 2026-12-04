@@ -38,7 +38,7 @@ enum class PaymentState {
      * and the refund is shown as its own fact.
      *
      * Nothing in the app may infer this from a payment return. A customer
-     * coming back from dLocal's page means they came back.
+     * coming back from Paystack's page means they came back.
      */
     val moneyArrived: Boolean
         get() = this == Paid || this == Refunded || this == PartiallyRefunded
@@ -51,7 +51,7 @@ enum class PaymentState {
      * Mirrors `customerCanActOnPayment` — wider than [canRetryPayment].
      *
      * `Processing` must not open a *second* payment, but a customer who closed
-     * dLocal's tab by accident still needs the way back to the attempt already
+     * Paystack's tab by accident still needs the way back to the attempt already
      * open. Hiding the control there strands them with a live payment and no
      * link to it.
      */
@@ -182,7 +182,7 @@ data class Payment(
     val amountKobo: Long,
     val currency: String,
     /**
-     * dLocal's bank-transfer instructions, verbatim.
+     * the provider's bank-transfer instructions, verbatim.
      *
      * Printed as given and never paraphrased: these are account numbers and
      * references somebody will copy into a banking app, and a "helpful"

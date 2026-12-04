@@ -9,8 +9,11 @@ import { canViewOrder, orderViewer } from '@/server/order-access';
 import { findOrder } from '@/server/order-view';
 import { latestPayment, paymentRedirectTarget } from '@/server/payments';
 import { isDatabaseConfigured } from '@/server/health';
+import { currentUser } from '@/server/session';
+import { getWallet } from '@/server/wallet';
 
 import { PayForm } from './PayForm';
+import { WalletPayForm } from './WalletPayForm';
 import styles from './page.module.css';
 
 interface PageProps {
@@ -24,35 +27,6 @@ export const metadata: Metadata = {
 
 /** Never cached: the order may have been paid in another tab a second ago. */
 export const dynamic = 'force-dynamic';
-
-/**
- * The methods dLocal payins has enabled for Nigeria, as verified in
- * `docs/DLOCAL-VERIFIED.md`. Offering a method dLocal has not enabled for the
- * merchant produces a rejected payment, not a helpful error, so this list is
- * short on purpose — "Every method" lets dLocal show whatever is actually live.
- *
- * payins only. dLocal Go takes no `payment_method_id`: its hosted checkout
- * lists whatever the merchant account has live, and a chooser here would be a
- * promise this integration cannot keep. The form drops the fieldset when the
- * list is empty rather than offering a choice that is not sent.
- */
-const PAYINS_METHODS = [
-  {
-    id: '',
-    name: 'Show me every option',
-    detail: 'dLocal lists the cards, transfers and wallets enabled for your account.',
-  },
-  {
-    id: 'CARD',
-    name: 'Debit or credit card',
-    detail: 'Verve, Mastercard and Visa. Entered on dLocal’s secure page.',
-  },
-  {
-    id: 'IO',
-    name: 'Bank transfer',
-    detail: 'dLocal issues the account details and confirms when the money lands.',
-  },
-] as const;
 
 export default async function PayPage({ params }: PageProps) {
   if (!isDatabaseConfigured()) notFound();
@@ -74,12 +48,20 @@ export default async function PayPage({ params }: PageProps) {
 
   const payments = paymentProviderConfig();
   const providerLabel = paymentProviderLabel(payments.provider);
+
+  // The wallet is a payment method only for a signed-in owner: guests have
+  // no wallet, and a wallet can only settle its owner's orders (checked
+  // again inside the payment transaction).
+  const viewerUser = await currentUser();
+  const wallet =
+    viewerUser && viewer.userId === viewerUser.id ? await getWallet(viewerUser).catch(() => null) : null;
   const existing = payments.configured ? await latestPayment(order.orderNumber) : null;
   // A resumable attempt needs somewhere to resume *to*, and that target is
   // re-validated here rather than taken from the row on trust.
   const resumeUrl = existing ? paymentRedirectTarget(existing) : null;
   const resumable =
     existing && resumeUrl && ['PENDING', 'PROCESSING'].includes(existing.state) ? existing : null;
+  const walletCovers = wallet !== null && wallet.balanceKobo >= order.totalKobo && !resumable;
 
   return (
     <div className="uk-container uk-container--narrow">
@@ -123,10 +105,33 @@ export default async function PayPage({ params }: PageProps) {
             </section>
           ) : null}
 
+          {wallet ? (
+            <section className={`uk-card ${styles.panel}`}>
+              <h2 className={styles.panelTitle}>Your wallet: {formatNaira(wallet.balanceKobo)}</h2>
+              {walletCovers ? (
+                <>
+                  <p className={styles.body}>
+                    Your balance covers this order. Pay from your wallet and you are done — no
+                    bank page, no waiting.
+                  </p>
+                  <WalletPayForm
+                    orderNumber={order.orderNumber}
+                    amountLabel={formatNaira(order.totalKobo)}
+                  />
+                </>
+              ) : (
+                <p className={styles.body}>
+                  {resumable
+                    ? 'You have a Paystack payment in progress — finish it before paying from your wallet.'
+                    : `Your balance does not cover this order yet. Top up in your wallet, or pay the full amount with Paystack below.`}
+                </p>
+              )}
+            </section>
+          ) : null}
+
           <PayForm
             orderNumber={order.orderNumber}
             amountLabel={formatNaira(order.totalKobo)}
-            methods={payments.provider === 'dlocal' ? [...PAYINS_METHODS] : []}
             environment={payments.environment}
             providerLabel={providerLabel}
           />

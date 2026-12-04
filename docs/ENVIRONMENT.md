@@ -29,7 +29,7 @@ Two variables — and only two — reach the browser:
 
 Nothing else may be prefixed `NEXT_PUBLIC_`. A `NEXT_PUBLIC_` variable is
 compiled into the JavaScript bundle and is readable by anyone who opens
-DevTools — putting `PINATA_JWT` or `DLOCAL_SECRET_KEY` there would publish it.
+DevTools — putting `PINATA_JWT` or `PAYSTACK_SECRET_KEY` there would publish it.
 
 ---
 
@@ -48,7 +48,7 @@ subsystem is in exactly one of three states, and the UI says which:
 State 2 is a deliberate design choice, not an unfinished feature. A shop with
 no SMTP credentials queues its email in the `notifications` table with status
 `PENDING` and shows the operator an unsent queue; it does not log "email sent"
-and drop the message. A shop with no dLocal credentials offers no online
+and drop the message. A shop with no Paystack credentials offers no online
 payment method rather than a button that fails.
 
 ---
@@ -60,10 +60,10 @@ The application refuses to start in production without these four.
 ### `APP_URL`
 
 Absolute public origin, no trailing slash. Used to build receipt QR targets,
-email links, and the `callback_url` / `notification_url` handed to dLocal.
+email links, and the `callback_url` handed to Paystack.
 
 If it is wrong, payments still take money and then fail to confirm, because
-dLocal cannot reach the webhook. In local development with a tunnel, set this
+Paystack cannot reach the webhook. In local development with a tunnel, set this
 to the tunnel origin, not to `localhost`.
 
 ### `DATABASE_URL`
@@ -214,8 +214,8 @@ until the admin dashboard exists. They are built, tested, and deliberately not
 claimed as working features.
 
 The payment transitions are idempotent by construction: `applyToOrder()`
-returns early when the order is already in the target state, so dLocal's
-notification retries cannot queue a second copy of the same message.
+returns early when the order is already in the target state, so Paystack's
+webhook retries cannot queue a second copy of the same message.
 
 ### Media — Pinata / IPFS
 
@@ -239,126 +239,52 @@ never goes to IPFS — the database stores the CID plus metadata (media id, CID,
 filename, MIME type, size, visibility, entity type and id, timestamp, alt text,
 sort order, status).
 
-### Payments — choosing a provider
+### Payments — Paystack
 
-Two payment providers are supported, and they are never mixed: **dLocal payins**
-(`DLOCAL_*`, below) and **dLocal Go** (`DLOCAL_GO_*`, further down). Separate
-products, separate hosts, separate credentials, separate notification
-signatures.
-
-| Variable | Default | Absent → |
-| --- | --- | --- |
-| `PAYMENT_PROVIDER` | inferred | The provider is inferred from the credentials present, and the admin panel asks you to name it. Both products configured with no choice named → **payments unavailable**. |
-
-Valid values are `dlocal` and `dlocal_go`. The variable is read first and is
-final: when the named provider's credentials are incomplete, online payment
-reports itself unavailable and **nothing falls back to the other provider**. A
-fallback would either fail authentication or charge a customer through a
-provider the operator never chose and cannot reconcile.
-
-Inference, when the variable is unset, is only from an unambiguous signal:
-credentials present for exactly one of the two products. What it infers is
-*which product you were configuring*, not whether it is usable — a
-`DLOCAL_GO_API_KEY` with no secret key selects Go and then reports Go as
-misconfigured, naming the missing variable, rather than silently becoming a
-payins deployment.
-
-Admin → **System health** states the selected provider, its environment, how it
-was chosen, and whether its credentials are complete. Production preflight
-treats an unnamed provider as an error, so a live deployment says out loud which
-company it is taking money through.
-
-### Payments — dLocal payins
-
-Every name below is verified against dLocal's current documentation, with the
-source for each claim recorded in [`DLOCAL-VERIFIED.md`](./DLOCAL-VERIFIED.md).
-None is guessed.
+Paystack is the only payment provider. One credential runs the whole
+integration — initialize, verify, refunds, and the HMAC-SHA512 webhook
+signature — so there is no provider to choose and nothing to fall back to.
 
 | Variable | Default | Absent → |
 | --- | --- | --- |
-| `DLOCAL_X_LOGIN` | — | **Payments not configured.** No online method at checkout. |
-| `DLOCAL_TRANS_KEY` | — | As above. |
-| `DLOCAL_SECRET_KEY` | — | As above. |
-| `DLOCAL_ENVIRONMENT` | `sandbox` | Sandbox host. **No real money settles.** |
+| `PAYSTACK_SECRET_KEY` | — | **Payments not configured.** No online payment at checkout; the order is still created. |
+| `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | — | Optional. Only needed by browser-side Paystack widgets; the redirect checkout does not use it. |
+| `PAYMENT_PROVIDER` | — | Optional. `paystack` is the only accepted value; naming a retired provider is rejected rather than ignored. |
 
-All three credentials come from the Merchant Dashboard under
-*Settings → Integration*, and all three are server-only. dLocal signs in both
-directions with the secret key, so a leaked `DLOCAL_SECRET_KEY` would let an
-attacker forge API requests *and* forge the webhooks that mark orders paid.
-It is never sent as a header and never logged.
+The key comes from the Paystack Dashboard under *Settings → API Keys &
+Webhooks* and is server-only: it both authenticates our API calls and
+verifies the webhooks that mark orders paid, so a leaked key would let an
+attacker do both.
 
-The API host is derived from `DLOCAL_ENVIRONMENT`, never configured separately:
+The mode is derived from the key itself: `sk_test_…` keys run in test mode
+(no real money moves) and `sk_live_…` keys are live. There is no separate
+environment variable, so there is nothing for a deployment to disagree
+about. The API host is always `https://api.paystack.co`.
 
-| Value | Host |
-| --- | --- |
-| `sandbox` | `https://sandbox.dlocal.com` |
-| `production` | `https://api.dlocal.com` |
+Amounts are in kobo — Paystack's native unit and the unit the database
+already stores — so nothing is converted at the provider boundary.
 
-Credentials are environment-paired — sandbox keys fail against the production
-host — so a separate base-URL setting would only create a way to point live
-credentials at the sandbox and wonder why nothing settles.
+The customer pays on Paystack's hosted checkout page
+(`checkout.paystack.com`) — card, bank transfer or USSD — and card details
+never reach this server. The `callback_url` is sent per-transaction, built
+from `APP_URL`. The webhook URL is configured once in the Paystack
+dashboard as `{APP_URL}/api/webhooks/paystack`; it must be publicly
+reachable, or payments will take money and never confirm. A payment is
+recorded only from the signature-verified webhook (confirmed by our own
+verify call) or a verify call we make ourselves — never from the
+customer's browser returning.
 
-`inspectConfig()` raises an **error**, not a warning, if `NODE_ENV=production`
-while `DLOCAL_ENVIRONMENT=sandbox`. That combination takes real customers
-through a checkout that will never settle.
+Recovery and refunds:
 
-### Payments — dLocal Go
-
-Selected with `PAYMENT_PROVIDER=dlocal_go`. Every field, endpoint, status and
-error code this integration relies on is recorded in
-[`DLOCAL-GO-VERIFIED.md`](./DLOCAL-GO-VERIFIED.md) alongside the sandbox
-responses it was verified against; [`DLOCAL-GO.md`](./DLOCAL-GO.md) is the
-operator guide — setup, end-to-end verification, recovery and limitations.
-
-| Variable | Default | Absent → |
-| --- | --- | --- |
-| `DLOCAL_GO_API_KEY` | — | **Go not configured.** No online method at checkout. |
-| `DLOCAL_GO_SECRET_KEY` | — | As above. |
-| `DLOCAL_GO_ENVIRONMENT` | `sandbox`, or `production` when `NODE_ENV=production` | Sandbox host. **No real money settles.** |
-| `DLOCAL_GO_CHECKOUT_HOSTS` | — | Only `dlocalgo.com` and its subdomains are accepted as redirect targets. |
-
-Both credentials come from the dLocal Go dashboard and both are server-only.
-Authentication is a single header, `Authorization: Bearer KEY:SECRET`, and the
-secret key is also the HMAC key for inbound notification signatures — so a leak
-would let an attacker both call the API as the merchant and forge the
-notifications that mark orders paid.
-
-The API host is derived from `DLOCAL_GO_ENVIRONMENT`:
-
-| Value | Host |
-| --- | --- |
-| `sandbox` | `https://api-sbx.dlocalgo.com` |
-| `production` | `https://api.dlocalgo.com` |
-
-`DLOCAL_GO_CHECKOUT_HOSTS` extends, and cannot replace, the set of hosts a
-provider-returned `redirect_url` may point at. `dlocalgo.com` and its
-subdomains are always accepted — that is the registrable domain of both API
-hosts and of the verified sandbox checkout host,
-`checkout-sbx.dlocalgo.com` — and a redirect anywhere else is dropped,
-audited, and never followed. The check is at the registrable-domain level
-because the supplied documentation does not name the checkout host, and pinning
-the one subdomain we have observed would strand a customer with a real payment
-the day dLocal moves it.
-
-Two limitations are deliberate and documented rather than worked around:
-
-- **No lookup by merchant `order_id`.** payins can recover a creation whose
-  response was lost with `GET /orders/{order_id}`; Go documents no equivalent.
-  A Go creation of unknown outcome is therefore marked, never re-sent
-  automatically, excluded from the expiry sweep, and reconciled by an operator
-  with `npm run task:reconcile-go-payment -- DP-…`. See
-  [`DLOCAL-GO.md`](./DLOCAL-GO.md) §4.
-- **No refunds.** No Go refund endpoint appears in any documentation held here,
-  so a refund attempt on a Go payment is refused with an admin-facing message
-  instead of being sent to the payins refund API, which could not accept a Go
-  payment id. payins refunds are unaffected. See
-  [`DLOCAL-GO.md`](./DLOCAL-GO.md) §5.
-
-There is **no bank account to configure**. Transfer account numbers are issued
-by dLocal per transaction and stored on the payment row. None is ever
-hard-coded. The webhook URL is sent per-payment as `notification_url`, built
-from `APP_URL`, so there is nothing to set for that either — but it must be
-publicly reachable, or payments will take money and never confirm.
+- **Lost initialize answer.** Before initializing again, the attempt is
+  verified by reference: a transaction that exists but is unpaid closes
+  the reservation, and the customer presses Pay again for a fresh
+  reference. An operator can reconcile one transaction directly with
+  `npm run task:reconcile-paystack-payment -- UK-…`.
+- **Refunds.** Created through Paystack's refund API from the admin order
+  page and settled from `refund.*` webhooks or the refund reconciler,
+  exactly like payments: the provider's word, re-read server-side, is the
+  only thing that moves money state.
 
 ### Scheduled tasks
 
@@ -411,10 +337,10 @@ variables as errors, unconfigured optional subsystems as warnings.
 
 - Never commit a filled-in `.env`. Copy `.env.example` to `.env.local`.
 - Never put a secret behind `NEXT_PUBLIC_`. It ships to the browser.
-- Never log `DLOCAL_SECRET_KEY`, `PINATA_JWT`, `SESSION_SECRET`,
+- Never log `PAYSTACK_SECRET_KEY`, `PINATA_JWT`, `SESSION_SECRET`,
   `RECEIPT_TOKEN_SECRET`, `SMTP_PASSWORD`, card data or passwords.
 - Never reuse one secret for two purposes. Generate each separately.
-- Never run production against `DLOCAL_ENVIRONMENT=sandbox`.
+- Never run production with a Paystack test key (`sk_test_…`).
 
 
 ## Production launch attestations
@@ -426,7 +352,7 @@ Production is intentionally fail-closed. In addition to credentials, the operato
 | `LEGAL_POLICIES_APPROVED=true` | The merchant has supplied and approved Terms, Privacy, Returns, Delivery and Kitchen policies. |
 | `TAX_TREATMENT_CONFIRMED=true` | The merchant/accountant has confirmed the applicable tax treatment and the configured rate/inclusive model. |
 | `BACKUP_RESTORE_VERIFIED_AT=...` | A real production PostgreSQL backup has been restored into an isolated database and verified. |
-| `PAYMENT_SANDBOX_VERIFIED_AT=...` | A real dLocal sandbox payment was created, completed and its webhook reconciled the order. |
+| `PAYMENT_SANDBOX_VERIFIED_AT=...` | A real Paystack test-mode payment was created, completed and its webhook reconciled the order. |
 | `PAYMENT_PRODUCTION_VERIFIED_AT=...` | A controlled low-value production payment was completed and its webhook reconciled the order. |
 | `EMAIL_DELIVERY_VERIFIED_AT=...` | A real transactional email reached a monitored external inbox and was checked for sender/authentication. |
 | `MEDIA_UPLOAD_VERIFIED_AT=...` | A real Pinata upload was created and retrieved through the configured gateway. |

@@ -134,12 +134,12 @@ export async function requestRefundAction(
   // The customer's own order page shows the refund too.
   revalidatePath(`/orders/${parsed.data.orderNumber}`);
 
-  // `settled` is the honest distinction: dLocal answered SUCCESS and the money
+  // `settled` is the honest distinction: Paystack answered success and the money
   // is on its way, or it answered PENDING and the reconciler will keep asking.
   // Saying "refunded" in the second case would be a claim we cannot support.
   return actionOk(
     result.settled
       ? 'Refund sent. The customer has been emailed.'
-      : 'Refund submitted to dLocal. It is still pending — this page will show it as refunded once dLocal confirms.',
+      : 'Refund submitted to Paystack. It is still pending — this page will show it as refunded once Paystack confirms.',
   );
 }

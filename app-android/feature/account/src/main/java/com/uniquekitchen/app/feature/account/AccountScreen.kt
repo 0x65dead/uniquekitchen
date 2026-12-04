@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -83,6 +84,7 @@ fun AccountScreen(
     onAppearanceClick: () -> Unit = {},
     onFaqClick: () -> Unit = {},
     onDeleteAccountClick: () -> Unit = {},
+    onWalletClick: () -> Unit = {},
     appVersion: String = "",
     modifier: Modifier = Modifier,
     viewModel: AccountViewModel = hiltViewModel(),
@@ -168,6 +170,7 @@ fun AccountScreen(
                         onAppearanceClick = onAppearanceClick,
                         onFaqClick = onFaqClick,
                         onDeleteAccountClick = onDeleteAccountClick,
+                        onWalletClick = onWalletClick,
                         appVersion = appVersion,
                         onRemoveWishlist = viewModel::removeFromWishlist,
                         onSignOut = viewModel::signOut,
@@ -292,6 +295,7 @@ private fun SignedInView(
     onAppearanceClick: () -> Unit,
     onFaqClick: () -> Unit,
     onDeleteAccountClick: () -> Unit,
+    onWalletClick: () -> Unit,
     appVersion: String,
     onRemoveWishlist: (WishlistItem) -> Unit,
     onSignOut: () -> Unit,
@@ -544,6 +548,12 @@ private fun SignedInView(
                         title = "Order history",
                         subtitle = "Track and review every order",
                         onClick = onOpenOrders,
+                    )
+                    AccountActionRow(
+                        icon = Icons.Default.AccountBalanceWallet,
+                        title = "Wallet",
+                        subtitle = "Your balance and personal account number",
+                        onClick = onWalletClick,
                     )
                     AccountActionRow(
                         icon = Icons.Default.Person,

@@ -13,7 +13,7 @@ decides whether a deployment owns the data plane or forwards it.**
                                                                   ▼
                     ┌──────────────────────────── VPS (backend) ───────┐
                     │ Caddy :443  ──▶  next start :3401                │
-                    │   /api/* ─ dLocal webhook, media, cart, tasks    │
+                    │   /api/* ─ Paystack webhook, media, cart, tasks    │
                     │ PostgreSQL :5432 (TLS)                           │
                     │ systemd timers ─ expiry, refunds, mail queue     │
                     └──────────────────────────────────────────────────┘
@@ -41,8 +41,8 @@ forwarded: pages are rendered by whichever deployment received the request.
 |---|---|---|
 | PostgreSQL | **owns it** | connects over TLS |
 | `/api/*` — cart, media, search, webhook, tasks | **serves all of it** | forwards |
-| dLocal webhook and refund reconciliation | **yes** | never |
-| Pinata JWT, SMTP credentials, dLocal keys, Google secret | **only here** | not set |
+| Paystack webhook and refund reconciliation | **yes** | never |
+| Pinata JWT, SMTP credentials, Paystack key, Google secret | **only here** | not set |
 | Scheduled sweeps | systemd timers | no crons declared |
 | Pages, layouts, CSS, fonts, `next/image` | (also able to) | **serves them** |
 | Server actions | | **run here** |
@@ -162,7 +162,7 @@ one and drop that variable to get full verification.
 `APP_URL` and `NEXT_PUBLIC_APP_URL` must both equal **the public frontend
 origin** — on *both* deployments. Production preflight compares them and
 refuses a mismatch, and they are what receipt QR codes, email links, OAuth
-redirect URIs and dLocal return URLs are built from. Those must point at the
+redirect URIs and Paystack callback URLs are built from. Those must point at the
 origin the customer's browser is using; the request then arrives at Vercel and
 is forwarded to the VPS.
 
@@ -172,7 +172,7 @@ After the domain is final:
 2. Set both in `.env.local` on the VPS, then `systemctl restart uniquekitchen`.
 3. Register `https://<origin>/api/auth/google/callback` as an authorised
    redirect URI in the Google console.
-4. Give dLocal `https://<origin>/api/webhooks/dlocal` as the notification URL.
+4. Set the webhook URL in the Paystack dashboard to `https://<origin>/api/webhooks/paystack`.
 
 Both land on Vercel and are forwarded to the VPS, which holds the credentials
 that verify them.

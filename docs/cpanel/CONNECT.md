@@ -39,7 +39,7 @@ payment keys, the Pinata JWT or the mail transport goes through an
 
 ### 3. Backend → the outside world
 
-Payments (dLocal), media (Pinata), email (SMTP) and login codes (Termii)
+Payments (Paystack), media (Pinata), email (SMTP) and login codes (Termii)
 are all called **from the backend only**, with credentials that exist only
 in the backend's environment.
 
@@ -83,7 +83,7 @@ topology. The starting files are `deploy/cpanel/frontend.env.example` and
 | Variable | Frontend? | Backend? | What breaks without it |
 | --- | --- | --- | --- |
 | `BACKEND_ORIGIN` | **build-time** | never | Frontend serves its own `/api/*` with no secrets behind it — payments, media, mail all report unconfigured. On the backend: it forwards to itself and `/api/*` loops. |
-| `APP_URL` | yes | yes (same value) | Required. Receipt QR codes, email links, OAuth redirects and dLocal return/notification URLs are built from it. Preflight refuses a mismatch with `NEXT_PUBLIC_APP_URL`. Must be the **main domain** in both. |
+| `APP_URL` | yes | yes (same value) | Required. Receipt QR codes, email links, OAuth redirects and Paystack callback URLs are built from it. Preflight refuses a mismatch with `NEXT_PUBLIC_APP_URL`. Must be the **main domain** in both. |
 | `NEXT_PUBLIC_APP_URL` | yes | yes (same value) | Same as `APP_URL` — it is the browser-visible copy of the same origin. |
 | `DATABASE_URL` | yes | yes (same value) | Required in both. No catalogue, no orders, `/api/health` returns 503. |
 | `DATABASE_SSL` | yes | yes | External/managed Postgres (Neon, Supabase) refuses or mishandles the connection; set `require`. |
@@ -97,11 +97,7 @@ topology. The starting files are `deploy/cpanel/frontend.env.example` and
 | `PINATA_GATEWAY` | no | yes | Public media URLs cannot be built server-side. |
 | `MEDIA_MAX_UPLOAD_BYTES` | no | yes | Default 25 MB applies. |
 | `PAYMENT_PROVIDER` | no | yes | Provider is inferred from credentials; both products configured with no choice named → payments unavailable. |
-| `DLOCAL_X_LOGIN` / `DLOCAL_TRANS_KEY` / `DLOCAL_SECRET_KEY` | **no** | yes | dLocal payins not configured: no online payment method at checkout (orders still created). |
-| `DLOCAL_ENVIRONMENT` | no | yes | Defaults to sandbox — **no real money settles**. Production preflight errors if this is `sandbox` in production. |
-| `DLOCAL_GO_API_KEY` / `DLOCAL_GO_SECRET_KEY` | **no** | yes | dLocal Go not configured, as above. |
-| `DLOCAL_GO_ENVIRONMENT` | no | yes | Defaults to sandbox (or production when `NODE_ENV=production`). |
-| `DLOCAL_GO_CHECKOUT_HOSTS` | no | yes | Only `dlocalgo.com` hosts are accepted as payment redirect targets. |
+| `PAYSTACK_SECRET_KEY` | **no** | yes | Paystack not configured: no online payment at checkout (orders still created). An `sk_test_…` key is test mode — **no real money settles** — and production preflight errors on a test key. |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASSWORD` | **no** | yes | Email not configured: messages queue as PENDING, nothing pretends to be sent. |
 | `EMAIL_FROM` | no | yes | Required with `SMTP_HOST` — without it email counts as unconfigured and the queue holds (it is the SPF/DKIM domain). |
 | `EMAIL_REPLY_TO` | no | yes | Replies go to `EMAIL_FROM`. |
@@ -121,7 +117,7 @@ credentials that verify them.
 
 | Where | URL | Notes |
 | --- | --- | --- |
-| dLocal | `https://uniquekitchen.ng/api/webhooks/dlocal` | Sent per payment as `notification_url`, built from `APP_URL`. One route serves both dLocal products. Must be publicly reachable or payments take money and never confirm. |
+| Paystack | `https://uniquekitchen.ng/api/webhooks/paystack` | Set once in the Paystack dashboard (Settings → API Keys & Webhooks). Must be publicly reachable or payments take money and never confirm. |
 | Google Cloud | `https://uniquekitchen.ng/api/auth/google/callback` | The authorised redirect URI for the OAuth client whose secret lives on the backend. |
 | Pinata | — | No URL of ours is registered with Pinata; the gateway host is configuration, not a callback. |
 | Termii | — | No webhook. Codes are requested and verified through our own API; Termii is only called outbound, from the backend. |

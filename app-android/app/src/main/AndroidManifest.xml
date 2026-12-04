@@ -80,7 +80,7 @@
               https://<host>/.well-known/assetlinks.json for this app's signing
               certificate and, if it matches, opens these URLs in the app with
               no disambiguation dialog. That is what makes the payment return
-              land back inside the app: dLocal's hosted page runs in a Custom
+              land back inside the app: Paystack's hosted page runs in a Custom
               Tab, and its redirect to /orders/<number>/pay/return is caught
               here.
 

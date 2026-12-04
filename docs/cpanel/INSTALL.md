@@ -182,7 +182,7 @@ Repeat steps 3–5 for the frontend, with these differences:
    each job with the five schedule fields separated out, ready to copy
    into cPanel's form: the expiry sweep and the email drain every
    5 minutes, refund reconciliation every 10 minutes, and notes on the
-   dLocal Go reconciliation command.
+   Paystack reconciliation command.
 3. Replace the example `CRON_SECRET` in the commands with the real value
    from the backend's environment. Without a matching `CRON_SECRET`, the
    task endpoints refuse to run — by design.
@@ -196,11 +196,10 @@ These addresses are built from `APP_URL` — the **main domain** — and the
 frontend forwards them to the backend, which holds the credentials that
 verify them. Register them exactly like this:
 
-1. **dLocal** (dashboard): the notification/webhook URL is sent with each
-   payment as `{APP_URL}/api/webhooks/dlocal`, i.e.
-   `https://uniquekitchen.ng/api/webhooks/dlocal`. There is no separate
-   webhook field to set in the app; make sure the dLocal account's
-   settings match and that `APP_URL` is correct in **both** apps.
+1. **Paystack** (dashboard, Settings → API Keys & Webhooks): set the
+   webhook URL to `{APP_URL}/api/webhooks/paystack`, i.e.
+   `https://uniquekitchen.ng/api/webhooks/paystack`, and make sure
+   `APP_URL` is correct in **both** apps.
 2. **Google Cloud console** (sign-in): add the authorised redirect URI
    `https://uniquekitchen.ng/api/auth/google/callback`.
 3. **Pinata**: nothing to re-point. Product images live on Pinata's

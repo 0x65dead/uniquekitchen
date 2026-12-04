@@ -56,7 +56,7 @@ import com.uniquekitchen.app.core.model.Tracking
  *
  * [onOpenPaymentPage] hands a URL up to `:app`, which opens it in a Chrome
  * Custom Tab. The feature does not open it itself, and nothing in this app
- * opens a provider page in a WebView it owns: dLocal's page cannot be framed,
+ * opens a provider page in a WebView it owns: Paystack's page cannot be framed,
  * and a third-party payment page must not run anywhere near the session.
  */
 @Composable
@@ -75,9 +75,9 @@ fun OrderDetailScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val payment by viewModel.paymentState.collectAsStateWithLifecycle()
-    val methods by viewModel.methods.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val paymentUrl by viewModel.paymentUrl.collectAsStateWithLifecycle()
+    val walletBalance by viewModel.walletBalanceKobo.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
 
     // Arriving from the provider's return URL does not mean paid. It means ask.
@@ -151,14 +151,17 @@ fun OrderDetailScreen(
     if (showPaySheet && ready != null) {
         PaymentSheet(
             totalKobo = ready.detail.order.totalKobo,
-            methods = methods,
-            offersMethodChoice = viewModel.offersMethodChoice,
             starting = payment == PaymentUiState.Starting,
-            onPay = { methodId, nin ->
+            onPay = {
                 showPaySheet = false
-                viewModel.startPayment(methodId, nin)
+                viewModel.startPayment()
             },
             onDismiss = { showPaySheet = false },
+            walletBalanceKobo = walletBalance,
+            onPayFromWallet = {
+                showPaySheet = false
+                viewModel.payFromWallet()
+            },
         )
     }
 }
@@ -469,7 +472,7 @@ private fun PaymentPanel(
 }
 
 /**
- * dLocal's bank-transfer instructions, printed verbatim.
+ * the provider's bank-transfer instructions, printed verbatim.
  *
  * Not paraphrased, not reformatted, not relabelled. These are account numbers
  * and references somebody will copy into a banking app, and a "helpful" tidy-up

@@ -68,7 +68,7 @@ const config: CapacitorConfig = {
      *
      * This list is what stays *inside* the app; Capacitor sends everything
      * else to the system browser, which is exactly right for the two external
-     * flows. dLocal's hosted payment page must not be framed by us, and Google
+     * flows. Paystack's hosted payment page must not be framed by us, and Google
      * refuses OAuth in an embedded WebView outright (`disallowed_useragent`),
      * so both open in a Custom Tab and return through an App Link.
      */

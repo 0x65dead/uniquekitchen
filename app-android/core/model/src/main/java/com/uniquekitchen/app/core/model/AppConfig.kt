@@ -86,11 +86,7 @@ data class CommerceConfig(
 data class PaymentsConfig(
     val configured: Boolean,
     val provider: String?,
-) {
-    /** dLocal Go takes no method id, so the app shows no chooser for it. */
-    val offersMethodChoice: Boolean
-        get() = configured && provider != null && !provider.contains("go", ignoreCase = true)
-}
+)
 
 /**
  * What the server can actually do.

@@ -107,7 +107,7 @@ function stripComments(source: string): string {
  * Internal URLs in positions that actually navigate: any `*href` prop (the
  * call site the audit missed used `actionHref`, not `href`), and the
  * `redirect` / `router.push` / `router.replace` family. Restricting to
- * navigation positions is what keeps dLocal's own `path: '/payments'` — a URL
+ * navigation positions is what keeps a provider's own `path: '/payments'` — a URL
  * on *their* host — out of the results.
  */
 function internalLinks(): { path: string; site: string }[] {
@@ -191,7 +191,7 @@ describe('navigation link integrity', () => {
     expect(files('/shop')).toContain('src/app/not-found.tsx');
     // The bottom-nav tab, declared as an object property rather than a JSX attr.
     expect(files('/')).toContain('src/components/TapBarNav.tsx');
-    // And it must not pick up dLocal's API paths, which are on their host.
+    // And it must not pick up a payment provider's API paths, which are on their host.
     expect(links.some((l) => l.path === '/payments')).toBe(false);
   });
 

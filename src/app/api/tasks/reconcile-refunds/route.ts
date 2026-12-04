@@ -11,7 +11,7 @@ import { reconcilePendingRefunds } from '@/server/refunds';
  * endpoint can move an order to REFUNDED and email the customer about it. It
  * only ever does so from a provider statement it fetched itself — so an
  * attacker who got past the bearer token could not *invent* a refund — but
- * they could force a burst of outbound API reads against our dLocal account,
+ * they could force a burst of outbound API reads against our Paystack account,
  * which is enough reason to keep it closed.
  *
  * It is a 503 unless `CRON_SECRET` is set, and the comparison is
@@ -51,7 +51,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const result = await reconcilePendingRefunds();
   if (result.settled > 0 || result.unresolved > 0) {
-    // `unresolved` is the one worth waking someone for: dLocal could not tell
+    // `unresolved` is the one worth waking someone for: Paystack could not tell
     // us about a refund we believe we submitted, which is money in an unknown
     // state. It is logged rather than swallowed even though the sweep will try
     // again in ten minutes.

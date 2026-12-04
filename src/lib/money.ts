@@ -2,11 +2,11 @@
  * Money handling for Unique Kitchen.
  *
  * Every monetary value in this codebase is an integer number of kobo — the
- * minor unit of the Nigerian naira. dLocal's country reference gives NGN two
+ * minor unit of the Nigerian naira. Nigeria's currency reference gives NGN two
  * decimal places, so 1 naira = 100 kobo.
  *
  * Floating-point naira is never used for storage or arithmetic. The only
- * place decimals appear is at the provider boundary (dLocal takes a decimal
+ * place decimals appear is at a provider boundary (a provider that takes a decimal
  * amount) and in display strings.
  */
 
@@ -66,7 +66,7 @@ export function koboFromDb(value: string | number | null | undefined, label = 'a
  * JSON is exactly the literal, so it is the digits that get rounded.
  *
  * This matters most at the payment boundary. `providerAmountToKobo` is how a
- * webhook's reported amount is checked against what we asked dLocal to charge,
+ * webhook's reported amount is checked against what we asked the provider to charge,
  * and a comparison that decides whether an order is paid has to be exact.
  */
 export function nairaToKobo(naira: number): number {
@@ -118,28 +118,6 @@ function shiftDecimalPoint(value: number, places: number): number {
   const shifted = padded.charCodeAt(places) >= 0x35 /* '5' */ ? magnitude + 1 : magnitude;
 
   return negative ? -shifted : shifted;
-}
-
-/**
- * Convert kobo to the decimal amount dLocal expects in a payment request.
- * Returns a number with at most 2 decimal places.
- */
-export function koboToProviderAmount(kobo: number): number {
-  assertKobo(kobo);
-  return Number((kobo / MINOR_UNITS_PER_MAJOR).toFixed(2));
-}
-
-/**
- * Convert a provider decimal amount back to kobo for comparison against our
- * own records. Used when verifying that a webhook reports the amount we asked
- * for — the core defence against amount tampering.
- */
-export function providerAmountToKobo(amount: number | string): number {
-  const n = typeof amount === 'string' ? Number(amount) : amount;
-  if (!Number.isFinite(n)) {
-    throw new MoneyError(`provider amount ${String(amount)} is not a number`);
-  }
-  return nairaToKobo(n);
 }
 
 /** Add kobo amounts with overflow checking. */

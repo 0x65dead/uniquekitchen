@@ -60,7 +60,7 @@ replacing it can only break the match between the code and its libraries.
    environment variables.
 5. Confirm SSL is active on both domains.
 6. Add the Cron Jobs.
-7. Point the outside world at the new home: dLocal webhook, Google
+7. Point the outside world at the new home: Paystack webhook, Google
    sign-in redirect, Android app origin.
 
 [INSTALL.md](./INSTALL.md) walks through every one of those, in order.

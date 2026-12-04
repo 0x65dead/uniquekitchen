@@ -90,7 +90,7 @@ sealed interface UkDestination {
      * and process death and cannot be re-triggered by a recomposition.
      *
      * It is a reason to *ask* the server about the payment, never an answer: a
-     * customer coming back from dLocal's page means they came back.
+     * customer coming back from Paystack's page means they came back.
      */
     data class Order(
         val orderNumber: String,
@@ -114,6 +114,11 @@ sealed interface UkDestination {
     data object Account : UkDestination {
         override val route: String = PATTERN
         const val PATTERN = "account"
+    }
+
+    data object Wallet : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "wallet"
     }
 
     data object ManageAddresses : UkDestination {

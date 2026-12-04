@@ -9,6 +9,7 @@ import {
   HeartIcon,
   HelpIcon,
   PinIcon,
+  ShieldIcon,
   TagIcon,
   ThemeIcon,
   TrashIcon,
@@ -68,6 +69,7 @@ const TONE_CLASS: Record<StateTone, string> = {
  */
 const PROFILE_NAV: readonly AccountNavItem[] = [
   { href: '/account/orders', label: 'Order history', hint: 'Track and review every order', Icon: BagIcon },
+  { href: '/account/wallet', label: 'Wallet', hint: 'Your balance and personal account number', Icon: ShieldIcon },
   { href: '#profile-details', label: 'Account', hint: 'Your name, email and phone', Icon: UserIcon },
   { href: '/cart', label: 'Promo codes', hint: 'Apply a code in your cart, before checkout', Icon: TagIcon },
   { href: '/account/appearance', label: 'Appearance', hint: 'Light, dark or system theme', Icon: ThemeIcon },

@@ -45,7 +45,7 @@ async function main(): Promise<void> {
 
   if (result.rescued > 0) {
     // Worth saying loudly. Each one is an order whose payment notification
-    // never arrived and which this sweep found by asking dLocal directly.
+    // never arrived and which this sweep found by asking Paystack directly.
     console.log(
       `${result.rescued} order(s) turned out to be paid and were recorded, not expired.`,
     );

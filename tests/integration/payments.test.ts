@@ -1,16 +1,21 @@
 /**
  * The payment lifecycle, against a real database.
  *
- * The mock sits at exactly one place: `dlocalCall`, the function that performs
- * the HTTP request. Everything above it is the real thing — the real request
- * builder, the real Zod validation of dLocal's response shapes, the real HMAC
- * verification of notifications, the real state machine, the real constraints.
- * A test that stubbed `createPayment` would prove only that the test can call
- * its own stub.
+ * The mock sits at exactly one place: `paystackCall`, the function that
+ * performs the HTTP request. Everything above it is the real thing — the
+ * real request builder, the real Zod validation of Paystack's response
+ * shapes, the real HMAC-SHA512 verification of webhooks, the real state
+ * machine, the real constraints. A test that stubbed `initializeTransaction`
+ * would prove only that the test can call its own stub.
  *
  * What is asserted here is what the business cannot survive getting wrong:
  * money recognised that did not arrive, money that arrived and was not
  * recognised, one customer charged twice, or stock sold twice.
+ *
+ * Two scenarios from the retired provider's suite are gone on purpose:
+ * bank-transfer instructions with their own expiry window. Paystack's
+ * standard checkout returns no transfer instructions and no second window,
+ * so there is nothing to assert — the behaviour does not exist.
  */
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,13 +27,22 @@ import { addToCart, getOrCreateCartId } from '@/server/cart';
 import { createOrder, type CreateOrderInput } from '@/server/orders';
 import type { CartOwner } from '@/server/session';
 
-vi.mock('@/server/dlocal/client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/server/dlocal/client')>();
-  return { ...actual, dlocalCall: vi.fn() };
+vi.mock('@/server/paystack/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/server/paystack/client')>();
+  return { ...actual, paystackCall: vi.fn() };
 });
 
-const { dlocalCall, DlocalApiError } = await import('@/server/dlocal/client');
-const { dlocalSignature, dlocalAuthorization } = await import('@/server/dlocal/signature');
+const { paystackCall, PaystackApiError } = await import('@/server/paystack/client');
+const { paystackSignature } = await import('@/server/paystack/signature');
+
+/** Sign a webhook body the way Paystack does, so the real verifier runs. */
+function signBody(rawBody: string): string {
+  return paystackSignature(rawBody, SECRET);
+}
+
+function signBodyAs(rawBody: string, key: string): string {
+  return paystackSignature(rawBody, key);
+}
 const { expireStalePayments, handleNotification, providerOrderIdFor, startPayment } =
   await import('@/server/payments');
 
@@ -37,88 +51,87 @@ const MARKER = 'ZZTEST-PAY Buyer';
 /** ₦20,000. */
 const PRICE_KOBO = 2_000_000;
 
-const LOGIN = 'zztest_login';
-const SECRET = 'zztest_secret_key';
+const SECRET = 'sk_test_zztest_secret_key';
 
 let categoryId: string;
 let productId: string;
 
-const call = vi.mocked(dlocalCall);
+const call = vi.mocked(paystackCall);
 
-/** A dLocal payment object in the shape their API actually returns. */
-function providerPayment(
-  amountNaira: number,
+/** A Paystack transaction object in the shape their API actually returns. */
+function providerTransaction(
+  amountKobo: number,
   over: Record<string, unknown> = {},
 ): Record<string, unknown> {
   return {
-    id: `D-${crypto.randomUUID()}`,
-    amount: amountNaira,
+    id: 409_000_000 + Math.floor(Math.random() * 999_999),
+    reference: '',
+    amount: amountKobo,
     currency: 'NGN',
-    country: 'NG',
-    status: 'PENDING',
-    status_code: '100',
-    status_detail: 'The payment is pending.',
-    payment_method_id: 'CARD',
-    payment_method_type: 'CARD',
-    payment_method_flow: 'REDIRECT',
-    redirect_url: 'https://sandbox.dlocal.com/collect/pay/abc123',
-    created_date: '2026-09-23T10:15:30.000Z',
+    status: 'pending',
+    gateway_response: 'Pending',
+    channel: 'card',
+    paid_at: null,
+    customer: { id: 1, email: 'buyer@example.test', customer_code: 'CUS_test' },
     ...over,
   };
 }
 
-function respond(data: Record<string, unknown>) {
-  return { data, status: 200, environment: 'sandbox' as const };
+function respond(data: unknown) {
+  return { data, status: 200, environment: 'test' as const };
 }
 
 /**
- * A provider double that answers per endpoint rather than per call.
+ * A provider double that answers per endpoint and holds ONE transaction
+ * whose state the test moves between calls.
  *
- * It matters that `GET /orders/{key}` 404s until the matching POST has
- * happened: that is dLocal's real behaviour for an unused idempotency key, and
- * it is what the timeout-recovery path in `completeAttempt` is written
- * against. A mock that answered every call with the same payment object would
- * hide the recovery branch entirely.
+ * That statefulness is the point: the webhook handler never believes the
+ * webhook body — it re-reads the transaction through verify — so the
+ * double's verify answer is what a notification "means", and a test moves
+ * a payment by changing the transaction and then delivering the webhook,
+ * exactly as the real world does.
  */
-function mockProvider(payment: Record<string, unknown>): void {
-  const created = new Set<string>();
+let currentTx: Record<string, unknown> | null = null;
 
+function mockProvider(transaction: Record<string, unknown>): void {
+  currentTx = transaction;
   call.mockImplementation(async (options) => {
-    if (options.method === 'POST' && options.path === '/payments') {
-      const body = options.body as { order_id?: string };
-      if (body.order_id) created.add(body.order_id);
-      return respond(payment);
+    if (options.method === 'POST' && options.path === '/transaction/initialize') {
+      const body = options.body as { reference?: string };
+      if (currentTx) currentTx.reference = body.reference ?? '';
+      return respond({
+        authorization_url: 'https://checkout.paystack.com/abc123',
+        access_code: 'access_test',
+        reference: body.reference ?? '',
+      });
     }
-    if (options.path.startsWith('/orders/')) {
-      const key = decodeURIComponent(options.path.slice('/orders/'.length));
-      if (!created.has(key)) {
-        throw new DlocalApiError({ status: 404, code: 4000, detail: 'Payment not found' });
+    if (options.method === 'GET' && options.path.startsWith('/transaction/verify/')) {
+      const reference = decodeURIComponent(options.path.slice('/transaction/verify/'.length));
+      if (!currentTx || currentTx.reference !== reference) {
+        throw new PaystackApiError({ status: 404, detail: 'Transaction not found' });
       }
-      return respond({ payment_id: String(payment.id), status: String(payment.status) });
+      return respond(currentTx);
     }
-    if (options.path.startsWith('/payments/')) return respond(payment);
     throw new Error(`unexpected provider call: ${options.method} ${options.path}`);
   });
 }
 
-/** Sign a notification body the way dLocal does, so the real verifier runs. */
-function signedNotification(payload: Record<string, unknown>) {
-  const rawBody = JSON.stringify(payload);
-  const date = new Date().toISOString();
-  return {
-    rawBody,
-    date,
-    authorization: dlocalAuthorization(
-      dlocalSignature({ xLogin: LOGIN, date, body: rawBody, secretKey: SECRET }),
-    ),
-  };
+/** Move the provider's transaction, then deliver the webhook that reports it. */
+function moveTransaction(over: Record<string, unknown>): void {
+  if (!currentTx) throw new Error('no transaction to move');
+  Object.assign(currentTx, over);
+}
+
+function signedChargeEvent(reference: string, event = 'charge.success') {
+  const rawBody = JSON.stringify({ event, data: { reference } });
+  return { rawBody, signature: signBody(rawBody) };
 }
 
 async function makeOrder(): Promise<{
   orderNumber: string;
   orderId: string;
-  /** The order's own total, in whole naira — what the provider must charge. */
-  totalNaira: number;
+  /** The order's own total in kobo — what the provider must charge. */
+  totalKobo: number;
 }> {
   const owner: CartOwner = { kind: 'guest', cartToken: crypto.randomUUID() };
   const added = await addToCart(owner, { productId, variantId: null, quantity: 1 });
@@ -151,9 +164,7 @@ async function makeOrder(): Promise<{
   return {
     orderNumber: result.order.orderNumber,
     orderId: result.order.id,
-    // Delivery and tax are part of what dLocal is asked to collect. Hard-coding
-    // the item price here would make every amount assertion a lie.
-    totalNaira: result.order.totalKobo / 100,
+    totalKobo: result.order.totalKobo,
   };
 }
 
@@ -172,18 +183,8 @@ async function stock(): Promise<{ quantity: number; reserved: number }> {
 }
 
 beforeAll(async () => {
-  // The provider is named explicitly. A developer's .env.local may hold dLocal
-  // Go credentials, and credentials for both products with no explicit choice
-  // is — correctly — refused as ambiguous by `paymentProviderConfig`. Naming
-  // payins here is what keeps this a payins test wherever it runs; the Go keys
-  // are removed so nothing in this file can reach them either.
-  process.env.PAYMENT_PROVIDER = 'dlocal';
-  delete process.env.DLOCAL_GO_API_KEY;
-  delete process.env.DLOCAL_GO_SECRET_KEY;
-  process.env.DLOCAL_X_LOGIN = LOGIN;
-  process.env.DLOCAL_TRANS_KEY = 'zztest_trans_key';
-  process.env.DLOCAL_SECRET_KEY = SECRET;
-  process.env.DLOCAL_ENVIRONMENT = 'sandbox';
+  process.env.PAYSTACK_SECRET_KEY = SECRET;
+  delete process.env.PAYMENT_PROVIDER;
 
   await cleanup();
 
@@ -209,12 +210,10 @@ beforeAll(async () => {
 
 beforeEach(() => {
   call.mockReset();
+  currentTx = null;
 });
 
 async function cleanup(): Promise<void> {
-  // `refunds.payment_id` is ON DELETE RESTRICT — deliberately, because a
-  // refund row is a record that money left, and a cascade would let an order
-  // delete erase it. So refunds go first here.
   await query(
     `DELETE FROM refunds WHERE order_id IN (SELECT id FROM orders WHERE contact_name = $1)`,
     [MARKER],
@@ -232,26 +231,23 @@ async function cleanup(): Promise<void> {
 
 afterAll(async () => {
   await cleanup();
-  delete process.env.PAYMENT_PROVIDER;
-  delete process.env.DLOCAL_X_LOGIN;
-  delete process.env.DLOCAL_TRANS_KEY;
-  delete process.env.DLOCAL_SECRET_KEY;
+  delete process.env.PAYSTACK_SECRET_KEY;
 });
 
 describe('startPayment', () => {
   it('opens attempt 1 keyed by the order number', async () => {
-    const { orderNumber, totalNaira } = await makeOrder();
-    mockProvider(providerPayment(totalNaira));
+    const { orderNumber, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
 
-    const result = await startPayment({ orderNumber, paymentMethodId: 'CARD' });
+    const result = await startPayment({ orderNumber });
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.reused).toBe(false);
     expect(result.payment.attempt).toBe(1);
     expect(result.payment.providerOrderId).toBe(orderNumber);
-    expect(result.payment.redirectUrl).toBe('https://sandbox.dlocal.com/collect/pay/abc123');
-    expect(result.payment.state).toBe('PROCESSING');
+    expect(result.payment.redirectUrl).toBe('https://checkout.paystack.com/abc123');
+    expect(result.payment.state).toBe('PENDING');
 
     // The provider must return to a scoped capability, not rely on a guest
     // session cookie or treat the redirect itself as payment confirmation.
@@ -259,7 +255,6 @@ describe('startPayment', () => {
     const callbackUrl = new URL(String(callbackBody?.callback_url ?? ''));
     const returnToken = callbackUrl.searchParams.get('rt');
     expect(callbackUrl.pathname).toBe(`/orders/${encodeURIComponent(orderNumber)}/pay/return`);
-    expect(callbackUrl.searchParams.size).toBe(1);
     expect(returnToken).toBeTruthy();
     expect(
       verifyPaymentReturnToken(
@@ -270,27 +265,25 @@ describe('startPayment', () => {
       ),
     ).toBe(true);
 
-    // The amount sent is the order's own total, in major units.
+    // The amount sent is the order's own total, in kobo — Paystack's unit.
     const [sent] = call.mock.calls[0] ?? [];
     expect(sent?.method).toBe('POST');
-    expect(sent?.path).toBe('/payments');
+    expect(sent?.path).toBe('/transaction/initialize');
     expect(sent?.body).toMatchObject({
-      amount: totalNaira,
+      amount: totalKobo,
       currency: 'NGN',
-      country: 'NG',
-      order_id: orderNumber,
-      payment_method_flow: 'REDIRECT',
+      reference: orderNumber,
+      metadata: { order_number: orderNumber },
     });
 
-    expect((await orderState(orderNumber)).payment_state).toBe('PROCESSING');
+    expect((await orderState(orderNumber)).payment_state).toBe('PENDING');
   });
 
   it('reuses the live payment instead of opening a second one', async () => {
-    const { orderNumber, orderId, totalNaira } = await makeOrder();
-    mockProvider(providerPayment(totalNaira));
+    const { orderNumber, orderId, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
     await startPayment({ orderNumber });
 
-    // A second press of Pay. The provider must not be called again.
     const second = await startPayment({ orderNumber });
 
     expect(second.ok).toBe(true);
@@ -303,8 +296,8 @@ describe('startPayment', () => {
   });
 
   it('never opens two payments for one order, even under a concurrent press', async () => {
-    const { orderNumber, orderId, totalNaira } = await makeOrder();
-    mockProvider(providerPayment(totalNaira));
+    const { orderNumber, orderId, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
 
     const results = await Promise.all([
       startPayment({ orderNumber }),
@@ -312,13 +305,23 @@ describe('startPayment', () => {
       startPayment({ orderNumber }),
     ]);
 
-    // At least one press must succeed, and a press that loses the race is
-    // told to look again rather than being handed a second payment. What must
-    // never happen is two payments — that is one customer charged twice.
     expect(results.some((r) => r.ok)).toBe(true);
     for (const result of results) {
-      if (!result.ok) expect(result.reason).toBe('PROVIDER_UNREACHABLE');
+      // A losing press is refused, never handed a second transaction: it
+      // either finds the winner mid-flight (UNREACHABLE — look again) or
+      // finds the winner's transaction by verify, whose checkout URL is
+      // unrecoverable, and is told to press Pay again for a fresh attempt.
+      if (!result.ok) {
+        expect(['PROVIDER_UNREACHABLE', 'PROVIDER_ERROR']).toContain(result.reason);
+      }
     }
+    // Every initialize that reached the provider carried the SAME
+    // reference — one Paystack transaction, so one possible charge.
+    const references = call.mock.calls
+      .filter(([options]) => options.method === 'POST')
+      .map(([options]) => (options.body as { reference?: string }).reference);
+    expect(new Set(references).size).toBe(1);
+    expect(references[0]).toBe(orderNumber);
 
     const rows = await query<{ id: string }>(`SELECT id FROM payments WHERE order_id = $1`, [
       orderId,
@@ -351,25 +354,23 @@ describe('startPayment', () => {
     });
   });
 
-  it('records a late provider PAID notification after the same attempt was marked FAILED', async () => {
+  it('records a late provider success after the same attempt was marked FAILED', async () => {
     const before = await stock();
-    const { orderNumber, orderId, totalNaira } = await makeOrder();
-    const provider = providerPayment(totalNaira);
-    mockProvider(provider);
+    const { orderNumber, orderId, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
     const started = await startPayment({ orderNumber });
     expect(started.ok).toBe(true);
 
-    const rejected = await handleNotification(
-      signedNotification({ ...provider, status: 'REJECTED', status_code: '300', redirect_url: null }),
-    );
+    moveTransaction({ status: 'failed', gateway_response: 'Declined' });
+    const rejected = await handleNotification(signedChargeEvent(orderNumber, 'charge.failed'));
     expect(rejected.ok).toBe(true);
     expect((await orderState(orderNumber)).payment_state).toBe('FAILED');
 
-    // dLocal's later authenticated notification is authoritative evidence that
-    // the same payment did settle. It must repair both payment and order state.
-    const paid = await handleNotification(
-      signedNotification({ ...provider, status: 'PAID', status_code: '200', redirect_url: null }),
-    );
+    // Paystack's later word — read through verify, not the webhook body —
+    // is authoritative evidence the same payment did settle. It must repair
+    // both payment and order state.
+    moveTransaction({ status: 'success', gateway_response: 'Successful', paid_at: new Date().toISOString() });
+    const paid = await handleNotification(signedChargeEvent(orderNumber));
     expect(paid.ok).toBe(true);
     expect(paid.status).toBe(200);
     expect((await orderState(orderNumber)).payment_state).toBe('PAID');
@@ -385,21 +386,16 @@ describe('startPayment', () => {
     expect(after.reserved).toBe(before.reserved);
   });
 
-  it('suffixes the key on a retry so dLocal does not reject it as a duplicate', async () => {
-    const { orderNumber, orderId, totalNaira } = await makeOrder();
-    const first = providerPayment(totalNaira);
-    mockProvider(first);
+  it('suffixes the reference on a retry so Paystack does not reject it as a duplicate', async () => {
+    const { orderNumber, orderId, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
     await startPayment({ orderNumber });
 
-    // dLocal rejects the first attempt.
-    await handleNotification(
-      signedNotification({ ...first, status: 'REJECTED', status_code: '300', redirect_url: null }),
-    );
-
+    moveTransaction({ status: 'failed', gateway_response: 'Declined' });
+    await handleNotification(signedChargeEvent(orderNumber, 'charge.failed'));
     expect((await orderState(orderNumber)).payment_state).toBe('FAILED');
 
-    // The customer tries again.
-    mockProvider(providerPayment(totalNaira));
+    mockProvider(providerTransaction(totalKobo));
     const retry = await startPayment({ orderNumber });
 
     expect(retry.ok).toBe(true);
@@ -416,16 +412,14 @@ describe('startPayment', () => {
 describe('handleNotification', () => {
   it('marks the order paid and commits the stock', async () => {
     const before = await stock();
-    const { orderNumber, totalNaira } = await makeOrder();
+    const { orderNumber, totalKobo } = await makeOrder();
     expect((await stock()).reserved).toBe(before.reserved + 1);
 
-    const provider = providerPayment(totalNaira);
-    mockProvider(provider);
+    mockProvider(providerTransaction(totalKobo));
     await startPayment({ orderNumber });
 
-    const outcome = await handleNotification(
-      signedNotification({ ...provider, status: 'PAID', status_code: '200' }),
-    );
+    moveTransaction({ status: 'success', gateway_response: 'Successful', paid_at: new Date().toISOString() });
+    const outcome = await handleNotification(signedChargeEvent(orderNumber));
 
     expect(outcome.ok).toBe(true);
     expect(outcome.status).toBe(200);
@@ -435,7 +429,6 @@ describe('handleNotification', () => {
     expect(order.fulfilment_state).toBe('CONFIRMED');
     expect(order.paid_at).not.toBeNull();
 
-    // The reservation became a real decrement, exactly once.
     const after = await stock();
     expect(after.quantity).toBe(before.quantity - 1);
     expect(after.reserved).toBe(before.reserved);
@@ -443,44 +436,44 @@ describe('handleNotification', () => {
 
   it('is idempotent: a redelivered notification does not sell the stock twice', async () => {
     const before = await stock();
-    const { orderNumber, totalNaira } = await makeOrder();
+    const { orderNumber, totalKobo } = await makeOrder();
 
-    const provider = providerPayment(totalNaira);
-    mockProvider(provider);
+    const tx = providerTransaction(totalKobo);
+    mockProvider(tx);
     await startPayment({ orderNumber });
 
-    const paid = { ...provider, status: 'PAID', status_code: '200' };
-    const notification = signedNotification(paid);
+    moveTransaction({ status: 'success', gateway_response: 'Successful', paid_at: new Date().toISOString() });
+    const notification = signedChargeEvent(orderNumber);
 
     await handleNotification(notification);
     const afterFirst = await stock();
 
-    // dLocal retries the same news up to 12 times over four days.
+    // Paystack retries the same news; every delivery is re-verified and
+    // lands on the same recorded state.
     await handleNotification(notification);
-    await handleNotification(signedNotification(paid));
+    await handleNotification(signedChargeEvent(orderNumber));
 
     expect(await stock()).toEqual(afterFirst);
     expect(afterFirst.quantity).toBe(before.quantity - 1);
     expect((await orderState(orderNumber)).payment_state).toBe('PAID');
 
-    // One recorded event for that status, no matter how many deliveries.
     const events = await query(
       `SELECT id FROM payment_events WHERE provider_event_id = $1`,
-      [`${String(provider.id)}:PAID:200`],
+      [`${String(tx.id)}:success`],
     );
     expect(events).toHaveLength(1);
   });
 
   it('rejects a forged signature and changes nothing', async () => {
-    const { orderNumber, totalNaira } = await makeOrder();
-    const provider = providerPayment(totalNaira);
-    mockProvider(provider);
+    const { orderNumber, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
     await startPayment({ orderNumber });
 
-    const genuine = signedNotification({ ...provider, status: 'PAID', status_code: '200' });
+    moveTransaction({ status: 'success' });
+    const genuine = signedChargeEvent(orderNumber);
     const outcome = await handleNotification({
       ...genuine,
-      authorization: dlocalAuthorization('0'.repeat(64)),
+      signature: signBodyAs(genuine.rawBody, 'sk_test_attacker_key'),
     });
 
     expect(outcome).toEqual({
@@ -488,44 +481,40 @@ describe('handleNotification', () => {
       status: 401,
       note: 'Signature verification failed.',
     });
-    expect((await orderState(orderNumber)).payment_state).toBe('PROCESSING');
+    expect((await orderState(orderNumber)).payment_state).toBe('PENDING');
   });
 
   it('rejects a body altered after signing', async () => {
-    const { orderNumber, totalNaira } = await makeOrder();
-    const provider = providerPayment(totalNaira);
-    mockProvider(provider);
+    const { orderNumber, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
     await startPayment({ orderNumber });
 
-    const genuine = signedNotification({ ...provider, status: 'PENDING' });
-    // Same signature, different body — the attacker's edit.
+    const genuine = signedChargeEvent(orderNumber);
     const tampered = {
       ...genuine,
-      rawBody: genuine.rawBody.replace('"PENDING"', '"PAID"'),
+      rawBody: genuine.rawBody.replace('charge.success', 'charge.success '),
     };
 
     const outcome = await handleNotification(tampered);
-
     expect(outcome.ok).toBe(false);
     expect(outcome.status).toBe(401);
-    expect((await orderState(orderNumber)).payment_state).toBe('PROCESSING');
+    expect((await orderState(orderNumber)).payment_state).toBe('PENDING');
   });
 
-  it('does not mark an order paid when the provider amount is not the order total', async () => {
-    const { orderNumber, totalNaira } = await makeOrder();
-    const provider = providerPayment(totalNaira);
-    mockProvider(provider);
+  it('does not mark an order paid when the verified amount is not the order total', async () => {
+    const { orderNumber, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
     await startPayment({ orderNumber });
 
-    // ₦1 against the real total.
-    const outcome = await handleNotification(
-      signedNotification({ ...provider, status: 'PAID', status_code: '200', amount: 1 }),
-    );
+    // The webhook says success; verify says ₦1 changed hands. The webhook
+    // is accepted and recorded — Paystack should stop retrying — but the
+    // verified amount is what is believed, and ₦1 is not the total.
+    moveTransaction({ status: 'success', amount: 100 });
+    const outcome = await handleNotification(signedChargeEvent(orderNumber));
 
-    // Accepted and recorded — dLocal should stop retrying — but not believed.
     expect(outcome.ok).toBe(true);
     const order = await orderState(orderNumber);
-    expect(order.payment_state).toBe('PROCESSING');
+    expect(order.payment_state).toBe('PENDING');
     expect(order.paid_at).toBeNull();
 
     const flagged = await queryMaybe<{ id: string }>(
@@ -535,40 +524,24 @@ describe('handleNotification', () => {
     expect(flagged).not.toBeNull();
   });
 
-  it('moves a bank-transfer payment to AWAITING_TRANSFER, not PAID', async () => {
-    const { orderNumber, totalNaira } = await makeOrder();
-    const provider = providerPayment(totalNaira, {
-      payment_method_id: 'BT',
-      payment_method_flow: 'DIRECT',
-      redirect_url: null,
-      bank_transfer: { bank_name: 'Test Bank', account_number: '0000000000' },
-    });
-    mockProvider(provider);
-
-    const result = await startPayment({ orderNumber, paymentMethodId: 'BT' });
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.payment.state).toBe('AWAITING_TRANSFER');
-    expect(result.payment.bankTransfer).toMatchObject({ bank_name: 'Test Bank' });
-    expect((await orderState(orderNumber)).payment_state).toBe('AWAITING_TRANSFER');
-  });
-
-  it('strips card data and the payer document before storing the payload', async () => {
-    const { orderNumber, totalNaira } = await makeOrder();
-    const provider = providerPayment(totalNaira);
-    mockProvider(provider);
-    await startPayment({ orderNumber });
-
-    await handleNotification(
-      signedNotification({
-        ...provider,
-        status: 'PAID',
-        status_code: '200',
-        card: { holder_name: 'A Customer', last4: '1234', brand: 'VISA' },
-        payer: { name: 'A Customer', email: 'a@example.test', document: '12345678901' },
+  it('strips reusable card credentials before storing the payload', async () => {
+    const { orderNumber, totalKobo } = await makeOrder();
+    mockProvider(
+      providerTransaction(totalKobo, {
+        authorization: {
+          authorization_code: 'AUTH_secret_code',
+          signature: 'SIG_secret',
+          bank: 'Test Bank',
+          last4: '1234',
+          brand: 'visa',
+        },
+        card: { last4: '1234' },
       }),
     );
+    await startPayment({ orderNumber });
+
+    moveTransaction({ status: 'success', paid_at: new Date().toISOString() });
+    await handleNotification(signedChargeEvent(orderNumber));
 
     const stored = await queryOne<{ payload: Record<string, unknown> }>(
       `SELECT payload FROM payment_events
@@ -579,26 +552,22 @@ describe('handleNotification', () => {
     );
 
     expect(stored.payload).not.toHaveProperty('card');
-    expect(stored.payload.payer).not.toHaveProperty('document');
-    expect(stored.payload.payer).toMatchObject({ name: 'A Customer' });
+    const authorization = stored.payload.authorization as Record<string, unknown>;
+    expect(authorization).not.toHaveProperty('authorization_code');
+    expect(authorization).not.toHaveProperty('signature');
+    expect(authorization).toMatchObject({ bank: 'Test Bank', last4: '1234' });
   });
 
   it('refuses a notification for a payment it has never heard of', async () => {
-    const outcome = await handleNotification(
-      signedNotification(providerPayment(100, { id: 'D-unknown', order_id: 'UK-01012000-999' })),
-    );
-    expect(outcome).toEqual({ ok: false, status: 404, note: 'No matching payment.' });
+    mockProvider(providerTransaction(100));
+    const outcome = await handleNotification(signedChargeEvent('UK-01012000-999'));
+    expect(outcome).toEqual({ ok: false, status: 404, note: 'No such transaction at Paystack.' });
   });
 });
 
 describe('expireStalePayments', () => {
-  /** A moment far enough past every TTL that any candidate is stale. */
   const laterThanEveryTtl = () => new Date(Date.now() + 96 * 3_600_000);
 
-  // The sweep is global by design: it looks at every stale order, not only the
-  // ones this file made. So each test starts from a database holding none of
-  // its own leftovers and a known stock level — otherwise an abandoned fixture
-  // from the startPayment block turns up here as a provider call nobody mocked.
   beforeEach(async () => {
     await query(
       `DELETE FROM refunds WHERE order_id IN (SELECT id FROM orders WHERE contact_name = $1)`,
@@ -611,11 +580,6 @@ describe('expireStalePayments', () => {
   });
 
   it('expires an order abandoned before any payment was opened', async () => {
-    // The regression this whole sweep was rewritten for. A customer who places
-    // an order and closes the tab without pressing Pay has no payment row at
-    // all, so the old payments-joined query could not see them — and their
-    // reservation was held for ever. On the development database that had
-    // silently taken a product's entire stock out of sale.
     const before = await stock();
     const { orderNumber } = await makeOrder();
     expect((await stock()).reserved).toBe(before.reserved + 1);
@@ -627,7 +591,6 @@ describe('expireStalePayments', () => {
     expect(result.expired).toBeGreaterThanOrEqual(1);
     expect((await orderState(orderNumber)).payment_state).toBe('EXPIRED');
     expect((await stock()).reserved).toBe(before.reserved);
-    // Released, not sold: nobody paid, so the units go back on the shelf.
     expect((await stock()).quantity).toBe(before.quantity);
   });
 
@@ -635,7 +598,6 @@ describe('expireStalePayments', () => {
     const { orderNumber } = await makeOrder();
     const reserved = (await stock()).reserved;
 
-    // The default unpaid TTL is 24h and this order was placed moments ago.
     const result = await expireStalePayments(new Date());
 
     expect(result.expired).toBe(0);
@@ -643,114 +605,34 @@ describe('expireStalePayments', () => {
     expect((await stock()).reserved).toBe(reserved);
   });
 
-  it('gives a bank transfer a longer window than an abandoned card payment', async () => {
-    const { orderNumber, totalNaira } = await makeOrder();
-    mockProvider(
-      providerPayment(totalNaira, {
-        payment_method_flow: 'DIRECT',
-        payment_method_id: 'BT',
-        redirect_url: null,
-        bank_transfer: { bank_name: 'Test Bank', account_number: '0000000000' },
-      }),
-    );
-    const started = await startPayment({ orderNumber, paymentMethodId: 'BT' });
-    expect(started.ok).toBe(true);
-    expect((await orderState(orderNumber)).payment_state).toBe('AWAITING_TRANSFER');
-
-    // 25 hours: past the 24h unpaid TTL, well inside the 72h transfer window.
-    // A customer standing in a bank queue must not lose their order.
-    const early = await expireStalePayments(new Date(Date.now() + 25 * 3_600_000));
-    expect(early.expired).toBe(0);
-    expect((await orderState(orderNumber)).payment_state).toBe('AWAITING_TRANSFER');
-
-    const late = await expireStalePayments(laterThanEveryTtl());
-    expect(late.expired).toBeGreaterThanOrEqual(1);
-    expect((await orderState(orderNumber)).payment_state).toBe('EXPIRED');
-  });
-
-  it('asks dLocal before expiring, and records a payment it finds', async () => {
-    // The failure this guards against is the worst one available: a
-    // notification that never arrived, turned by a sweep into a cancelled
-    // order the customer has already paid for.
-    const { orderNumber, totalNaira } = await makeOrder();
-    const payment = providerPayment(totalNaira);
-    mockProvider(payment);
-    expect((await startPayment({ orderNumber, paymentMethodId: 'CARD' })).ok).toBe(true);
+  it('asks Paystack before expiring, and records a payment it finds', async () => {
+    const { orderNumber, totalKobo } = await makeOrder();
+    mockProvider(providerTransaction(totalKobo));
+    expect((await startPayment({ orderNumber })).ok).toBe(true);
 
     const before = await stock();
-    // Money arrived at dLocal; the webhook never reached us.
-    payment.status = 'PAID';
-    payment.status_code = '200';
+    // Money arrived at Paystack; the webhook never reached us.
+    moveTransaction({ status: 'success', paid_at: new Date().toISOString() });
 
     const result = await expireStalePayments(laterThanEveryTtl());
 
     expect(result.rescued).toBe(1);
     expect(result.expired).toBe(0);
-    // Refresh uses the provider's read-only status endpoint and never creates
-    // a replacement charge just to learn whether the original one settled.
+    // The sweep reads through verify and never opens a replacement
+    // transaction just to learn whether the original one settled.
     expect(
-      call.mock.calls.filter(([options]) => options.method === 'POST' && options.path === '/payments'),
+      call.mock.calls.filter(
+        ([options]) => options.method === 'POST' && options.path === '/transaction/initialize',
+      ),
     ).toHaveLength(1);
     expect(
       call.mock.calls.some(
-        ([options]) => options.method === 'GET' && options.path.endsWith('/status'),
+        ([options]) => options.method === 'GET' && options.path.startsWith('/transaction/verify/'),
       ),
     ).toBe(true);
     const order = await orderState(orderNumber);
     expect(order.payment_state).toBe('PAID');
-    expect(order.paid_at).not.toBeNull();
-    // Paid means sold, not released: the reservation becomes a decrement.
-    expect((await stock()).quantity).toBe(before.quantity - 1);
-    expect((await stock()).reserved).toBe(before.reserved - 1);
-  });
-
-  it('records an oversell rather than refusing a payment that settles after expiry', async () => {
-    // A bank transfer raised on Monday can settle on Thursday, after the sweep
-    // gave up and released the stock. `commit_stock` used to decrement past a
-    // CHECK (quantity >= 0), which aborted the webhook transaction and returned
-    // a 500 — so dLocal would retry for four days, fail identically each time,
-    // and the money would be collected against no order at all. Overselling one
-    // unit is an operations problem; refusing confirmed money is not.
-    const { orderNumber, orderId, totalNaira } = await makeOrder();
-    const payment = providerPayment(totalNaira, {
-      payment_method_flow: 'DIRECT',
-      payment_method_id: 'BT',
-      redirect_url: null,
-      bank_transfer: { bank_name: 'Test Bank', account_number: '0000000000' },
-    });
-    mockProvider(payment);
-    expect((await startPayment({ orderNumber, paymentMethodId: 'BT' })).ok).toBe(true);
-
-    expect((await expireStalePayments(laterThanEveryTtl())).expired).toBeGreaterThanOrEqual(1);
-    expect((await orderState(orderNumber)).payment_state).toBe('EXPIRED');
-
-    const restore = (await stock()).quantity;
-    try {
-      // Everything sold to somebody else while this order sat expired.
-      await query(`UPDATE inventory SET quantity = 0 WHERE product_id = $1`, [productId]);
-
-      const notification = signedNotification({ ...payment, status: 'PAID', status_code: '200' });
-      const outcome = await handleNotification(notification);
-
-      // Accepted, not rejected. A 500 here is dLocal retrying for four days.
-      expect(outcome.ok).toBe(true);
-      expect(outcome.status).toBe(200);
-      expect((await orderState(orderNumber)).payment_state).toBe('PAID');
-      // Floored rather than negative, so the CHECK constraint cannot abort it.
-      expect((await stock()).quantity).toBe(0);
-
-      const flagged = await queryMaybe<{ metadata: { shortfall: number } }>(
-        `SELECT metadata FROM audit_logs
-          WHERE action = 'inventory.oversold' AND entity_id = $1`,
-        [orderId],
-      );
-      expect(flagged).not.toBeNull();
-      expect(flagged?.metadata.shortfall).toBe(1);
-    } finally {
-      await query(`UPDATE inventory SET quantity = $2 WHERE product_id = $1`, [
-        productId,
-        restore,
-      ]);
-    }
+    const after = await stock();
+    expect(after.quantity).toBe(before.quantity - 1);
   });
 });

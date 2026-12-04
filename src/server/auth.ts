@@ -233,7 +233,7 @@ export function issueAuthToken(ttlMinutes: number): IssuedSession {
 
 /**
  * Cookie attributes. `sameSite: 'lax'` rather than 'strict' because customers
- * return from dLocal's hosted page via a top-level redirect and must still be
+ * return from Paystack's hosted page via a top-level redirect and must still be
  * signed in when they land on the confirmation screen.
  */
 export function sessionCookieOptions(expiresAt: Date, secure: boolean) {

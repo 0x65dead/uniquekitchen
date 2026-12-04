@@ -142,10 +142,10 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Open dLocal's page in a Chrome Custom Tab.
+     * Open Paystack's page in a Chrome Custom Tab.
      *
      * A Custom Tab and never a WebView this app owns. Two reasons, and both
-     * matter: dLocal's page sets `X-Frame-Options` and cannot be framed, and a
+     * matter: Paystack's page sets `X-Frame-Options` and cannot be framed, and a
      * third-party payment page must not run inside a component that shares a
      * cookie store with the session. The Custom Tab has the system browser's
      * own storage, its own certificate validation and a visible URL bar the

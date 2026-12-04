@@ -8,7 +8,7 @@
  * wants to know who moved an order to SHIPPED before it had shipped.
  *
  * This was private to `payments.ts` and recorded no actor, which was fine
- * while the only writer was a webhook — dLocal is not a person. Staff actions
+ * while the only writer was a webhook — a provider webhook is not a person. Staff actions
  * need attribution, so it moved here and grew the `actor` argument rather than
  * being copied. One definition, one table, one shape of row.
  *

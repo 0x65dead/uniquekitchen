@@ -4,11 +4,9 @@ import {
   assertKobo,
   formatNaira,
   koboFromDb,
-  koboToProviderAmount,
   multiplyKobo,
   nairaToKobo,
   percentageOfKobo,
-  providerAmountToKobo,
   subtractKobo,
 } from '@/lib/money';
 
@@ -36,30 +34,6 @@ describe('nairaToKobo', () => {
     expect(nairaToKobo(19.99)).toBe(1999);
     expect(nairaToKobo(0.29)).toBe(29);
     expect(nairaToKobo(1.005)).toBe(101);
-  });
-});
-
-describe('provider amount round-trip', () => {
-  it('renders kobo as a two-decimal naira amount for dLocal', () => {
-    // dLocal's Nigeria country reference gives NGN 2 decimal places.
-    expect(koboToProviderAmount(4_500_000)).toBe(45_000);
-    expect(koboToProviderAmount(1999)).toBe(19.99);
-    expect(koboToProviderAmount(5100)).toBe(51); // dLocal's 51 NGN card minimum
-  });
-
-  it('round-trips without drift, so webhook amounts compare exactly', () => {
-    for (const kobo of [5100, 1999, 4_500_000, 123_456_789, 1]) {
-      expect(providerAmountToKobo(koboToProviderAmount(kobo))).toBe(kobo);
-    }
-  });
-
-  it('parses a provider amount supplied as a string', () => {
-    expect(providerAmountToKobo('45000.00')).toBe(4_500_000);
-    expect(providerAmountToKobo('19.99')).toBe(1999);
-  });
-
-  it('rejects a non-numeric provider amount instead of silently yielding zero', () => {
-    expect(() => providerAmountToKobo('forty-five thousand')).toThrow();
   });
 });
 
