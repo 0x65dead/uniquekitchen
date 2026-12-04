@@ -307,6 +307,25 @@ async function main(): Promise<void> {
     console.log(`  products        ${SEED_PRODUCTS.length}`);
     console.log(`  variants        ${variants}`);
 
+    // The seed writes SKUs directly, bypassing allocate_product_sku(), so it
+    // must leave the counters where migration 0010 would have put them had
+    // these products existed when it ran: above every number in use. Without
+    // this the first admin-created product re-allocates a seeded SKU and the
+    // insert dies on the unique constraint. GREATEST keeps a re-seed from
+    // ever lowering a counter that real allocations have already advanced.
+    await client.query(`
+      INSERT INTO product_sku_sequences (prefix, last_value)
+      SELECT
+        split_part(sku, '-', 2) AS prefix,
+        max((regexp_replace(split_part(sku, '-', 3), '\\D', '', 'g'))::integer) AS last_value
+      FROM products
+      WHERE sku ~ '^UK-[A-Z]{2,4}-[0-9]+$'
+      GROUP BY split_part(sku, '-', 2)
+      ON CONFLICT (prefix) DO UPDATE
+        SET last_value = GREATEST(product_sku_sequences.last_value, EXCLUDED.last_value),
+            updated_at = now()
+    `);
+
     await client.query('COMMIT');
     console.log('Seed complete.');
   } catch (error) {

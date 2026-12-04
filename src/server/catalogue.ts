@@ -463,7 +463,7 @@ export async function searchProducts(input: SearchInput): Promise<ProductPage> {
          JOIN categories c ON c.id = p.category_id
         WHERE ${where}
         ORDER BY (${IN_STOCK_SQL}) DESC, ${orderBy(input.sort, relevance)}, p.id ASC
-        LIMIT ${listParams.length - 1} OFFSET ${listParams.length}`,
+        LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`,
       listParams,
     ),
   ]);

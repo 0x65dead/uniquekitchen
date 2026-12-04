@@ -48,9 +48,12 @@ fun UkThemedRoot(content: @Composable () -> Unit) {
     val config by configViewModel.config.collectAsStateWithLifecycle()
 
     val context = androidx.compose.ui.platform.LocalContext.current
-    val preference = context.ukThemePreferences.data
-        .map { preferences -> preferences[ThemePreferenceKey] }
-        .collectAsState(initial = null)
+    // The mapped flow must be remembered: building it in composition would
+    // create a new Flow on every recomposition and reset collectAsState.
+    val preferenceFlow = remember(context) {
+        context.ukThemePreferences.data.map { preferences -> preferences[ThemePreferenceKey] }
+    }
+    val preference = preferenceFlow.collectAsState(initial = null)
     val systemDark = isSystemInDarkTheme()
     val darkTheme = when (preference.value) {
         "dark" -> true

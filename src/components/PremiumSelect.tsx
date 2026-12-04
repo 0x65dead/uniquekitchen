@@ -112,9 +112,15 @@ export function PremiumSelect({
 
     // Later parent updates are authoritative. Keep the real control in sync
     // with the controlled value as well as setting the form-reset default.
+    // The default needs pinning even when the value already matches: a
+    // choice that originated on the native control arrives here with the
+    // value already set but the placeholder still marked default.
     setInternalValue(controlledValue);
-    if (select && select.value !== controlledValue) {
-      updateNativeSelect(select, controlledValue);
+    if (select) {
+      const pinned = [...select.options].find((option) => option.defaultSelected)?.value ?? '';
+      if (select.value !== controlledValue || pinned !== controlledValue) {
+        updateNativeSelect(select, controlledValue);
+      }
     }
   }, [controlledValue]);
 
@@ -158,6 +164,11 @@ export function PremiumSelect({
         aria-describedby={ariaDescribedBy}
         onChange={(event) => {
           const next = event.target.value;
+          // A choice made on the native control itself (keyboard, assistive
+          // tech, or before the enhanced sheet is used) must pin the
+          // form-reset default too — otherwise a form reset silently
+          // restores the placeholder over the customer's choice.
+          updateNativeSelect(event.target, next);
           setInternalValue(next);
           onChange?.(next);
         }}
