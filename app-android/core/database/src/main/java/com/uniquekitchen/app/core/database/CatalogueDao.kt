@@ -53,6 +53,10 @@ interface CatalogueDao {
     @Query("SELECT * FROM cached_products WHERE slug = :slug LIMIT 1")
     suspend fun productBySlug(slug: String): CachedProduct?
 
+    /** The recently-viewed trail, newest first. */
+    @Query("SELECT * FROM recently_viewed ORDER BY viewedAt DESC LIMIT :limit")
+    suspend fun recentlyViewed(limit: Int): List<RecentlyViewedRow>
+
     @Query(
         """
         SELECT * FROM cached_products
@@ -79,6 +83,28 @@ interface CatalogueDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertHomeMeta(meta: CachedHomeMeta)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRecentlyViewed(row: RecentlyViewedRow)
+
+    /** Drop trail entries beyond the newest [keep]. */
+    @Query(
+        """
+        DELETE FROM recently_viewed
+        WHERE slug NOT IN (SELECT slug FROM recently_viewed ORDER BY viewedAt DESC LIMIT :keep)
+        """,
+    )
+    suspend fun trimRecentlyViewed(keep: Int)
+
+    @Query("DELETE FROM recently_viewed")
+    suspend fun clearRecentlyViewed()
+
+    /** Record one product-page view and keep the trail at [keep] entries. */
+    @Transaction
+    suspend fun recordView(row: RecentlyViewedRow, keep: Int) {
+        upsertRecentlyViewed(row)
+        trimRecentlyViewed(keep)
+    }
 
     @Query("DELETE FROM cached_rails")
     suspend fun clearRails()
@@ -148,6 +174,7 @@ interface CatalogueDao {
         clearRails()
         clearCategories()
         clearProducts()
+        clearRecentlyViewed()
     }
 
     companion object {

@@ -71,9 +71,12 @@ fun ShopScreen(
     onOpenCart: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ShopViewModel = hiltViewModel(),
+    /** A starting filter chosen by the navigation (a home Collections
+     *  shortcut). Null for a plain category or search listing. */
+    initialQuery: ProductQuery? = null,
 ) {
-    LaunchedEffect(categorySlug, initialTerm) {
-        viewModel.start(categorySlug, initialTerm)
+    LaunchedEffect(categorySlug, initialTerm, initialQuery) {
+        viewModel.start(categorySlug, initialTerm, initialQuery)
     }
 
     val state by viewModel.state.collectAsStateWithLifecycle()

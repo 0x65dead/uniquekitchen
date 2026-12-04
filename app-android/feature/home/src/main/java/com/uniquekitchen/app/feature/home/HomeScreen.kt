@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -62,6 +63,7 @@ import com.uniquekitchen.app.core.model.Availability
 import com.uniquekitchen.app.core.model.Category
 import com.uniquekitchen.app.core.model.Product
 import com.uniquekitchen.app.core.model.ProductRail
+import com.uniquekitchen.app.core.model.RecentlyViewedProduct
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 
 /** The width of a rail card. Shared with its skeleton so neither shifts. */
@@ -72,16 +74,18 @@ private val RailCardWidth = 156.dp
  *
  * Deliberately not a hero carousel. A storefront with six products does not
  * have enough to rotate, and an auto-advancing banner is a control that moves
- * out from under a thumb. What it has instead (Glovo-style): a dark-green
- * header with the address pill and search entry, big white circle category
- * tiles, then a curved white sheet holding the rails the server decided on —
- * each titled with what it actually is ("New in", a department name), never
- * with invented ranking language.
+ * out from under a thumb. What it has instead (the Home/Discovery flow): a
+ * yellow header with the logo and the "Deliver to · Kano" pill, the search
+ * entry under it, big white circle category tiles, the Collections shortcuts,
+ * then the rails the server decided on — Customer picks first, each titled
+ * with what it actually is ("New in", a department name), never with invented
+ * ranking language — and the on-device Recently viewed trail last.
  */
 @Composable
 fun HomeScreen(
     onSearch: () -> Unit,
     onOpenCategory: (slug: String) -> Unit,
+    onOpenCollection: (kind: String) -> Unit,
     onOpenProduct: (slug: String) -> Unit,
     onOpenCart: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,7 +96,14 @@ fun HomeScreen(
     val cartCount by viewModel.cartItemCount.collectAsStateWithLifecycle()
     val addingId by viewModel.addingProductId.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val recentlyViewed by viewModel.recentlyViewed.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+
+    // Returning home after opening a product should show that product in the
+    // trail without waiting for the next full refresh.
+    LaunchedEffect(Unit) {
+        viewModel.refreshRecentlyViewed()
+    }
 
     LaunchedEffect(message?.id) {
         val current = message ?: return@LaunchedEffect
@@ -100,9 +111,9 @@ fun HomeScreen(
         viewModel.consumeMessage(current.id)
     }
 
-    // No top bar: like Glovo, home opens straight into the green header
-    // (address pill, search, circle category tiles). The cart stays reachable
-    // from the header's cart action.
+    // No top bar: like Glovo, home opens straight into the yellow header
+    // (logo, address pill, search, circle category tiles). The cart stays
+    // reachable from the header's cart action.
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = UkTheme.colors.surface,
@@ -131,8 +142,10 @@ fun HomeScreen(
                     state = current,
                     addingProductId = addingId,
                     cartItemCount = cartCount,
+                    recentlyViewed = recentlyViewed,
                     onSearch = onSearch,
                     onOpenCategory = onOpenCategory,
+                    onOpenCollection = onOpenCollection,
                     onOpenProduct = onOpenProduct,
                     onOpenCart = onOpenCart,
                     onQuickAdd = viewModel::quickAdd,
@@ -147,8 +160,10 @@ private fun HomeContent(
     state: HomeUiState.Ready,
     addingProductId: String?,
     cartItemCount: Int,
+    recentlyViewed: List<RecentlyViewedProduct>,
     onSearch: () -> Unit,
     onOpenCategory: (String) -> Unit,
+    onOpenCollection: (String) -> Unit,
     onOpenProduct: (String) -> Unit,
     onOpenCart: () -> Unit,
     onQuickAdd: (String, String?, String) -> Unit,
@@ -158,10 +173,10 @@ private fun HomeContent(
         contentPadding = PaddingValues(bottom = UkTheme.space.sectionY),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step6),
     ) {
-        // Top section: the dark-green header (address pill, logo, search,
-        // cart) over the white circle category tiles, as the onboarding
-        // video's home screen has them. The header paints its own green;
-        // the tiles sit on the white below it.
+        // Top section: the yellow header (logo, "Deliver to" pill, search,
+        // cart) over the white circle category tiles, as the Home/Discovery
+        // flow video has them. The header paints its own yellow; the tiles
+        // sit on the white below it.
         item(key = "band") {
             Column(
                 modifier = Modifier
@@ -181,6 +196,7 @@ private fun HomeContent(
                         onOpenCategory = onOpenCategory,
                     )
                 }
+                CollectionsSection(onOpenCollection = onOpenCollection)
                 // Curved white sheet edge where the rails begin.
                 Box(
                     modifier = Modifier
@@ -207,19 +223,31 @@ private fun HomeContent(
                 onQuickAdd = onQuickAdd,
             )
         }
+
+        if (recentlyViewed.isNotEmpty()) {
+            item(key = "recently-viewed") {
+                RecentlyViewedRail(
+                    entries = recentlyViewed,
+                    onOpenProduct = onOpenProduct,
+                )
+            }
+        }
     }
 }
 
 /**
- * The dark-green header, as the onboarding video's home screen frames it:
- * the white address pill at the left, the wordmark at the right, then the
- * search entry with the cart beside it.
+ * The yellow header, as the Home/Discovery flow video frames home: the
+ * logo lockup at the left, the white "Deliver to" pill at the right, then
+ * the search entry with the cart beside it.
  *
- * The address pill says "Deliver to · Kano" — the area the shop serves from —
- * rather than an invented street address for the customer. The green is
- * `primaryInk`, the palette's deep green, with the pinned `onDark`
- * foregrounds — the same pairing the deep-green pills use, so the header
- * and the buttons stay one green in both themes.
+ * This supersedes the dark-green header the onboarding video produced
+ * (PR #108) for the Home screen only — the newer flow video wins here;
+ * sign-in keeps its green.
+ *
+ * The pill says "Deliver to · Kano" — the area the shop serves from —
+ * rather than an invented street address for the customer. The yellow is
+ * `brandYellow`, with `onBrandYellow` foregrounds — the same pairing the
+ * bottom bar's pill uses, so the header and the bar stay one yellow.
  */
 @Composable
 private fun BrandBand(
@@ -231,7 +259,7 @@ private fun BrandBand(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(UkTheme.colors.primaryInk)
+            .background(UkTheme.colors.brandYellow)
             .padding(
                 start = UkTheme.space.gutter,
                 end = UkTheme.space.gutter,
@@ -244,7 +272,31 @@ private fun BrandBand(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Address/location pill, at the left as the video has it.
+            // The wordmark at the left of the yellow header, with the
+            // chef-hat cart emblem — a drawn lockup, as on the sign-in
+            // Welcome step: the owner's exact logo is a raster, and this
+            // stands in for it until a binary-capable push route exists.
+            // The emblem's on-yellow variant paints the cart deep green so
+            // it stays visible on the yellow ground.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_logo_emblem_on_yellow),
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                )
+                Text(
+                    text = "Unique Kitchen",
+                    style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Black),
+                    color = UkTheme.colors.primaryInk,
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Address/location pill, at the right as the video has it.
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(UkTheme.radii.pill))
@@ -272,28 +324,6 @@ private fun BrandBand(
                     modifier = Modifier.size(18.dp),
                 )
             }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            // The wordmark at the right of the green header, with the
-            // chef-hat cart emblem — a drawn lockup, as on the sign-in
-            // Welcome step: the owner's exact logo is a raster, and this
-            // stands in for it until a binary-capable push route exists.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_logo_emblem_on_dark),
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                )
-                Text(
-                    text = "Unique Kitchen",
-                    style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Black),
-                    color = UkTheme.colors.onDark,
-                )
-            }
         }
 
         Row(
@@ -305,9 +335,9 @@ private fun BrandBand(
             SearchEntry(onSearch = onSearch, modifier = Modifier.weight(1f))
 
             // Cart action, beside the search entry. A white circle reads on
-            // the green as it did on the yellow; the badge is the server's
-            // count, as everywhere else, in brand yellow so it is not
-            // green-on-green.
+            // the yellow; the badge is the server's count, as everywhere
+            // else, in brand yellow with a dark count so it is not
+            // yellow-on-yellow.
             Box(
                 modifier = Modifier
                     .size(44.dp)
@@ -346,7 +376,7 @@ private fun BrandBand(
             Text(
                 text = "Free delivery on orders over ${Money.formatNaira(freeDeliveryThresholdKobo)}",
                 style = UkTheme.type.label,
-                color = UkTheme.colors.onDarkAccent,
+                color = UkTheme.colors.onBrandYellow,
             )
         }
     }
@@ -497,6 +527,206 @@ private fun DepartmentTile(department: Category, onClick: () -> Unit) {
     }
 }
 
+/** The route keys the Collections cards open. The nav graph maps each one
+ *  to a real, pre-filtered shop listing — the same filters the shop's own
+ *  filter sheet offers — so a card never lands on an unfiltered grid. */
+internal const val COLLECTION_UNDER_100K = "under-100k"
+internal const val COLLECTION_READY_TO_DELIVER = "ready-to-deliver"
+internal const val COLLECTION_CUSTOMER_PICKS = "customer-picks"
+
+/**
+ * "Collections": the three shortcuts from the Home/Discovery flow, under
+ * the category tiles and above the rails.
+ *
+ * Each card is a doorway, not a claim. "Customer picks" can say "Most
+ * loved by buyers" because its listing is the best-sellers ordering — the
+ * same ordering the website's Customer picks uses — and that is all it
+ * says. No discounts, no ratings, no savings figures: the catalogue does
+ * not send any, so the cards do not invent any.
+ */
+@Composable
+private fun CollectionsSection(onOpenCollection: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3)) {
+        UkSectionHeader(
+            title = "Collections",
+            modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
+        )
+        Column(
+            modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
+            verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+        ) {
+            CollectionCard(
+                title = "Under ₦100,000",
+                subtitle = "Affordable deals for your kitchen",
+                onClick = { onOpenCollection(COLLECTION_UNDER_100K) },
+            )
+            CollectionCard(
+                title = "Ready to deliver",
+                subtitle = "In stock right now and ready to roll to your door",
+                onClick = { onOpenCollection(COLLECTION_READY_TO_DELIVER) },
+            )
+            CollectionCard(
+                title = "Customer picks",
+                subtitle = "Most loved by buyers",
+                onClick = { onOpenCollection(COLLECTION_CUSTOMER_PICKS) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CollectionCard(title: String, subtitle: String, onClick: () -> Unit) {
+    UkCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(UkTheme.space.step4),
+            verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
+        ) {
+            Text(
+                text = title,
+                style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Black),
+                color = UkTheme.colors.ink,
+            )
+            Text(
+                text = subtitle,
+                style = UkTheme.type.bodySmall,
+                color = UkTheme.colors.inkMuted,
+            )
+        }
+    }
+}
+
+/**
+ * The "Recently viewed" rail: the on-device trail of product pages opened,
+ * newest first, as snapshot cards — image, name, category, the price as it
+ * was when viewed, and how long ago.
+ *
+ * A tap reopens the product page, which re-reads the live price and stock.
+ * There is no quick-add here: a snapshot carries no variant choice, and an
+ * unresolved choice belongs on the product page — the same reason the
+ * website's trail cards are links, not buy buttons.
+ */
+@Composable
+private fun RecentlyViewedRail(
+    entries: List<RecentlyViewedProduct>,
+    onOpenProduct: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3)) {
+        UkSectionHeader(
+            title = "Recently viewed",
+            subtitle = "Your trail, saved on this device",
+            modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = UkTheme.space.gutter),
+            horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+        ) {
+            items(items = entries, key = { it.slug }) { entry ->
+                RecentlyViewedCard(
+                    entry = entry,
+                    onClick = { onOpenProduct(entry.slug) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecentlyViewedCard(entry: RecentlyViewedProduct, onClick: () -> Unit) {
+    UkCard(onClick = onClick, modifier = Modifier.width(RailCardWidth)) {
+        Column(
+            modifier = Modifier.padding(UkTheme.space.step3),
+            verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+        ) {
+            UkAsyncImage(
+                cid = entry.imageCid,
+                contentDescription = null,
+                targetWidth = RailCardWidth,
+                card = true,
+                shape = RoundedCornerShape(UkTheme.radii.md),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(96.dp),
+                fallback = { fallbackModifier, _ ->
+                    Box(
+                        modifier = fallbackModifier
+                            .background(UkTheme.colors.surface)
+                            .clearAndSetSemantics {},
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = entry.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                            style = UkTheme.type.displayMedium.copy(fontWeight = FontWeight.Black),
+                            color = UkTheme.colors.primaryInk,
+                        )
+                    }
+                },
+            )
+            Text(
+                text = entry.name,
+                style = UkTheme.type.label,
+                color = UkTheme.colors.ink,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = entry.categoryName,
+                style = UkTheme.type.bodySmall,
+                color = UkTheme.colors.inkMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = Money.formatNaira(entry.priceKobo),
+                style = UkTheme.type.label,
+                color = UkTheme.colors.primaryInk,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.History,
+                    contentDescription = null,
+                    tint = UkTheme.colors.inkMuted,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = viewedAgo(entry.viewedAtMs, System.currentTimeMillis()),
+                    style = UkTheme.type.bodySmall,
+                    color = UkTheme.colors.inkMuted,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * "2 mins ago", in the flow video's words.
+ *
+ * Coarse on purpose: the trail answers "did I look at this recently", not
+ * "at what second", and a label that ticks every second would redraw the
+ * rail for nothing.
+ */
+private fun viewedAgo(viewedAtMs: Long, nowMs: Long): String {
+    val minutes = (nowMs - viewedAtMs) / 60_000
+    return when {
+        minutes < 1 -> "Just now"
+        minutes == 1L -> "1 min ago"
+        minutes < 60 -> "$minutes mins ago"
+        minutes < 60 * 24 -> {
+            val hours = minutes / 60
+            if (hours == 1L) "1 hr ago" else "$hours hrs ago"
+        }
+
+        else -> {
+            val days = minutes / (60 * 24)
+            if (days == 1L) "1 day ago" else "$days days ago"
+        }
+    }
+}
+
 @Composable
 private fun Rail(
     rail: ProductRail,
@@ -588,7 +818,7 @@ private fun HomeSkeleton() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(UkTheme.colors.primaryInk)
+                .background(UkTheme.colors.brandYellow)
                 .padding(UkTheme.space.gutter),
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
         ) {

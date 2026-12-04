@@ -94,14 +94,27 @@ class ShopViewModel @Inject constructor(
      *
      * Called once from the navigation argument. Idempotent, so a recomposition
      * or a configuration change does not refetch.
+     *
+     * [preset] is a starting filter the navigation chose — a home Collections
+     * shortcut (a price ceiling, in-stock only, a sort) — expressed in the
+     * same [ProductQuery] the filter sheet edits, so the customer lands on a
+     * real filtered listing and can change or clear the filter like any
+     * other. It is part of the idempotence check for the same reason the
+     * category is: re-entering with a different preset is a different screen.
      */
-    fun start(categorySlug: String?, term: String?) {
+    fun start(categorySlug: String?, term: String?, preset: ProductQuery? = null) {
+        val base = preset ?: ProductQuery()
         val already = uiState.value.query
-        if (already.categorySlug == categorySlug && already.term == term && !uiState.value.loading) {
+        if (already.categorySlug == categorySlug && already.term == term &&
+            already.maxPriceKobo == base.maxPriceKobo &&
+            already.inStockOnly == base.inStockOnly &&
+            already.sort == base.sort &&
+            !uiState.value.loading
+        ) {
             return
         }
         searchState.update { it.copy(term = term.orEmpty()) }
-        applyQuery(ProductQuery(term = term, categorySlug = categorySlug))
+        applyQuery(base.copy(term = term, categorySlug = categorySlug))
     }
 
     /* ---------------------------------------------------------------- query */

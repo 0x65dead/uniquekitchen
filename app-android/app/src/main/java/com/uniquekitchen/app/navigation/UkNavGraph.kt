@@ -20,6 +20,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.uniquekitchen.app.core.data.ProductQuery
+import com.uniquekitchen.app.core.data.ProductSort
 import com.uniquekitchen.app.core.designsystem.theme.LocalUkReducedMotion
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.feature.account.AccountScreen
@@ -119,6 +121,7 @@ fun UkNavGraph(
             HomeScreen(
                 onSearch = { navController.go(UkDestination.Shop()) },
                 onOpenCategory = { navController.go(UkDestination.Category(it)) },
+                onOpenCollection = { navController.go(UkDestination.Collection(it)) },
                 onOpenProduct = { navController.go(UkDestination.Product(it)) },
                 onOpenCart = { navController.go(UkDestination.Cart) },
                 onBrowseShop = { navController.go(UkDestination.Shop()) },
@@ -184,6 +187,38 @@ fun UkNavGraph(
                 // there is one. Humanised so "wall-cabinets" does not appear
                 // raw in the bar.
                 title = slug.humanise(),
+                onBack = { navController.popBackStack() },
+                onOpenProduct = { navController.go(UkDestination.Product(it)) },
+                onOpenSearch = { navController.go(UkDestination.Shop()) },
+                onOpenCart = { navController.go(UkDestination.Cart) },
+            )
+        }
+
+        /*
+         * A home Collections shortcut is a shop listing with its filter
+         * already set — the same ProductQuery the filter sheet edits — so
+         * the three cards land on real listings: a ₦100,000 price ceiling
+         * (in kobo, as every money figure in the app is), in-stock only,
+         * and the best-sellers ordering.
+         */
+        composable(
+            route = UkDestination.Collection.PATTERN,
+            arguments = listOf(
+                navArgument(UkDestination.Collection.ARG_KIND) { type = NavType.StringType },
+            ),
+        ) { entry ->
+            val kind = entry.arguments?.getString(UkDestination.Collection.ARG_KIND).orEmpty()
+            val (title, preset) = when (kind) {
+                "under-100k" -> "Under ₦100,000" to ProductQuery(maxPriceKobo = 10_000_000)
+                "ready-to-deliver" -> "Ready to deliver" to ProductQuery(inStockOnly = true)
+                "customer-picks" -> "Customer picks" to ProductQuery(sort = ProductSort.BestSelling)
+                else -> "Shop" to ProductQuery()
+            }
+            ShopScreen(
+                categorySlug = null,
+                initialTerm = null,
+                initialQuery = preset,
+                title = title,
                 onBack = { navController.popBackStack() },
                 onOpenProduct = { navController.go(UkDestination.Product(it)) },
                 onOpenSearch = { navController.go(UkDestination.Shop()) },
