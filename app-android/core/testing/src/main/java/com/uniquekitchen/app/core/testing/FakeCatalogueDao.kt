@@ -7,6 +7,7 @@ import com.uniquekitchen.app.core.database.CachedRail
 import com.uniquekitchen.app.core.database.CachedRailItem
 import com.uniquekitchen.app.core.database.CachedRailProduct
 import com.uniquekitchen.app.core.database.CatalogueDao
+import com.uniquekitchen.app.core.database.RecentlyViewedRow
 
 /**
  * The browse cache, in memory.
@@ -90,5 +91,24 @@ class FakeCatalogueDao : CatalogueDao {
     override suspend fun evictStrandedProducts(cutoff: Long) {
         val referenced = railItems.map { it.productId }.toSet()
         products.entries.removeAll { (id, row) -> row.fetchedAt < cutoff && id !in referenced }
+    }
+
+    val recentlyViewedRows: LinkedHashMap<String, RecentlyViewedRow> = linkedMapOf()
+
+    override suspend fun recentlyViewed(limit: Int): List<RecentlyViewedRow> =
+        recentlyViewedRows.values.sortedByDescending { it.viewedAt }.take(limit)
+
+    override suspend fun upsertRecentlyViewed(row: RecentlyViewedRow) {
+        recentlyViewedRows[row.slug] = row
+    }
+
+    override suspend fun trimRecentlyViewed(keep: Int) {
+        val keepers = recentlyViewedRows.values.sortedByDescending { it.viewedAt }.take(keep)
+        recentlyViewedRows.clear()
+        keepers.forEach { recentlyViewedRows[it.slug] = it }
+    }
+
+    override suspend fun clearRecentlyViewed() {
+        recentlyViewedRows.clear()
     }
 }

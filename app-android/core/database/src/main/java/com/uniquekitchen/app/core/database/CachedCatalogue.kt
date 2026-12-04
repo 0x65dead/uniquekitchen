@@ -111,3 +111,24 @@ data class CachedHomeMeta(
     val freeDeliveryThresholdKobo: Long?,
     val fetchedAt: Long,
 )
+
+/**
+ * The on-device "Recently viewed" trail: one snapshot row per product page
+ * opened, newest first, capped by the DAO.
+ *
+ * Like the website's local-storage trail, this is a snapshot — the name,
+ * category, price and image as they were when the page was opened — so the
+ * home rail can render without a round trip per entry. It is a shortcut
+ * back to the product page, never a stock or price claim: the page itself
+ * re-reads the live figures when it opens. Nothing here is charged against.
+ */
+@Entity(tableName = "recently_viewed")
+data class RecentlyViewedRow(
+    @PrimaryKey val slug: String,
+    val productId: String,
+    val name: String,
+    val categoryName: String,
+    val priceKobo: Long,
+    val imageCid: String?,
+    val viewedAt: Long,
+)

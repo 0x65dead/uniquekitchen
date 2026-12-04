@@ -43,6 +43,26 @@ sealed interface UkDestination {
         }
     }
 
+    /**
+     * One of the home screen's Collections shortcuts, as a pre-filtered
+     * shop listing.
+     *
+     * [kind] is the home feature's collection key — "under-100k",
+     * "ready-to-deliver" or "customer-picks" — and the nav graph maps it
+     * to the filter it names (a price ceiling, in-stock only, the
+     * best-sellers ordering). A kind the graph does not know lands on the
+     * plain shop rather than failing: a shortcut that errors is worse
+     * than a shortcut that browses.
+     */
+    data class Collection(val kind: String) : UkDestination {
+        override val route: String = "collection/${encode(kind)}"
+
+        companion object {
+            const val PATTERN = "collection/{kind}"
+            const val ARG_KIND = "kind"
+        }
+    }
+
     data class Product(val slug: String) : UkDestination {
         override val route: String = "product/${encode(slug)}"
 

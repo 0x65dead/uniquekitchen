@@ -134,6 +134,25 @@ data class HomeFeed(
     val freeDeliveryThresholdKobo: Long?,
 )
 
+/**
+ * One entry in the on-device "Recently viewed" trail.
+ *
+ * A snapshot, taken when the product page was opened — the same fields the
+ * website's trail keeps in local storage (name, category, price, image) and
+ * nothing more. There is deliberately no availability here: the trail is a
+ * shortcut back to a page, not a claim about stock, and the product page
+ * re-reads the live position when it opens.
+ */
+data class RecentlyViewedProduct(
+    val id: String,
+    val slug: String,
+    val name: String,
+    val categoryName: String,
+    val priceKobo: Long,
+    val imageCid: String?,
+    val viewedAtMs: Long,
+)
+
 /** A page of the product grid, with the facets its filter sheet is built from. */
 data class ProductPage(
     val items: List<Product>,

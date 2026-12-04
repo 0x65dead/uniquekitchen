@@ -9,6 +9,7 @@ import com.uniquekitchen.app.core.database.CachedProduct
 import com.uniquekitchen.app.core.database.CachedRail
 import com.uniquekitchen.app.core.database.CachedRailItem
 import com.uniquekitchen.app.core.database.CatalogueDao
+import com.uniquekitchen.app.core.database.RecentlyViewedRow
 import com.uniquekitchen.app.core.model.Availability
 import com.uniquekitchen.app.core.model.Category
 import com.uniquekitchen.app.core.model.DeliveryQuote
@@ -17,6 +18,7 @@ import com.uniquekitchen.app.core.model.Product
 import com.uniquekitchen.app.core.model.ProductDetail
 import com.uniquekitchen.app.core.model.ProductPage
 import com.uniquekitchen.app.core.model.ProductRail
+import com.uniquekitchen.app.core.model.RecentlyViewedProduct
 import com.uniquekitchen.app.core.model.UkImage
 import com.uniquekitchen.app.core.network.ApiCall
 import com.uniquekitchen.app.core.network.UkApi
@@ -188,6 +190,46 @@ class CatalogueRepository @Inject constructor(
     suspend fun cachedProductCard(slug: String): Product? =
         runCatching { dao.productBySlug(slug)?.toProduct() }.getOrNull()
 
+    /**
+     * Note that a product page was opened, for the home screen's trail.
+     *
+     * Fire-and-forget by design: the trail is a convenience, and a failed
+     * write must never fail or delay the page that recorded it. The stored
+     * fields are the snapshot the home rail renders (see [RecentlyViewedRow]).
+     */
+    suspend fun recordRecentlyViewed(product: Product) {
+        runCatching {
+            dao.recordView(
+                RecentlyViewedRow(
+                    slug = product.slug,
+                    productId = product.id,
+                    name = product.name,
+                    categoryName = product.categoryName,
+                    priceKobo = product.priceKobo,
+                    imageCid = product.image.cid,
+                    viewedAt = System.currentTimeMillis(),
+                ),
+                RECENTLY_VIEWED_LIMIT,
+            )
+        }
+    }
+
+    /** The trail, newest first. Empty when nothing has been viewed yet. */
+    suspend fun recentlyViewed(): List<RecentlyViewedProduct> =
+        runCatching { dao.recentlyViewed(RECENTLY_VIEWED_LIMIT) }
+            .getOrDefault(emptyList())
+            .map { row ->
+                RecentlyViewedProduct(
+                    id = row.productId,
+                    slug = row.slug,
+                    name = row.name,
+                    categoryName = row.categoryName,
+                    priceKobo = row.priceKobo,
+                    imageCid = row.imageCid,
+                    viewedAtMs = row.viewedAt,
+                )
+            }
+
     suspend fun clearCache() {
         runCatching { dao.clearAll() }
     }
@@ -291,6 +333,9 @@ class CatalogueRepository @Inject constructor(
  * 401, a refusal or a 404: no — those are answers, and hiding one behind a
  * cached page would stop the app reacting to an expired session.
  */
+/** How many entries the recently-viewed trail keeps. Matches the website's 12. */
+private const val RECENTLY_VIEWED_LIMIT = 12
+
 private fun UkError.isWorthFallingBackFrom(): Boolean = when (this) {
     UkError.Offline -> true
     is UkError.Timeout -> true
