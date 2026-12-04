@@ -3,13 +3,15 @@ package com.uniquekitchen.app.core.designsystem.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -75,6 +77,11 @@ sealed interface UkStockLabel {
  * [onQuickAdd] is null whenever the server did not supply a `quickAddVariantId`
  * — an unresolved variant means the customer chooses on the product page, and
  * the control is **absent** rather than present-and-failing.
+ *
+ * Quick add itself is a labelled yellow pill in the card body, under the
+ * price and stock lines ("Add to cart", spoken as "Add <name> to cart") —
+ * the Shop flow video's card, and a labelled button a customer can read
+ * rather than a "+" glyph they have to guess at.
  */
 @Composable
 fun UkProductCard(
@@ -136,20 +143,6 @@ fun UkProductCard(
                             .padding(UkTheme.space.step2),
                     )
                 }
-
-                if (onQuickAdd != null) {
-                    UkIconButton(
-                        icon = Icons.Rounded.Add,
-                        // The product name is in the label because a screen
-                        // reader lands on this button out of context.
-                        spokenLabel = "Add $name to cart",
-                        onClick = onQuickAdd,
-                        loading = quickAddLoading,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(UkTheme.space.step2),
-                    )
-                }
             }
 
             Column(
@@ -174,6 +167,43 @@ fun UkProductCard(
                 UkPrice(priceKobo = priceKobo, compareAtKobo = compareAtKobo)
 
                 UkStockLine(stock)
+
+                if (onQuickAdd != null) {
+                    Button(
+                        onClick = onQuickAdd,
+                        enabled = !quickAddLoading,
+                        shape = RoundedCornerShape(UkTheme.radii.pill),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = UkTheme.colors.brandYellow,
+                            contentColor = UkTheme.colors.onBrandYellow,
+                            disabledContainerColor = UkTheme.colors.surfaceSunken,
+                            disabledContentColor = UkTheme.colors.inkSubtle,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = UkTheme.space.step2)
+                            .defaultMinSize(minHeight = UkTheme.space.minTouchTarget)
+                            // The product name is in the spoken label
+                            // because a screen reader lands on this button
+                            // out of context; the visible label stays the
+                            // short "Add to cart".
+                            .semantics { contentDescription = "Add $name to cart" },
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (quickAddLoading) {
+                                CircularProgressIndicator(
+                                    strokeWidth = 2.dp,
+                                    color = UkTheme.colors.onBrandYellow,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            Text(text = "Add to cart", style = UkTheme.type.titleSmall)
+                        }
+                    }
+                }
             }
         }
     }

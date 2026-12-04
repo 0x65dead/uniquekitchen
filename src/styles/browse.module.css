@@ -42,8 +42,10 @@
 /* ------------------------------------------------------ mobile filters -- */
 
 .filterDisclosure {
-  border: 1px solid var(--uk-line);
-  border-radius: var(--uk-radius-md);
+  border: 1px solid var(--uk-line-control);
+  /* A pill, matching the count and sort pills beside it (the Shop flow
+     video's controls) rather than a squared bar. */
+  border-radius: var(--uk-radius-pill);
   background: var(--uk-surface);
 }
 
@@ -213,7 +215,7 @@
     position: sticky;
     top: calc(var(--uk-header-height) + .35rem);
     z-index: 20;
-    border-radius: var(--uk-radius-md);
+    border-radius: var(--uk-radius-pill);
     box-shadow: var(--uk-shadow-sm);
   }
 

@@ -162,7 +162,7 @@ interface SortBarProps {
 export function SortBar({ path, input, options, total }: SortBarProps) {
   return (
     <div className={styles.sortBar}>
-      <p className={styles.count} role="status">
+      <p className={styles.countPill} role="status">
         {total === 1 ? '1 item' : `${total.toLocaleString('en-NG')} items`}
       </p>
       <nav className={styles.sorts} aria-label="Sort products">

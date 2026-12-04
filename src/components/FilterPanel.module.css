@@ -112,6 +112,28 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * The result count as an outlined pill, as in the Shop flow video — its own
+ * class rather than `.count`, which is also the little figure beside a
+ * filter tag and should stay quiet text. The figure is the server's real
+ * total for the current query, never a round number.
+ */
+.countPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 var(--uk-space-3);
+  border: 1px solid var(--uk-line-control);
+  border-radius: var(--uk-radius-pill);
+  background: var(--uk-surface);
+  color: var(--uk-ink-muted);
+  font-size: var(--uk-text-sm);
+  font-weight: var(--uk-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

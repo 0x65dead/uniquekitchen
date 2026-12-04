@@ -86,24 +86,6 @@ export function ProductCard({
           ) : null}
           {soldOut ? <span data-tone="out">Sold out</span> : null}
         </div>
-
-        {!soldOut && !product.requiresQuote ? (
-          canQuickAdd ? (
-            <QuickAddToCart
-              productId={product.id}
-              variantId={product.quickAddVariantId}
-            />
-          ) : (
-            <Link
-              className={styles.quickOptions}
-              href={`/p/${product.slug}`}
-              aria-label={`Choose options for ${product.name}`}
-              title="Choose options"
-            >
-              +
-            </Link>
-          )
-        ) : null}
       </div>
 
       <div className={styles.body}>
@@ -114,16 +96,46 @@ export function ProductCard({
           </Link>
         </h3>
 
-        {product.requiresQuote ? (
-          <p className={styles.quote}>Made to measure — request a quote</p>
-        ) : (
-          <Price
-            kobo={product.priceKobo}
-            compareAtKobo={badges.discounted ? product.compareAtKobo : null}
-            discountPercent={badges.discounted ? product.discountPercent : null}
-            size="sm"
-          />
-        )}
+        {/*
+          The buy row, as in the Shop flow video: the price and the action
+          side by side at the bottom of the card body — a labelled yellow
+          "Add to cart" pill for a one-tap add, a "Choose options" pill to
+          the product page when a choice is required — instead of a "+"
+          overlaying the photograph, where it competed with the wishlist
+          toggle and the flags. Sold-out and quote-only cards get no action,
+          exactly as before.
+        */}
+        <div className={styles.buyRow}>
+          {product.requiresQuote ? (
+            <p className={styles.quote}>Made to measure — request a quote</p>
+          ) : (
+            <Price
+              kobo={product.priceKobo}
+              compareAtKobo={badges.discounted ? product.compareAtKobo : null}
+              discountPercent={badges.discounted ? product.discountPercent : null}
+              size="sm"
+            />
+          )}
+
+          {!soldOut && !product.requiresQuote ? (
+            canQuickAdd ? (
+              <QuickAddToCart
+                productId={product.id}
+                variantId={product.quickAddVariantId}
+                pill
+              />
+            ) : (
+              <Link
+                className={styles.quickOptions}
+                href={`/p/${product.slug}`}
+                aria-label={`Choose options for ${product.name}`}
+                title="Choose options"
+              >
+                Choose options
+              </Link>
+            )
+          ) : null}
+        </div>
 
         <div className={styles.meta}>
           {badges.hasRating ? (
