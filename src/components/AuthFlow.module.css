@@ -69,9 +69,21 @@
 }
 
 .bannerArt {
-  width: 64px;
-  height: 64px;
+  width: 6.5rem;
+  height: auto;
+  max-height: 4rem;
+  object-fit: contain;
   flex: none;
+}
+
+/* On phones the floating WhatsApp pill hovers above the tap bar; give the
+   flow extra room at the end so the last controls (the divider, the Google
+   button, the verify button) never slide underneath it. The root layout
+   already reserves the tap bar's own height below the flow. */
+@media (max-width: 767px) {
+  .flow {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .headline {

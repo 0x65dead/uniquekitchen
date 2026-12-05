@@ -172,7 +172,7 @@ export function CheckoutForm({
       <div className={styles.payBanner} aria-label="What you pay">
         <img
           className={styles.payBannerArt}
-          src="/images/char-rider.svg"
+          src="/images/scene-rider.svg"
           alt=""
           aria-hidden="true"
         />
