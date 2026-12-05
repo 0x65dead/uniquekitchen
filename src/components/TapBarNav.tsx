@@ -4,18 +4,34 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { CartBadge } from './CartBadge';
-import { CartIcon, GridIcon, HomeIcon, UserIcon } from './icons';
+import { CartIcon, GridIcon, HomeIcon, UserIcon, WalletIcon } from './icons';
 import styles from './TapBarNav.module.css';
 
+/**
+ * The five tabs, matching the Android app's bottom bar (owner's set,
+ * 2026-12-05): Home, Shop, Cart, Wallet, Profile. Orders is not a tab —
+ * it lives one tap inside Profile, as it does in the app.
+ */
 const TABS = [
   { href: '/', label: 'Home', Icon: HomeIcon },
   { href: '/shop', label: 'Shop', Icon: GridIcon },
   { href: '/cart', label: 'Cart', Icon: CartIcon },
-  { href: '/account', label: 'Account', Icon: UserIcon },
+  { href: '/account/wallet', label: 'Wallet', Icon: WalletIcon },
+  { href: '/account', label: 'Profile', Icon: UserIcon },
 ] as const;
 
 function isCurrent(pathname: string, href: string): boolean {
-  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === '/') return pathname === '/';
+  if (href === '/account') {
+    // The wallet sits under /account but has its own tab: Profile is
+    // current for the account section except on the wallet's own pages,
+    // or two tabs would light up at once there.
+    return (
+      (pathname === href || pathname.startsWith(`${href}/`)) &&
+      !pathname.startsWith('/account/wallet')
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function TapBarNav({ cartCount }: { cartCount: number }) {

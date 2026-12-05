@@ -64,6 +64,14 @@ export const TrashIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const WalletIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="6" width="18" height="13" rx="3" />
+    <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H18a1 1 0 0 1 1 1v1" />
+    <circle cx="16.8" cy="12.5" r="1.25" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
 export const UserIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="12" cy="8.5" r="3.8" />

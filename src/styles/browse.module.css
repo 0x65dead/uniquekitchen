@@ -290,3 +290,35 @@
 .header { background: var(--uk-cd-cream); border-bottom: 0; }
 .title { font-family: var(--uk-font-sans); font-weight: 900; letter-spacing: -.03em; }
 .chip { border: 0; border-radius: var(--uk-radius-pill); background: var(--uk-surface); font-weight: 700; }
+
+/*
+ * One-shot pop-in for the browse grids (shop and category pages): the
+ * videos' light, bouncy landing when a listing arrives. Keyframes are
+ * defined in this module because CSS modules scope them — the homepage's
+ * equivalent rise lives in its own module and cannot be referenced from
+ * here. Only the first row's worth of cards is staggered; deeper cards
+ * animate unseen below the fold, and a long delay there would just be a
+ * grid that arrives late. Card markup and testids are untouched.
+ */
+@keyframes uk-pop {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.grid > li {
+  animation: uk-pop .5s var(--uk-ease-spring) both;
+}
+
+.grid > li:nth-child(2) { animation-delay: .05s; }
+.grid > li:nth-child(3) { animation-delay: .1s; }
+.grid > li:nth-child(4) { animation-delay: .15s; }
+.grid > li:nth-child(5) { animation-delay: .2s; }
+.grid > li:nth-child(6) { animation-delay: .25s; }
+.grid > li:nth-child(7) { animation-delay: .3s; }
+.grid > li:nth-child(8) { animation-delay: .35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .grid > li {
+    animation: none;
+  }
+}

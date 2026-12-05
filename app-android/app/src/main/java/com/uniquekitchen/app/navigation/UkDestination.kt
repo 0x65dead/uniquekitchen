@@ -40,6 +40,20 @@ sealed interface UkDestination {
         const val PATTERN = "home"
     }
 
+    /**
+     * The all-products shop: the plain "Shop everything" grid.
+     *
+     * Its own destination because [Shop] with no term is the search screen —
+     * that route's blank-term branch renders the search field, not the grid —
+     * so until now the grid was only reachable inside a category, a
+     * collection, or a submitted search. The bottom bar's Shop tab needs the
+     * grid itself, and it needs a route the tab can recognise as its own.
+     */
+    data object Browse : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "browse"
+    }
+
     data class Shop(val term: String? = null) : UkDestination {
         override val route: String = "shop?term=${encode(term.orEmpty())}"
 
