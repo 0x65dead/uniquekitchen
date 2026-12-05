@@ -4,10 +4,12 @@ import { createRailFixture, removeRailFixture } from '../support/fixtures';
 
 /**
  * The landing page carries no product sections — the owner's ruling
- * (2026-12): the homepage tells the story (hero, collections, features,
+ * (2026-12): the homepage tells the story (hero, features,
  * made-to-measure, reviews, map) and products live only on /shop, the
- * category pages and the product pages. The mobile API home payload keeps
- * its rails; this spec guards the WEB landing page only.
+ * category pages and the product pages. The ruling was extended the same
+ * month to the Collections shortcut cards and the Shop-by-room row: no
+ * shop content of any kind sits under the landing page. The mobile API
+ * home payload keeps its rails; this spec guards the WEB landing page only.
  *
  * The guard has to be data-proof: a rail that reappeared the moment a
  * qualifying product existed would pass every empty-database check. So the
@@ -31,6 +33,7 @@ test.describe('home page product sections', () => {
     const token = TOKEN_FOR(testInfo.project.name);
     const railHeading = page.getByRole('heading', { name: 'Free-delivery picks', exact: true });
     const recommendedHeading = page.getByRole('heading', { name: 'Recommended for you', exact: true });
+    const collectionsHeading = page.getByRole('heading', { name: 'Collections', exact: true });
 
     try {
       // Clear a possible remnant from a worker terminated before its finally.
@@ -38,6 +41,7 @@ test.describe('home page product sections', () => {
       await page.goto('/', { waitUntil: 'load' });
       await expect(railHeading).toHaveCount(0);
       await expect(recommendedHeading).toHaveCount(0);
+      await expect(collectionsHeading).toHaveCount(0);
       await expect(page.getByTestId('product-card')).toHaveCount(0);
 
       const fixture = await createRailFixture(token, 1);
@@ -50,6 +54,7 @@ test.describe('home page product sections', () => {
       await page.goto('/', { waitUntil: 'load' });
       await expect(railHeading).toHaveCount(0);
       await expect(recommendedHeading).toHaveCount(0);
+      await expect(collectionsHeading).toHaveCount(0);
       await expect(page.getByTestId('product-card')).toHaveCount(0);
       await expect(page.getByText(/E2E rail fixture/i)).toHaveCount(0);
     } finally {
