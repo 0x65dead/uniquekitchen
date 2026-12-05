@@ -87,6 +87,7 @@
 .collectionCard:nth-child(2) .collectionArt { animation-delay: -1.6s; }
 .collectionCard:nth-child(3) .collectionArt { animation-delay: -3.2s; }
 .collectionCard h3 { margin: .9rem 0 0; font-family: var(--uk-font-sans); font-size: 1.3rem; font-weight: 900; letter-spacing: -.02em; }
+.collectionCard:nth-child(3) h3 { color: var(--uk-on-dark); }
 .collectionCard p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.55; opacity: .85; }
 .collectionCta { display: inline-flex; align-items: center; min-height: 44px; margin-top: .9rem; padding: 0 1.2rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 800; font-size: .9rem; text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-out); }
 .collectionCard:nth-child(3) .collectionCta { background: var(--uk-cd-yellow); color: var(--uk-ink); }
