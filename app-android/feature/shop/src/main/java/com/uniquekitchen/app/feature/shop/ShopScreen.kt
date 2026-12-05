@@ -1,7 +1,15 @@
 package com.uniquekitchen.app.feature.shop
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,7 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,8 +63,10 @@ import com.uniquekitchen.app.core.designsystem.component.UkProductCard
 import com.uniquekitchen.app.core.designsystem.component.UkProductCardSkeleton
 import com.uniquekitchen.app.core.designsystem.component.UkStockLabel
 import com.uniquekitchen.app.core.designsystem.component.UkTopBar
+import com.uniquekitchen.app.core.designsystem.theme.LocalUkReducedMotion
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.core.model.Availability
+import com.uniquekitchen.app.core.model.Category
 import com.uniquekitchen.app.core.model.Product
 
 /**
@@ -97,6 +110,37 @@ fun ShopScreen(
         viewModel.consumeMessage()
     }
 
+    /*
+     * The category dressing: where this listing sits in the catalogue,
+     * derived from the query's category and the flat category tree. The
+     * current category may be a department or one of its children; the chip
+     * row always shows the department's children, with the child selected
+     * when there is one.
+     */
+    val currentCategory = state.categories.firstOrNull { it.slug == state.query.categorySlug }
+    val parentCategory = currentCategory?.parentId?.let { parentId ->
+        state.categories.firstOrNull { it.id == parentId }
+    }
+    val department = parentCategory ?: currentCategory
+    val childCategories = department?.let { dept ->
+        state.categories.filter { it.parentId == dept.id }
+    } ?: emptyList()
+    val selectedChildSlug = if (parentCategory != null) currentCategory?.slug else null
+
+    /*
+     * The category splash covers only the FIRST load of a screen opened as
+     * a category — the video's beat between tapping a department and landing
+     * on its page. Once anything has loaded here it never comes back: a
+     * filter change reloading behind a full-screen splash would take the
+     * customer's place away. It is shown only while genuinely loading;
+     * there is no timer and no minimum duration.
+     */
+    var hasLoadedOnce by remember { mutableStateOf(false) }
+    LaunchedEffect(state.loading) {
+        if (!state.loading) hasLoadedOnce = true
+    }
+    val showCategorySplash = categorySlug != null && state.loading && !hasLoadedOnce
+
     Scaffold(
         topBar = {
             UkTopBar(
@@ -118,6 +162,19 @@ fun ShopScreen(
         modifier = modifier,
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (currentCategory != null && !showCategorySplash) {
+                CategoryHeader(
+                    category = currentCategory,
+                    parent = parentCategory,
+                    childCategories = childCategories,
+                    selectedChildSlug = selectedChildSlug,
+                    onOpenDepartment = { slug -> viewModel.setCategory(slug) },
+                    onSelectChild = { slug ->
+                        viewModel.setCategory(slug ?: department?.slug)
+                    },
+                )
+            }
+
             SortAndFilterRow(
                 sortLabel = state.query.sort.label,
                 filterCount = state.query.activeFilterCount(),
@@ -128,6 +185,10 @@ fun ShopScreen(
 
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
+                    showCategorySplash -> CategorySplash(
+                        name = currentCategory?.name ?: title,
+                    )
+
                     state.loading -> GridSkeleton()
 
                     state.error != null -> UkErrorState(
@@ -190,6 +251,135 @@ fun ShopScreen(
             },
             onDismiss = { showFilters = false },
         )
+    }
+}
+
+/**
+ * The category header: breadcrumb, name, description and child chips.
+ *
+ * Everything here comes from the categories payload — the name and
+ * description are the server's own words for the category (the same text
+ * the website's category page renders), and the chips are its real
+ * children. "Shop" in the breadcrumb is a label, not a link: this screen
+ * has no route to a shop root distinct from its own back stack, and a
+ * crumb that goes nowhere is worse than a crumb that is plain text. The
+ * department crumb IS tappable when a child is showing — it goes back up
+ * one level, which is a real place.
+ */
+@Composable
+private fun CategoryHeader(
+    category: Category,
+    parent: Category?,
+    childCategories: List<Category>,
+    selectedChildSlug: String?,
+    onOpenDepartment: (String) -> Unit,
+    onSelectChild: (String?) -> Unit,
+) {
+    val reducedMotion = LocalUkReducedMotion.current
+    AnimatedVisibility(
+        visible = true,
+        enter = if (reducedMotion) {
+            fadeIn()
+        } else {
+            fadeIn() + slideInVertically { height -> height / 3 } + expandVertically()
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step2),
+            verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+        ) {
+            // Breadcrumb: Shop › Department [› Child]
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
+            ) {
+                Text(
+                    text = "Shop",
+                    style = UkTheme.type.bodySmall,
+                    color = UkTheme.colors.inkMuted,
+                )
+                Text(
+                    text = "›",
+                    style = UkTheme.type.bodySmall,
+                    color = UkTheme.colors.inkSubtle,
+                )
+                if (parent != null) {
+                    Text(
+                        text = parent.name,
+                        style = UkTheme.type.bodySmall,
+                        color = UkTheme.colors.inkMuted,
+                        modifier = Modifier.clickable { onOpenDepartment(parent.slug) },
+                    )
+                    Text(
+                        text = "›",
+                        style = UkTheme.type.bodySmall,
+                        color = UkTheme.colors.inkSubtle,
+                    )
+                    Text(
+                        text = category.name,
+                        style = UkTheme.type.bodySmall,
+                        color = UkTheme.colors.ink,
+                    )
+                } else {
+                    Text(
+                        text = category.name,
+                        style = UkTheme.type.bodySmall,
+                        color = UkTheme.colors.ink,
+                    )
+                }
+            }
+
+            Text(
+                text = category.name,
+                style = UkTheme.type.displayMedium,
+                color = UkTheme.colors.ink,
+            )
+
+            category.description?.takeIf { it.isNotBlank() }?.let { description ->
+                Text(
+                    text = description,
+                    style = UkTheme.type.body,
+                    color = UkTheme.colors.inkMuted,
+                )
+            }
+        }
+    }
+
+    if (childCategories.isNotEmpty()) {
+        CategoryChipRow(
+            categories = childCategories.map { it.slug to it.name },
+            selectedSlug = selectedChildSlug,
+            onSelect = onSelectChild,
+            modifier = Modifier.padding(bottom = UkTheme.space.step2),
+        )
+    }
+}
+
+/**
+ * The video's category splash: a deep-green panel with the category name,
+ * shown only while the first load of a category-opened screen is genuinely
+ * in flight. No delay is added — when the products arrive, it goes.
+ */
+@Composable
+private fun CategorySplash(name: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(UkTheme.colors.primaryInk)
+            .padding(UkTheme.space.gutter),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = name,
+            style = UkTheme.type.displayMedium,
+            color = UkTheme.colors.onDark,
+            textAlign = TextAlign.Center,
+        )
+        Box(modifier = Modifier.size(UkTheme.space.step4))
+        CircularProgressIndicator(color = UkTheme.colors.brandYellow)
     }
 }
 
@@ -408,14 +598,51 @@ fun CategoryChipRow(
         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
     ) {
         item(key = "all") {
-            UkChip(text = "All", selected = selectedSlug == null, onClick = { onSelect(null) })
+            PopChip(
+                text = "All",
+                selected = selectedSlug == null,
+                onClick = { onSelect(null) },
+            )
         }
         items(items = categories, key = { it.first }) { (slug, name) ->
-            UkChip(
+            PopChip(
                 text = name,
                 selected = selectedSlug == slug,
                 onClick = { onSelect(slug) },
             )
         }
     }
+}
+
+/**
+ * A chip with the videos' small reward for tapping: the selected chip pops
+ * a touch larger with a spring. Subtle on purpose — it marks the choice, it
+ * does not perform — and with reduced motion on, the chip simply changes
+ * state with no scale at all.
+ */
+@Composable
+private fun PopChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val reducedMotion = LocalUkReducedMotion.current
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.06f else 1f,
+        animationSpec = if (reducedMotion) {
+            spring(stiffness = Spring.StiffnessHigh)
+        } else {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow,
+            )
+        },
+        label = "categoryChipPop",
+    )
+    UkChip(
+        text = text,
+        selected = selected,
+        onClick = onClick,
+        modifier = if (reducedMotion) {
+            Modifier
+        } else {
+            Modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+        },
+    )
 }

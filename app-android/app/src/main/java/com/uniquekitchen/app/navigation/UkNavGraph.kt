@@ -173,6 +173,19 @@ fun UkNavGraph(
             }
         }
 
+        /* The bottom bar's Shop tab: the all-products grid, unfiltered. */
+        composable(UkDestination.Browse.PATTERN) {
+            ShopScreen(
+                categorySlug = null,
+                initialTerm = null,
+                title = "Shop",
+                onBack = { navController.popBackStack() },
+                onOpenProduct = { navController.go(UkDestination.Product(it)) },
+                onOpenSearch = { navController.go(UkDestination.Shop()) },
+                onOpenCart = { navController.go(UkDestination.Cart) },
+            )
+        }
+
         composable(
             route = UkDestination.Category.PATTERN,
             arguments = listOf(

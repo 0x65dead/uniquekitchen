@@ -12,10 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,18 +41,24 @@ import com.uniquekitchen.app.navigation.UkNavGraph
 /**
  * The root.
  *
- * **Four tabs in a floating yellow pill bar** (Glovo-style): Home, Discover,
- * Orders and Profile. The cart is still not a tab — it is an action in the
- * home header and on every browsing screen's top bar (`UkTopBar`'s
- * `cartItemCount`), which is where its badge already lives. Putting it in
- * both places would show the same count twice.
+ * **Five tabs in a floating yellow pill bar** (Glovo-style): Home, Shop,
+ * Cart, Wallet and Profile — the set the owner settled on 2026-12-05,
+ * replacing Home / Discover / Orders / Profile. Orders is not a tab any
+ * more, but it has not gone anywhere: its destination, route and deep
+ * links are untouched, and it is one tap from Profile (the "Order history"
+ * row and the recent-orders card both open it).
  *
- * The bar is shown only on the tab destinations and the orders list.
- * Everything reached by drilling in — a product, the cart, checkout, an
- * order — owns the whole viewport: the product page and the cart both carry
- * a **sticky bottom bar of their own** with `navigationBarsPadding()`, and
- * stacking the tab bar under one of those both doubles the chrome and
- * double-counts the navigation-bar inset.
+ * The cart tab carries no count badge: the bar has never had a badge
+ * mechanism, and the count already lives in the home header and on every
+ * browsing screen's top bar (`UkTopBar`'s `cartItemCount`). The cart
+ * screen keeps its own sticky checkout bar, which now sits above this
+ * bar — the same stacking the orders list always had.
+ *
+ * The bar is shown only on the tab destinations. Everything reached by
+ * drilling in — a product, checkout, an order — owns the whole viewport:
+ * the product page carries a **sticky bottom bar of its own** with
+ * `navigationBarsPadding()`, and stacking the tab bar under one of those
+ * both doubles the chrome and double-counts the navigation-bar inset.
  */
 @Composable
 fun UkApp(
@@ -103,8 +110,9 @@ fun UkApp(
  *
  * [prefix] is what a current route is matched against, because a route carries
  * its arguments (`shop?term=oak`) and a tab has to recognise its own.
- * Discover is the existing Shop/Search destination and Profile is the
- * existing Account destination — only their tab labels differ.
+ * Shop is the Browse destination — the all-products grid, not the
+ * Shop/Search route, whose blank term renders the search screen — and
+ * Profile is the existing Account destination; only its tab label differs.
  */
 private enum class UkTab(
     val destination: UkDestination,
@@ -113,20 +121,21 @@ private enum class UkTab(
     val icon: ImageVector,
 ) {
     Home(UkDestination.Home, "home", "Home", Icons.Rounded.Home),
-    Discover(UkDestination.Shop(), "shop", "Discover", Icons.Rounded.Explore),
-    Orders(UkDestination.Orders, "orders", "Orders", Icons.Rounded.ShoppingBag),
+    Shop(UkDestination.Browse, "browse", "Shop", Icons.Rounded.Storefront),
+    Cart(UkDestination.Cart, "cart", "Cart", Icons.Outlined.ShoppingBag),
+    Wallet(UkDestination.Wallet, "wallet", "Wallet", Icons.Filled.AccountBalanceWallet),
     Profile(UkDestination.Account, "account", "Profile", Icons.Outlined.Person),
 }
 
 /**
- * The bar appears on the four tab destinations (which includes the orders
- * list, the Orders tab's own destination), and nowhere else.
+ * The bar appears on the five tab destinations, and nowhere else.
  *
  * An allow-list rather than a deny-list, deliberately: every screen added
  * later would otherwise get a tab bar by default — including the ones that
- * already have sticky bars of their own. Note "orders" does not match the
- * order-detail route ("order/{orderNumber}…"), so a single order stays
- * full-screen.
+ * already have sticky bars of their own. Note no prefix here matches the
+ * order routes ("orders" is gone from the set, and "order/{orderNumber}…"
+ * matches nothing), so the orders list and a single order are both
+ * full-screen now, reached from Profile or a deep link.
  */
 private fun String?.showsBottomBar(): Boolean {
     val route = this ?: return true

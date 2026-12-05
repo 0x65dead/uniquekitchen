@@ -9,6 +9,7 @@ import com.uniquekitchen.app.core.data.CatalogueRepository
 import com.uniquekitchen.app.core.data.ProductQuery
 import com.uniquekitchen.app.core.data.ProductSort
 import com.uniquekitchen.app.core.model.CatalogueFacets
+import com.uniquekitchen.app.core.model.Category
 import com.uniquekitchen.app.core.model.Product
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -37,6 +38,16 @@ data class ShopUiState(
     val query: ProductQuery = ProductQuery(),
     val items: List<Product> = emptyList(),
     val facets: CatalogueFacets? = null,
+    /**
+     * The full category tree, flat, from the categories endpoint.
+     *
+     * The category header (breadcrumb, description, child chips) is built
+     * from this — the same payload the home department tiles use, which
+     * already carries each category's description and parent pointer. It is
+     * separate from [facets]: facets describe the current listing's filter
+     * options, while this describes where the listing sits in the catalogue.
+     */
+    val categories: List<Category> = emptyList(),
     val total: Int = 0,
     val pageCount: Int = 1,
     /** The first load, or a reload after a query change. Shows skeletons. */
@@ -103,6 +114,7 @@ class ShopViewModel @Inject constructor(
      * category is: re-entering with a different preset is a different screen.
      */
     fun start(categorySlug: String?, term: String?, preset: ProductQuery? = null) {
+        loadCategories()
         val base = preset ?: ProductQuery()
         val already = uiState.value.query
         if (already.categorySlug == categorySlug && already.term == term &&
@@ -115,6 +127,30 @@ class ShopViewModel @Inject constructor(
         }
         searchState.update { it.copy(term = term.orEmpty()) }
         applyQuery(base.copy(term = term, categorySlug = categorySlug))
+    }
+
+    /* ------------------------------------------------------------- categories */
+
+    private var categoriesRequested = false
+
+    /**
+     * Load the category tree once, alongside the products rather than ahead
+     * of them: the grid does not wait for it, and the header simply appears
+     * when it lands. A failure leaves the list empty — the screen then shows
+     * the plain listing it showed before the header existed, and the next
+     * [start] tries again.
+     */
+    private fun loadCategories() {
+        if (categoriesRequested) return
+        categoriesRequested = true
+        viewModelScope.launch {
+            when (val result = catalogue.categories()) {
+                is UkResult.Success ->
+                    uiState.update { it.copy(categories = result.value.value) }
+
+                is UkResult.Failure -> categoriesRequested = false
+            }
+        }
     }
 
     /* ---------------------------------------------------------------- query */
