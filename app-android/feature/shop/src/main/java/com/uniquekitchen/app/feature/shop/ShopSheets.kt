@@ -1,6 +1,7 @@
 package com.uniquekitchen.app.feature.shop
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,7 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -65,12 +70,24 @@ internal fun SortSheet(
                 .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step3),
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
         ) {
-            Text(
-                text = "Sort by",
-                style = UkTheme.type.titleLarge,
-                color = UkTheme.colors.ink,
-                modifier = Modifier.padding(bottom = UkTheme.space.step2),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = UkTheme.space.step2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Sort by",
+                    style = UkTheme.type.titleLarge,
+                    color = UkTheme.colors.ink,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Close",
+                        tint = UkTheme.colors.ink,
+                    )
+                }
+            }
 
             ProductSort.entries
                 .filter { it != ProductSort.Rating || canSortByRating }
@@ -158,7 +175,26 @@ internal fun FilterSheet(
                 .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step3),
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step4),
         ) {
-            Text(text = "Filters", style = UkTheme.type.titleLarge, color = UkTheme.colors.ink)
+            // Centred title with the close at the right edge, as the
+            // demo video's filter sheet is headed.
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Filters",
+                    style = UkTheme.type.titleLarge,
+                    color = UkTheme.colors.ink,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Close",
+                        tint = UkTheme.colors.ink,
+                    )
+                }
+            }
 
             // Department first, as in the Shop flow video: the widest cut a
             // customer can make, before price narrows it further. The list is

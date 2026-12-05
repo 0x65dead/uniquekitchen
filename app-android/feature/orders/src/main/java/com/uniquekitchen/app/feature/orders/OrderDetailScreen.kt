@@ -1,6 +1,7 @@
 package com.uniquekitchen.app.feature.orders
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,12 +9,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -28,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -209,26 +215,17 @@ private fun OrderBody(
             }
         }
 
-        item(key = "payment") {
-            PaymentPanel(
-                detail = detail,
-                payment = payment,
-                onPay = onPay,
-                onRefresh = onRefresh,
-            )
-        }
-
-        if (detail.tracking.steps.isNotEmpty()) {
-            item(key = "tracking") {
-                TrackingTimeline(
-                    tracking = detail.tracking,
-                    fulfilmentLabel = order.fulfilment.label,
-                )
-            }
-        }
-
+        // The demo video's order for this page: what you ordered first,
+        // then Progress, then the payment panel. The header (order number
+        // and badges) stays on top — it names the page.
         item(key = "items") {
-            Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(UkTheme.colors.surface, RoundedCornerShape(UkTheme.radii.md))
+                    .padding(UkTheme.space.step4),
+                verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            ) {
                 Text(
                     text = "What you ordered",
                     style = UkTheme.type.titleMedium,
@@ -279,12 +276,29 @@ private fun OrderBody(
                         Text(
                             text = Money.formatNaira(item.lineTotalKobo),
                             style = UkTheme.type.price,
-                            color = UkTheme.colors.inkStrong,
+                            color = UkTheme.colors.primaryInk,
                         )
                     }
-                    UkDivider()
                 }
             }
+        }
+
+        if (detail.tracking.steps.isNotEmpty()) {
+            item(key = "tracking") {
+                TrackingTimeline(
+                    tracking = detail.tracking,
+                    fulfilmentLabel = order.fulfilment.label,
+                )
+            }
+        }
+
+        item(key = "payment") {
+            PaymentPanel(
+                detail = detail,
+                payment = payment,
+                onPay = onPay,
+                onRefresh = onRefresh,
+            )
         }
 
         item(key = "totals") { Totals(order = order) }
@@ -539,41 +553,93 @@ private fun TrackingTimeline(tracking: Tracking, fulfilmentLabel: String) {
             return@Column
         }
 
-        tracking.steps.forEach { step ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
+        // A horizontal stepper — circles joined by a line, ticks for the
+        // steps behind, the label under each — as the demo video draws
+        // Progress. Each step keeps its own spoken state.
+        Row(modifier = Modifier.fillMaxWidth()) {
+            tracking.steps.forEachIndexed { index, step ->
+                if (index > 0) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            // Level with the circles' centres (24dp circle,
+                            // 2dp line).
+                            .padding(top = 11.dp)
+                            .height(2.dp)
+                            .background(
+                                if (tracking.steps[index - 1].done) {
+                                    UkTheme.colors.primary
+                                } else {
+                                    UkTheme.colors.lineStrong
+                                },
+                            ),
+                    )
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
+                    modifier = Modifier.semantics {
                         contentDescription = when {
                             step.current -> "${step.label}, current step"
                             step.done -> "${step.label}, done"
                             else -> "${step.label}, not yet"
                         }
                     },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(if (step.current) 12.dp else 8.dp)
-                        .background(
-                            color = when {
-                                step.current -> UkTheme.colors.inkMuted
-                                step.done -> UkTheme.colors.inkMuted
-                                else -> UkTheme.colors.lineStrong
-                            },
-                            shape = if (step.current) RoundedCornerShape(2.dp) else CircleShape,
-                        ),
-                )
-                Text(
-                    text = step.label,
-                    style = if (step.current) UkTheme.type.titleSmall else UkTheme.type.body,
-                    color = if (step.done || step.current) {
-                        UkTheme.colors.ink
-                    } else {
-                        UkTheme.colors.inkSubtle
-                    },
-                )
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .background(
+                                color = if (step.done) {
+                                    UkTheme.colors.primary
+                                } else {
+                                    UkTheme.colors.surface
+                                },
+                                shape = CircleShape,
+                            )
+                            .then(
+                                when {
+                                    step.done -> Modifier
+                                    step.current -> Modifier.border(
+                                        width = 2.dp,
+                                        color = UkTheme.colors.primaryInk,
+                                        shape = CircleShape,
+                                    )
+                                    else -> Modifier.border(
+                                        width = 2.dp,
+                                        color = UkTheme.colors.lineStrong,
+                                        shape = CircleShape,
+                                    )
+                                },
+                            ),
+                    ) {
+                        when {
+                            step.done -> Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = UkTheme.colors.onDark,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            step.current -> Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .background(UkTheme.colors.primaryInk, CircleShape),
+                            )
+                        }
+                    }
+                    Text(
+                        text = step.label,
+                        style = UkTheme.type.labelSmall,
+                        color = if (step.done || step.current) {
+                            UkTheme.colors.ink
+                        } else {
+                            UkTheme.colors.inkSubtle
+                        },
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                    )
+                }
             }
         }
     }
@@ -600,7 +666,7 @@ private fun Totals(order: Order) {
             Text(
                 text = Money.formatNaira(order.totalKobo),
                 style = UkTheme.type.price,
-                color = UkTheme.colors.inkStrong,
+                color = UkTheme.colors.primaryInk,
             )
         }
     }

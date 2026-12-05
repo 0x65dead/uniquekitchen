@@ -362,3 +362,54 @@
   line-height: var(--uk-leading-relaxed);
   color: var(--uk-ink-muted);
 }
+
+/* Video rebrand pass: the progress ladder becomes the video's horizontal
+   stepper — dots on a single rail, labels underneath, done/current steps in
+   the deep green. Purely presentational: same list, same aria-current. */
+.ladder {
+  display: flex;
+  gap: 0;
+}
+
+.step {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--uk-space-2);
+  padding-block: 0;
+  text-align: center;
+}
+
+/* The connecting rail, drawn from each dot back to the one before it. */
+.step + .step::before {
+  inset-block-end: auto;
+  inset-block-start: calc(0.375rem - 1px);
+  inset-inline-start: auto;
+  inset-inline-end: 50%;
+  block-size: 2px;
+  inline-size: 100%;
+}
+
+.stepDot {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+.step[data-done] .stepDot {
+  background: var(--uk-cd-green);
+  box-shadow: inset 0 0 0 2px var(--uk-cd-green);
+}
+
+.step[data-current] .stepDot {
+  background: var(--uk-cd-yellow);
+  box-shadow:
+    inset 0 0 0 2px var(--uk-cd-green),
+    0 0 0 4px var(--uk-primary-soft);
+}
+
+.step[data-done]::before,
+.step[data-current]::before {
+  background: var(--uk-cd-green);
+}
+.panelTitle { color: var(--uk-primary-ink); }

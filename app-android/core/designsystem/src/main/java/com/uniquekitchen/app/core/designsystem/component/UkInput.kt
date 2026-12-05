@@ -1,6 +1,8 @@
 package com.uniquekitchen.app.core.designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,10 +65,18 @@ fun UkTextField(
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+        // The label sits ABOVE the field, as the checkout form in the
+        // owner's demo video draws it — always visible, never shrunk into
+        // the border the way a floating label is once the field has text.
+        Text(
+            text = label,
+            style = UkTheme.type.label,
+            color = if (error != null) UkTheme.colors.danger else UkTheme.colors.inkMuted,
+            modifier = Modifier.padding(bottom = UkTheme.space.step1),
+        )
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text(text = label, style = UkTheme.type.label) },
             placeholder = placeholder?.let {
                 { Text(text = it, style = UkTheme.type.body, color = UkTheme.colors.inkSubtle) }
             },
@@ -163,16 +173,23 @@ fun UkQuantityStepper(
             )
         }
 
-        Text(
-            text = quantity.toString(),
-            style = UkTheme.type.titleSmall,
-            color = UkTheme.colors.ink,
-            textAlign = TextAlign.Center,
-            // Fixed width so 9 → 10 does not nudge the buttons sideways.
+        // The count sits in a yellow box, as the cart in the owner's demo
+        // video draws it. Fixed width so 9 → 10 does not nudge the buttons.
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(32.dp)
+                .width(36.dp)
+                .background(UkTheme.colors.brandYellow, RoundedCornerShape(UkTheme.radii.sm))
+                .padding(vertical = UkTheme.space.step1)
                 .semantics { contentDescription = "Quantity $quantity$subject" },
-        )
+        ) {
+            Text(
+                text = quantity.toString(),
+                style = UkTheme.type.titleSmall,
+                color = UkTheme.colors.onBrandYellow,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         IconButton(
             onClick = { onChange(quantity + 1) },
@@ -181,11 +198,24 @@ fun UkQuantityStepper(
                 .size(UkTheme.space.minTouchTarget)
                 .semantics { contentDescription = "Increase quantity$subject" },
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = null,
-                tint = if (canIncrease) UkTheme.colors.ink else UkTheme.colors.inkSubtle,
-            )
+            // A filled green box for "+", again as the video's cart draws
+            // it; the button itself keeps its full 48dp touch target.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(
+                        if (canIncrease) UkTheme.colors.primary else UkTheme.colors.surfaceSunken,
+                        RoundedCornerShape(UkTheme.radii.sm),
+                    ),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                    tint = if (canIncrease) UkTheme.colors.onDark else UkTheme.colors.inkSubtle,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }

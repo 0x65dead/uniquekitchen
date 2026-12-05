@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 
 /** Which role a button plays, which decides its paint and nothing else. */
-enum class UkButtonTone { Primary, Secondary, Ghost, Danger }
+enum class UkButtonTone { Primary, Secondary, Ghost, Danger, BrandYellow }
 
 /**
  * The button.
@@ -121,18 +121,25 @@ fun UkButton(
     }
 
     when (tone) {
-        UkButtonTone.Primary, UkButtonTone.Danger -> Button(
+        UkButtonTone.Primary, UkButtonTone.Danger, UkButtonTone.BrandYellow -> Button(
             onClick = onClick,
             enabled = clickable,
             shape = shape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = when {
-                    tone == UkButtonTone.Danger -> UkTheme.colors.danger
-                    pressed && clickable -> UkTheme.colors.primaryActive
-                    hovered && clickable -> UkTheme.colors.primaryHover
-                    else -> UkTheme.colors.primary
+                // Primary is the deep green with cream text — the paint
+                // every full-width call to action in the owner's demo
+                // video wears (Checkout, Place order, Show results).
+                // BrandYellow is the one exception the video makes: the
+                // product page's add-to-cart bar.
+                containerColor = when (tone) {
+                    UkButtonTone.Danger -> UkTheme.colors.danger
+                    UkButtonTone.BrandYellow -> UkTheme.colors.brandYellow
+                    else -> UkTheme.colors.primaryInk
                 },
-                contentColor = if (tone == UkButtonTone.Danger) UkTheme.colors.onDark else UkTheme.colors.onPrimary,
+                contentColor = when (tone) {
+                    UkButtonTone.BrandYellow -> UkTheme.colors.onBrandYellow
+                    else -> UkTheme.colors.onDark
+                },
                 disabledContainerColor = UkTheme.colors.surfaceSunken,
                 disabledContentColor = UkTheme.colors.inkSubtle,
             ),
@@ -174,8 +181,9 @@ fun UkButton(
 
 @Composable
 private fun contentColourFor(tone: UkButtonTone): Color = when (tone) {
-    UkButtonTone.Primary -> UkTheme.colors.onPrimary
+    UkButtonTone.Primary -> UkTheme.colors.onDark
     UkButtonTone.Danger -> UkTheme.colors.onDark
+    UkButtonTone.BrandYellow -> UkTheme.colors.onBrandYellow
     UkButtonTone.Secondary -> UkTheme.colors.ink
     UkButtonTone.Ghost -> UkTheme.colors.primaryInk
 }

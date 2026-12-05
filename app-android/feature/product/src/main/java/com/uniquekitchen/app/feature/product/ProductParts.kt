@@ -131,7 +131,9 @@ internal fun Gallery(
                             .size(if (index == pager.currentPage) 8.dp else 6.dp)
                             .background(
                                 color = if (index == pager.currentPage) {
-                                    UkTheme.colors.inkMuted
+                                    // The active dot is the brand yellow, as
+                                    // the demo video draws the gallery dots.
+                                    UkTheme.colors.brandYellow
                                 } else {
                                     UkTheme.colors.lineStrong
                                 },
@@ -250,9 +252,15 @@ internal fun ImageZoom(
 }
 
 /**
- * Variant thumbnails directly on the product page. Each tile uses the same
+ * Variant tiles directly on the product page. Each tile uses the same
  * server-provided availability and price as the sheet below; unavailable
  * variants remain visible but cannot be selected.
+ *
+ * The demo video draws these as plain text chips; the tiles keep their
+ * thumbnail and per-variant price because variants here are priced
+ * independently and that figure is real data the video's simplification
+ * drops. What the video does decide is the selected paint: the deep
+ * green fill with cream text, which the tiles now wear.
  */
 @Composable
 internal fun VariantChoices(
@@ -277,18 +285,22 @@ internal fun VariantChoices(
                         onClick = { onPick(variant) },
                     )
                     .background(
-                        if (variant.id == selectedId) UkTheme.colors.surfaceSunken else UkTheme.colors.surface,
+                        if (variant.id == selectedId) UkTheme.colors.primaryInk else UkTheme.colors.surface,
                         RoundedCornerShape(UkTheme.radii.md),
                     )
                     .then(
                         if (variant.id == selectedId) {
                             Modifier.border(
                                 width = 2.dp,
-                                color = UkTheme.colors.brassInk,
+                                color = UkTheme.colors.primaryInk,
                                 shape = RoundedCornerShape(UkTheme.radii.md),
                             )
                         } else {
-                            Modifier
+                            Modifier.border(
+                                width = 1.dp,
+                                color = UkTheme.colors.lineControl,
+                                shape = RoundedCornerShape(UkTheme.radii.md),
+                            )
                         },
                     )
                     .padding(UkTheme.space.step2),
@@ -304,12 +316,20 @@ internal fun VariantChoices(
                 Text(
                     text = variant.name,
                     style = UkTheme.type.bodySmall,
-                    color = if (available) UkTheme.colors.ink else UkTheme.colors.inkSubtle,
+                    color = when {
+                        variant.id == selectedId && available -> UkTheme.colors.onDark
+                        available -> UkTheme.colors.ink
+                        else -> UkTheme.colors.inkSubtle
+                    },
                 )
                 Text(
                     text = Money.formatNaira(variant.priceKobo),
                     style = UkTheme.type.labelSmall,
-                    color = if (available) UkTheme.colors.inkStrong else UkTheme.colors.inkSubtle,
+                    color = when {
+                        variant.id == selectedId && available -> UkTheme.colors.onDark
+                        available -> UkTheme.colors.inkStrong
+                        else -> UkTheme.colors.inkSubtle
+                    },
                 )
                 if (!available) {
                     UkBadge(text = "Out of stock", tone = UkBadgeTone.Neutral)
@@ -605,7 +625,9 @@ internal fun AddToCartBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(UkTheme.colors.surface)
+            // The page ground, not a white slab: in the demo video the
+            // yellow add-to-cart pill sits directly on the cream page.
+            .background(UkTheme.colors.chalk)
             .navigationBarsPadding()
             .padding(UkTheme.space.step3),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
@@ -665,12 +687,16 @@ internal fun AddToCartBar(
                     UkButton(
                         text = "Choose option",
                         onClick = onChooseVariant,
+                        // The one yellow call to action in the app: the
+                        // demo video paints this bar's button brand yellow.
+                        tone = UkButtonTone.BrandYellow,
                         modifier = Modifier.weight(1f),
                     )
                 } else {
                     UkButton(
                         text = "Add to cart",
                         onClick = onAdd,
+                        tone = UkButtonTone.BrandYellow,
                         loading = adding,
                         spokenLabel = buildString {
                             append("Add ")

@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uniquekitchen.app.core.common.Money
 import com.uniquekitchen.app.core.designsystem.component.UkButton
 import com.uniquekitchen.app.core.designsystem.component.UkTextField
+import com.uniquekitchen.app.core.designsystem.component.UkTopBar
 import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 import com.uniquekitchen.app.core.model.WalletOverview
 
@@ -85,6 +86,9 @@ fun WalletScreen(
     }
 
     Scaffold(
+        // The yellow band every screen wears, with the back arrow in it —
+        // the wallet keeps its #112 behaviour and takes the rebrand's dress.
+        topBar = { UkTopBar(title = "My wallet", onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = UkTheme.colors.chalk,
         modifier = modifier,
@@ -96,8 +100,6 @@ fun WalletScreen(
                 .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step3),
             verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
         ) {
-            UkButton(text = "Back", onClick = onBack)
-            Text(text = "My wallet", style = UkTheme.type.titleLarge, color = UkTheme.colors.ink)
             when (val current = state) {
                 WalletUiState.Loading -> Text(
                     text = "Loading your wallet…",
