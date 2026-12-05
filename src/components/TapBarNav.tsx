@@ -3,18 +3,19 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { BagIcon, HomeIcon, UserIcon, WalletIcon } from './icons';
+import { CartBadge } from './CartBadge';
+import { CartIcon, GridIcon, HomeIcon, UserIcon, WalletIcon } from './icons';
 import styles from './TapBarNav.module.css';
 
 /**
- * The four tabs, matching the Android app's bottom bar (owner's set,
- * 2026-12-05): Home, Orders, Wallet, Profile. Shop and Cart are not
- * tabs — the shop is reached through the header, the categories and
- * search, and the cart through the header's cart button, as in the app.
+ * The five tabs, matching the Android app's bottom bar (owner's set,
+ * 2026-12-05): Home, Shop, Cart, Wallet, Profile. Orders is not a tab —
+ * it lives one tap inside Profile, as it does in the app.
  */
 const TABS = [
   { href: '/', label: 'Home', Icon: HomeIcon },
-  { href: '/account/orders', label: 'Orders', Icon: BagIcon },
+  { href: '/shop', label: 'Shop', Icon: GridIcon },
+  { href: '/cart', label: 'Cart', Icon: CartIcon },
   { href: '/account/wallet', label: 'Wallet', Icon: WalletIcon },
   { href: '/account', label: 'Profile', Icon: UserIcon },
 ] as const;
@@ -22,19 +23,18 @@ const TABS = [
 function isCurrent(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
   if (href === '/account') {
-    // Orders and the wallet sit under /account but have their own tabs:
-    // Profile is current for the account section except on those pages,
+    // The wallet sits under /account but has its own tab: Profile is
+    // current for the account section except on the wallet's own pages,
     // or two tabs would light up at once there.
     return (
       (pathname === href || pathname.startsWith(`${href}/`)) &&
-      !pathname.startsWith('/account/wallet') &&
-      !pathname.startsWith('/account/orders')
+      !pathname.startsWith('/account/wallet')
     );
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function TapBarNav() {
+export function TapBarNav({ cartCount }: { cartCount: number }) {
   const pathname = usePathname();
 
   /**
@@ -73,6 +73,9 @@ export function TapBarNav() {
               >
                 <span className={styles.icon}>
                   <Icon size={21} />
+                  {href === '/cart' ? (
+                    <CartBadge serverCount={cartCount} className={styles.badge} />
+                  ) : null}
                 </span>
                 {label}
               </Link>
