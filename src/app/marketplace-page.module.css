@@ -10,9 +10,6 @@
 .designHint { margin: 0; color: var(--uk-ink-muted); font-size: .72rem; line-height: 1.35; }
 .leadLink { display: inline-flex; align-items: center; min-height: 44px; flex: 0 0 auto; padding: 0 1.1rem; border-radius: var(--uk-radius-pill); background: var(--uk-cd-green); color: var(--uk-on-dark); font-size: .8rem; font-weight: 800; text-decoration: none; }
 .departments { padding-block: 2rem; background: var(--uk-surface); border-block: 0; }
-.sectionHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
-.sectionHead h2 { margin: .15rem 0 0; font-family: var(--uk-font-sans); font-size: 1.55rem; font-weight: 900; letter-spacing: -.03em; }
-.sectionHead > a, .sectionHead > span { color: var(--uk-ink-muted); font-size: .72rem; text-decoration: none; }
 .departmentGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; list-style: none; margin: 0; padding: 0; }
 .department { min-width: 0; min-height: 148px; display: grid; grid-template-rows: 82px auto auto; align-content: start; overflow: hidden; padding: .8rem; border: 0; border-radius: var(--uk-radius-xl); background: var(--uk-cd-cream-light); color: var(--uk-ink); text-decoration: none; transition: transform var(--uk-duration-fast) var(--uk-ease-out), border-color var(--uk-duration-fast) var(--uk-ease-out); }
 .department:hover { transform: translateY(-2px); border-color: var(--uk-line-control); }
@@ -37,14 +34,12 @@
 .departmentArt :global(svg) { position: static; width: 100%; height: 82px; }
 .departmentName { margin-top: .35rem; font-size: .78rem; font-weight: 800; line-height: 1.15; }
 .departmentCount { margin-top: .2rem; color: var(--uk-ink-subtle); font-size: .64rem; }
-.catalogueSections { background: var(--uk-surface); padding-block: 1.25rem 4rem; }
-.recommended { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--uk-line); }
 @media (min-width: 40rem) { .departmentGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 48rem) { .leadRow { padding-block: 1.2rem .8rem; } .departmentGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .department { min-height: 158px; } }
 @media (min-width: 64rem) { .departmentGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .department { min-height: 165px; } }
 @media (min-width: 90rem) { .departmentGrid { grid-template-columns: repeat(11, minmax(0, 1fr)); } .department { min-height: 160px; padding: .55rem; } .departmentName { font-size: .7rem; } }
 @media (max-width: 639px) { .leadRow { align-items: center; flex-direction: column; gap: .35rem; } .leadRow h1 { max-width: 12ch; } .leadActions { align-items: center; flex-direction: column; gap: .25rem; }
-.leadLink { margin-top: -.2rem; } .sectionHead { align-items: start; flex-direction: column; gap: .25rem; } .sectionHead > a, .sectionHead > span { align-self: start; } }
+.leadLink { margin-top: -.2rem; } }
 @media (prefers-reduced-motion: reduce) { .department { transition: none; } }
 
 /* Chowdeck fidelity pass: illustrated hero strip, wide first category
@@ -163,7 +158,6 @@
 /* Staggered entrance rises, one beat per section down the page. */
 .features { animation: uk-rise .8s var(--uk-ease-out) .1s both; }
 .collections { animation: uk-rise .8s var(--uk-ease-out) .18s both; }
-.catalogueSections { animation: uk-rise .8s var(--uk-ease-out) .26s both; }
 .promo { animation: uk-rise .8s var(--uk-ease-out) .42s both; }
 .appPromo { animation: uk-rise .8s var(--uk-ease-out) .5s both; }
 .featureCard { transition: transform var(--uk-duration-base) var(--uk-ease-out), box-shadow var(--uk-duration-base) var(--uk-ease-out); }
@@ -177,7 +171,7 @@
 .promoCta:hover, .appCta:hover { transform: translateY(-2px) scale(1.02); box-shadow: var(--uk-shadow-md); }
 .promoCta:active, .appCta:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) {
-  .leadRow, .features, .collections, .catalogueSections, .promo, .appPromo,
+  .leadRow, .features, .collections, .promo, .appPromo,
   .heroArt, .heroSpot, .promoArt, .appArt, .collectionArt, .tickerTrack { animation: none; }
   .featureCard, .featureCard img, .promoCta, .appCta { transition: none; }
 }
@@ -196,7 +190,6 @@
 .leadChips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
 .leadChip { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1rem; border: 2px solid var(--uk-cd-green); border-radius: 999px; color: var(--uk-cd-green); font-weight: 800; font-size: .88rem; text-decoration: none; background: transparent; transition: transform var(--uk-duration-base) var(--uk-ease-out), background var(--uk-duration-base) var(--uk-ease-out); }
 .leadChip:hover { background: var(--uk-cd-yellow); transform: translateY(-2px); }
-.picksLead { background: var(--uk-surface); padding-block: 1.6rem .4rem; }
 .reviews { background: var(--uk-surface); padding-block: 1.6rem .6rem; }
 .reviews h2 { margin: 0 0 1rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
 .reviewGrid { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
@@ -211,7 +204,6 @@
 .leadEyebrow { display: inline-block; margin: 0 0 .7rem; padding: .35rem .9rem; border-radius: 999px; background: var(--uk-cd-yellow); color: var(--uk-cd-green); font-weight: 800; font-size: .85rem; }
 .leadCta { display: inline-flex; align-items: center; min-height: 54px; margin-top: 1.1rem; padding: 0 1.7rem; border-radius: 999px; background: var(--uk-cd-green); color: var(--uk-on-dark); font-weight: 900; font-size: 1.02rem; text-decoration: none; box-shadow: var(--uk-shadow-md); transition: transform var(--uk-duration-base) var(--uk-ease-out); }
 .leadCta:hover { transform: translateY(-2px) scale(1.02); }
-.collectionPhoto { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--uk-radius-lg); }
 .custom { background: var(--uk-cd-cream); padding-block: 2.2rem 2.4rem; }
 .custom h2 { margin: 0 0 .5rem; font-family: var(--uk-font-sans); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; }
 .customLede { margin: 0 0 1.2rem; max-width: 56ch; line-height: 1.55; }

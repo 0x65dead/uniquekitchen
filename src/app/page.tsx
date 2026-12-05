@@ -1,17 +1,7 @@
 import Link from 'next/link';
 
-import { ProductGrid } from '@/components/ProductGrid';
-import { RecentlyViewed } from '@/components/RecentlyViewed';
-import { RecommendedGrid } from '@/components/RecommendedGrid';
 import { SiteFooter } from '@/components/SiteFooter';
-import {
-  listBestSellers,
-  listFreeDeliveryPicks,
-  listRecommendedProducts,
-  type ProductSummary,
-} from '@/server/catalogue';
 import { brandConfig } from '@/lib/config';
-import { publicImageUrl } from '@/lib/media';
 import { readCatalogue } from '@/server/health';
 import { recentApprovedReviews, type RecentReviewRow } from '@/server/reviews';
 
@@ -19,29 +9,19 @@ import styles from './marketplace-page.module.css';
 
 export const dynamic = 'force-dynamic';
 
-const NO_PRODUCTS: ProductSummary[] = [];
-const NO_RECOMMENDATIONS = { items: NO_PRODUCTS, total: 0, page: 1, perPage: 20, pageCount: 1 };
 const NO_REVIEWS: RecentReviewRow[] = [];
 
 export default async function HomePage() {
-  const [bestSellers, freeDeliveryPicks, recommendations, reviews] = await Promise.all([
-    readCatalogue(NO_PRODUCTS, () => listBestSellers(12)),
-    readCatalogue(NO_PRODUCTS, () => listFreeDeliveryPicks(12)),
-    readCatalogue(NO_RECOMMENDATIONS, () => listRecommendedProducts(1, 20)),
-    readCatalogue(NO_REVIEWS, () => recentApprovedReviews(3)),
-  ]);
+  // The landing page carries the story only — no product rails or grids.
+  // Products live on /shop and the category pages; the mobile API home
+  // payload keeps its own rails and is unchanged.
+  const reviews = await readCatalogue(NO_REVIEWS, () => recentApprovedReviews(3));
   const brand = brandConfig();
   const waDigits = (brand.supportPhone ?? '').replace(/\D/g, '');
   const waIntl = waDigits.startsWith('0') ? `234${waDigits.slice(1)}` : waDigits;
   const quoteHref = waIntl
     ? `https://wa.me/${waIntl}?text=${encodeURIComponent('Hi Unique Kitchen, I want something made to measure for my room.')}`
     : '/contact';
-  const cardImages = [0, 1, 2].map((i) => {
-    const product = bestSellers[i];
-    return product
-      ? publicImageUrl(product.primaryImageCid, { width: 640, format: 'auto', fit: 'cover' })
-      : null;
-  });
 
   return (
     <>
@@ -68,22 +48,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {bestSellers.length ? (
-        <section className={styles.picksLead}>
-          <div className="uk-container">
-            <ProductGrid title="Customer picks" products={bestSellers} href="/shop?sort=best-selling" hrefLabel="View best sellers" />
-          </div>
-        </section>
-      ) : null}
-
-      {freeDeliveryPicks.length ? (
-        <section className={styles.picksLead}>
-          <div className="uk-container">
-            <ProductGrid title="Free-delivery picks" products={freeDeliveryPicks} href="/shop?tags=free-delivery" hrefLabel="View free-delivery picks" />
-          </div>
-        </section>
-      ) : null}
-
       <section className={styles.collections} aria-labelledby="collections-title">
         <div className="uk-container">
           <h2 id="collections-title">Collections</h2>
@@ -92,7 +56,7 @@ export default async function HomePage() {
           </p>
           <ul className={styles.collectionGrid}>
             <li className={styles.collectionCard}>
-              {cardImages[0] ? (<img className={styles.collectionPhoto} src={cardImages[0]} alt="" loading="lazy" />) : (<img className={styles.collectionArt} src="/images/scene-sell.svg" alt="" aria-hidden="true" />)}
+              <img className={styles.collectionArt} src="/images/scene-sell.svg" alt="" aria-hidden="true" />
               <h3>Under ₦100,000</h3>
               <p>Affordable deals for your kitchen.</p>
               <Link className={styles.collectionCta} href="/shop?maxPrice=100000">
@@ -100,7 +64,7 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              {cardImages[1] ? (<img className={styles.collectionPhoto} src={cardImages[1]} alt="" loading="lazy" />) : (<img className={styles.collectionArt} src="/images/scene-track.svg" alt="" aria-hidden="true" />)}
+              <img className={styles.collectionArt} src="/images/scene-track.svg" alt="" aria-hidden="true" />
               <h3>Ready to deliver</h3>
               <p>In stock right now and ready to roll to your door.</p>
               <Link className={styles.collectionCta} href="/shop?inStock=true">
@@ -108,7 +72,7 @@ export default async function HomePage() {
               </Link>
             </li>
             <li className={styles.collectionCard}>
-              {cardImages[2] ? (<img className={styles.collectionPhoto} src={cardImages[2]} alt="" loading="lazy" />) : (<img className={styles.collectionArt} src="/images/scene-app.svg" alt="" aria-hidden="true" />)}
+              <img className={styles.collectionArt} src="/images/scene-app.svg" alt="" aria-hidden="true" />
               <h3>Customer picks</h3>
               <p>Most loved by buyers.</p>
               <Link className={styles.collectionCta} href="/shop?sort=best-selling">
@@ -125,12 +89,6 @@ export default async function HomePage() {
             <Link className={styles.roomChip} href="/c/womens-fashion">Women&apos;s fashion</Link>
             <Link className={styles.roomChip} href="/c/home-electronics">Electronics</Link>
           </nav>
-        </div>
-      </section>
-
-      <section className={styles.catalogueSections}>
-        <div className="uk-container">
-          <RecentlyViewed />
         </div>
       </section>
 
@@ -153,24 +111,6 @@ export default async function HomePage() {
               <p>Bedroom, décor, fashion and electronics too — the whole home, in one checkout.</p>
             </li>
           </ul>
-        </div>
-      </section>
-
-      <section className={styles.catalogueSections}>
-        <div className="uk-container">
-          {recommendations.items.length ? (
-            <section className={styles.recommended} aria-labelledby="recommended-title">
-              <div className={styles.sectionHead}>
-                <h2 id="recommended-title">Recommended for you</h2>
-                <span>More products load as you browse</span>
-              </div>
-              <RecommendedGrid
-                initialProducts={recommendations.items}
-                initialPage={recommendations.page}
-                initialPageCount={recommendations.pageCount}
-              />
-            </section>
-          ) : null}
         </div>
       </section>
 

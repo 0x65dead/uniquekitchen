@@ -9,27 +9,26 @@
  *   --uk-ink-muted on --uk-chalk                  — secondary text; rechecked by UkContrastTest
  *   --uk-brass on --uk-chalk                      — DECORATIVE ONLY (rules, marks).
  *                                                Use --uk-brass-ink for brass text.
- *   --uk-ink-subtle on surface-sunken  4.6:1 light  — tertiary text, meta.
- *                                     4.7:1 dark     Checked against the DARKEST
- *                                                ground it lands on, not white:
- *                                                tuning it to --uk-surface alone
- *                                                left it at 4.07 on sunken.
- *   --uk-line-control on --uk-surface ~3.2:1 both   — control boundaries (1.4.11).
+ *   --uk-ink-subtle on surface-sunken  4.6:1 — tertiary text, meta. Checked
+ *                                                against the DARKEST ground it
+ *                                                lands on, not white: tuning it
+ *                                                to --uk-surface alone left it
+ *                                                at 4.07 on sunken.
+ *   --uk-line-control on --uk-surface ~3.2:1       — control boundaries (1.4.11).
  *                                                --uk-line/-strong are dividers only.
- *   --uk-on-brass on --uk-brass        ~5.4:1 light / ~8.4:1 dark
- *   --uk-on-dark on --uk-clay-solid    ~4.9:1 both   — notification chips
+ *   --uk-on-brass on --uk-brass        ~5.4:1
+ *   --uk-on-dark on --uk-clay-solid    ~4.9:1        — notification chips
  *
  * A note on the --uk-on-dark trio, because it is the one set of tokens that
- * deliberately does NOT change between themes:
+ * is pinned against grounds, not schemes:
  *
- * Most tokens flip. --uk-chalk is the page ground, so in dark mode it becomes
- * near-black — correct for a background, wrong for anything painted on top of
- * a surface that stays dark in both themes. Such a surface stays dark: it
- * lightens a little for dark mode but never becomes a light surface. Writing
- * Using `--uk-chalk` as foreground on that surface can lose contrast in dark mode.
- *
- * So: any ground that is dark in BOTH themes — a dark header, the footer,
- * an image scrim — takes its foreground from this trio, never from --uk-chalk.
+ * No token flips between colour schemes (see the dark-mode note at the
+ * bottom of this file), but some surfaces are dark BY DESIGN in both
+ * schemes — the header pill, the cart cards, the footer. Text painted on
+ * them must come from this trio, never from --uk-chalk or --uk-ink: those
+ * are the foregrounds for the cream grounds, and on a dark card they are
+ * exactly the white-on-dark / dark-on-dark mistakes this file exists to
+ * prevent.
  */
 
 :root {
@@ -83,12 +82,12 @@
   --uk-ink-strong: #0c0a08;
   --uk-ink-muted: #6b615a;
   --uk-ink-subtle: #746962;   /* tuned for AA on the darkest common light-theme text surface */
-  /* Pairs with --uk-ink-strong grounds, which invert with the theme.
-     NOT for --uk-brass — those stay dark/light respectively,
-     so they take a foreground from the pinned set below. */
+  /* Pairs with --uk-ink-strong grounds.
+     NOT for --uk-brass — that pairing takes a foreground from the pinned
+     set below. */
   --uk-ink-inverse: #faf7f2;
 
-  /* Foregrounds for grounds that are dark in both themes. Not redefined in the
+  /* Foregrounds for grounds that are dark by design. Not redefined in the
      dark blocks below — that is the entire point of them. */
   --uk-on-dark: #faf7f2;
   --uk-on-dark-muted: #e6dfd3;
@@ -264,112 +263,121 @@
 }
 
 /*
- * Dark mode. The brand stays warm: surfaces are dark espresso rather than
- * neutral black, and brass lifts to carry the accent the previous supporting hue could not
- * hold against a dark ground.
+ * Dark mode — deliberately the same palette as light mode.
+ *
+ * The storefront's design is cream pages, dark-brown bars and cards, yellow
+ * and deep green, and the owner has ruled that it keeps those colours
+ * exactly in both colour schemes: night mode must never fade or flip the
+ * text. The previous dark palette flipped --uk-ink to near-white while
+ * whole sections stayed on the pinned cream ground, so headings, product
+ * names and the cart quantity rendered white on cream — invisible.
+ *
+ * So both dark blocks below restate the light values verbatim, and
+ * `color-scheme: light` keeps form controls from auto-darkening. Any
+ * surface that is dark by design (the header pill, cart cards, the footer)
+ * takes its foreground from the pinned --uk-on-dark trio, in both schemes.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    color-scheme: dark;
+    color-scheme: light;
 
-    --uk-primary: #2FBF71;
-    --uk-primary-hover: #4CC38A;
-    --uk-primary-active: #25A75F;
-    --uk-primary-ink: #7BE3AE;
+    --uk-primary: #0C513F;
+    --uk-primary-hover: #0A4434;
+    --uk-primary-active: #073829;
+    --uk-primary-ink: #0C513F;
     --uk-on-primary: #171310;
-    --uk-primary-soft: #17352A;
-          
-    --uk-brass: #d6a765;
-    --uk-brass-ink: #e2bb86;
-    --uk-brass-soft: #3d3020;
+    --uk-primary-soft: #DFF5E9;
 
-    --uk-clay: #d76a4a;
-    --uk-clay-ink: #e08869;
-    --uk-clay-soft: #3a211a;
+    --uk-brass: #b08240;
+    --uk-brass-ink: #855f26;
+    --uk-brass-soft: #e8d5b4;
 
-    --uk-chalk: #1A1208;
-    --uk-surface: #302317;
-    --uk-surface-sunken: #120D06;
-    --uk-surface-raised: #3B2B1B;
+    --uk-clay: #b8492b;
+    --uk-clay-ink: #9c3c22;
+    --uk-clay-soft: #f6e2db;
 
-    --uk-ink: #FAF7F2;
-    --uk-ink-strong: #fdf9f3;
-    --uk-ink-muted: #a89c90;
-    --uk-ink-subtle: #A19589; /* lifted to retain AA on the warmer raised dark surface */
-    --uk-ink-inverse: #15120f;
+    --uk-chalk: #FFF4D4;
+    --uk-surface: #ffffff;
+    --uk-surface-sunken: #f2ede5;
+    --uk-surface-raised: #ffffff;
 
-    --uk-line: #493728;
-    --uk-line-strong: #5A4633;
-    --uk-line-control: #8B7457;
+    --uk-ink: #171310;
+    --uk-ink-strong: #0c0a08;
+    --uk-ink-muted: #6b615a;
+    --uk-ink-subtle: #746962;
+    --uk-ink-inverse: #faf7f2;
 
-        --uk-warning: #d9a53f;
-    --uk-warning-soft: #33280f;
-    --uk-danger: #e07168;
-    --uk-danger-soft: #361c1a;
-    --uk-info: #6aa9d8;
-    --uk-info-soft: #16252f;
+    --uk-line: #e5ddd1;
+    --uk-line-strong: #d3c8b8;
+    --uk-line-control: #96764a;
 
-    --uk-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --uk-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
-    --uk-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
-    --uk-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.35);
-    --uk-shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.65);
+    --uk-warning: #9a6a10;
+    --uk-warning-soft: #fbeed3;
+    --uk-danger: #a92f26;
+    --uk-danger-soft: #f8e3e1;
+    --uk-info: #1d4f7a;
+    --uk-info-soft: #e0edf7;
 
-    --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
+    --uk-shadow-xs: 0 1px 2px rgba(23, 19, 16, 0.05);
+    --uk-shadow-sm: 0 1px 3px rgba(23, 19, 16, 0.07), 0 1px 2px rgba(23, 19, 16, 0.04);
+    --uk-shadow-md: 0 4px 12px rgba(23, 19, 16, 0.08), 0 2px 4px rgba(23, 19, 16, 0.04);
+    --uk-shadow-lg: 0 12px 32px rgba(23, 19, 16, 0.1), 0 4px 8px rgba(23, 19, 16, 0.05);
+    --uk-shadow-xl: 0 24px 60px rgba(23, 19, 16, 0.14);
+
+    --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-ink);
     --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
-    --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
+    --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-ink);
   }
 }
 
 /* An explicit choice always wins over the system preference. */
 :root[data-theme='dark'] {
-  color-scheme: dark;
+    color-scheme: light;
 
-  --uk-primary: #2FBF71;
-  --uk-primary-hover: #4CC38A;
-  --uk-primary-active: #25A75F;
-  --uk-primary-ink: #7BE3AE;
-  --uk-on-primary: #171310;
-  --uk-primary-soft: #17352A;
+    --uk-primary: #0C513F;
+    --uk-primary-hover: #0A4434;
+    --uk-primary-active: #073829;
+    --uk-primary-ink: #0C513F;
+    --uk-on-primary: #171310;
+    --uk-primary-soft: #DFF5E9;
 
+    --uk-brass: #b08240;
+    --uk-brass-ink: #855f26;
+    --uk-brass-soft: #e8d5b4;
 
-  --uk-brass: #d6a765;
-  --uk-brass-ink: #e2bb86;
-  --uk-brass-soft: #3d3020;
+    --uk-clay: #b8492b;
+    --uk-clay-ink: #9c3c22;
+    --uk-clay-soft: #f6e2db;
 
-  --uk-clay: #d76a4a;
-  --uk-clay-ink: #e08869;
-  --uk-clay-soft: #3a211a;
+    --uk-chalk: #FFF4D4;
+    --uk-surface: #ffffff;
+    --uk-surface-sunken: #f2ede5;
+    --uk-surface-raised: #ffffff;
 
-  --uk-chalk: #1A1208;
-  --uk-surface: #302317;
-  --uk-surface-sunken: #120D06;
-  --uk-surface-raised: #3B2B1B;
+    --uk-ink: #171310;
+    --uk-ink-strong: #0c0a08;
+    --uk-ink-muted: #6b615a;
+    --uk-ink-subtle: #746962;
+    --uk-ink-inverse: #faf7f2;
 
-  --uk-ink: #FAF7F2;
-  --uk-ink-strong: #fdf9f3;
-  --uk-ink-muted: #a89c90;
-  --uk-ink-subtle: #A19589; /* lifted to retain AA on the warmer raised dark surface */
-  --uk-ink-inverse: #15120f;
+    --uk-line: #e5ddd1;
+    --uk-line-strong: #d3c8b8;
+    --uk-line-control: #96764a;
 
-  --uk-line: #493728;
-  --uk-line-strong: #5A4633;
-  --uk-line-control: #8B7457;
+    --uk-warning: #9a6a10;
+    --uk-warning-soft: #fbeed3;
+    --uk-danger: #a92f26;
+    --uk-danger-soft: #f8e3e1;
+    --uk-info: #1d4f7a;
+    --uk-info-soft: #e0edf7;
 
-  --uk-warning: #d9a53f;
-  --uk-warning-soft: #33280f;
-  --uk-danger: #e07168;
-  --uk-danger-soft: #361c1a;
-  --uk-info: #6aa9d8;
-  --uk-info-soft: #16252f;
+    --uk-shadow-xs: 0 1px 2px rgba(23, 19, 16, 0.05);
+    --uk-shadow-sm: 0 1px 3px rgba(23, 19, 16, 0.07), 0 1px 2px rgba(23, 19, 16, 0.04);
+    --uk-shadow-md: 0 4px 12px rgba(23, 19, 16, 0.08), 0 2px 4px rgba(23, 19, 16, 0.04);
+    --uk-shadow-lg: 0 12px 32px rgba(23, 19, 16, 0.1), 0 4px 8px rgba(23, 19, 16, 0.05);
+    --uk-shadow-xl: 0 24px 60px rgba(23, 19, 16, 0.14);
 
-  --uk-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --uk-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --uk-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
-  --uk-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.35);
-  --uk-shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.65);
-
-  --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-brass);
-  --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
-  --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-brass);
+    --uk-focus-ring: 0 0 0 2px var(--uk-chalk), 0 0 0 4px var(--uk-ink);
+    --uk-focus-ring-inverse: 0 0 0 2px var(--uk-on-primary), 0 0 0 4px var(--uk-brass);
+    --uk-focus-ring-inset: inset 0 0 0 2px var(--uk-chalk), inset 0 0 0 4px var(--uk-ink);
 }
