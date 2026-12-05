@@ -35,7 +35,7 @@ import com.uniquekitchen.app.core.designsystem.component.UkBadge
 import com.uniquekitchen.app.core.designsystem.component.UkBadgeTone
 import com.uniquekitchen.app.core.designsystem.component.UkButton
 import com.uniquekitchen.app.core.designsystem.component.UkButtonTone
-import com.uniquekitchen.app.core.designsystem.component.UkDivider
+import com.uniquekitchen.app.core.designsystem.component.UkCard
 import com.uniquekitchen.app.core.designsystem.component.UkEmptyState
 import com.uniquekitchen.app.core.designsystem.component.UkErrorState
 import com.uniquekitchen.app.core.designsystem.component.UkPrice
@@ -77,7 +77,19 @@ fun CartScreen(
     }
 
     Scaffold(
-        topBar = { UkTopBar(title = "Your cart", onBack = onBack) },
+        topBar = {
+            UkTopBar(
+                title = "Your cart",
+                // The count rides inside the yellow band, under the
+                // title, as the demo video heads the cart.
+                subtitle = if (!state.loading && !state.cart.isEmpty) {
+                    if (state.cart.itemCount == 1) "1 item" else "${state.cart.itemCount} items"
+                } else {
+                    null
+                },
+                onBack = onBack,
+            )
+        },
         bottomBar = {
             if (!state.loading && state.error == null && !state.cart.isEmpty) {
                 CartFooter(cart = state.cart, onCheckout = onCheckout)
@@ -120,7 +132,6 @@ fun CartScreen(
                             onQuantity = { viewModel.setQuantity(line.itemId, it) },
                             onRemove = { viewModel.remove(line.itemId, line.productName) },
                         )
-                        UkDivider()
                     }
 
                     if (state.cart.unavailable.isNotEmpty()) {
@@ -172,8 +183,11 @@ private fun CartLineRow(
     onQuantity: (Int) -> Unit,
     onRemove: () -> Unit,
 ) {
+    // Each line is its own white card, as the demo video draws the cart —
+    // no divider-ruled list.
+    UkCard(modifier = Modifier.fillMaxWidth()) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(UkTheme.space.step3),
         horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
     ) {
         UkAsyncImage(
@@ -239,9 +253,10 @@ private fun CartLineRow(
             Text(
                 text = "Subtotal: ${Money.formatNaira(line.lineTotalKobo)}",
                 style = UkTheme.type.price,
-                color = UkTheme.colors.inkStrong,
+                color = UkTheme.colors.primaryInk,
             )
         }
+    }
     }
 }
 
@@ -308,22 +323,18 @@ private fun CartFooter(cart: Cart, onCheckout: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom,
         ) {
-            Column {
-                Text(
-                    text = "Subtotal",
-                    style = UkTheme.type.label,
-                    color = UkTheme.colors.inkMuted,
-                )
-                Text(
-                    text = if (cart.itemCount == 1) "1 item" else "${cart.itemCount} items",
-                    style = UkTheme.type.bodySmall,
-                    color = UkTheme.colors.inkSubtle,
-                )
-            }
+            // The item count moved up into the top bar's subtitle, as
+            // the demo video heads the cart; the footer is the one
+            // subtotal row the video shows.
+            Text(
+                text = "Subtotal",
+                style = UkTheme.type.titleSmall,
+                color = UkTheme.colors.ink,
+            )
             Text(
                 text = Money.formatNaira(cart.subtotalKobo),
                 style = UkTheme.type.priceLarge,
-                color = UkTheme.colors.inkStrong,
+                color = UkTheme.colors.primaryInk,
             )
         }
 

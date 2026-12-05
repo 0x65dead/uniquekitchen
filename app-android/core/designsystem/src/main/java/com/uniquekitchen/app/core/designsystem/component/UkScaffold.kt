@@ -37,12 +37,11 @@ import com.uniquekitchen.app.core.designsystem.theme.UkTheme
 /**
  * The top bar.
  *
- * It sits on a stable dark neutral ground in **both** themes, so
- * every foreground here comes from the pinned `onDark` set and never from
- * `chalk`. Writing `color = chalk` on this surface reads as 12.9:1 while you
- * are testing in light mode and 2.9:1 for the half of your customers in dark
- * mode. The token names exist to make that mistake visible; this is the surface
- * they were named for.
+ * It sits on the brand yellow in **both** themes — the band every screen
+ * in the owner's demo video wears — so every foreground here is the deep
+ * green (`primaryInk`), which reads on the yellow at a comfortable
+ * contrast and never flips with the theme. The cart badge is the one red
+ * note, exactly as the video draws it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,19 +53,32 @@ fun UkTopBar(
     cartItemCount: Int? = null,
     onCart: (() -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
+    /** A second line inside the band, under the title (the cart's item count, say). */
+    subtitle: String? = null,
 ) {
     TopAppBar(
         title = {
             if (title == "Unique") {
                 UkBrandLogo()
             } else {
-                Text(
-                    text = title,
-                    style = UkTheme.type.titleMedium,
-                    color = UkTheme.colors.onDark,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Column {
+                    Text(
+                        text = title,
+                        style = UkTheme.type.titleMedium,
+                        color = UkTheme.colors.primaryInk,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            style = UkTheme.type.bodySmall,
+                            color = UkTheme.colors.primaryInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         },
         navigationIcon = {
@@ -85,10 +97,10 @@ fun UkTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = UkTheme.colors.onPrimary,
-            titleContentColor = UkTheme.colors.onDark,
-            navigationIconContentColor = UkTheme.colors.onDark,
-            actionIconContentColor = UkTheme.colors.onDark,
+            containerColor = UkTheme.colors.brandYellow,
+            titleContentColor = UkTheme.colors.primaryInk,
+            navigationIconContentColor = UkTheme.colors.primaryInk,
+            actionIconContentColor = UkTheme.colors.primaryInk,
         ),
         modifier = modifier,
     )
@@ -107,9 +119,9 @@ private fun UkBrandLogo() {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.semantics { contentDescription = "Unique" },
     ) {
-        Text(text = "Un", style = logoStyle, color = Color.White, maxLines = 1)
+        Text(text = "Un", style = logoStyle, color = UkTheme.colors.primaryInk, maxLines = 1)
         Box(contentAlignment = Alignment.TopCenter) {
-            Text(text = "i", style = logoStyle, color = Color.White, maxLines = 1)
+            Text(text = "i", style = logoStyle, color = UkTheme.colors.primaryInk, maxLines = 1)
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -118,7 +130,7 @@ private fun UkBrandLogo() {
                     .background(Color(0xFFFF3B30), CircleShape),
             )
         }
-        Text(text = "que", style = logoStyle, color = Color.White, maxLines = 1)
+        Text(text = "que", style = logoStyle, color = UkTheme.colors.primaryInk, maxLines = 1)
     }
 }
 
@@ -135,7 +147,7 @@ fun UkBarIcon(
             .size(UkTheme.space.minTouchTarget)
             .semantics { contentDescription = label },
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = UkTheme.colors.onDark)
+        Icon(imageVector = icon, contentDescription = null, tint = UkTheme.colors.primaryInk)
     }
 }
 
@@ -163,7 +175,7 @@ fun UkCartAction(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier)
             Icon(
                 imageVector = Icons.Outlined.ShoppingBag,
                 contentDescription = null,
-                tint = UkTheme.colors.onDark,
+                tint = UkTheme.colors.primaryInk,
             )
         }
         if (count > 0) {
@@ -171,11 +183,11 @@ fun UkCartAction(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier)
                 // 99+ rather than a four-digit badge that would widen the bar.
                 text = if (count > 99) "99+" else count.toString(),
                 style = UkTheme.type.labelSmall,
-                color = UkTheme.colors.onBrass,
+                color = UkTheme.colors.onDark,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 6.dp, end = 4.dp)
-                    .background(UkTheme.colors.brass, RoundedCornerShape(UkTheme.radii.pill))
+                    .background(UkTheme.colors.danger, RoundedCornerShape(UkTheme.radii.pill))
                     .padding(horizontal = 5.dp, vertical = 1.dp)
                     // The count is already in the button's spoken label; a
                     // second node reading "3" after "Cart, 3 items" is noise.

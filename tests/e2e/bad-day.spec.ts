@@ -374,7 +374,9 @@ test.describe('a customer on a bad day', () => {
    * visible button precisely so the no-JavaScript path works.
    *
    * The assertion is not only that the value survives, but that it is still
-   * usable: the totals must actually re-price to the chosen state.
+   * usable: after the "Update totals" round-trip, the summary must still
+   * honour the approved delivery model — delivery is not charged online and
+   * no delivery fee has been added to the online total.
    */
   test('a delivery state chosen before the JavaScript lands is not erased', async ({
     context,
@@ -402,21 +404,31 @@ test.describe('a customer on a bad day', () => {
     await expect(state, 'hydration must not erase a choice made before it').toHaveValue(chosen);
 
     /*
-     * And the choice must still be usable, not merely present. Until a state is
-     * priced the summary's delivery cell reads "Choose your state"; once the
-     * server has quoted it, it reads a fee or "Free". Asserting the cell rather
-     * than a zone name keeps this independent of which zone covers the state
-     * the harness happened to pick.
+     * And the choice must still be usable, not merely present. Delivery is
+     * not charged online, so the order-summary delivery cell must keep the
+     * exact "Not charged online" wording after the server round-trip, and
+     * that round-trip must not change the online total by adding a fee.
      */
-    const deliveryAmount = page
-      .locator('dt', { hasText: /^Delivery/ })
-      .first()
+    const summary = page.locator('aside');
+    const deliveryAmount = summary
+      .locator('dt', { hasText: /^Delivery$/ })
       .locator('xpath=following-sibling::dd[1]');
+    const totalAmount = summary
+      .locator('dt', { hasText: /^Total$/ })
+      .locator('xpath=following-sibling::dd[1]');
+    await expect(deliveryAmount).toHaveText(/^Not charged online$/, { timeout: 90_000 });
+    const onlineTotalBefore = (await totalAmount.textContent())?.trim();
+    expect(onlineTotalBefore, 'the checkout should show an online total').toBeTruthy();
+
     await page.getByRole('button', { name: /update totals/i }).click();
-    await expect(deliveryAmount, 'the chosen state should price delivery').toHaveText(
-      /₦|free/i,
-      { timeout: 90_000 },
-    );
+    await expect(
+      deliveryAmount,
+      'delivery should remain not charged online after the totals update',
+    ).toHaveText(/^Not charged online$/, { timeout: 90_000 });
+    await expect(
+      totalAmount,
+      'the totals update should not add a delivery fee to the online total',
+    ).toHaveText(onlineTotalBefore!, { timeout: 90_000 });
 
     // The reset that follows that round-trip must not erase it either.
     await expect(state).toHaveValue(chosen);

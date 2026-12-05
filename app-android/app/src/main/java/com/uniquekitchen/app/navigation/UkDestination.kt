@@ -20,6 +20,21 @@ sealed interface UkDestination {
     /** The concrete route for this instance, arguments filled in and encoded. */
     val route: String
 
+    /**
+     * The brand film.
+     *
+     * The graph's start destination on every cold launch: it plays once and
+     * then hands over to the real start destination (home, or wherever a deep
+     * link pointed), popping itself off the stack as it goes — so back from
+     * the first real screen never returns to a video that has already played.
+     * It is not a place the customer can navigate to, which is why nothing
+     * else in the graph names it.
+     */
+    data object Intro : UkDestination {
+        override val route: String = PATTERN
+        const val PATTERN = "intro"
+    }
+
     data object Home : UkDestination {
         override val route: String = PATTERN
         const val PATTERN = "home"

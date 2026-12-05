@@ -7,7 +7,7 @@
   background:
     radial-gradient(circle at 78% 35%, rgb(240 217 180 / .16), transparent 28rem),
     radial-gradient(circle at 12% 80%, rgb(70 112 86 / .2), transparent 26rem),
-    var(--uk-on-primary);
+    var(--uk-cd-green);
   color: var(--uk-on-dark);
 }
 
@@ -329,7 +329,7 @@
 
 .quoteBand {
   margin-top: 2rem;
-  background: var(--uk-on-primary);
+  background: var(--uk-cd-green);
   color: var(--uk-on-dark);
 }
 

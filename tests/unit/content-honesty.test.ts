@@ -97,12 +97,27 @@ describe('no UI copy asserts sales or ratings the data cannot support', () => {
   ];
 
   it('backs the best-seller rail with recorded order history', () => {
-    const home = stripComments(readFileSync(join(SRC, 'app/page.tsx'), 'utf8'));
+    // The Customer picks rail lives in the mobile API home payload now; the
+    // web landing page carries no product rails at all (owner's ruling,
+    // 2026-12 — products live on /shop). Wherever the rail does appear, its
+    // claim still has to be earned by real, paid order history — never by
+    // the editorial is_bestseller flag.
+    const home = stripComments(readFileSync(join(SRC, 'app/api/mobile/v1/home/route.ts'), 'utf8'));
     expect(home).toContain('listBestSellers');
-    expect(home).toContain('title="Customer picks"');
+    expect(home).toContain("title: 'Customer picks'");
     const catalogue = readFileSync(join(SRC, 'server/catalogue.ts'), 'utf8');
     expect(catalogue).toContain("o.payment_state IN ('PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')");
     expect(catalogue).toContain('AND EXISTS');
+  });
+
+  it('keeps product rails off the web landing page', () => {
+    const landing = stripComments(readFileSync(join(SRC, 'app/page.tsx'), 'utf8'));
+    expect(landing).not.toContain('ProductGrid');
+    expect(landing).not.toContain('RecommendedGrid');
+    expect(landing).not.toContain('RecentlyViewed');
+    expect(landing).not.toContain('listBestSellers');
+    expect(landing).not.toContain('listFreeDeliveryPicks');
+    expect(landing).not.toContain('listRecommendedProducts');
   });
 
   it('has no unsupported sales claim in a rendered string', () => {

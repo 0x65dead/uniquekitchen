@@ -266,29 +266,6 @@ export function CheckoutForm({
               hint="Who the driver calls on arrival"
               required
             />
-            <Field
-              name="deliveryAddress.street"
-              label="Street address"
-              state={state}
-              autoComplete="shipping street-address"
-              placeholder="House number and street"
-              required
-            />
-            <Field
-              name="deliveryAddress.area"
-              label="Area or landmark"
-              state={state}
-              autoComplete="shipping address-line2"
-              placeholder="Estate, junction or nearest landmark"
-            />
-            <Field
-              name="deliveryAddress.city"
-              label="City or town"
-              state={state}
-              autoComplete="shipping address-level2"
-              required
-            />
-
             <div className="uk-field">
               <label className="uk-label" htmlFor="deliveryAddress-state">
                 State
@@ -319,6 +296,29 @@ export function CheckoutForm({
                 </p>
               )}
             </div>
+
+            <Field
+              name="deliveryAddress.city"
+              label="City or town"
+              state={state}
+              autoComplete="shipping address-level2"
+              required
+            />
+            <Field
+              name="deliveryAddress.street"
+              label="Street address"
+              state={state}
+              autoComplete="shipping street-address"
+              placeholder="House number and street"
+              required
+            />
+            <Field
+              name="deliveryAddress.area"
+              label="Area or landmark"
+              state={state}
+              autoComplete="shipping address-line2"
+              placeholder="Estate, junction or nearest landmark"
+            />
 
             <Field
               name="deliveryAddress.postalCode"

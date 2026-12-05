@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -140,7 +141,20 @@ fun ProductScreen(
                 )
             }
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        // The confirmation wears the deep green pill the demo video
+        // gives its "added to cart" toast; the words stay the ViewModel's.
+        snackbarHost = {
+            SnackbarHost(snackbar) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = UkTheme.colors.primaryInk,
+                    contentColor = UkTheme.colors.onDark,
+                    actionColor = UkTheme.colors.brandYellow,
+                    shape = RoundedCornerShape(UkTheme.radii.pill),
+                    modifier = Modifier.padding(UkTheme.space.step4),
+                )
+            }
+        },
         containerColor = UkTheme.colors.chalk,
         modifier = modifier,
     ) { padding ->
@@ -271,10 +285,17 @@ private fun ProductBody(
                     modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
                     verticalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
                 ) {
+                    // "Options" / "Choose an option", as the demo video
+                    // heads the variant chips.
                     Text(
-                        text = "Choose colour, size or design",
-                        style = UkTheme.type.titleSmall,
+                        text = "Options",
+                        style = UkTheme.type.titleMedium,
                         color = UkTheme.colors.ink,
+                    )
+                    Text(
+                        text = "Choose an option",
+                        style = UkTheme.type.bodySmall,
+                        color = UkTheme.colors.inkMuted,
                     )
                     VariantChoices(
                         variants = detail.variants,
@@ -285,16 +306,9 @@ private fun ProductBody(
             }
         }
 
-        item(key = "delivery") {
-            DeliveryPanel(
-                states = deliveryStates,
-                chosen = chosenDeliveryState,
-                state = deliveryState,
-                onPick = onQuoteDelivery,
-                modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
-            )
-        }
-
+        // "About this piece" comes before Delivery, as the demo video
+        // orders the page; the delivery panel below it stays the working
+        // quote tool it has always been.
         if (!detail.description.isNullOrBlank()) {
             item(key = "description") {
                 Column(
@@ -313,6 +327,16 @@ private fun ProductBody(
                     )
                 }
             }
+        }
+
+        item(key = "delivery") {
+            DeliveryPanel(
+                states = deliveryStates,
+                chosen = chosenDeliveryState,
+                state = deliveryState,
+                onPick = onQuoteDelivery,
+                modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
+            )
         }
 
         if (detail.specifications.isNotEmpty()) {

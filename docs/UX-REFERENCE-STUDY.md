@@ -41,3 +41,4 @@ Unique Kitchen mirrors this hierarchy with its own line set: Subtotal → Item d
 
 ## E. Cross-cutting state inventory
 The references show these distinct states, each needing its own screen treatment: awaiting payment, payment processing, payment failed/not charged, order placed, order confirmed, in delivery, delivered. Payment state and fulfilment state are tracked separately in our model; the reference conflates them in places, which we deliberately do not copy.
+

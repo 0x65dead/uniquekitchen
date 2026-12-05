@@ -21,6 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.rounded.History
@@ -40,6 +43,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -173,23 +179,31 @@ private fun HomeContent(
         contentPadding = PaddingValues(bottom = UkTheme.space.sectionY),
         verticalArrangement = Arrangement.spacedBy(UkTheme.space.step6),
     ) {
-        // Top section: the yellow header (logo, "Deliver to" pill, search,
-        // cart) over the white circle category tiles, as the Home/Discovery
-        // flow video has them. The header paints its own yellow; the tiles
-        // sit on the white below it.
+        // Top section: the yellow header (logo, "Deliver to" pill), then
+        // the search bar — which STAYS PINNED while the rest scrolls, as
+        // the owner's demo video has it — over the white circle category
+        // tiles and the Collections cards.
         item(key = "band") {
+            BrandBand(
+                freeDeliveryThresholdKobo = state.feed.freeDeliveryThresholdKobo,
+            )
+        }
+
+        stickyHeader(key = "search") {
+            HomeSearchBar(
+                cartItemCount = cartItemCount,
+                onSearch = onSearch,
+                onOpenCart = onOpenCart,
+            )
+        }
+
+        item(key = "sections") {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(UkTheme.colors.surface),
                 verticalArrangement = Arrangement.spacedBy(UkTheme.space.step5),
             ) {
-                BrandBand(
-                    freeDeliveryThresholdKobo = state.feed.freeDeliveryThresholdKobo,
-                    cartItemCount = cartItemCount,
-                    onSearch = onSearch,
-                    onOpenCart = onOpenCart,
-                )
                 if (state.feed.departments.isNotEmpty()) {
                     DepartmentRow(
                         departments = state.feed.departments,
@@ -236,13 +250,10 @@ private fun HomeContent(
 }
 
 /**
- * The yellow header, as the Home/Discovery flow video frames home: the
- * logo lockup at the left, the white "Deliver to" pill at the right, then
- * the search entry with the cart beside it.
- *
- * This supersedes the dark-green header the onboarding video produced
- * (PR #108) for the Home screen only — the newer flow video wins here;
- * sign-in keeps its green.
+ * The yellow header, as the owner's demo video frames home: the logo at
+ * the left, the white "Deliver to" pill with its red pin at the right.
+ * The search bar is NOT in the band — the video sets it below the yellow,
+ * pinned while the page scrolls (see HomeSearchBar).
  *
  * The pill says "Deliver to · Kano" — the area the shop serves from —
  * rather than an invented street address for the customer. The yellow is
@@ -252,9 +263,6 @@ private fun HomeContent(
 @Composable
 private fun BrandBand(
     freeDeliveryThresholdKobo: Long?,
-    cartItemCount: Int,
-    onSearch: () -> Unit,
-    onOpenCart: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -272,27 +280,15 @@ private fun BrandBand(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // The wordmark at the left of the yellow header, with the
-            // chef-hat cart emblem — a drawn lockup, as on the sign-in
-            // Welcome step: the owner's exact logo is a raster, and this
-            // stands in for it until a binary-capable push route exists.
-            // The emblem's on-yellow variant paints the cart deep green so
-            // it stays visible on the yellow ground.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_logo_emblem_on_yellow),
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                )
-                Text(
-                    text = "Unique Kitchen",
-                    style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Black),
-                    color = UkTheme.colors.primaryInk,
-                )
-            }
+            // The owner's exact logo at the left of the yellow header —
+            // the raster from his brand video, as the demo video opens
+            // on it (drawable-nodpi/logo_lockup).
+            Image(
+                painter = painterResource(id = R.drawable.logo_lockup),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.height(34.dp),
+            )
 
             Spacer(modifier = Modifier.weight(1f))
 
@@ -309,7 +305,8 @@ private fun BrandBand(
                 Icon(
                     imageVector = Icons.Filled.LocationOn,
                     contentDescription = null,
-                    tint = UkTheme.colors.primaryInk,
+                    // The red pin the demo video gives the pill.
+                    tint = UkTheme.colors.danger,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
@@ -326,52 +323,6 @@ private fun BrandBand(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
-        ) {
-            // A button that opens the search screen, not a text field.
-            SearchEntry(onSearch = onSearch, modifier = Modifier.weight(1f))
-
-            // Cart action, beside the search entry. A white circle reads on
-            // the yellow; the badge is the server's count, as everywhere
-            // else, in brand yellow with a dark count so it is not
-            // yellow-on-yellow.
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(UkTheme.colors.surface, CircleShape)
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenCart)
-                    .semantics {
-                        contentDescription = when {
-                            cartItemCount <= 0 -> "Cart, empty"
-                            cartItemCount == 1 -> "Cart, 1 item"
-                            else -> "Cart, $cartItemCount items"
-                        }
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ShoppingBag,
-                    contentDescription = null,
-                    tint = UkTheme.colors.ink,
-                )
-                if (cartItemCount > 0) {
-                    Text(
-                        text = if (cartItemCount > 99) "99+" else cartItemCount.toString(),
-                        style = UkTheme.type.labelSmall,
-                        color = UkTheme.colors.onBrandYellow,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .background(UkTheme.colors.brandYellow, RoundedCornerShape(UkTheme.radii.pill))
-                            .padding(horizontal = 5.dp, vertical = 1.dp),
-                    )
-                }
-            }
-        }
-
         if (freeDeliveryThresholdKobo != null) {
             Text(
                 text = "Free delivery on orders over ${Money.formatNaira(freeDeliveryThresholdKobo)}",
@@ -382,30 +333,88 @@ private fun BrandBand(
     }
 }
 
+/**
+ * The search bar under the yellow band, pinned while the page scrolls
+ * (a `stickyHeader` in the home list) — as the owner's demo video has it,
+ * with the cart at the bar's right end and the count in a red badge.
+ *
+ * The bar itself is not one button: the search area opens the search
+ * screen, the cart opens the cart, and each keeps its own spoken label.
+ * The badge is the server's count, as everywhere else.
+ */
 @Composable
-private fun SearchEntry(onSearch: () -> Unit, modifier: Modifier = Modifier) {
-    UkCard(onClick = onSearch, modifier = modifier) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(UkTheme.space.minTouchTarget)
-                .padding(horizontal = UkTheme.space.step4)
-                .semantics { contentDescription = "Search the catalogue" },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Search,
-                contentDescription = null,
-                tint = UkTheme.colors.inkMuted,
-            )
-            Text(
-                text = "Search kitchens, islands, cabinets",
-                style = UkTheme.type.body,
-                color = UkTheme.colors.inkMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+private fun HomeSearchBar(
+    cartItemCount: Int,
+    onSearch: () -> Unit,
+    onOpenCart: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(UkTheme.colors.surface)
+            .padding(horizontal = UkTheme.space.gutter, vertical = UkTheme.space.step2),
+    ) {
+        UkCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(UkTheme.space.minTouchTarget)
+                    .padding(start = UkTheme.space.step4, end = UkTheme.space.step2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onSearch)
+                        .semantics { contentDescription = "Search the catalogue" },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = UkTheme.colors.inkMuted,
+                    )
+                    Text(
+                        text = "Search kitchens, islands, cabinets",
+                        style = UkTheme.type.body,
+                        color = UkTheme.colors.inkMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(UkTheme.space.minTouchTarget)
+                        .clickable(onClick = onOpenCart)
+                        .semantics {
+                            contentDescription = when {
+                                cartItemCount <= 0 -> "Cart, empty"
+                                cartItemCount == 1 -> "Cart, 1 item"
+                                else -> "Cart, $cartItemCount items"
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.ShoppingBag,
+                        contentDescription = null,
+                        tint = UkTheme.colors.ink,
+                    )
+                    if (cartItemCount > 0) {
+                        Text(
+                            text = if (cartItemCount > 99) "99+" else cartItemCount.toString(),
+                            style = UkTheme.type.labelSmall,
+                            color = UkTheme.colors.onDark,
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .background(UkTheme.colors.danger, RoundedCornerShape(UkTheme.radii.pill))
+                                .padding(horizontal = 5.dp, vertical = 1.dp)
+                                .semantics { contentDescription = "" },
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -440,6 +449,11 @@ private fun DepartmentRow(
     onOpenCategory: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(UkTheme.space.step3)) {
+        // "Categories" heads the tiles, as the demo video labels them.
+        UkSectionHeader(
+            title = "Categories",
+            modifier = Modifier.padding(horizontal = UkTheme.space.gutter),
+        )
         LazyRow(
             contentPadding = PaddingValues(horizontal = UkTheme.space.gutter),
             horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step4),
@@ -558,40 +572,78 @@ private fun CollectionsSection(onOpenCollection: (String) -> Unit) {
             CollectionCard(
                 title = "Under ₦100,000",
                 subtitle = "Affordable deals for your kitchen",
+                icon = Icons.Filled.LocalOffer,
+                stripColor = UkTheme.colors.brandYellow,
+                stripContentColor = UkTheme.colors.onBrandYellow,
                 onClick = { onOpenCollection(COLLECTION_UNDER_100K) },
             )
             CollectionCard(
                 title = "Ready to deliver",
                 subtitle = "In stock right now and ready to roll to your door",
+                icon = Icons.Filled.LocalShipping,
+                stripColor = UkTheme.colors.primarySoft,
+                stripContentColor = UkTheme.colors.primaryInk,
                 onClick = { onOpenCollection(COLLECTION_READY_TO_DELIVER) },
             )
             CollectionCard(
                 title = "Customer picks",
                 subtitle = "Most loved by buyers",
+                icon = Icons.Filled.Favorite,
+                stripColor = UkTheme.colors.brassSoft,
+                stripContentColor = UkTheme.colors.brassInk,
                 onClick = { onOpenCollection(COLLECTION_CUSTOMER_PICKS) },
             )
         }
     }
 }
 
+/**
+ * A collection card: a coloured banner strip carrying the icon and the
+ * title, the subtitle on the white below — the demo video's card shape.
+ * The strip tints are the palette's own (brand yellow, the primary's soft
+ * green, the brass's soft gold); the video's orange/teal/pink gradients
+ * are the generator's, not the brand's, and are not copied.
+ */
 @Composable
-private fun CollectionCard(title: String, subtitle: String, onClick: () -> Unit) {
+private fun CollectionCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    stripColor: Color,
+    stripContentColor: Color,
+    onClick: () -> Unit,
+) {
     UkCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(UkTheme.space.step4),
-            verticalArrangement = Arrangement.spacedBy(UkTheme.space.step1),
+                .clip(RoundedCornerShape(UkTheme.radii.md)),
         ) {
-            Text(
-                text = title,
-                style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Black),
-                color = UkTheme.colors.ink,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(stripColor)
+                    .padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = stripContentColor,
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    text = title,
+                    style = UkTheme.type.titleSmall.copy(fontWeight = FontWeight.Black),
+                    color = stripContentColor,
+                )
+            }
             Text(
                 text = subtitle,
                 style = UkTheme.type.bodySmall,
                 color = UkTheme.colors.inkMuted,
+                modifier = Modifier.padding(horizontal = UkTheme.space.step4, vertical = UkTheme.space.step3),
             )
         }
     }

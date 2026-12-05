@@ -332,3 +332,8 @@
 .fields input, .fields select, .fields textarea { border-radius: var(--uk-radius-lg); }
 .step { border-radius: var(--uk-radius-pill); background: var(--uk-cd-cream-light); }
 .totalRow { font-weight: 900; }
+
+/* Video rebrand pass: section headings in the deep green, numbered steps as
+   deep-green pills with cream text (the video's checkout language). */
+.sectionTitle { color: var(--uk-primary-ink); font-weight: 800; }
+.step { background: var(--uk-cd-green); color: var(--uk-on-dark); }

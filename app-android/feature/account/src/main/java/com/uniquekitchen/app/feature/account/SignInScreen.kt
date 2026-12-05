@@ -219,10 +219,7 @@ private fun WelcomeStep(
 ) {
     Column(modifier = Modifier.fillMaxSize().background(UkTheme.colors.brandYellow)) {
         // Yellow top area with the logo lockup centred, as the onboarding
-        // video shows it. The video's lockup is the owner's logo image;
-        // here it is a drawn lockup (see LogoLockup) because the exact
-        // logo is a raster and this change ships as text — the raster is
-        // prepared and can take this composable's place unchanged.
+        // video shows it — the owner's exact logo image (see LogoLockup).
         Box(
             modifier = Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 16.dp),
             contentAlignment = Alignment.Center,
@@ -295,8 +292,8 @@ private fun WelcomeStep(
 
             // The phone block, first — Glovo's order, and the fastest way in
             // for a customer who knows their number but not their password.
-            // The field is the video's: flag at the left, "+234" at the
-            // right, "Phone Number" as the placeholder. It drives the same
+            // The field is the video's: flag and "+234" together at the
+            // left, "Phone Number" as the placeholder. It drives the same
             // state the UkTextField drove; only the dressing is its own.
             WelcomePhoneField(
                 value = state.loginPhone,
@@ -304,11 +301,10 @@ private fun WelcomeStep(
                 error = state.fieldErrors["phone"],
             )
 
-            // WhatsApp and SMS side by side, as the video has them: green
-            // WhatsApp pill, brand-yellow SMS pill. The palette has no
-            // orange token and the video's orange is its yellow warmed —
-            // brandYellow is that yellow, with the dark foreground the
-            // palette pairs with it.
+            // WhatsApp and SMS side by side, as the demo video has them:
+            // BOTH pills the deep green with cream text — the earlier
+            // onboarding cut split them green/yellow, the generated demo
+            // (the current target) paints the pair alike.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step3),
@@ -318,7 +314,7 @@ private fun WelcomeStep(
                     onClick = onWhatsAppClick,
                     enabled = !state.busy && !state.phoneBusy,
                     loading = state.phoneBusy && state.phoneChannel == PhoneChannel.WhatsApp,
-                    containerColor = UkTheme.colors.primary,
+                    containerColor = UkTheme.colors.primaryInk,
                     contentColor = UkTheme.colors.onDark,
                     modifier = Modifier.weight(1f),
                     icon = {
@@ -334,8 +330,8 @@ private fun WelcomeStep(
                     onClick = onSmsClick,
                     enabled = !state.busy && !state.phoneBusy,
                     loading = state.phoneBusy && state.phoneChannel == PhoneChannel.Sms,
-                    containerColor = UkTheme.colors.brandYellow,
-                    contentColor = UkTheme.colors.onBrandYellow,
+                    containerColor = UkTheme.colors.primaryInk,
+                    contentColor = UkTheme.colors.onDark,
                     modifier = Modifier.weight(1f),
                     icon = {
                         Icon(
@@ -369,10 +365,23 @@ private fun WelcomeStep(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            DeepGreenPillButton(
+            // A white pill like its Google and guest neighbours, as the
+            // demo video draws the three "or with" routes alike; the
+            // envelope carries the warm clay red the video gives it.
+            UkButton(
                 text = "Continue with email",
                 onClick = onEmailClick,
+                tone = UkButtonTone.Secondary,
                 enabled = !state.busy,
+                leading = {
+                    Icon(
+                        imageVector = Icons.Filled.MailOutline,
+                        contentDescription = null,
+                        tint = UkTheme.colors.claySolid,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
             )
 
             UkButton(
@@ -393,43 +402,25 @@ private fun WelcomeStep(
 private val NgFlagGreen = Color(0xFF008751)
 
 /**
- * The logo lockup for the Welcome header: "Unique" in the deep green,
- * "Kitchen" in gold under its right half, the chef-hat cart emblem beside
- * them — the shape of the owner's logo, drawn with the app's type and a
- * vector emblem. The exact logo is a raster image; until a push route
- * that carries binaries exists, this stands in for it. Swapping in the
- * raster later is this one composable.
+ * The logo lockup for the Welcome header: the owner's exact logo — green
+ * "Unique", gold "Kitchen", the chef-hat cart emblem — as the raster
+ * extracted from his brand video, carried at `drawable-nodpi/logo_lockup`.
+ * Both demo videos open on this image; the drawn stand-in it replaces is
+ * gone.
  */
 @Composable
 private fun LogoLockup() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
-    ) {
-        Column {
-            Text(
-                text = "Unique",
-                style = UkTheme.type.displayMedium.copy(fontWeight = FontWeight.Black),
-                color = UkTheme.colors.primaryInk,
-            )
-            Text(
-                text = "Kitchen",
-                style = UkTheme.type.titleLarge.copy(fontWeight = FontWeight.Black),
-                color = UkTheme.colors.brassInk,
-                modifier = Modifier.padding(start = 30.dp),
-            )
-        }
-        Image(
-            painter = painterResource(id = R.drawable.ic_logo_emblem),
-            contentDescription = null,
-            modifier = Modifier.size(54.dp),
-        )
-    }
+    Image(
+        painter = painterResource(id = R.drawable.logo_lockup),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier.height(64.dp),
+    )
 }
 
 /**
- * The Welcome phone field, dressed as the onboarding video's: a Nigerian
- * flag at the left, "+234" at the right, "Phone Number" as the placeholder
+ * The Welcome phone field, dressed as the demo video's: a Nigerian
+ * flag at the left with "+234" beside it, "Phone Number" as the placeholder
  * instead of a floating label. The colours and shape are UkTextField's own,
  * copied the way the code step's field copies them, and the error sits
  * underneath for UkTextField's reason: a replaced label stops saying which
@@ -472,13 +463,19 @@ private fun WelcomePhoneField(
                 unfocusedTextColor = UkTheme.colors.ink,
                 cursorColor = UkTheme.colors.primary,
             ),
-            leadingIcon = { NigerianFlag() },
-            trailingIcon = {
-                Text(
-                    text = "+234",
-                    style = UkTheme.type.body,
-                    color = UkTheme.colors.inkMuted,
-                )
+            leadingIcon = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(UkTheme.space.step2),
+                    modifier = Modifier.padding(start = UkTheme.space.step3),
+                ) {
+                    NigerianFlag()
+                    Text(
+                        text = "+234",
+                        style = UkTheme.type.body,
+                        color = UkTheme.colors.inkMuted,
+                    )
+                }
             },
             modifier = Modifier.fillMaxWidth(),
         )

@@ -20,6 +20,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.uniquekitchen.app.BrandIntroScreen
 import com.uniquekitchen.app.core.data.ProductQuery
 import com.uniquekitchen.app.core.data.ProductSort
 import com.uniquekitchen.app.core.designsystem.theme.LocalUkReducedMotion
@@ -72,7 +73,11 @@ fun UkNavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = startDestination,
+        // The brand film is the graph's front door: [startDestination] is
+        // where the customer is actually headed (home, or a deep link's
+        // screen), and the intro navigates there — popping itself off the
+        // stack — the moment it ends, is tapped, or fails.
+        startDestination = UkDestination.Intro.PATTERN,
         modifier = modifier,
         // A horizontal slide, which is what Android's own back gesture
         // implies. With animations switched off it is a plain cut, not a
@@ -118,6 +123,17 @@ fun UkNavGraph(
             }
         },
     ) {
+        composable(UkDestination.Intro.PATTERN) {
+            BrandIntroScreen(
+                onFinished = {
+                    navController.navigate(startDestination) {
+                        popUpTo(UkDestination.Intro.PATTERN) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
         composable(UkDestination.Home.PATTERN) {
             HomeScreen(
                 onSearch = { navController.go(UkDestination.Shop()) },
