@@ -2,6 +2,7 @@ package com.uniquekitchen.app.feature.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -469,8 +470,12 @@ private fun DepartmentRow(
 }
 
 /**
- * A big white circle tile with the category image inside and its label in a
- * white pill underneath — the Glovo home category treatment.
+ * A big white circle tile with the category's picture inside and its label
+ * in a white pill underneath — the Glovo home category treatment. The
+ * picture is the department's uploaded image when it has one, and its
+ * [departmentIcon] otherwise: never a bare initial letter (owner's ruling,
+ * 2026-12-05). A deep-green ring circles the tile either way, as on the
+ * owner's reference tiles.
  */
 @Composable
 private fun DepartmentTile(department: Category, onClick: () -> Unit) {
@@ -500,20 +505,28 @@ private fun DepartmentTile(department: Category, onClick: () -> Unit) {
                 shape = CircleShape,
                 modifier = Modifier.fillMaxSize(),
                 fallback = { fallbackModifier, _ ->
-                    val initial = department.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
                     Box(
                         modifier = fallbackModifier
                             .background(UkTheme.colors.surface)
                             .clearAndSetSemantics {},
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = initial,
-                            style = UkTheme.type.displayMedium.copy(fontWeight = FontWeight.Black),
-                            color = UkTheme.colors.primaryInk,
+                        Icon(
+                            imageVector = departmentIcon(department.slug),
+                            contentDescription = null,
+                            tint = UkTheme.colors.primaryInk,
+                            modifier = Modifier.size(38.dp),
                         )
                     }
                 },
+            )
+            // The deep-green ring from the owner's reference tiles, drawn
+            // last so it circles the department icon and a future uploaded
+            // category photo alike.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .border(2.5.dp, UkTheme.colors.primaryInk, CircleShape),
             )
         }
         // Label pill underneath the circle.

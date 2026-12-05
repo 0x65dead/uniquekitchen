@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -41,18 +40,16 @@ import com.uniquekitchen.app.navigation.UkNavGraph
 /**
  * The root.
  *
- * **Five tabs in a floating yellow pill bar** (Glovo-style): Home, Shop,
- * Cart, Wallet and Profile — the set the owner settled on 2026-12-05,
- * replacing Home / Discover / Orders / Profile. Orders is not a tab any
- * more, but it has not gone anywhere: its destination, route and deep
- * links are untouched, and it is one tap from Profile (the "Order history"
- * row and the recent-orders card both open it).
- *
- * The cart tab carries no count badge: the bar has never had a badge
- * mechanism, and the count already lives in the home header and on every
- * browsing screen's top bar (`UkTopBar`'s `cartItemCount`). The cart
- * screen keeps its own sticky checkout bar, which now sits above this
- * bar — the same stacking the orders list always had.
+ * **Four tabs in a floating yellow pill bar** (Glovo-style): Home, Orders,
+ * Wallet and Profile — the set the owner settled on 2026-12-05, replacing
+ * the five-tab set (Home / Shop / Cart / Wallet / Profile) settled earlier
+ * the same day, and the original Home / Discover / Orders / Profile before
+ * it. Shop and Cart are not tabs any more, but neither has gone anywhere:
+ * their destinations, routes and deep links are untouched. The shop is
+ * reached through the home categories, the collections and search; the
+ * cart through the bag action in the home header and on every browsing
+ * screen's top bar (`UkTopBar`'s `cartItemCount`, which is also where the
+ * cart count lives — the bar itself has never carried a badge).
  *
  * The bar is shown only on the tab destinations. Everything reached by
  * drilling in — a product, checkout, an order — owns the whole viewport:
@@ -110,8 +107,6 @@ fun UkApp(
  *
  * [prefix] is what a current route is matched against, because a route carries
  * its arguments (`shop?term=oak`) and a tab has to recognise its own.
- * Shop is the Browse destination — the all-products grid, not the
- * Shop/Search route, whose blank term renders the search screen — and
  * Profile is the existing Account destination; only its tab label differs.
  */
 private enum class UkTab(
@@ -121,21 +116,20 @@ private enum class UkTab(
     val icon: ImageVector,
 ) {
     Home(UkDestination.Home, "home", "Home", Icons.Rounded.Home),
-    Shop(UkDestination.Browse, "browse", "Shop", Icons.Rounded.Storefront),
-    Cart(UkDestination.Cart, "cart", "Cart", Icons.Outlined.ShoppingBag),
+    Orders(UkDestination.Orders, "orders", "Orders", Icons.Outlined.ShoppingBag),
     Wallet(UkDestination.Wallet, "wallet", "Wallet", Icons.Filled.AccountBalanceWallet),
     Profile(UkDestination.Account, "account", "Profile", Icons.Outlined.Person),
 }
 
 /**
- * The bar appears on the five tab destinations, and nowhere else.
+ * The bar appears on the four tab destinations, and nowhere else.
  *
  * An allow-list rather than a deny-list, deliberately: every screen added
  * later would otherwise get a tab bar by default — including the ones that
- * already have sticky bars of their own. Note no prefix here matches the
- * order routes ("orders" is gone from the set, and "order/{orderNumber}…"
- * matches nothing), so the orders list and a single order are both
- * full-screen now, reached from Profile or a deep link.
+ * already have sticky bars of their own. Note the Orders prefix ("orders")
+ * does not match a single order's route ("order/{orderNumber}…": the sixth
+ * character differs), so the orders list shows the bar as the Orders tab's
+ * own screen while a single order stays full-screen.
  */
 private fun String?.showsBottomBar(): Boolean {
     val route = this ?: return true
